@@ -27,7 +27,8 @@
 .lp-brand::before{content:"";width:34px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='7 21 50 31'%3E%3Cpath d='M14.5 43 A17.5 17.5 0 0 1 49.5 43' fill='none' stroke='%234C7DFF' stroke-width='7'/%3E%3Crect x='9' y='43' width='46' height='7' rx='2' fill='%23F5A524'/%3E%3C/svg%3E") center/contain no-repeat}
 .lp-brand b{font-weight:800;font-size:20px;letter-spacing:.06em}.lp-brand i{width:8px;height:8px;background:#00E1B3;border-radius:2px}
 .lp-brand span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8E98A8;font-weight:600}
-.lp-right{margin-inline-start:auto;display:flex;gap:8px}
+.lp-right{margin-inline-start:auto;display:flex;gap:8px;align-items:center}
+.lp-soc{display:flex;gap:6px;align-items:center}.lp-soc a{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid #1E2A3D;border-radius:10px;color:#C9D1DC;text-decoration:none}.lp-soc a:hover{color:#F1D67A;border-color:#D4AF37}.lp-soc a:focus-visible{outline:2px solid #F1D67A;outline-offset:2px}
 .lp-btn{display:inline-flex;align-items:center;padding:9px 14px;border-radius:10px;border:1px solid #1E2A3D;background:#152238;color:#E4E8ED;text-decoration:none;font-weight:600;font-size:14px}
 .lp-btn.gold{background:#D4AF37;border-color:#D4AF37;color:#1A1405}
 .lp-nav{width:min(1240px,calc(100% - 2 * clamp(20px,5vw,80px)));margin:0 auto;display:flex;gap:4px 20px;overflow-x:auto;scrollbar-width:none;padding:2px 0 10px}
@@ -36,7 +37,9 @@
 .lp-nav a.in-drawer{display:none}
 @media (min-width:1100px){.lp-nav{justify-content:space-between}}
 @media (max-width:640px){.lp-row{min-height:56px}.lp-brand b{font-size:17px}.lp-brand::before{width:28px;height:18px}.lp-btn{padding:8px 10px;font-size:13px}}
-@media (max-width:420px){.lp-btn:not(.gold){display:none}}
+@media (max-width:420px){.lp-btn:not(.gold){display:none}.lp-soc{gap:4px}.lp-soc a{width:32px;height:32px}}
+@media (max-width:480px){.lp-row{flex-wrap:wrap;padding-bottom:6px}.lp-right{margin-inline-start:auto}}
+.lp-soc svg{width:18px;height:18px;flex:none}
 .lp-shade{position:fixed;inset:0;z-index:48;background:rgba(4,6,10,.55)}
 .lp-drawer{position:fixed;bottom:0;inset-inline-start:0;z-index:49;width:min(300px,84vw);background:#0F1826;border-inline-end:1px solid #1E2A3D;padding:14px;overflow-y:auto;box-shadow:0 0 40px rgba(0,0,0,.5);font:500 16px/1.4 Inter,system-ui,sans-serif}
 .lp-drawer a{display:block;padding:12px 14px;border-radius:10px;color:#E4E8ED;text-decoration:none}
@@ -52,7 +55,7 @@ body.lp-drawer-open{overflow:hidden}
   header.innerHTML =
     `<div class="lp-row"><button type="button" class="lp-burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>` +
     `<a class="lp-brand" href="${base}" aria-label="Landing Pad, home"><b>LANDING</b><i></i><span>pad</span></a>` +
-    `<div class="lp-right"><a class="lp-btn" href="${url("solana.html")}">Solana</a><a class="lp-btn gold" href="${url("app.html")}">Ethereum</a></div></div>` +
+    `<div class="lp-right"><div class="hsoc lp-soc" translate="no"><a class="hs-tg" href="https://t.me/landingpadfun" target="_blank" rel="noopener" aria-label="Landing Pad on Telegram"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></a><a class="hs-x" href="https://x.com/landingpadfun" target="_blank" rel="noopener" aria-label="Landing Pad on X"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg></a><a class="hs-gh" href="https://github.com/w8nwzbf9h5-svg/jisr-launchpad" target="_blank" rel="noopener" aria-label="Landing Pad on GitHub"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></div><a class="lp-btn" href="${url("solana.html")}">Solana</a><a class="lp-btn gold" href="${url("app.html")}">Ethereum</a></div></div>` +
     `<nav class="lp-nav" aria-label="Main">${links}</nav>`;
   document.body.insertBefore(header, document.body.firstChild);
 
