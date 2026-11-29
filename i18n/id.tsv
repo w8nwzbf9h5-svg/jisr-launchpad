@@ -240,7 +240,6 @@ jf732p Kami tidak bisa mengirimnya dari sini. Mohon kirim lewat email ke {to}.
 19yndlq Terkirim. Terima kasih, kami akan membalas ke {to}.
 v2sgny Terkirim. Terima kasih.
 1te54xh Voting
-q6kxm6 Tiga usulan perubahan aturan
 1b6sw Ini usulan, bukan aturan. Koin dalam uji coba tetap memakai aturan hari ini. Aturan untuk peluncuran sungguhan ditetapkan setelah pemungutan suara ini. Suara bersifat masukan: kami membaca setiap jawaban, dan tim yang memutuskan.
 1rquull Melepas batas atas harga
 17l1ku7 Saat ini pasar sebuah koin berhenti menjual ketika 190 juta dari 200 juta koin terakhirnya terjual, pada kapitalisasi pasar sekitar $40M. Usulan ini mengizinkan hampir semuanya dijual, sehingga harga bisa terus naik mengikuti permintaan.
@@ -359,3 +358,8 @@ vgc9pq	Dari 0 sampai 10, seberapa mungkin kamu meluncurkan atau memperdagangkan 
 w4fyow	Pilih
 w8gmng	Alamat koin tes yang kamu luncurkan atau perdagangkan
 xe0yic	Jaringan tempat kamu mengetes
+1gpzn9w Empat usulan perubahan aturan
+1v46k8l Lindungi sebagian dari yang Anda bayar
+typtvf Sebelum setiap pembelian di atas ambang kelulusan $100 ribu, Anda memilih berapa banyak uang yang dilindungi: tidak ada, 30%, 50%, atau 70%. Bagian yang dilindungi disimpan atas nama Anda dan tidak menggerakkan harga. Saat menjual, bagian itu kembali utuh kepada Anda, apa pun yang terjadi pada harga. Jika rem penjualan massal disetujui, sebagian biaya tambahannya akan dibagikan setiap 12 jam kepada pemegang yang memilih perlindungan.
+18nbt9y Contoh: $1.000 pada kapitalisasi pasar $1 juta dengan 50% dilindungi. Jika harga jatuh sampai ke lantai, Anda mendapat kembali sekitar $496, bukan $90. Jika harga naik dua kali lipat, Anda mendapat sekitar $1.354, bukan $1.805.
+b2drz <1>Biayanya.</1> Semakin banyak yang Anda lindungi, semakin sedikit keuntungan saat harga naik. Memilih tanpa perlindungan bekerja persis seperti sekarang.

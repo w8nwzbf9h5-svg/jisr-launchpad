@@ -297,7 +297,7 @@ a.tile:hover .t-go{text-decoration:underline}
 .v-end label{font-weight:600;font-size:14.5px}
 .v-end input[type="text"]{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .v-go{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
-@media (min-width:900px){.vote{grid-template-columns:repeat(3,minmax(0,1fr))}.v-end{grid-column:1/-1;max-width:640px}}
+@media (min-width:900px){.vote{grid-template-columns:repeat(2,minmax(0,1fr))}.v-end{grid-column:1/-1;max-width:640px}}
 
 /* the top bar of the home page: it has more links than fit beside the name, so they take a row of their own.
    On a wide screen they wrap rather than hide; on a phone they stay on one line that slides sideways, with a

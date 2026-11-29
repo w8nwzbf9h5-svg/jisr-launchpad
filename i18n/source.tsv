@@ -82,7 +82,7 @@ qertfw	Trades, 24h
 t9d9b9	Network
 1oy2zwu	Supply
 edewnu	LPAD is a meme coin. It trades on pump.fun's curve, so it does not have the floor that coins launched on Landing Pad get, and it carries no claim on the launchpad or its fees. Other coins can copy the name: check the address above before you buy.
-q6kxm6	Three proposed rule changes
+1gpzn9w	Four proposed rule changes
 1b6sw	These are proposals, not the rules. Coins in the test keep today's rules. The rules for the real launch are settled after this vote. The vote is advisory: we read every answer, and the team decides.
 1rquull	Take the ceiling off the price
 17l1ku7	Today a coin's market stops selling when 190 million of its last 200 million coins are sold, at a market cap of about $40M. The proposal lets it sell almost all of them, so the price can keep rising with demand.
@@ -96,6 +96,10 @@ d0lelu	When the price falls from its recent high, the fee on selling above the f
 j61v8g	A share of every premium for the floor
 hsd11t	10% of every dollar paid above the floor goes straight into the floor reserve and stays there, so the floor rises as the price does.
 18chau2	<1>The cost.</1> Someone who buys above the floor and sells straight back gets about 81% back instead of 90%.
+1v46k8l	Protect part of what you pay
+typtvf	Before each buy above the $100k graduation threshold, you choose how much of your money to protect: none, 30%, 50% or 70%. The protected part is kept in your name and does not move the price. When you sell, it comes back to you in full, whatever the price did. If the brake on mass selling is approved, part of its extra fee would be shared every 12 hours among holders who chose protection.
+18nbt9y	An example: $1,000 at a $1M market cap with 50% protected. If the price falls all the way to the floor, you get back about $496 instead of $90. If the price doubles, you get about $1,354 instead of $1,805.
+b2drz	<1>The cost.</1> The more you protect, the less you gain when the price rises. Choosing no protection works exactly as today.
 r863bb	Anything to add? You can leave this empty.
 b6t6rl	Send my vote
 1v34vmd	Try the numbers first

@@ -240,7 +240,6 @@ jf732p Nous n'avons pas pu l'envoyer d'ici. Merci de l'envoyer par e-mail à {to
 19yndlq Envoyé. Merci, nous répondrons à {to}.
 v2sgny Envoyé. Merci.
 1te54xh Voter
-q6kxm6 Trois changements de règles proposés
 1b6sw Ce sont des propositions, pas les règles. Les jetons du test gardent les règles d'aujourd'hui. Les règles du lancement réel seront fixées après ce vote. Le vote est consultatif : nous lisons chaque réponse, et l'équipe décide.
 1rquull Retirer le plafond du prix
 17l1ku7 Aujourd'hui, le marché d'un jeton cesse de vendre quand 190 millions de ses 200 derniers millions de jetons sont vendus, pour une capitalisation d'environ $40M. La proposition permet d'en vendre presque la totalité, afin que le prix puisse continuer à monter avec la demande.
@@ -359,3 +358,8 @@ vgc9pq	De 0 à 10, quelle chance que vous lanciez ou échangiez un vrai coin ici
 w4fyow	Choisir
 w8gmng	Adresse du coin de test que vous avez lancé ou échangé
 xe0yic	Réseau utilisé pour le test
+1gpzn9w Quatre changements de règles proposés
+1v46k8l Protégez une partie de ce que vous payez
+typtvf Avant chaque achat au-dessus du seuil de graduation de 100 k$, vous choisissez quelle part de votre argent protéger : rien, 30 %, 50 % ou 70 %. La part protégée est conservée à votre nom et ne fait pas bouger le prix. Quand vous vendez, elle vous revient en entier, quoi qu'ait fait le prix. Si le frein aux ventes massives est approuvé, une partie de ses frais supplémentaires serait répartie toutes les 12 heures entre les détenteurs ayant choisi la protection.
+18nbt9y Un exemple : 1 000 $ à une capitalisation de 1 M$ avec 50 % protégés. Si le prix tombe jusqu'au plancher, vous récupérez environ 496 $ au lieu de 90 $. Si le prix double, vous obtenez environ 1 354 $ au lieu de 1 805 $.
+b2drz <1>Le coût.</1> Plus vous protégez, moins vous gagnez quand le prix monte. Choisir aucune protection fonctionne exactement comme aujourd'hui.

@@ -18,7 +18,7 @@
 /* Addresses of the launchpad that used to live here (#board, #coin-0x…, #launch) now belong to app.html. */
 if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html" + location.hash);
 </script>
-<script src="i18n.js?v=74d8432b"></script>
+<script src="i18n.js?v=8e34931b"></script>
 <script src="runway.js?v=c2b18b8e" defer></script>
 <script src="robot.js?v=39372c41" defer></script>
 <script src="ticker.js?v=c2519743" defer></script>
@@ -27,7 +27,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=0f6db57b">
-<link rel="stylesheet" href="home.css?v=7dd53335">
+<link rel="stylesheet" href="home.css?v=535ec30e">
 <link rel="canonical" href="https://landingpad.fun/">
 <meta property="og:url" content="https://landingpad.fun/">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "Landing Pad", "url": "https://landingpad.fun/", "logo": "https://landingpad.fun/press/landing-pad-icon-512.png", "sameAs": ["https://x.com/landingpadfun", "https://t.me/landingpadfun", "https://www.youtube.com/@landingpadfun", "https://github.com/w8nwzbf9h5-svg/jisr-launchpad"]}, {"@context": "https://schema.org", "@type": "WebSite", "name": "Landing Pad", "url": "https://landingpad.fun/", "description": "Landing Pad sells each coin at one fixed price and keeps the money in a reserve nobody can withdraw. Operate the model yourself and read the proof live from the chain. Public test on Solana devnet and Ethereum Sepolia."}]</script>
@@ -199,7 +199,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
   </section>
 
   <section class="sec" id="vote">
-    <h2>Three proposed rule changes</h2>
+    <h2>Four proposed rule changes</h2>
     <p class="say">These are proposals, not the rules. Coins in the test keep today's rules. The rules for the real launch are settled after this vote. The vote is advisory: we read every answer, and the team decides.</p>
     <form class="vote" id="vForm" novalidate>
       <fieldset class="v-card">
@@ -219,6 +219,13 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
         <p>10% of every dollar paid above the floor goes straight into the floor reserve and stays there, so the floor rises as the price does.</p>
         <p class="v-cost"><b>The cost.</b> Someone who buys above the floor and sells straight back gets about 81% back instead of 90%.</p>
         <div class="v-pick"><label><input type="radio" name="vShare" value="Yes"><span>Yes</span></label><label><input type="radio" name="vShare" value="No"><span>No</span></label><label><input type="radio" name="vShare" value="Not sure"><span>Not sure</span></label></div>
+      </fieldset>
+      <fieldset class="v-card">
+        <legend>Protect part of what you pay</legend>
+        <p>Before each buy above the $100k graduation threshold, you choose how much of your money to protect: none, 30%, 50% or 70%. The protected part is kept in your name and does not move the price. When you sell, it comes back to you in full, whatever the price did. If the brake on mass selling is approved, part of its extra fee would be shared every 12 hours among holders who chose protection.</p>
+        <p>An example: $1,000 at a $1M market cap with 50% protected. If the price falls all the way to the floor, you get back about $496 instead of $90. If the price doubles, you get about $1,354 instead of $1,805.</p>
+        <p class="v-cost"><b>The cost.</b> The more you protect, the less you gain when the price rises. Choosing no protection works exactly as today.</p>
+        <div class="v-pick"><label><input type="radio" name="vProtect" value="Yes"><span>Yes</span></label><label><input type="radio" name="vProtect" value="No"><span>No</span></label><label><input type="radio" name="vProtect" value="Not sure"><span>Not sure</span></label></div>
       </fieldset>
       <div class="v-end">
         <label for="vWhy">Anything to add? You can leave this empty.</label>
@@ -539,7 +546,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <script>
 /* Load the scripts in order. */
 (function () {
-  var files = ["deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=1a0b97dd", "solana/config.js?v=06202dc5", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "home.js?v=b6dea417"];
+  var files = ["deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=1a0b97dd", "solana/config.js?v=06202dc5", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "home.js?v=0f4edc7b"];
   function next(i) {
     if (i >= files.length) return;
     var s = document.createElement("script");

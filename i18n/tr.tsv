@@ -240,7 +240,6 @@ jf732p Buradan gönderemedik. Lütfen {to} adresine e-postayla gönderin.
 19yndlq Gönderildi. Teşekkürler, {to} adresine cevap vereceğiz.
 v2sgny Gönderildi. Teşekkürler.
 1te54xh Oylama
-q6kxm6 Önerilen üç kural değişikliği
 1b6sw Bunlar öneridir, kural değildir. Testteki coinler bugünkü kurallarla kalır. Gerçek çıkışın kuralları bu oylamadan sonra belirlenir. Oylama danışma niteliğindedir: her cevabı okuruz, kararı ekip verir.
 1rquull Fiyattaki tavanı kaldırmak
 17l1ku7 Bugün bir coinin piyasası, son 200 milyon coininin 190 milyonu satıldığında, yaklaşık $40M piyasa değerinde satışı durdurur. Öneri, neredeyse tamamının satılmasına izin verir; böylece fiyat taleple birlikte yükselmeye devam edebilir.
@@ -359,3 +358,8 @@ vgc9pq	Burada gerçek bir coin başlatma veya işlem yapma olasılığınız 0 i
 w4fyow	Seç
 w8gmng	Başlattığınız veya işlem yaptığınız test coininin adresi
 xe0yic	Test ettiğiniz ağ
+1gpzn9w Önerilen dört kural değişikliği
+1v46k8l Ödediğinizin bir kısmını koruyun
+typtvf 100 bin $ mezuniyet eşiğinin üzerindeki her alımdan önce paranızın ne kadarını koruyacağınızı seçersiniz: hiç, %30, %50 veya %70. Korunan kısım sizin adınıza saklanır ve fiyatı hareket ettirmez. Sattığınızda, fiyat ne yaparsa yapsın tamamı size geri döner. Toplu satış freni onaylanırsa, ek ücretinin bir kısmı her 12 saatte bir korumayı seçen sahipler arasında paylaştırılır.
+18nbt9y Bir örnek: 1 milyon $ piyasa değerinde %50'si korunan 1.000 $. Fiyat tabana kadar düşerse 90 $ yerine yaklaşık 496 $ geri alırsınız. Fiyat iki katına çıkarsa 1.805 $ yerine yaklaşık 1.354 $ alırsınız.
+b2drz <1>Bedeli.</1> Ne kadar çok korursanız, fiyat yükseldiğinde o kadar az kazanırsınız. Koruma seçmemek bugünkü gibi çalışır.
