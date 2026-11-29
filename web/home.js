@@ -654,43 +654,114 @@
     const msg = $("#cMsg"), L = window.JISR_LAUNCH || {};
     if (!msg) return;
     const topic = $("#cTopic"), email = $("#cEmail"), note = $("#cNote"), send = $("#cSend"), to = L.contactEmail || "";
-    const wallet = $("#cWallet"), walletBox = $("#cWalletBox"), AIRDROP = "Airdrop entry";
-    const isAirdrop = () => topic.value === AIRDROP;
-    const walletOk = (w) => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(w);
     const say = (text, cls) => { note.textContent = text; note.className = "c-note" + (cls ? " " + cls : ""); };
     let busy = false;
     function update() {
       const text = msg.value.trim();
-      if (walletBox) walletBox.hidden = !isAirdrop();
       send.disabled = busy || text.length < 10;
       if (busy || note.dataset.kept === "1") return;
       say(text.length >= 10 ? tr("Ready to send.") : text ? tr("Add a few more words so we can understand it.") : tr("Write your message, then press Send message."));
     }
-    [msg, email, wallet].filter(Boolean).forEach((e) => e.addEventListener("input", () => { note.dataset.kept = ""; update(); }));
+    [msg, email].forEach((e) => e.addEventListener("input", () => { note.dataset.kept = ""; update(); }));
     topic.addEventListener("change", update);
     $("#cForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const text = msg.value.trim(), from = email.value.trim();
       if (busy || text.length < 10) return;
       if ($("#cTrap").value) return;                                   // filled in only by a robot
-      const w = wallet ? wallet.value.trim() : "";
-      if (isAirdrop() && !walletOk(w)) { say(tr("For the airdrop, add a Solana wallet address."), "bad"); note.dataset.kept = "1"; return; }
       if (from && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(from)) { say(tr("That email address does not look right. Fix it, or leave it empty."), "bad"); note.dataset.kept = "1"; return; }
       busy = true; update(); say(tr("Sending…"));
       const fallback = () => { say(tr("We could not send it from here. Please email it to {to}.", { to }), "bad"); note.dataset.kept = "1"; };
       try {
         const body = { _subject: "Landing Pad contact: " + topic.value, _template: "table", _captcha: "false", topic: topic.value, message: text, page: location.href };
         if (from) { body.email = from; body._replyto = from; }
-        if (isAirdrop()) body.wallet = w;
         const r = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(L.contactKey || to), { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) });
         const j = await r.json().catch(() => ({}));
-        if (r.ok && String(j.success) === "true") { msg.value = ""; if (wallet) wallet.value = ""; say(from ? tr("Sent. Thank you, we will reply to {to}.", { to: from }) : tr("Sent. Thank you."), "good"); note.dataset.kept = "1"; }
+        if (r.ok && String(j.success) === "true") { msg.value = ""; say(from ? tr("Sent. Thank you, we will reply to {to}.", { to: from }) : tr("Sent. Thank you."), "good"); note.dataset.kept = "1"; }
         else fallback();
       } catch (_) { fallback(); }
       busy = false; update();
     });
-    const enter = $("#adEnter");
-    if (enter) enter.addEventListener("click", () => { topic.value = AIRDROP; note.dataset.kept = ""; update(); setTimeout(() => msg.focus({ preventScroll: true }), 400); });
+    update();
+  }
+  /* Tester airdrop entry: a full form (test coin, testing wallet, what was done, structured feedback, payout wallet)
+     sent to the project's inbox the same way as the contact form. Nothing is paid from here: every entry is
+     checked on the test network and read by a person before LPAD is sent. */
+  function airdrop() {
+    const form = $("#adForm"), L = window.JISR_LAUNCH || {};
+    if (!form) return;
+    const to = L.contactEmail || "", note = $("#adNote"), send = $("#adSend");
+    const coin = $("#adCoin"), tester = $("#adTester"), bad = $("#adBad"), good = $("#adGood"), idea = $("#adIdea");
+    const score = $("#adScore"), pay = $("#adPay"), handle = $("#adX"), email = $("#adEmail"), agree = $("#adAgree"), count = $("#adBadCount");
+    const MIN = 60;
+    const net = () => { const r = form.querySelector('input[name="adNet"]:checked'); return r ? r.value : ""; };
+    const sol = (a) => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a), evm = (a) => /^0x[0-9a-fA-F]{40}$/.test(a);
+    const onNet = (a) => (net() === "Ethereum Sepolia" ? evm(a) : sol(a));
+    const did = () => [...form.querySelectorAll(".ad-did input:checked")].map((i) => i.value);
+    const say = (text, cls) => { note.textContent = text; note.className = "c-note" + (cls ? " " + cls : ""); };
+    let busy = false, sent = false;
+    try { sent = localStorage.getItem("jisr.airdrop") === "1"; } catch (_) {}
+    function problem() {
+      const c = coin.value.trim(), t = tester.value.trim(), p = pay.value.trim(), b = bad.value.trim(), e = email.value.trim();
+      if (!onNet(c)) return tr("Add the address of your test coin on {net}.", { net: net() });
+      if (!onNet(t)) return tr("Add the wallet you tested with on {net}.", { net: net() });
+      if (!did().length) return tr("Tick what you did in your test.");
+      if (b.length < MIN) return tr("Tell us a little more about what confused you or broke ({n} more characters).", { n: MIN - b.length });
+      if (!score.value) return tr("Choose how likely you are to use Landing Pad, from 0 to 10.");
+      if (!sol(p)) return tr("Add the Solana wallet address that should receive your LPAD.");
+      if (e && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return tr("That email address does not look right. Fix it, or leave it empty.");
+      if (!agree.checked) return tr("Tick the box to confirm this is your only entry.");
+      return "";
+    }
+    function update() {
+      const left = Math.max(0, MIN - bad.value.trim().length);
+      count.textContent = left ? tr("{n} more characters", { n: left }) : "";
+      tester.placeholder = coin.placeholder = net() === "Ethereum Sepolia" ? "0x…" : "";
+      if (sent) { send.disabled = true; return; }
+      const why = problem();
+      send.disabled = busy || !!why;
+      if (!busy && note.dataset.kept !== "1") say(why || tr("Ready to send."), why ? "" : "good");
+    }
+    form.addEventListener("input", () => { note.dataset.kept = ""; update(); });
+    form.addEventListener("change", () => { note.dataset.kept = ""; update(); });
+    $("#adConnect").addEventListener("click", async () => {
+      try {
+        if (net() === "Ethereum Sepolia") {
+          if (!window.ethereum) { say(tr("No Ethereum wallet found in this browser. Paste the address instead."), "bad"); note.dataset.kept = "1"; return; }
+          const a = await window.ethereum.request({ method: "eth_requestAccounts" });
+          if (a && a[0]) tester.value = a[0];
+        } else {
+          const w = (window.phantom && window.phantom.solana) || window.solana;
+          if (!w) { say(tr("No Solana wallet found in this browser. Paste the address instead."), "bad"); note.dataset.kept = "1"; return; }
+          const r = await w.connect();
+          if (r && r.publicKey) tester.value = r.publicKey.toString();
+        }
+        note.dataset.kept = ""; update();
+      } catch (_) { say(tr("The wallet did not share its address. Paste it instead."), "bad"); note.dataset.kept = "1"; }
+    });
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (busy || sent || problem()) return;
+      if ($("#adTrap").value) return;
+      busy = true; update(); say(tr("Sending…"));
+      const fallback = () => { say(tr("We could not send it from here. Please email it to {to}.", { to }), "bad"); note.dataset.kept = "1"; };
+      try {
+        const body = { _subject: "Landing Pad airdrop entry", _template: "table", _captcha: "false", topic: "Airdrop entry",
+          network: net(), test_coin: coin.value.trim(), test_wallet: tester.value.trim(), did: did().join(", "),
+          confused_or_broke: bad.value.trim(), worked_well: good.value.trim() || "(none)", one_change: idea.value.trim() || "(none)",
+          likely_0_10: score.value, payout_wallet_solana: pay.value.trim(), handle: handle.value.trim() || "(none)", page: location.href };
+        const from = email.value.trim();
+        if (from) { body.email = from; body._replyto = from; }
+        const r = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(L.contactKey || to), { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok && String(j.success) === "true") {
+          sent = true; try { localStorage.setItem("jisr.airdrop", "1"); } catch (_) {}
+          say(tr("Your entry is in. We check it on the test network and reply within a week. Thank you for testing."), "good"); note.dataset.kept = "1";
+        } else fallback();
+      } catch (_) { fallback(); }
+      busy = false; update();
+    });
+    if (sent) { say(tr("Your entry from this browser is already in. Thank you for testing."), "good"); note.dataset.kept = "1"; }
     update();
   }
   window.JISR_HOME = { stateAt, applyBuy, liability, state: S, render, runChecks, simulate, runStress, road, refresh, live: LIVE };
@@ -699,4 +770,5 @@
   road();
   vote();
   contact();
+  airdrop();
 })();

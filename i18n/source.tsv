@@ -164,7 +164,36 @@ a0xfv	Tester airdrop: real LPAD for real testers
 1n8b8k	extra for each of the 5 most useful reports
 1xc95xb	<1>Launch a test coin</1> on Solana devnet or Sepolia, from this site. Test money only.
 1ss0fbg	<1>Trade it:</1> at least one buy and one sell.
-1riov8t	<1>Send your feedback</1> with the contact form: choose "Airdrop entry", add the link to your test coin and your Solana wallet address.
+mnia3e	<1>Fill in the entry form below:</1> your test coin, the wallet you tested with, the wallet that receives LPAD, and your honest feedback.
+8cs1b7	1. Your test
+xe0yic	Network you tested on
+btqyhx	<1/> Solana devnet
+dod1uh	<1/> Ethereum Sepolia
+w8gmng	Address of the test coin you launched or traded
+1pr2pjl	The wallet you tested with
+koytoe	Use my connected wallet
+6oke7v	We check on the test network that this wallet launched or traded the coin above. Connecting only reads your address; nothing is signed.
+fe1hwy	What did you do? Tick all that apply.
+1s04941	<1/> Launched a coin
+1kj0d7i	<1/> Bought
+op1iey	<1/> Sold back
+712w9o	<1/> Used the charts
+1tofbq5	<1/> Read the live checks
+120bfbt	<1/> Ran the stress test
+4qkypz	2. Your feedback
+7ujxhd	What confused you, broke, or felt wrong? Be specific: what you did, what you expected, what happened.
+1u9sgcb	What worked well? (optional)
+1qr8xku	One change you would make before real money goes in (optional)
+vgc9pq	How likely are you to launch or trade a real coin here, from 0 to 10?
+w4fyow	Choose
+1tjekbm	3. Where to send your LPAD
+6hdfq9	Your Solana wallet address (mainnet) to receive LPAD
+1aj8ree	Use a wallet you control, such as Phantom or Solflare. Not an exchange deposit address.
+1tlrhkn	Your X or Telegram handle (optional, helps us reach you)
+3g656h	Your email (optional)
+1j2tird	<1/> This is my only entry. I understand LPAD is a meme coin with no promised value, and that entries are checked on-chain before anything is paid.
+1xkgtsv	Send my entry
+948x9g	Fill in the form, then press Send my entry.
 ys35l5	One entry per person and per wallet. Every entry is checked on-chain before it is paid.
 1cie823	Paid every week from the public airdrop wallet, and the list of paid wallets is published.
 1nwk8uc	Airdrop wallet, the project creator's wallet on pump.fun: <1/>
@@ -177,9 +206,7 @@ ys35l5	One entry per person and per wallet. Every entry is checked on-chain befo
 6ikx1	Question
 14hitae	Idea or feedback
 4tzgib	Partnership
-1j0iki	Airdrop entry
 1o8eyxp	Your message
-1r77vbo	Your Solana wallet address, for the airdrop
 1sxge3r	Your email, if you want a reply
 1ocggf0	Send message
 1uhazdl	Write your message, then press Send message.
@@ -316,7 +343,19 @@ jf732p	We could not send it from here. Please email it to {to}.
 lf6sqk	Your vote is in. Thank you.
 1viwxr9	Ready to send.
 1yx9n7a	Add a few more words so we can understand it.
-k5eoer	For the airdrop, add a Solana wallet address.
 1nfzawn	That email address does not look right. Fix it, or leave it empty.
 19yndlq	Sent. Thank you, we will reply to {to}.
 v2sgny	Sent. Thank you.
+56ff02	Add the address of your test coin on {net}.
+u5ft28	Add the wallet you tested with on {net}.
+a4ejvg	Tick what you did in your test.
+pa69mv	Tell us a little more about what confused you or broke ({n} more characters).
+mna8cv	Choose how likely you are to use Landing Pad, from 0 to 10.
+4cd3dj	Add the Solana wallet address that should receive your LPAD.
+1ep6ij6	Tick the box to confirm this is your only entry.
+1snniew	{n} more characters
+1ruxxfr	No Ethereum wallet found in this browser. Paste the address instead.
+l74lg	No Solana wallet found in this browser. Paste the address instead.
+17md4dm	The wallet did not share its address. Paste it instead.
+7cppn1	Your entry is in. We check it on the test network and reply within a week. Thank you for testing.
+i00pq9	Your entry from this browser is already in. Thank you for testing.

@@ -544,3 +544,19 @@ html{scroll-padding-top:120px}@media (max-width:640px){html{scroll-padding-top:1
 .welcome .w-air:hover{border-color:#F1D67A}
 .p-acts .btn.gold-air{border-color:#D4AF37;color:#F1D67A}
 .ad-call a::before{content:"🎁";margin-inline-end:2px}
+/* Airdrop entry form */
+.ad-form{max-width:760px;margin:0 0 18px;display:grid;gap:16px}
+.ad-form fieldset{margin:0;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--surface);display:grid;gap:8px;min-width:0}
+.ad-form legend{padding:0 6px;font-weight:700;color:var(--gold-2)}
+.ad-form label,.ad-label{font-size:14.5px;color:var(--ink);margin-top:6px}
+.ad-form input[type=text],.ad-form input[type=email],.ad-form textarea,.ad-form select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
+.ad-form input[dir=ltr]{font-family:var(--mono);font-size:13.5px}
+.ad-form textarea{resize:vertical;min-height:84px}
+.ad-form select{max-width:160px}
+.ad-form :focus-visible{outline:2px solid var(--gold-2);outline-offset:1px}
+.ad-net,.ad-did{display:flex;flex-wrap:wrap;gap:8px 18px}
+.ad-net label,.ad-did label,.ad-ok{display:flex;align-items:center;gap:8px;margin:0;font-size:14.5px;cursor:pointer}
+.ad-net input,.ad-did input,.ad-ok input{accent-color:#D4AF37;width:17px;height:17px;flex:none}
+.ad-ok{align-items:flex-start;line-height:1.5;color:var(--muted);margin-top:10px}
+.ad-row{display:flex;gap:8px;flex-wrap:wrap}.ad-row input{flex:1 1 260px}.ad-row .btn{flex:none}
+.ad-hint,.ad-count{margin:0;font-size:13px;color:var(--muted);line-height:1.45}

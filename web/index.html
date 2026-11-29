@@ -18,7 +18,7 @@
 /* Addresses of the launchpad that used to live here (#board, #coin-0x…, #launch) now belong to app.html. */
 if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html" + location.hash);
 </script>
-<script src="i18n.js?v=05f508ff"></script>
+<script src="i18n.js?v=74d8432b"></script>
 <script src="runway.js?v=c2b18b8e" defer></script>
 <script src="robot.js?v=39372c41" defer></script>
 <script src="ticker.js?v=c2519743" defer></script>
@@ -27,7 +27,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=0f6db57b">
-<link rel="stylesheet" href="home.css?v=d7826450">
+<link rel="stylesheet" href="home.css?v=a14d71c8">
 </head>
 <body class="home">
 
@@ -331,9 +331,60 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
     <ol class="ad-steps">
       <li><b>Launch a test coin</b> on Solana devnet or Sepolia, from this site. Test money only.</li>
       <li><b>Trade it:</b> at least one buy and one sell.</li>
-      <li><b>Send your feedback</b> with the contact form: choose "Airdrop entry", add the link to your test coin and your Solana wallet address.</li>
+      <li><b>Fill in the entry form below:</b> your test coin, the wallet you tested with, the wallet that receives LPAD, and your honest feedback.</li>
     </ol>
-    <p class="ad-go"><a class="btn primary" href="#contact" id="adEnter">Enter the airdrop</a></p>
+    <form class="ad-form" id="adForm" novalidate>
+      <fieldset>
+        <legend>1. Your test</legend>
+        <div class="ad-net" role="radiogroup" aria-label="Network you tested on">
+          <label><input type="radio" name="adNet" value="Solana devnet" checked> Solana devnet</label>
+          <label><input type="radio" name="adNet" value="Ethereum Sepolia"> Ethereum Sepolia</label>
+        </div>
+        <label for="adCoin">Address of the test coin you launched or traded</label>
+        <input id="adCoin" type="text" maxlength="64" autocomplete="off" spellcheck="false" translate="no" dir="ltr">
+        <label for="adTester">The wallet you tested with</label>
+        <div class="ad-row">
+          <input id="adTester" type="text" maxlength="64" autocomplete="off" spellcheck="false" translate="no" dir="ltr">
+          <button type="button" class="btn" id="adConnect">Use my connected wallet</button>
+        </div>
+        <p class="ad-hint" id="adTesterHint">We check on the test network that this wallet launched or traded the coin above. Connecting only reads your address; nothing is signed.</p>
+        <span class="ad-label">What did you do? Tick all that apply.</span>
+        <div class="ad-did">
+          <label><input type="checkbox" value="Launched a coin"> Launched a coin</label>
+          <label><input type="checkbox" value="Bought"> Bought</label>
+          <label><input type="checkbox" value="Sold back"> Sold back</label>
+          <label><input type="checkbox" value="Used the charts"> Used the charts</label>
+          <label><input type="checkbox" value="Read the live checks"> Read the live checks</label>
+          <label><input type="checkbox" value="Ran the stress test"> Ran the stress test</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>2. Your feedback</legend>
+        <label for="adBad">What confused you, broke, or felt wrong? Be specific: what you did, what you expected, what happened.</label>
+        <textarea id="adBad" rows="5" maxlength="3000"></textarea>
+        <p class="ad-count" id="adBadCount" aria-live="polite"></p>
+        <label for="adGood">What worked well? (optional)</label>
+        <textarea id="adGood" rows="3" maxlength="1500"></textarea>
+        <label for="adIdea">One change you would make before real money goes in (optional)</label>
+        <textarea id="adIdea" rows="3" maxlength="1500"></textarea>
+        <label for="adScore">How likely are you to launch or trade a real coin here, from 0 to 10?</label>
+        <select id="adScore"><option value="">Choose</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select>
+      </fieldset>
+      <fieldset>
+        <legend>3. Where to send your LPAD</legend>
+        <label for="adPay">Your Solana wallet address (mainnet) to receive LPAD</label>
+        <input id="adPay" type="text" maxlength="44" autocomplete="off" spellcheck="false" translate="no" dir="ltr">
+        <p class="ad-hint">Use a wallet you control, such as Phantom or Solflare. Not an exchange deposit address.</p>
+        <label for="adX">Your X or Telegram handle (optional, helps us reach you)</label>
+        <input id="adX" type="text" maxlength="60" autocomplete="off" spellcheck="false" dir="ltr">
+        <label for="adEmail">Your email (optional)</label>
+        <input id="adEmail" type="email" maxlength="120" autocomplete="email" inputmode="email">
+        <label class="ad-ok"><input type="checkbox" id="adAgree"> This is my only entry. I understand LPAD is a meme coin with no promised value, and that entries are checked on-chain before anything is paid.</label>
+      </fieldset>
+      <input id="adTrap" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="c-trap">
+      <div class="c-go"><button type="submit" class="btn primary" id="adSend" disabled>Send my entry</button></div>
+      <p class="c-note" id="adNote" role="status">Fill in the form, then press Send my entry.</p>
+    </form>
     <ul class="ad-rules">
       <li>One entry per person and per wallet. Every entry is checked on-chain before it is paid.</li>
       <li>Paid every week from the public airdrop wallet, and the list of paid wallets is published.</li>
@@ -358,14 +409,9 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
         <option value="Question">Question</option>
         <option value="Idea or feedback">Idea or feedback</option>
         <option value="Partnership">Partnership</option>
-        <option value="Airdrop entry">Airdrop entry</option>
       </select>
       <label for="cMsg">Your message</label>
       <textarea id="cMsg" rows="5" maxlength="2000"></textarea>
-      <div class="c-wallet" id="cWalletBox" hidden>
-        <label for="cWallet">Your Solana wallet address, for the airdrop</label>
-        <input id="cWallet" type="text" maxlength="44" autocomplete="off" spellcheck="false" translate="no" dir="ltr">
-      </div>
       <label for="cEmail">Your email, if you want a reply</label>
       <input id="cEmail" type="email" maxlength="120" autocomplete="email" inputmode="email">
       <input id="cTrap" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="c-trap">
@@ -486,7 +532,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <script>
 /* Load the scripts in order. */
 (function () {
-  var files = ["deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=1a0b97dd", "solana/config.js?v=06202dc5", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "home.js?v=6ed42a83"];
+  var files = ["deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=1a0b97dd", "solana/config.js?v=06202dc5", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "home.js?v=b6dea417"];
   function next(i) {
     if (i >= files.length) return;
     var s = document.createElement("script");
