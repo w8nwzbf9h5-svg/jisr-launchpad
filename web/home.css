@@ -350,6 +350,7 @@ a.tile:hover .t-go{text-decoration:underline}
 .social svg{flex:none;width:20px;height:20px}
 .social .s-tg svg{color:#26A5E4}
 .social .s-tg:hover{border-color:#26A5E4}
+.social .s-yt:hover{border-color:#FF0033}
 .social .s-x:hover,.social .s-gh:hover{border-color:var(--ink)}
 .p-social{grid-column:1/-1}
 .w-social{grid-column:1/-1}
