@@ -248,9 +248,6 @@ q6kxm6 Trois changements de règles proposés
 1dudzcg Oui
 r5wqai Non
 qhud7f Pas sûr
-i33djg Un frein aux ventes massives
-d0lelu Quand le prix baisse depuis son récent sommet, les frais de vente au-dessus du plancher montent progressivement de 5 % à 25 %. Le supplément va dans la réserve du plancher du jeton, pas à la plateforme ni au créateur. Vendre au prix plancher reste à 5 %.
-8b6gsn <1>Le coût.</1> Un vendeur dans un marché en baisse garde moins, et la baisse est ralentie, pas arrêtée.
 j61v8g Une part de chaque prime pour le plancher
 hsd11t 10 % de chaque dollar payé au-dessus du plancher vont directement dans la réserve du plancher et y restent ; le plancher monte donc avec le prix.
 18chau2 <1>Le coût.</1> Celui qui achète au-dessus du plancher et revend aussitôt récupère environ 81 % au lieu de 90 %.
@@ -359,3 +356,6 @@ vgc9pq	De 0 à 10, quelle chance que vous lanciez ou échangiez un vrai coin ici
 w4fyow	Choisir
 w8gmng	Adresse du coin de test que vous avez lancé ou échangé
 xe0yic	Réseau utilisé pour le test
+1ok07pi	Des frais de sortie sur les grosses ventes, actifs dans le test
+iuth2h	Vendre jusqu'à 10 % d'une position coûte les 5 % normaux. Vendre plus d'un coup coûte davantage sur la part au-dessus du plancher, jusqu'à 60 % pour une position entière. Les positions de 500 $ ou moins paient toujours 5 %. Le surplus va dans la réserve du plancher du jeton, ni à la plateforme ni au créateur. Faut-il le garder pour le vrai lancement ?
+1xzsv4a	<1>Le coût.</1> Celui qui veut tout vendre d'un coup garde moins. Vendre par parties reste bon marché, et chacun peut vendre à tout moment.

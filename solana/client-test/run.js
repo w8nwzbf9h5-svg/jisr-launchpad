@@ -45,7 +45,7 @@ function afterBuy(m, q) {
   return raise(n);
 }
 function afterSell(m, q) {
-  return raise(Object.assign({}, m, { floorOut: m.floorOut - q.fromFloor, curveOut: m.curveOut - q.fromCurve, floorReserve: m.floorReserve - q.floorPart + q.communityFee,
+  return raise(Object.assign({}, m, { floorOut: m.floorOut - q.fromFloor, curveOut: m.curveOut - q.fromCurve, floorReserve: m.floorReserve - q.floorPart + q.communityFee + (q.exitFee || 0n),
     premiumReserve: m.premiumReserve - q.premiumPart, creatorFees: m.creatorFees + q.creatorFee, platformFees: m.platformFees + q.platformFee }));
 }
 function raise(n) {
@@ -207,7 +207,7 @@ function raise(n) {
       predicted = afterBuy(m, q);
     } else if (held > 0n) {
       const give = 1n + rnd(held);
-      q = J.quoteSell(m, give);
+      q = J.quoteSell(m, give, held);
       await send(J.sellIxs(programId, who.publicKey, stableMint, coin, give, q.net), who);
       assert.equal((await bal(who, coin)).stable - before, q.net, "a sale pays exactly the quoted amount");
       predicted = afterSell(m, q);
@@ -219,6 +219,18 @@ function raise(n) {
     assert(m.floorReserve * J.PRICE_SCALE >= (m.floorOut + m.curveOut) * m.floorPrice, "the floor reserve covers every coin outside the market");
   }
   assert(m.curveOut > 0n || m.floorOut < J.SALE_SUPPLY, "the random trading moved the market");
+  // exit fee: a wallet with a large position above the floor sells all of it at once
+  {
+    m = await market(coin);
+    const whale = bob, held = (await bal(whale, coin)).coin, before = (await bal(whale, coin)).stable;
+    if (held > 0n && m.curveOut > 0n) {
+      q = J.quoteSell(m, held, held);
+      await send(J.sellIxs(programId, whale.publicKey, stableMint, coin, held, q.net), whale);
+      assert.equal((await bal(whale, coin)).stable - before, q.net, "a whole-position sale pays exactly the quoted amount, exit fee included");
+      predicted = afterSell(m, q); m = await market(coin);
+      assert.deepEqual(state(m), state(predicted), "market state after a whole-position sale");
+    }
+  }
   step("curve: sale sold out, graduated, and 40 random trades each matched the page's math exactly");
 
   // 7. a second coin: listing order and independent markets

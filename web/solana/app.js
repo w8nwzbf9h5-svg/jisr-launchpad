@@ -261,10 +261,19 @@
       const coins = parseAmount(S.sellAmt, J.COIN_DECIMALS);
       if (!coins) return { html: "" };
       if (S.wallet && coins > S.held) return { html: '<div class="warn">You hold ' + fTok(S.held) + " $" + esc(m.symbol) + ".</div>" };
-      const q = J.quoteSell(m, coins);
+      const q = J.quoteSell(m, coins, S.held);
+      let exit = "";
+      if (q.exitFee > 0n) {
+        const tenth = S.held / 10n, t = tenth > 0n ? J.quoteSell(m, tenth, S.held) : null;
+        exit = '<div class="kv"><span>Exit fee, ' + (Number(q.feeBps) / 100) + "% on the part above the floor</span><b>" + fUsd(q.exitFee) + "</b></div>" +
+          '<div class="sub">Stays in the floor reserve and raises the floor for everyone who holds.</div>' +
+          '<div class="warn"><b>' + (coins >= S.held ? "You are selling your whole position at once." : "This is a large part of your position.") + "</b> " +
+          "Selling 10% of your position or less costs the normal 5%." +
+          (t ? " Selling " + fTok(tenth) + " now returns " + fUsd(t.net) + "." : "") + "</div>";
+      }
       return { ok: true, kind: "sell", coins, q, html:
         '<div class="kv"><span>Sale value</span><b>' + fUsd(q.gross) + "</b></div>" +
-        '<div class="kv"><span>Fee (5%)</span><b>' + fUsd(q.fee) + "</b></div>" +
+        '<div class="kv"><span>Fee (5%)</span><b>' + fUsd(q.fee) + "</b></div>" + exit +
         '<div class="kv big"><span>You receive</span><b>' + fUsd(q.net) + "</b></div>" };
     } catch (e) { return { html: '<div class="warn">' + esc(explain(/SoldOut/.test(String(e.message)) ? { message: '"Custom":6002' } : /NotOutstanding/.test(String(e.message)) ? { message: '"Custom":6003' } : e)) + "</div>" }; }
   }

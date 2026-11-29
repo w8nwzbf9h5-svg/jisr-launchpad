@@ -18,7 +18,7 @@
 /* Addresses of the launchpad that used to live here (#board, #coin-0x…, #launch) now belong to app.html. */
 if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html" + location.hash);
 </script>
-<script src="i18n.js?v=74d8432b"></script>
+<script src="i18n.js?v=19956156"></script>
 <script src="runway.js?v=c2b18b8e" defer></script>
 <script src="robot.js?v=39372c41" defer></script>
 <script src="ticker.js?v=c2519743" defer></script>
@@ -209,9 +209,9 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
         <div class="v-pick"><label><input type="radio" name="vCap" value="Yes"><span>Yes</span></label><label><input type="radio" name="vCap" value="No"><span>No</span></label><label><input type="radio" name="vCap" value="Not sure"><span>Not sure</span></label></div>
       </fieldset>
       <fieldset class="v-card">
-        <legend>A brake on mass selling</legend>
-        <p>When the price falls from its recent high, the fee on selling above the floor climbs gradually from 5% to 25%. The extra goes into the coin's floor reserve, not to the launchpad or the creator. Selling at the floor price stays at 5%.</p>
-        <p class="v-cost"><b>The cost.</b> A seller in a falling market keeps less, and the fall is slowed, not stopped.</p>
+        <legend>An exit fee on large sales, now live in the test</legend>
+        <p>Selling up to 10% of a position costs the normal 5%. Selling more at once costs more on the part above the floor, up to 60% for a whole position. Positions worth $500 or less always pay 5%. The extra goes into the coin's floor reserve, not to the launchpad or the creator. Should it stay for the real launch?</p>
+        <p class="v-cost"><b>The cost.</b> Someone who wants out all at once keeps less. Selling in parts stays cheap, and anyone can sell at any time.</p>
         <div class="v-pick"><label><input type="radio" name="vBrake" value="Yes"><span>Yes</span></label><label><input type="radio" name="vBrake" value="No"><span>No</span></label><label><input type="radio" name="vBrake" value="Not sure"><span>Not sure</span></label></div>
       </fieldset>
       <fieldset class="v-card">
@@ -539,7 +539,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <script>
 /* Load the scripts in order. */
 (function () {
-  var files = ["deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=1a0b97dd", "solana/config.js?v=06202dc5", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "home.js?v=b6dea417"];
+  var files = ["deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=ab95c7e5", "solana/config.js?v=06202dc5", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "home.js?v=b6dea417"];
   function next(i) {
     if (i >= files.length) return;
     var s = document.createElement("script");

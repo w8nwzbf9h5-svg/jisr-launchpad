@@ -145,8 +145,9 @@ describe("BridgeSeller: sell here, receive on another network", function () {
     expect(await c.market.graduated()).to.equal(true);
     const u = c.users[41];
     await c.market.connect(u).buy(20n * M, MAXU, FAR);
-    const quote = await c.market.quoteSell(20n * M);
+    const quote = await c.market.quoteSellFor(u.address, 20n * M);
     expect(quote.net > 1900n * U).to.equal(true); // more than the floor alone: the premium comes back
+    expect(quote.exitFee > 0n).to.equal(true); // a whole $2,000+ position at once: the exit fee applies
     await c.seller.connect(u).sellAndBridge(c.coin.target, 20n * M, quote.net, 1, pad(u.address), 100n, 1000, true, FAR);
     expect((await c.messenger.burns(0)).amount).to.equal(quote.net);
     expect((await c.market.floorReserve()) >= (await c.market.floorLiability())).to.equal(true);

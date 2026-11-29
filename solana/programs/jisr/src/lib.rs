@@ -237,7 +237,8 @@ pub mod jisr {
     /// Sell `coins_in` coins. The stablecoin is paid to `recipient_stable`, which may belong to anyone.
     pub fn sell(ctx: Context<Sell>, coins_in: u64, min_stable_out: u64) -> Result<()> {
         let mut m = ctx.accounts.market.math();
-        let q = m.quote_sell(coins_in).map_err(JisrError::from)?;
+        // The seller's position is the account the coins come from; the exit fee depends on its size.
+        let q = m.quote_sell_by(coins_in, ctx.accounts.seller_coin.amount).map_err(JisrError::from)?;
         require!(q.net >= min_stable_out, JisrError::Slippage);
 
         token::transfer(

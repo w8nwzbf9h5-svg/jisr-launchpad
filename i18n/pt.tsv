@@ -248,9 +248,6 @@ q6kxm6 Três mudanças de regras propostas
 1dudzcg Sim
 r5wqai Não
 qhud7f Não tenho certeza
-i33djg Um freio nas vendas em massa
-d0lelu Quando o preço cai do seu pico recente, a taxa para vender acima do piso sobe aos poucos de 5% para 25%. O extra vai para a reserva do piso da moeda, não para a plataforma nem para o criador. Vender ao preço do piso continua custando 5%.
-8b6gsn <1>O custo.</1> Quem vende num mercado em queda fica com menos, e a queda é desacelerada, não interrompida.
 j61v8g Uma parte de cada prêmio para o piso
 hsd11t 10% de cada dólar pago acima do piso vai direto para a reserva do piso e fica lá, então o piso sobe junto com o preço.
 18chau2 <1>O custo.</1> Quem compra acima do piso e vende em seguida recebe de volta cerca de 81% em vez de 90%.
@@ -359,3 +356,6 @@ vgc9pq	De 0 a 10, qual a chance de você lançar ou negociar uma moeda real aqui
 w4fyow	Escolher
 w8gmng	Endereço da moeda de teste que você lançou ou negociou
 xe0yic	Rede em que você testou
+1ok07pi	Uma taxa de saída em vendas grandes, já ativa no teste
+iuth2h	Vender até 10% de uma posição custa os 5% normais. Vender mais de uma vez custa mais sobre a parte acima do piso, até 60% por uma posição inteira. Posições de $500 ou menos pagam sempre 5%. O extra vai para a reserva do piso da moeda, não para a plataforma nem para o criador. Deve ficar para o lançamento real?
+1xzsv4a	<1>O custo.</1> Quem quer sair tudo de uma vez fica com menos. Vender em partes continua barato, e qualquer um pode vender a qualquer momento.

@@ -21,6 +21,7 @@ Semua koin yang diluncurkan di Landing Pad memiliki ketentuan yang sama. Pembuat
 | Harga jual (cadangan dolar) | $0.0001 per koin, kapitalisasi pasar $100,000 |
 | Di atas harga dasar | 200,000,000 koin terakhir, dengan harga pada kurva yang naik |
 | Biaya transaksi | 5% dari setiap pembelian dan setiap penjualan |
+| Biaya keluar | Hingga 60% atas bagian di atas lantai, hanya saat posisi bernilai lebih dari $500 dijual dalam bagian besar sekaligus |
 | Batas dompet | 2.5% dari pasokan (25,000,000 koin) per dompet |
 | Koin yang diberikan kepada pembuat | Tidak ada |
 
@@ -77,6 +78,24 @@ Harga dasar hanya menjamin harga dasar. Pembeli yang membayar premi di atas harg
 ### 2.6 Batas dompet
 
 Tidak ada dompet yang boleh memegang lebih dari 2.5% pasokan sebuah koin. Ini berlaku untuk semua dompet, termasuk dompet pembuat. Batas ini membatasi jumlah yang bisa dijual satu alamat sekaligus. Batas ini tidak bisa mencegah satu orang memakai beberapa dompet: blockchain tidak tahu bahwa dua alamat dimiliki orang yang sama.
+
+### 2.7 Biaya keluar
+
+Koin meme biasanya runtuh saat banyak pemegang menjual semuanya pada saat yang sama. Biaya keluar membuat menjual sebagian-sebagian lebih murah daripada menjual semuanya sekaligus.
+
+| Bagian posisi yang dijual dalam satu penjualan | Biaya atas bagian di atas lantai |
+|---|---|
+| Hingga 10% | 5% (biaya normal) |
+| 25% | 12% |
+| 50% | 25% |
+| 75% | 40% |
+| 100% | 60% |
+
+- Posisi bernilai $500 atau kurang pada harga saat ini selalu membayar 5% normal.
+- Biaya yang lebih tinggi hanya berlaku pada bagian penjualan di atas lantai. Koin yang dijual pada harga lantai selalu menerima harga lantai dikurangi 5%, jadi lantai yang ditanggung tidak berubah.
+- Semua yang melebihi 5% normal tetap di cadangan lantai dan menaikkan lantai bagi semua yang masih memegang koin. Tidak ada yang masuk ke platform atau pembuat.
+- Tidak ada waktu tunggu. Siapa pun boleh menjual kapan saja, dan halaman menampilkan biaya dan pilihan yang lebih murah sebelum setiap penjualan.
+- Seperti batas dompet, biaya ini tidak bisa mencegah satu orang menyebar koinnya ke beberapa dompet.
 
 ## 3. Siapa mengendalikan apa
 

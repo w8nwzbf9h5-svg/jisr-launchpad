@@ -21,6 +21,7 @@ Landing Pad'de çıkarılan her coinin koşulları aynıdır. Oluşturan kişi y
 | Satış fiyatı (dolar rezervi) | Coin başına $0.0001, yani $100,000 piyasa değeri |
 | Tabanın üstü | Son 200,000,000 coin, yükselen bir eğriyle fiyatlanır |
 | İşlem ücreti | Her alımdan ve her satımdan %5 |
+| Çıkış ücreti | Tabanın üstündeki kısımda %60'a kadar, yalnızca 500 $'dan değerli bir pozisyonun büyük kısmı tek seferde satıldığında |
 | Cüzdan sınırı | Cüzdan başına arzın %2.5'i (25,000,000 coin) |
 | Oluşturana verilen coin | Yok |
 
@@ -77,6 +78,24 @@ Taban yalnızca taban fiyatı karşılar. Tabanın üstünde prim ödeyen bir al
 ### 2.6 Cüzdan sınırı
 
 Hiçbir cüzdan bir coinin arzının %2.5'inden fazlasını tutamaz. Bu, oluşturanın cüzdanı dahil bütün cüzdanlar için geçerlidir. Sınır, tek bir adresin bir seferde satabileceği miktarı kısıtlar. Bir kişinin birden çok cüzdan kullanmasını engelleyemez: bir blokzincir iki adresin aynı kişiye ait olduğunu bilemez.
+
+### 2.7 Çıkış ücreti
+
+Meme coinler genellikle birçok sahip aynı anda her şeyini sattığında çöker. Çıkış ücreti, parça parça satmayı hepsini tek seferde satmaktan daha ucuz hâle getirir.
+
+| Tek satışta satılan pozisyon payı | Tabanın üstündeki kısımda ücret |
+|---|---|
+| %10'a kadar | %5 (normal ücret) |
+| %25 | %12 |
+| %50 | %25 |
+| %75 | %40 |
+| %100 | %60 |
+
+- Güncel fiyatla 500 $ veya daha az değerindeki pozisyonlar her zaman normal %5'i öder.
+- Yüksek ücret yalnızca satışın tabanın üstündeki kısmına uygulanır. Taban fiyatından satılan coinler her zaman taban fiyatı eksi %5 alır, bu yüzden karşılanmış taban değişmez.
+- Normal %5'in üstündeki her şey taban rezervinde kalır ve coini tutmaya devam eden herkes için tabanı yükseltir. Hiçbiri platforma veya oluşturana gitmez.
+- Bekleme süresi yoktur. Herkes istediği zaman satabilir ve sayfa her satıştan önce ücreti ve daha ucuz seçeneği gösterir.
+- Cüzdan sınırı gibi, bir kişinin coinlerini birden çok cüzdana dağıtmasını engelleyemez.
 
 ## 3. Kim neyi kontrol eder
 

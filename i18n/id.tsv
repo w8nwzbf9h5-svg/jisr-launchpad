@@ -248,9 +248,6 @@ q6kxm6 Tiga usulan perubahan aturan
 1dudzcg Ya
 r5wqai Tidak
 qhud7f Belum yakin
-i33djg Rem untuk penjualan massal
-d0lelu Saat harga turun dari puncak terakhirnya, biaya menjual di atas harga dasar naik bertahap dari 5% ke 25%. Tambahannya masuk ke cadangan harga dasar koin, bukan ke launchpad atau pembuat. Menjual pada harga dasar tetap 5%.
-8b6gsn <1>Harganya.</1> Penjual di pasar yang sedang turun menerima lebih sedikit, dan penurunan diperlambat, bukan dihentikan.
 j61v8g Bagian dari setiap premi untuk harga dasar
 hsd11t 10% dari setiap dolar yang dibayar di atas harga dasar langsung masuk ke cadangan harga dasar dan tetap di sana, sehingga harga dasar naik seiring harga.
 18chau2 <1>Harganya.</1> Orang yang membeli di atas harga dasar lalu langsung menjual kembali menerima sekitar 81%, bukan 90%.
@@ -359,3 +356,6 @@ vgc9pq	Dari 0 sampai 10, seberapa mungkin kamu meluncurkan atau memperdagangkan 
 w4fyow	Pilih
 w8gmng	Alamat koin tes yang kamu luncurkan atau perdagangkan
 xe0yic	Jaringan tempat kamu mengetes
+1ok07pi	Biaya keluar untuk penjualan besar, kini aktif dalam uji coba
+iuth2h	Menjual hingga 10% posisi dikenai 5% normal. Menjual lebih banyak sekaligus dikenai biaya lebih tinggi atas bagian di atas lantai, hingga 60% untuk seluruh posisi. Posisi bernilai $500 atau kurang selalu membayar 5%. Kelebihannya masuk ke cadangan lantai koin, bukan ke platform atau pembuat. Haruskah tetap ada saat peluncuran sungguhan?
+1xzsv4a	<1>Biayanya.</1> Orang yang ingin keluar sekaligus mendapat lebih sedikit. Menjual sebagian-sebagian tetap murah, dan siapa pun bisa menjual kapan saja.
