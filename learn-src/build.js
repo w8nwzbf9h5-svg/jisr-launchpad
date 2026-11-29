@@ -44,7 +44,7 @@ const head = (title, desc, url) => `<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>${CSS}</style></head><body><script src="../site-header.js"></script><main>`;
 const NOTE = `<p class="note">Landing Pad is a public test on Solana devnet and Ethereum Sepolia, with test money that has no value. The contracts are not audited yet. Nothing here is financial advice or a promise of profit.</p>`;
-const foot = `</main><script src="../visits.js"></script></body></html>\n`;
+const foot = `</main><script src="../visits.js"></script><script src="../mc.js" defer></script></body></html>\n`;
 const arts = ["a5", "a1", "a2", "a3", "a4"].map((f) => {
   const [meta, body] = fs.readFileSync(path.join(__dirname, f + ".md"), "utf8").split("\n---\n");
   const m = Object.fromEntries(meta.trim().split("\n").map((l) => [l.slice(0, l.indexOf(":")), l.slice(l.indexOf(":") + 1).trim()]));
