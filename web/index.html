@@ -18,7 +18,7 @@
 /* Addresses of the launchpad that used to live here (#board, #coin-0x…, #launch) now belong to app.html. */
 if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html" + location.hash);
 </script>
-<script src="i18n.js?v=9c133f03"></script>
+<script src="i18n.js?v=05f508ff"></script>
 <script src="runway.js?v=c2b18b8e" defer></script>
 <script src="robot.js?v=39372c41" defer></script>
 <script src="ticker.js?v=c2519743" defer></script>
@@ -322,7 +322,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 
   <section class="sec airdrop" id="airdrop">
     <h2>Tester airdrop: real LPAD for real testers</h2>
-    <p class="say">Test Landing Pad with test money and get LPAD for it. The project buys 50,000,000 LPAD (5% of the supply) on the market and pays testers from a public airdrop wallet.</p>
+    <p class="say">Test Landing Pad with test money and get LPAD for it. The project has set aside 50,000,000 LPAD (5% of the supply) in a public wallet and pays testers from it.</p>
     <div class="ad-prizes">
       <div class="ad-prize"><b class="num">500,000 LPAD</b><span>for each of the first 75 testers</span></div>
       <div class="ad-prize gold"><b class="num">2,500,000 LPAD</b><span>extra for each of the 5 most useful reports</span></div>
@@ -336,7 +336,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
     <ul class="ad-rules">
       <li>One entry per person and per wallet. Every entry is checked on-chain before it is paid.</li>
       <li>Paid every week from the public airdrop wallet, and the list of paid wallets is published.</li>
-      <li>Airdrop wallet: <span id="adWallet">published here before the coins are bought.</span></li>
+      <li>Airdrop wallet, the project creator's wallet on pump.fun: <a id="adWallet" class="addr" href="https://solscan.io/account/HE4V2SPVAQ4BABWs3qBMVmb5dYubg84fKZMVJcYCz2NW" target="_blank" rel="noopener" translate="no">HE4V2SPVAQ4BABWs3qBMVmb5dYubg84fKZMVJcYCz2NW</a></li>
       <li>Open until 75 testers are paid or 31 December 2026, whichever comes first.</li>
       <li>LPAD is a meme coin with no promised value. This is a thank-you for testing, not an investment.</li>
     </ul>
