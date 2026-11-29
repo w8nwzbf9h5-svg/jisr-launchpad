@@ -154,7 +154,7 @@ Lisez cette section avant d'utiliser la plateforme avec quoi que ce soit de vale
 Déploiement de test sur Sepolia :
 
 - Fabrique de la plateforme : `0x4e34BD62B8245Fa7841061eeFa010fF054FA9d06`
-- Solana devnet: `5cbX2QdxMq948ySWxF6yHruKFtpp5Kf8WGA1wb3BaKC8`
+- Solana devnet: `4VQunEkimU5vwJb8bc2zjv3YrKRttJAm4BNFYFfMRmGa`
 - Site : https://landingpad.fun/
 - Code : https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 

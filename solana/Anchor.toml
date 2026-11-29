@@ -6,10 +6,10 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-jisr = "5cbX2QdxMq948ySWxF6yHruKFtpp5Kf8WGA1wb3BaKC8"
+jisr = "4VQunEkimU5vwJb8bc2zjv3YrKRttJAm4BNFYFfMRmGa"
 
 [programs.devnet]
-jisr = "5cbX2QdxMq948ySWxF6yHruKFtpp5Kf8WGA1wb3BaKC8"
+jisr = "4VQunEkimU5vwJb8bc2zjv3YrKRttJAm4BNFYFfMRmGa"
 
 [provider]
 cluster = "localnet"
