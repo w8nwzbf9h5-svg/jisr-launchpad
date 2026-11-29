@@ -652,34 +652,43 @@
     const msg = $("#cMsg"), L = window.JISR_LAUNCH || {};
     if (!msg) return;
     const topic = $("#cTopic"), email = $("#cEmail"), note = $("#cNote"), send = $("#cSend"), to = L.contactEmail || "";
+    const wallet = $("#cWallet"), walletBox = $("#cWalletBox"), AIRDROP = "Airdrop entry";
+    const isAirdrop = () => topic.value === AIRDROP;
+    const walletOk = (w) => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(w);
     const say = (text, cls) => { note.textContent = text; note.className = "c-note" + (cls ? " " + cls : ""); };
     let busy = false;
     function update() {
       const text = msg.value.trim();
+      if (walletBox) walletBox.hidden = !isAirdrop();
       send.disabled = busy || text.length < 10;
       if (busy || note.dataset.kept === "1") return;
       say(text.length >= 10 ? tr("Ready to send.") : text ? tr("Add a few more words so we can understand it.") : tr("Write your message, then press Send message."));
     }
-    [msg, email].forEach((e) => e.addEventListener("input", () => { note.dataset.kept = ""; update(); }));
+    [msg, email, wallet].filter(Boolean).forEach((e) => e.addEventListener("input", () => { note.dataset.kept = ""; update(); }));
     topic.addEventListener("change", update);
     $("#cForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const text = msg.value.trim(), from = email.value.trim();
       if (busy || text.length < 10) return;
       if ($("#cTrap").value) return;                                   // filled in only by a robot
+      const w = wallet ? wallet.value.trim() : "";
+      if (isAirdrop() && !walletOk(w)) { say(tr("For the airdrop, add a Solana wallet address."), "bad"); note.dataset.kept = "1"; return; }
       if (from && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(from)) { say(tr("That email address does not look right. Fix it, or leave it empty."), "bad"); note.dataset.kept = "1"; return; }
       busy = true; update(); say(tr("Sending…"));
       const fallback = () => { say(tr("We could not send it from here. Please email it to {to}.", { to }), "bad"); note.dataset.kept = "1"; };
       try {
         const body = { _subject: "Landing Pad contact: " + topic.value, _template: "table", _captcha: "false", topic: topic.value, message: text, page: location.href };
         if (from) { body.email = from; body._replyto = from; }
+        if (isAirdrop()) body.wallet = w;
         const r = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(L.contactKey || to), { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) });
         const j = await r.json().catch(() => ({}));
-        if (r.ok && String(j.success) === "true") { msg.value = ""; say(from ? tr("Sent. Thank you, we will reply to {to}.", { to: from }) : tr("Sent. Thank you."), "good"); note.dataset.kept = "1"; }
+        if (r.ok && String(j.success) === "true") { msg.value = ""; if (wallet) wallet.value = ""; say(from ? tr("Sent. Thank you, we will reply to {to}.", { to: from }) : tr("Sent. Thank you."), "good"); note.dataset.kept = "1"; }
         else fallback();
       } catch (_) { fallback(); }
       busy = false; update();
     });
+    const enter = $("#adEnter");
+    if (enter) enter.addEventListener("click", () => { topic.value = AIRDROP; note.dataset.kept = ""; update(); setTimeout(() => msg.focus({ preventScroll: true }), 400); });
     update();
   }
   window.JISR_HOME = { stateAt, applyBuy, liability, state: S, render, runChecks, simulate, runStress, road, refresh, live: LIVE };

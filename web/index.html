@@ -18,16 +18,16 @@
 /* Addresses of the launchpad that used to live here (#board, #coin-0x…, #launch) now belong to app.html. */
 if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html" + location.hash);
 </script>
-<script src="i18n.js?v=118658c7"></script>
+<script src="i18n.js?v=9c133f03"></script>
 <script src="runway.js?v=c2b18b8e" defer></script>
 <script src="robot.js?v=39372c41" defer></script>
 <script src="ticker.js?v=c2519743" defer></script>
-<script src="nav.js?v=f4d4eab2" defer></script>
+<script src="nav.js?v=759ce9fa" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=0f6db57b">
-<link rel="stylesheet" href="home.css?v=5e413f29">
+<link rel="stylesheet" href="home.css?v=20ac4c19">
 </head>
 <body class="home">
 
@@ -47,6 +47,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
       <a href="#vote">Vote</a>
       <a href="governance.html">Governance</a>
       <a href="#promo">LPAD coin</a>
+      <a href="#airdrop">Airdrop</a>
       <a href="#contact">Contact</a>
       <a href="whitepaper.html">White paper</a>
       <a href="learn/" class="in-drawer">Learn</a>
@@ -127,6 +128,10 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
       </div>
       <p class="m-foot">A model of one coin priced in dollars, with every coin bought in order and none sold back. Real coins move both ways; the reserve rule is the same.</p>
     </div>
+  </section>
+
+  <section class="ad-call" aria-label="Tester airdrop">
+    <a href="#airdrop"><b>Tester airdrop</b> <span>500,000 LPAD for each of the first 75 testers</span> <i aria-hidden="true">→</i></a>
   </section>
 
   <section class="promo" id="promo" aria-labelledby="pTitle">
@@ -315,6 +320,28 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
     </div>
   </section>
 
+  <section class="sec airdrop" id="airdrop">
+    <h2>Tester airdrop: real LPAD for real testers</h2>
+    <p class="say">Test Landing Pad with test money and get LPAD for it. The project buys 50,000,000 LPAD (5% of the supply) on the market and pays testers from a public airdrop wallet.</p>
+    <div class="ad-prizes">
+      <div class="ad-prize"><b class="num">500,000 LPAD</b><span>for each of the first 75 testers</span></div>
+      <div class="ad-prize gold"><b class="num">2,500,000 LPAD</b><span>extra for each of the 5 most useful reports</span></div>
+    </div>
+    <ol class="ad-steps">
+      <li><b>Launch a test coin</b> on Solana devnet or Sepolia, from this site. Test money only.</li>
+      <li><b>Trade it:</b> at least one buy and one sell.</li>
+      <li><b>Send your feedback</b> with the contact form: choose "Airdrop entry", add the link to your test coin and your Solana wallet address.</li>
+    </ol>
+    <p class="ad-go"><a class="btn primary" href="#contact" id="adEnter">Enter the airdrop</a></p>
+    <ul class="ad-rules">
+      <li>One entry per person and per wallet. Every entry is checked on-chain before it is paid.</li>
+      <li>Paid every week from the public airdrop wallet, and the list of paid wallets is published.</li>
+      <li>Airdrop wallet: <span id="adWallet">published here before the coins are bought.</span></li>
+      <li>Open until 75 testers are paid or 31 December 2026, whichever comes first.</li>
+      <li>LPAD is a meme coin with no promised value. This is a thank-you for testing, not an investment.</li>
+    </ul>
+  </section>
+
   <section class="sec" id="contact">
     <h2>Contact us</h2>
     <p class="say">A problem, a question, an idea or a partnership: write it here and it goes straight to our inbox. You can also write to <a href="mailto:feedback@landingpad.fun">feedback@landingpad.fun</a>.</p>
@@ -330,9 +357,14 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
         <option value="Question">Question</option>
         <option value="Idea or feedback">Idea or feedback</option>
         <option value="Partnership">Partnership</option>
+        <option value="Airdrop entry">Airdrop entry</option>
       </select>
       <label for="cMsg">Your message</label>
       <textarea id="cMsg" rows="5" maxlength="2000"></textarea>
+      <div class="c-wallet" id="cWalletBox" hidden>
+        <label for="cWallet">Your Solana wallet address, for the airdrop</label>
+        <input id="cWallet" type="text" maxlength="44" autocomplete="off" spellcheck="false" translate="no" dir="ltr">
+      </div>
       <label for="cEmail">Your email, if you want a reply</label>
       <input id="cEmail" type="email" maxlength="120" autocomplete="email" inputmode="email">
       <input id="cTrap" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="c-trap">
@@ -452,7 +484,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <script>
 /* Load the scripts in order. */
 (function () {
-  var files = ["deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=1a0b97dd", "solana/config.js?v=06202dc5", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "home.js?v=ece302d2"];
+  var files = ["deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=1a0b97dd", "solana/config.js?v=06202dc5", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "home.js?v=1fe69e84"];
   function next(i) {
     if (i >= files.length) return;
     var s = document.createElement("script");

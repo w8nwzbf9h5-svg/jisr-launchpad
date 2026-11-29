@@ -518,3 +518,23 @@ html{scroll-padding-top:120px}@media (max-width:640px){html{scroll-padding-top:1
 /* Phones: logo, language and menu button on one row, page links on the second */
 @media (max-width:640px){.home .top .wrap{flex-wrap:wrap;row-gap:0}.home .top .brand{order:1}.home .top .burger{order:0}.home .top .right{order:2;margin-inline-start:auto}.home .top nav{order:3;width:100%}.home .top .lang-spot select{max-width:104px;padding-top:6px;padding-bottom:6px}}
 .mbar{position:relative;z-index:1}.mbar-tape,.bar-body{isolation:isolate}
+
+/* Tester airdrop */
+.airdrop .ad-prizes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;max-width:760px;margin:0 0 18px}
+.ad-prize{display:grid;gap:4px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.ad-prize b{font:700 clamp(22px,5vw,28px) var(--mono);letter-spacing:-.02em;color:var(--ink)}
+.ad-prize span{font-size:14.5px;color:var(--muted);line-height:1.45}
+.ad-prize.gold{border-color:#4a3a12;background:linear-gradient(180deg,#1b160a,#11151F 80%)}
+.ad-prize.gold b{color:#F1D67A}
+.ad-steps{margin:0 0 16px;padding-inline-start:22px;max-width:44em;display:grid;gap:8px;font-size:16px;line-height:1.55}
+.ad-go{margin:0 0 16px}
+.ad-rules{margin:0;padding-inline-start:20px;max-width:44em;display:grid;gap:4px;font-size:13.5px;line-height:1.5;color:var(--muted)}
+#adWallet.addr{font-family:var(--mono);overflow-wrap:anywhere;direction:ltr;unicode-bidi:isolate}
+.c-wallet{display:grid;gap:8px}
+.ad-call{margin:18px 0 0}
+.ad-call a{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:14px 16px;border:1px solid #4a3a12;border-radius:14px;background:linear-gradient(90deg,#1b160a,#11151F);color:var(--ink);text-decoration:none;font-size:15px}
+.ad-call a:hover{border-color:#D4AF37}
+.ad-call b{color:#F1D67A;font-weight:800}
+.ad-call span{color:var(--ink);opacity:.85}
+.ad-call i{margin-inline-start:auto;font-style:normal;color:#F1D67A}
+[dir="rtl"] .ad-call i{transform:scaleX(-1)}

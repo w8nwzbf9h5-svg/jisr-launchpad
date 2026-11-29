@@ -14,6 +14,7 @@ rknizx	Videos
 1te54xh	Vote
 yfvqd5	Governance
 1c7vye9	LPAD coin
+ndlpf2	Airdrop
 w3fq2r	Contact
 1xpeqv8	White paper
 ab0tkl	Learn
@@ -56,6 +57,8 @@ mzrfpc	Floor price
 1frh2q6	Buy at this point with
 1h5fdvz	Amount in dollars
 1sxm3z3	A model of one coin priced in dollars, with every coin bought in order and none sold back. Real coins move both ways; the reserve rule is the same.
+1y1trwb	Tester airdrop
+46s5m3	500,000 LPAD for each of the first 75 testers
 1ddtdog	LPAD is live on pump.fun
 rpmc2k	The project's meme coin. Mainnet opens at a $1M market cap or 100 pieces of feedback, whichever comes first.
 k24tvd	Market cap
@@ -152,6 +155,21 @@ r9gn7e	Open the page in Phantom's browser and connect.
 v5ca6e	Needs MetaMask and a little Sepolia ETH for fees, from any Sepolia faucet.
 nodno6	Open the page in MetaMask's browser and connect.
 bb242w	Take test dollars from the bar at the top.
+a0xfv	Tester airdrop: real LPAD for real testers
+38faae	Test Landing Pad with test money and get LPAD for it. The project buys 50,000,000 LPAD (5% of the supply) on the market and pays testers from a public airdrop wallet.
+1bomvzh	500,000 LPAD
+147d0v1	for each of the first 75 testers
+17ynvuz	2,500,000 LPAD
+1n8b8k	extra for each of the 5 most useful reports
+1xc95xb	<1>Launch a test coin</1> on Solana devnet or Sepolia, from this site. Test money only.
+1ss0fbg	<1>Trade it:</1> at least one buy and one sell.
+1riov8t	<1>Send your feedback</1> with the contact form: choose "Airdrop entry", add the link to your test coin and your Solana wallet address.
+2gue93	Enter the airdrop
+ys35l5	One entry per person and per wallet. Every entry is checked on-chain before it is paid.
+1cie823	Paid every week from the public airdrop wallet, and the list of paid wallets is published.
+16bygtd	Airdrop wallet: <1>published here before the coins are bought.</1>
+11cp2et	Open until 75 testers are paid or 31 December 2026, whichever comes first.
+1honp9y	LPAD is a meme coin with no promised value. This is a thank-you for testing, not an investment.
 14k3kid	Contact us
 14nloz6	A problem, a question, an idea or a partnership: write it here and it goes straight to our inbox. You can also write to <1>feedback@landingpad.fun</1>.
 2vdtoo	What is it about?
@@ -159,7 +177,9 @@ bb242w	Take test dollars from the bar at the top.
 6ikx1	Question
 14hitae	Idea or feedback
 4tzgib	Partnership
+1j0iki	Airdrop entry
 1o8eyxp	Your message
+1r77vbo	Your Solana wallet address, for the airdrop
 1sxge3r	Your email, if you want a reply
 1ocggf0	Send message
 1uhazdl	Write your message, then press Send message.
@@ -296,6 +316,7 @@ jf732p	We could not send it from here. Please email it to {to}.
 lf6sqk	Your vote is in. Thank you.
 1viwxr9	Ready to send.
 1yx9n7a	Add a few more words so we can understand it.
+k5eoer	For the airdrop, add a Solana wallet address.
 1nfzawn	That email address does not look right. Fix it, or leave it empty.
 19yndlq	Sent. Thank you, we will reply to {to}.
 v2sgny	Sent. Thank you.
