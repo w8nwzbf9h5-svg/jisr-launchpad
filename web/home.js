@@ -545,8 +545,8 @@
       const cap = best ? Number(best.marketCap) || 0 : 0;
       if (!(cap > 0)) throw new Error("no figure");
       LIVE.cap = cap;
-      figure("#rMc", cap, (v) => tr("{n} of $1M", { n: "$" + whole(v) })); figure("#nCap", cap, money);
-      figure("#pCap", cap, (v) => tr("{n} of $1M", { n: "$" + whole(v) })); figure("#wCap", cap, (v) => tr("{n} of $1M", { n: "$" + whole(v) })); fill("#pCapBar", cap / L.capGoal);
+      figure("#rMc", cap, (v) => tr("{n} (mainnet opens at $1M)", { n: "$" + whole(v) })); figure("#nCap", cap, money);
+      figure("#pCap", cap, (v) => tr("{n} (mainnet opens at $1M)", { n: "$" + whole(v) })); figure("#wCap", cap, (v) => tr("{n} (mainnet opens at $1M)", { n: "$" + whole(v) })); fill("#pCapBar", cap / L.capGoal);
       fill("#rCapBar", cap / L.capGoal); fill("#nCapBar", cap / L.capGoal);
       const part = cap / L.capGoal * 100, day = best.priceChange && Number(best.priceChange.h24);
       const by = { n: Math.abs(day).toLocaleString("en-US", { maximumFractionDigits: 1 }) };

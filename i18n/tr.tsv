@@ -218,7 +218,6 @@ m7ypch {n} tanesi cevap alamadı; biraz sonra Yeniden çalıştır'a basın.
 jmg2ym Launchpad'in açılması için {n} geri bildirim daha gerekiyor.
 1q9l570 Launchpad'in açılması için {n} geri bildirim daha gerekiyor.
 1rxu0e9 Hedefe ulaşıldı.
-lwgjiy {n} / $1M
 1mrck9n Bir günde %{n} yükseldi.
 um18gs Bir günde %{n} düştü.
 hgu0fz $1M yolunun %0.1'inden azı.
@@ -363,3 +362,4 @@ xe0yic	Test ettiğiniz ağ
 typtvf 100 bin $ mezuniyet eşiğinin üzerindeki her alımdan önce paranızın ne kadarını koruyacağınızı seçersiniz: hiç, %30, %50 veya %70. Korunan kısım sizin adınıza saklanır ve fiyatı hareket ettirmez. Sattığınızda, fiyat ne yaparsa yapsın tamamı size geri döner. Toplu satış freni onaylanırsa, ek ücretinin bir kısmı her 12 saatte bir korumayı seçen sahipler arasında paylaştırılır.
 18nbt9y Bir örnek: 1 milyon $ piyasa değerinde %50'si korunan 1.000 $. Fiyat tabana kadar düşerse 90 $ yerine yaklaşık 496 $ geri alırsınız. Fiyat iki katına çıkarsa 1.805 $ yerine yaklaşık 1.354 $ alırsınız.
 b2drz <1>Bedeli.</1> Ne kadar çok korursanız, fiyat yükseldiğinde o kadar az kazanırsınız. Koruma seçmemek bugünkü gibi çalışır.
+1cbdmd6 {n} (ana ağ $1M'da açılır)

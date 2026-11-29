@@ -218,7 +218,6 @@ m7ypch {n} sans réponse ; appuyez sur Relancer dans un instant.
 jmg2ym Encore {n} retour pour ouvrir la plateforme.
 1q9l570 Encore {n} retours pour ouvrir la plateforme.
 1rxu0e9 Le seuil est atteint.
-lwgjiy {n} sur $1M
 1mrck9n En hausse de {n} % sur un jour.
 um18gs En baisse de {n} % sur un jour.
 hgu0fz Moins de 0.1 % du chemin vers $1M.
@@ -363,3 +362,4 @@ xe0yic	Réseau utilisé pour le test
 typtvf Avant chaque achat au-dessus du seuil de graduation de 100 k$, vous choisissez quelle part de votre argent protéger : rien, 30 %, 50 % ou 70 %. La part protégée est conservée à votre nom et ne fait pas bouger le prix. Quand vous vendez, elle vous revient en entier, quoi qu'ait fait le prix. Si le frein aux ventes massives est approuvé, une partie de ses frais supplémentaires serait répartie toutes les 12 heures entre les détenteurs ayant choisi la protection.
 18nbt9y Un exemple : 1 000 $ à une capitalisation de 1 M$ avec 50 % protégés. Si le prix tombe jusqu'au plancher, vous récupérez environ 496 $ au lieu de 90 $. Si le prix double, vous obtenez environ 1 354 $ au lieu de 1 805 $.
 b2drz <1>Le coût.</1> Plus vous protégez, moins vous gagnez quand le prix monte. Choisir aucune protection fonctionne exactement comme aujourd'hui.
+1cbdmd6 {n} (le mainnet ouvre à $1M)
