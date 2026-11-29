@@ -561,3 +561,5 @@ html{scroll-padding-top:120px}@media (max-width:640px){html{scroll-padding-top:1
 .ad-ok{align-items:flex-start;line-height:1.5;color:var(--muted);margin-top:10px}
 .ad-row{display:flex;gap:8px;flex-wrap:wrap}.ad-row input{flex:1 1 260px}.ad-row .btn{flex:none}
 .ad-hint,.ad-count{margin:0;font-size:13px;color:var(--muted);line-height:1.45}
+
+.v-vid{display:block;width:100%;max-width:280px;aspect-ratio:9/16;border-radius:12px;background:#0A0D14;margin:10px 0 4px}
