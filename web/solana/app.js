@@ -261,10 +261,12 @@
       const coins = parseAmount(S.sellAmt, J.COIN_DECIMALS);
       if (!coins) return { html: "" };
       if (S.wallet && coins > S.held) return { html: '<div class="warn">You hold ' + fTok(S.held) + " $" + esc(m.symbol) + ".</div>" };
-      const q = J.quoteSell(m, coins, S.held);
+      // the exit fee exists only in a program deployed with it (config.js: exitFee)
+      const held = C.exitFee ? S.held : 0n;
+      const q = J.quoteSell(m, coins, held);
       let exit = "";
       if (q.exitFee > 0n) {
-        const tenth = S.held / 10n, t = tenth > 0n ? J.quoteSell(m, tenth, S.held) : null;
+        const tenth = S.held / 10n, t = tenth > 0n ? J.quoteSell(m, tenth, held) : null;
         exit = '<div class="kv"><span>Exit fee, ' + (Number(q.feeBps) / 100) + "% on the part above the floor</span><b>" + fUsd(q.exitFee) + "</b></div>" +
           '<div class="sub">Stays in the floor reserve and raises the floor for everyone who holds.</div>' +
           '<div class="warn"><b>' + (coins >= S.held ? "You are selling your whole position at once." : "This is a large part of your position.") + "</b> " +

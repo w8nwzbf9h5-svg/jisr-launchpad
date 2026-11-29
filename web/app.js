@@ -37,6 +37,7 @@
     "function graduated() view returns (bool)",
     "function currentPrice() view returns (uint256)",
     "function floorLiability() view returns (uint256)",
+    "function EXIT_FREE_COINS() view returns (uint256)",
     "function buy(uint256 coinsOut, uint256 maxStableIn, uint256 deadline) returns (uint256)",
     "function buyWithNative(uint256 coinsOut, uint256 deadline) payable returns (uint256, uint256)",
     "function sell(uint256 coinsIn, uint256 minStableOut, address to, uint256 deadline) returns (uint256)",
@@ -117,7 +118,7 @@
     return 4000n + (share - 7500n) * 2000n / 2500n;
   }
   function exitFeeBps(m, coins, held) {
-    if (!held || coins === 0n) return FEE;
+    if (!m.exitFee || !held || coins === 0n) return FEE;
     if (mulDiv(held, spotPrice(m), E18, false) <= mulDiv(EXIT_FREE, m.salePrice, E18, false)) return FEE;
     return exitCurve(coins >= held ? BPS : coins * BPS / held);
   }
@@ -155,7 +156,7 @@
   const S = {
     chainId: null, cfg: null, ro: null, wallet: null, signer: null, account: null,
     factory: null, stable: null, router: null, weth: null,
-    view: "board", cur: null, m: null, board: [],
+    view: "board", cur: null, m: null, board: [], exitFeeMarkets: {},
     tab: "buy", payWith: "stable", recvIn: "stable", recvOn: "", feeCache: {}, buyAmt: "", sellAmt: "", plan: null, busy: false, quoteSeq: 0
   };
   const $ = s => document.querySelector(s);
@@ -387,6 +388,9 @@
     const more = await Promise.all([mk.creator(), mk.floorReserve(), mk.premiumReserve(), mk.creatorFees(), mk.platformFees(), mk.floorLiability(),
       S.account ? coin.balanceOf(S.account) : 0n]);
     Object.assign(m, { creator: more[0], floorReserve: more[1], premiumReserve: more[2], creatorFees: more[3], platformFees: more[4], liability: more[5], held: more[6] });
+    // Coins launched before the exit fee keep the old rules: only a market that has it charges it.
+    if (!(marketAddr in S.exitFeeMarkets)) S.exitFeeMarkets[marketAddr] = await mk.EXIT_FREE_COINS().then(() => true, () => false);
+    m.exitFee = S.exitFeeMarkets[marketAddr];
     return m;
   }
   async function loadBoard() {
