@@ -18,7 +18,7 @@ const text = (file) => marked.parse(fs.readFileSync(path.join(root, file), "utf8
 const PLACES = [0, 2, 3, 4];
 function html(file, lang) {
   const parts = text(file).split(/(?=<h3)/), figs = FIG.figures(lang);
-  if (parts.length !== 8) throw new Error(file + ": expected 7 third-level headings, found " + (parts.length - 1));
+  if (parts.length !== 7) throw new Error(file + ": expected 6 third-level headings, found " + (parts.length - 1));
   PLACES.forEach((at, i) => { parts[at] += "\n" + figs[i] + "\n"; });
   return parts.join("");
 }

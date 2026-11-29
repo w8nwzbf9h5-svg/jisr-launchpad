@@ -57,13 +57,6 @@ contract CoinMarket is Initializable, ReentrancyGuard {
     uint256 public constant CREATOR_BPS = 100; // 1% to the creator
     uint256 public constant PLATFORM_BPS = 200; // 2% to the launchpad; the remaining 2% stays in the floor reserve
 
-    /// Exit fee. A seller whose position is worth more than EXIT_FREE_COINS at the sale price (5,000,000
-    /// coins, $500 with a dollar reserve) and who sells more than 10% of it in one sale pays a higher fee
-    /// on the part of the sale above the floor. Selling 100% at once costs 60% of that part. The extra
-    /// stays in the floor reserve and raises the floor for everyone who holds. Selling at the floor
-    /// price is never charged more than the normal 5%.
-    uint256 public constant EXIT_FREE_COINS = 5_000_000e18;
-
     /// Prices are stablecoin base units per whole coin (1e18 coin units), scaled by 1e18.
     uint256 private constant PRICE_SCALE = 1e36;
 
@@ -104,7 +97,6 @@ contract CoinMarket is Initializable, ReentrancyGuard {
         uint256 creatorFee;
         uint256 platformFee;
         uint256 communityFee;
-        uint256 exitFee; // extra fee on a large exit; stays in the floor reserve
         uint256 net;
     }
 
@@ -218,7 +210,7 @@ contract CoinMarket is Initializable, ReentrancyGuard {
         returns (uint256 net)
     {
         if (block.timestamp > deadline) revert Expired();
-        SellQuote memory q = _quoteSell(coinsIn, msg.sender);
+        SellQuote memory q = _quoteSell(coinsIn);
         net = q.net;
         if (net < minStableOut) revert Slippage();
 
@@ -236,7 +228,7 @@ contract CoinMarket is Initializable, ReentrancyGuard {
         returns (uint256 nativeOut)
     {
         if (address(router) == address(0)) revert NativeNotSupported();
-        SellQuote memory q = _quoteSell(coinsIn, msg.sender);
+        SellQuote memory q = _quoteSell(coinsIn);
 
         coin.safeTransferFrom(msg.sender, address(this), coinsIn);
         _applySell(q);
@@ -294,26 +286,8 @@ contract CoinMarket is Initializable, ReentrancyGuard {
         return _quoteBuy(coinsOut);
     }
 
-    /// @notice Quote a sale by the caller (`from` of the call), exit fee included.
     function quoteSell(uint256 coinsIn) external view returns (SellQuote memory) {
-        return _quoteSell(coinsIn, msg.sender);
-    }
-
-    /// @notice Quote a sale by `seller`, exit fee included.
-    function quoteSellFor(address seller, uint256 coinsIn) external view returns (SellQuote memory) {
-        return _quoteSell(coinsIn, seller);
-    }
-
-    /// @notice The total fee, in basis points, on the part of a sale above the floor, for a seller who
-    ///         holds `balance` coins and sells `coinsIn` of them. 500 (5%) for small positions and for
-    ///         sales of up to 10% of a position; 6000 (60%) for selling a whole position at once.
-    function exitFeeBps(uint256 coinsIn, uint256 balance) public view returns (uint256) {
-        if (balance == 0 || coinsIn == 0) return FEE_BPS;
-        uint256 value = Math.mulDiv(balance, _spotPrice(), 1e18);
-        uint256 freeValue = Math.mulDiv(EXIT_FREE_COINS, salePrice, 1e18);
-        if (value <= freeValue) return FEE_BPS;
-        uint256 share = coinsIn >= balance ? BPS : (coinsIn * BPS) / balance;
-        return _exitCurve(share);
+        return _quoteSell(coinsIn);
     }
 
     /// @notice Coins held outside the market.
@@ -323,10 +297,6 @@ contract CoinMarket is Initializable, ReentrancyGuard {
 
     /// @notice Price of the next coin, before fees.
     function currentPrice() external view returns (uint256) {
-        return _spotPrice();
-    }
-
-    function _spotPrice() private view returns (uint256) {
         if (curveOut == 0) return floorPrice;
         uint256 left = CURVE_SUPPLY - curveOut;
         uint256 scaled = Math.mulDiv(Math.mulDiv(salePrice, CURVE_SUPPLY, left), CURVE_SUPPLY, left);
@@ -369,27 +339,7 @@ contract CoinMarket is Initializable, ReentrancyGuard {
         q.communityFee = q.total - base - q.creatorFee - q.platformFee;
     }
 
-    /// Fee in basis points for selling `share` basis points of a position: 5% up to 10%, then straight
-    /// lines through 12% at 25%, 25% at 50%, 40% at 75% and 60% at 100%.
-    function _exitCurve(uint256 share) private pure returns (uint256) {
-        if (share <= 1000) return 500;
-        if (share <= 2500) return 500 + ((share - 1000) * 700) / 1500;
-        if (share <= 5000) return 1200 + ((share - 2500) * 1300) / 2500;
-        if (share <= 7500) return 2500 + ((share - 5000) * 1500) / 2500;
-        if (share >= BPS) return 6000;
-        return 4000 + ((share - 7500) * 2000) / 2500;
-    }
-
-    /// The seller's position: the coins they hold. When a helper contract sells for someone (as
-    /// BridgeSeller does, after taking the coins), the person who sent the transaction still holds
-    /// the rest, so their coins count too. This can only make a sale look smaller, never larger.
-    function _position(address seller) private view returns (uint256 held) {
-        held = coin.balanceOf(seller);
-        // solhint-disable-next-line avoid-tx-origin
-        if (tx.origin != seller) held += coin.balanceOf(tx.origin);
-    }
-
-    function _quoteSell(uint256 coinsIn, address seller) private view returns (SellQuote memory q) {
+    function _quoteSell(uint256 coinsIn) private view returns (SellQuote memory q) {
         if (coinsIn == 0) revert ZeroAmount();
         q.fromCurve = Math.min(coinsIn, curveOut);
         q.fromFloor = coinsIn - q.fromCurve;
@@ -407,11 +357,7 @@ contract CoinMarket is Initializable, ReentrancyGuard {
         q.creatorFee = (q.gross * CREATOR_BPS) / BPS;
         q.platformFee = (q.gross * PLATFORM_BPS) / BPS;
         q.communityFee = (q.gross * (FEE_BPS - CREATOR_BPS - PLATFORM_BPS)) / BPS;
-        if (q.premiumPart > 0) {
-            uint256 feeBps = exitFeeBps(coinsIn, _position(seller));
-            if (feeBps > FEE_BPS) q.exitFee = (q.premiumPart * (feeBps - FEE_BPS)) / BPS;
-        }
-        q.net = q.gross - q.creatorFee - q.platformFee - q.communityFee - q.exitFee;
+        q.net = q.gross - q.creatorFee - q.platformFee - q.communityFee;
     }
 
     function _applyBuy(BuyQuote memory q, uint256 surplus) private {
@@ -431,7 +377,7 @@ contract CoinMarket is Initializable, ReentrancyGuard {
     function _applySell(SellQuote memory q) private {
         curveOut -= q.fromCurve;
         floorOut -= q.fromFloor;
-        floorReserve = floorReserve - q.floorPart + q.communityFee + q.exitFee;
+        floorReserve = floorReserve - q.floorPart + q.communityFee;
         premiumReserve -= q.premiumPart;
         creatorFees += q.creatorFee;
         platformFees += q.platformFee;

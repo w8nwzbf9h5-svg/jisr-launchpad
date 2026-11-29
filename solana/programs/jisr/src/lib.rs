@@ -31,7 +31,7 @@ use anchor_spl::token::spl_token::instruction::AuthorityType;
 use anchor_spl::token::{self, Mint, MintTo, SetAuthority, Token, TokenAccount, Transfer};
 use jisr_math::{MathError, COIN_DECIMALS, MAX_WALLET, TOTAL_SUPPLY};
 
-declare_id!("4VQunEkimU5vwJb8bc2zjv3YrKRttJAm4BNFYFfMRmGa");
+declare_id!("5cbX2QdxMq948ySWxF6yHruKFtpp5Kf8WGA1wb3BaKC8");
 
 pub const CONFIG_SEED: &[u8] = b"config";
 pub const COIN_SEED: &[u8] = b"coin";
@@ -237,8 +237,7 @@ pub mod jisr {
     /// Sell `coins_in` coins. The stablecoin is paid to `recipient_stable`, which may belong to anyone.
     pub fn sell(ctx: Context<Sell>, coins_in: u64, min_stable_out: u64) -> Result<()> {
         let mut m = ctx.accounts.market.math();
-        // The seller's position is the account the coins come from; the exit fee depends on its size.
-        let q = m.quote_sell_by(coins_in, ctx.accounts.seller_coin.amount).map_err(JisrError::from)?;
+        let q = m.quote_sell(coins_in).map_err(JisrError::from)?;
         require!(q.net >= min_stable_out, JisrError::Slippage);
 
         token::transfer(

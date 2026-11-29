@@ -13,7 +13,7 @@
   const networks = {
     devnet: {
       name: "Solana devnet", rpcUrl: "https://api.devnet.solana.com", explorer: "https://explorer.solana.com", clusterParam: "?cluster=devnet",
-      programId: "4VQunEkimU5vwJb8bc2zjv3YrKRttJAm4BNFYFfMRmGa", test: true, exitFee: true,
+      programId: "5cbX2QdxMq948ySWxF6yHruKFtpp5Kf8WGA1wb3BaKC8", test: true,
       // Where wallets fetch a coin's picture and description: files published with this site, made from the
       // chain each time the site is published (scripts/build-metadata.js). The link is written into a coin for good.
       metadataBase: "https://landingpad.fun/meta",

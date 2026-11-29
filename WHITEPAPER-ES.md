@@ -21,7 +21,6 @@ Todas las monedas lanzadas en Landing Pad tienen las mismas condiciones. El crea
 | Precio de venta (reserva en dólares) | $0.0001 por moneda, una capitalización de $100,000 |
 | Por encima del mínimo | Las últimas 200,000,000 monedas, con precio en una curva ascendente |
 | Comisión de operación | 5% de cada compra y de cada venta |
-| Comisión de salida | Hasta 60% sobre la parte por encima del piso, solo cuando una posición de más de $500 se vende en grandes partes de una vez |
 | Límite por billetera | 2.5% del suministro (25,000,000 monedas) por billetera |
 | Monedas entregadas al creador | Ninguna |
 
@@ -78,24 +77,6 @@ El mínimo cubre solo el precio mínimo. Quien paga una prima por encima del mí
 ### 2.6 El límite por billetera
 
 Ninguna billetera puede tener más del 2.5% del suministro de una moneda. Se aplica a todas las billeteras, incluida la del creador. Limita cuánto puede vender de golpe una dirección. No puede impedir que una persona use varias billeteras: una blockchain no sabe que dos direcciones pertenecen a la misma persona.
-
-### 2.7 La comisión de salida
-
-Las meme coins suelen hundirse cuando muchos tenedores venden todo en el mismo momento. La comisión de salida hace que vender por partes sea más barato que venderlo todo de golpe.
-
-| Parte de tu posición vendida en una venta | Comisión sobre la parte por encima del piso |
-|---|---|
-| Hasta 10% | 5% (la comisión normal) |
-| 25% | 12% |
-| 50% | 25% |
-| 75% | 40% |
-| 100% | 60% |
-
-- Las posiciones que valen $500 o menos al precio actual pagan siempre el 5% normal.
-- La comisión más alta se aplica solo a la parte de la venta por encima del piso. Las monedas vendidas al precio del piso reciben siempre el precio del piso menos 5%, así que el piso cubierto no cambia.
-- Todo lo que supera el 5% normal se queda en la reserva del piso y sube el piso para todos los que siguen teniendo la moneda. Nada va a la plataforma ni al creador.
-- No hay tiempo de espera. Cualquiera puede vender cuando quiera, y la página muestra la comisión y la opción más barata antes de cada venta.
-- Igual que el límite por billetera, no impide que una persona reparta sus monedas en varias billeteras.
 
 ## 3. Quién controla qué
 
@@ -154,7 +135,7 @@ Lee esta sección antes de usar la plataforma con algo de valor.
 Despliegue de prueba en Sepolia:
 
 - Fábrica de la plataforma: `0x4e34BD62B8245Fa7841061eeFa010fF054FA9d06`
-- Solana devnet: `4VQunEkimU5vwJb8bc2zjv3YrKRttJAm4BNFYFfMRmGa`
+- Solana devnet: `5cbX2QdxMq948ySWxF6yHruKFtpp5Kf8WGA1wb3BaKC8`
 - Sitio: https://landingpad.fun/
 - Código: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 

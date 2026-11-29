@@ -21,7 +21,6 @@ Tous les jetons lancés sur Landing Pad ont les mêmes conditions. Le créateur 
 | Prix de vente (réserve en dollars) | $0.0001 par jeton, soit une capitalisation de $100,000 |
 | Au-dessus du plancher | Les 200,000,000 derniers jetons, sur une courbe de prix croissante |
 | Frais de transaction | 5 % de chaque achat et de chaque vente |
-| Frais de sortie | Jusqu'à 60 % sur la part au-dessus du plancher, seulement quand une position de plus de 500 $ est vendue en grosses parts d'un coup |
 | Limite par portefeuille | 2.5 % de l'offre (25,000,000 jetons) par portefeuille |
 | Jetons donnés au créateur | Aucun |
 
@@ -78,24 +77,6 @@ Le plancher ne couvre que le prix plancher. Un acheteur qui paie une prime au-de
 ### 2.6 La limite par portefeuille
 
 Aucun portefeuille ne peut détenir plus de 2.5 % de l'offre d'un jeton. Cela s'applique à tous les portefeuilles, celui du créateur compris. La limite restreint ce qu'une adresse peut vendre d'un coup. Elle ne peut pas empêcher une personne d'utiliser plusieurs portefeuilles : une blockchain ne sait pas que deux adresses appartiennent à la même personne.
-
-### 2.7 Les frais de sortie
-
-Les meme coins s'effondrent généralement quand beaucoup de détenteurs vendent tout au même moment. Les frais de sortie rendent la vente par parties moins chère que la vente de tout d'un coup.
-
-| Part de votre position vendue en une vente | Frais sur la part au-dessus du plancher |
-|---|---|
-| Jusqu'à 10 % | 5 % (les frais normaux) |
-| 25 % | 12 % |
-| 50 % | 25 % |
-| 75 % | 40 % |
-| 100 % | 60 % |
-
-- Les positions qui valent 500 $ ou moins au prix actuel paient toujours les 5 % normaux.
-- Les frais plus élevés ne s'appliquent qu'à la part de la vente au-dessus du plancher. Les jetons vendus au prix plancher reçoivent toujours le prix plancher moins 5 %, donc le plancher couvert ne change pas.
-- Tout ce qui dépasse les 5 % normaux reste dans la réserve du plancher et relève le plancher pour tous ceux qui détiennent encore le jeton. Rien ne va à la plateforme ni au créateur.
-- Il n'y a aucun délai. Chacun peut vendre quand il veut, et la page affiche les frais et l'option la moins chère avant chaque vente.
-- Comme la limite par portefeuille, ils ne peuvent pas empêcher une personne de répartir ses jetons sur plusieurs portefeuilles.
 
 ## 3. Qui contrôle quoi
 
@@ -154,7 +135,7 @@ Lisez cette section avant d'utiliser la plateforme avec quoi que ce soit de vale
 Déploiement de test sur Sepolia :
 
 - Fabrique de la plateforme : `0x4e34BD62B8245Fa7841061eeFa010fF054FA9d06`
-- Solana devnet: `4VQunEkimU5vwJb8bc2zjv3YrKRttJAm4BNFYFfMRmGa`
+- Solana devnet: `5cbX2QdxMq948ySWxF6yHruKFtpp5Kf8WGA1wb3BaKC8`
 - Site : https://landingpad.fun/
 - Code : https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 

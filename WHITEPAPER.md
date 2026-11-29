@@ -21,7 +21,6 @@ Every coin launched on Landing Pad has the same terms. The creator chooses only 
 | Sale price (dollar reserve) | $0.0001 per coin, a $100,000 market cap |
 | Above the floor | The last 200,000,000 coins, priced on a rising curve |
 | Trading fee | 5% of every buy and every sell |
-| Exit fee | Up to 60% on the part above the floor, only when a position worth over $500 is sold in large parts at once |
 | Wallet limit | 2.5% of supply (25,000,000 coins) per wallet |
 | Coins given to the creator | None |
 
@@ -78,24 +77,6 @@ The floor covers the floor price only. A buyer who pays a premium above the floo
 ### 2.6 The wallet limit
 
 No wallet can hold more than 2.5% of a coin's supply. This applies to every wallet, the creator's included. It limits how much one address can sell at once. It cannot stop one person from using several wallets: a blockchain cannot tell that two addresses belong to the same person.
-
-### 2.7 The exit fee
-
-Meme coins usually collapse when many holders sell everything at the same moment. The exit fee makes selling in parts cheaper than selling all at once.
-
-| Share of your position sold in one sale | Fee on the part above the floor |
-|---|---|
-| Up to 10% | 5% (the normal fee) |
-| 25% | 12% |
-| 50% | 25% |
-| 75% | 40% |
-| 100% | 60% |
-
-- Positions worth $500 or less at the current price always pay the normal 5%.
-- The higher fee applies only to the part of a sale above the floor. Coins sold at the floor price always receive the floor price less 5%, so the covered floor is unchanged.
-- Everything above the normal 5% stays in the floor reserve and raises the floor for everyone who still holds. None of it goes to the launchpad or the creator.
-- There is no waiting time. Anyone may sell at any time, and the page shows the fee and the cheaper option before every sale.
-- Like the wallet limit, it cannot stop one person from spreading coins over several wallets.
 
 ## 3. Who controls what
 
@@ -154,7 +135,7 @@ Read this section before using the launchpad with anything of value.
 Test deployment on Sepolia:
 
 - Launchpad factory: `0x4e34BD62B8245Fa7841061eeFa010fF054FA9d06`
-- Solana devnet: `4VQunEkimU5vwJb8bc2zjv3YrKRttJAm4BNFYFfMRmGa`
+- Solana devnet: `5cbX2QdxMq948ySWxF6yHruKFtpp5Kf8WGA1wb3BaKC8`
 - Site: https://landingpad.fun/
 - Code: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 

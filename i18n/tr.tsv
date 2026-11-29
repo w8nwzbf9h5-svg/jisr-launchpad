@@ -248,6 +248,9 @@ q6kxm6 Önerilen üç kural değişikliği
 1dudzcg Evet
 r5wqai Hayır
 qhud7f Emin değilim
+i33djg Toplu satışa fren
+d0lelu Fiyat son zirvesinden düştüğünde, tabanın üstündeki satışın ücreti kademeli olarak %5'ten %25'e çıkar. Fazlası launchpad'e ya da oluşturana değil, coinin taban rezervine gider. Taban fiyattan satış %5 olarak kalır.
+8b6gsn <1>Bedeli.</1> Düşen piyasada satan kişinin eline daha azı geçer; düşüş durmaz, yavaşlar.
 j61v8g Her primden tabana bir pay
 hsd11t Tabanın üstünde ödenen her doların %10'u doğrudan taban rezervine gider ve orada kalır; böylece taban fiyatla birlikte yükselir.
 18chau2 <1>Bedeli.</1> Tabanın üstünde alıp hemen geri satan kişi %90 yerine yaklaşık %81'ini geri alır.
@@ -356,6 +359,3 @@ vgc9pq	Burada gerçek bir coin başlatma veya işlem yapma olasılığınız 0 i
 w4fyow	Seç
 w8gmng	Başlattığınız veya işlem yaptığınız test coininin adresi
 xe0yic	Test ettiğiniz ağ
-1ok07pi	Büyük satışlarda çıkış ücreti, testte artık etkin
-iuth2h	Bir pozisyonun %10'una kadarını satmak normal %5'tir. Tek seferde daha fazlasını satmak, tabanın üstündeki kısımda daha pahalıdır; bütün pozisyon için %60'a kadar. 500 $ veya daha az değerindeki pozisyonlar her zaman %5 öder. Fazlası coinin taban rezervine gider, platforma ya da oluşturana değil. Gerçek lansmanda kalsın mı?
-1xzsv4a	<1>Bedeli.</1> Hepsinden tek seferde çıkmak isteyen daha az alır. Parça parça satmak ucuz kalır ve herkes istediği zaman satabilir.

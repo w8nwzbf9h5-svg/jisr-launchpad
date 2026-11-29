@@ -33,10 +33,6 @@ pub const FEE_BPS: u64 = 500;
 pub const CREATOR_BPS: u64 = 100;
 /// 2% to the launchpad. The remaining 2% stays in the floor reserve.
 pub const PLATFORM_BPS: u64 = 200;
-/// Exit fee: positions worth up to this many coins at the sale price (5,000,000 coins, $500) never pay it.
-/// Above that, selling more than 10% of a position in one sale costs more on the part above the floor,
-/// up to 60% for a whole position. The extra stays in the floor reserve.
-pub const EXIT_FREE_COINS: u64 = 5_000_000 * COIN;
 
 /// Prices are stablecoin base units per coin base unit, scaled by 1e18.
 pub const PRICE_SCALE: u128 = 1_000_000_000_000_000_000;
@@ -119,28 +115,8 @@ pub struct SellQuote {
     pub creator_fee: u64,
     pub platform_fee: u64,
     pub community_fee: u64,
-    /// Extra fee on a large exit; stays in the floor reserve.
-    pub exit_fee: u64,
     /// What the seller receives.
     pub net: u64,
-}
-
-/// Total fee in basis points for selling `share` basis points of a position: 5% up to 10%, then straight
-/// lines through 12% at 25%, 25% at 50%, 40% at 75% and 60% at 100%.
-pub fn exit_curve(share: u64) -> u64 {
-    if share <= 1000 {
-        500
-    } else if share <= 2500 {
-        500 + (share - 1000) * 700 / 1500
-    } else if share <= 5000 {
-        1200 + (share - 2500) * 1300 / 2500
-    } else if share <= 7500 {
-        2500 + (share - 5000) * 1500 / 2500
-    } else if share >= BPS {
-        6000
-    } else {
-        4000 + (share - 7500) * 2000 / 2500
-    }
 }
 
 impl Market {
@@ -208,28 +184,7 @@ impl Market {
         Ok(BuyQuote { from_floor, from_curve, floor_part, premium_part, total, creator_fee, platform_fee, community_fee })
     }
 
-    /// The total fee in basis points on the part of a sale above the floor, for a seller who holds
-    /// `held` coins and sells `coins_in` of them.
-    pub fn exit_fee_bps(&self, coins_in: u64, held: u64) -> Result<u64, MathError> {
-        if held == 0 || coins_in == 0 {
-            return Ok(FEE_BPS);
-        }
-        let value = mul_div(held as u128, self.current_price()?, 1, false)?;
-        let free = mul_div(EXIT_FREE_COINS as u128, self.sale_price, 1, false)?;
-        if value <= free {
-            return Ok(FEE_BPS);
-        }
-        let share = if coins_in >= held { BPS } else { to_u64(coins_in as u128 * BPS as u128 / held as u128)? };
-        Ok(exit_curve(share))
-    }
-
-    /// Quote a sale with no exit fee (a seller holding nothing else).
     pub fn quote_sell(&self, coins_in: u64) -> Result<SellQuote, MathError> {
-        self.quote_sell_by(coins_in, 0)
-    }
-
-    /// Quote a sale by a seller who holds `held` coins, exit fee included.
-    pub fn quote_sell_by(&self, coins_in: u64, held: u64) -> Result<SellQuote, MathError> {
         if coins_in == 0 {
             return Err(MathError::ZeroAmount);
         }
@@ -250,15 +205,8 @@ impl Market {
         let creator_fee = to_u64(gross as u128 * CREATOR_BPS as u128 / BPS as u128)?;
         let platform_fee = to_u64(gross as u128 * PLATFORM_BPS as u128 / BPS as u128)?;
         let community_fee = to_u64(gross as u128 * (FEE_BPS - CREATOR_BPS - PLATFORM_BPS) as u128 / BPS as u128)?;
-        let mut exit_fee = 0;
-        if premium_part > 0 {
-            let fee_bps = self.exit_fee_bps(coins_in, held)?;
-            if fee_bps > FEE_BPS {
-                exit_fee = to_u64(premium_part as u128 * (fee_bps - FEE_BPS) as u128 / BPS as u128)?;
-            }
-        }
-        let net = gross - creator_fee - platform_fee - community_fee - exit_fee;
-        Ok(SellQuote { from_curve, from_floor, floor_part, premium_part, gross, creator_fee, platform_fee, community_fee, exit_fee, net })
+        let net = gross - creator_fee - platform_fee - community_fee;
+        Ok(SellQuote { from_curve, from_floor, floor_part, premium_part, gross, creator_fee, platform_fee, community_fee, net })
     }
 
     /// Record a buy. Returns true if this buy sold out the sale (graduation).
@@ -285,7 +233,7 @@ impl Market {
         let add = |a: u64, b: u64| a.checked_add(b).ok_or(MathError::Overflow);
         self.curve_out = sub(self.curve_out, q.from_curve)?;
         self.floor_out = sub(self.floor_out, q.from_floor)?;
-        self.floor_reserve = add(add(sub(self.floor_reserve, q.floor_part)?, q.community_fee)?, q.exit_fee)?;
+        self.floor_reserve = add(sub(self.floor_reserve, q.floor_part)?, q.community_fee)?;
         self.premium_reserve = sub(self.premium_reserve, q.premium_part)?;
         self.creator_fees = add(self.creator_fees, q.creator_fee)?;
         self.platform_fees = add(self.platform_fees, q.platform_fee)?;
@@ -576,70 +524,5 @@ mod tests {
         // 9-decimal and 18-decimal stablecoins get a usable sale price too
         assert!(sale_price(9).is_some());
         assert_eq!(sale_price(18).unwrap(), 100_000_000_000_000_000_000_000_000);
-    }
-    /// A graduated market with 20M coins bought above the floor by one wallet.
-    fn on_curve() -> Market {
-        let mut m = Market::new(sale_price(6).unwrap());
-        for _ in 0..40 {
-            let q = m.quote_buy(20 * M).unwrap();
-            m.apply_buy(&q).unwrap();
-        }
-        let q = m.quote_buy(20 * M).unwrap();
-        m.apply_buy(&q).unwrap();
-        m
-    }
-
-    #[test]
-    fn exit_fee_follows_the_table() {
-        let m = on_curve();
-        let held = 20 * M;
-        assert_eq!(m.exit_fee_bps(held / 20, held).unwrap(), 500);
-        assert_eq!(m.exit_fee_bps(held / 10, held).unwrap(), 500);
-        assert_eq!(m.exit_fee_bps(held / 4, held).unwrap(), 1200);
-        assert_eq!(m.exit_fee_bps(held / 2, held).unwrap(), 2500);
-        assert_eq!(m.exit_fee_bps(held * 3 / 4, held).unwrap(), 4000);
-        assert_eq!(m.exit_fee_bps(held, held).unwrap(), 6000);
-    }
-
-    #[test]
-    fn exit_fee_only_on_the_premium_and_kept_in_the_floor_reserve() {
-        let mut m = on_curve();
-        let tenth = m.quote_sell_by(2 * M, 20 * M).unwrap();
-        assert_eq!(tenth.exit_fee, 0);
-        let all = m.quote_sell_by(20 * M, 20 * M).unwrap();
-        assert!(all.premium_part > 0);
-        assert_eq!(all.exit_fee, all.premium_part * 5500 / 10_000);
-        assert_eq!(all.net, all.gross - all.creator_fee - all.platform_fee - all.community_fee - all.exit_fee);
-        let reserve = m.floor_reserve;
-        let floor = m.floor_price;
-        m.apply_sell(&all).unwrap();
-        assert_eq!(m.floor_reserve, reserve - all.floor_part + all.community_fee + all.exit_fee);
-        assert!(m.floor_price > floor);
-        assert!(m.floor_reserve >= m.floor_liability().unwrap());
-    }
-
-    #[test]
-    fn small_positions_and_floor_sales_pay_the_normal_fee() {
-        let mut m = Market::new(sale_price(6).unwrap());
-        for _ in 0..40 {
-            let b = m.quote_buy(20 * M).unwrap();
-            m.apply_buy(&b).unwrap();
-        }
-        let b = m.quote_buy(4 * M).unwrap();
-        m.apply_buy(&b).unwrap();
-        // 4M coins, about $410: below the $500 line
-        let q = m.quote_sell_by(4 * M, 4 * M).unwrap();
-        assert!(q.premium_part > 0);
-        assert_eq!(q.exit_fee, 0);
-        // a graduated market with nothing above the floor: a whole 20M position pays 5%
-        let mut g = Market::new(sale_price(6).unwrap());
-        for _ in 0..40 {
-            let b = g.quote_buy(20 * M).unwrap();
-            g.apply_buy(&b).unwrap();
-        }
-        let f = g.quote_sell_by(20 * M, 20 * M).unwrap();
-        assert_eq!(f.premium_part, 0);
-        assert_eq!(f.exit_fee, 0);
-        let _ = USD;
     }
 }

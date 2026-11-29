@@ -22,7 +22,6 @@
   const CURVE_MAX = 190000000n * COIN, MAX_WALLET = 25000000n * COIN;
   const BPS = 10000n, FEE_BPS = 500n, CREATOR_BPS = 100n, PLATFORM_BPS = 200n, PRICE_SCALE = 10n ** 18n;
   const U64_MAX = 2n ** 64n - 1n;
-  const EXIT_FREE_COINS = 5000000n * COIN; // positions worth up to this many coins at the sale price ($500) never pay the exit fee
   const mulDiv = (a, b, d, up) => { const p = a * b, q = p / d; return up && p % d !== 0n ? q + 1n : q; };
   const u64 = (v) => { if (v < 0n || v > U64_MAX) throw new Error("Overflow"); return v; };
   const floorValue = (m, coins, up) => u64(mulDiv(coins, m.floorPrice, PRICE_SCALE, up));
@@ -47,21 +46,7 @@
     const creatorFee = total * CREATOR_BPS / BPS, platformFee = total * PLATFORM_BPS / BPS;
     return { fromFloor, fromCurve, floorPart, premiumPart, total, creatorFee, platformFee, communityFee: total - base - creatorFee - platformFee, fee: total - base };
   }
-  /* Exit fee, as jisr-math exit_curve / exit_fee_bps: total fee in basis points on the part above the floor. */
-  function exitCurve(share) {
-    if (share <= 1000n) return 500n;
-    if (share <= 2500n) return 500n + (share - 1000n) * 700n / 1500n;
-    if (share <= 5000n) return 1200n + (share - 2500n) * 1300n / 2500n;
-    if (share <= 7500n) return 2500n + (share - 5000n) * 1500n / 2500n;
-    if (share >= BPS) return 6000n;
-    return 4000n + (share - 7500n) * 2000n / 2500n;
-  }
-  function exitFeeBps(m, coinsIn, held) {
-    if (!held || coinsIn === 0n) return FEE_BPS;
-    if (held * currentPrice(m) <= EXIT_FREE_COINS * m.salePrice) return FEE_BPS;
-    return exitCurve(coinsIn >= held ? BPS : coinsIn * BPS / held);
-  }
-  function quoteSell(m, coinsIn, held) {
+  function quoteSell(m, coinsIn) {
     if (coinsIn <= 0n) throw new Error("ZeroAmount");
     const fromCurve = coinsIn < m.curveOut ? coinsIn : m.curveOut, fromFloor = coinsIn - fromCurve;
     if (fromFloor > m.floorOut) throw new Error("NotOutstanding");
@@ -74,9 +59,7 @@
     }
     const gross = floorPart + premiumPart;
     const creatorFee = gross * CREATOR_BPS / BPS, platformFee = gross * PLATFORM_BPS / BPS, communityFee = gross * (FEE_BPS - CREATOR_BPS - PLATFORM_BPS) / BPS;
-    const feeBps = premiumPart > 0n ? exitFeeBps(m, coinsIn, held) : FEE_BPS;
-    const exitFee = feeBps > FEE_BPS ? premiumPart * (feeBps - FEE_BPS) / BPS : 0n;
-    return { fromCurve, fromFloor, floorPart, premiumPart, gross, creatorFee, platformFee, communityFee, exitFee, feeBps, fee: creatorFee + platformFee + communityFee, net: gross - creatorFee - platformFee - communityFee - exitFee };
+    return { fromCurve, fromFloor, floorPart, premiumPart, gross, creatorFee, platformFee, communityFee, fee: creatorFee + platformFee + communityFee, net: gross - creatorFee - platformFee - communityFee };
   }
   /* The most coins a budget buys, and the most a wallet holding `held` may still take. Whole base units. */
   function coinsForBudget(m, budget, held) {
@@ -338,7 +321,7 @@
 
   return {
     TOKEN_PROGRAM, ATA_PROGRAM, METADATA_PROGRAM, MAX_METADATA_URI, COIN, COIN_DECIMALS, TOTAL_SUPPLY, SALE_SUPPLY, CURVE_SUPPLY, CURVE_MAX, MAX_WALLET, PRICE_SCALE, MAX_URI_BYTES: 400,
-    quoteBuy, quoteSell, exitFeeBps, coinsForBudget, currentPrice, marketCap, outstanding,
+    quoteBuy, quoteSell, coinsForBudget, currentPrice, marketCap, outstanding,
     configAddress, coinMintAddress, marketAddress, metadataAddress, metadataUri, ata,
     decodeConfig, decodeMarket, decodeMint, decodeMetadata, tokenAmount, getConfig, getMarkets, getMarket, getBalances,
     ensureAtaIx, initializeIx, setPlatformWalletIx, proposeAdminIx, acceptAdminIx, createCoinIxs, buyIxs, sellIxs, claimCreatorFeesIxs, sweepPlatformFeesIxs, readyPayoutIxs, reinforceIx,

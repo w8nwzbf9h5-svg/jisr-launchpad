@@ -9,7 +9,6 @@
   const TOTAL = 1_000_000_000n * E18, SALE = 800_000_000n * E18, CURVE = 200_000_000n * E18, CURVE_MAX = 190_000_000n * E18;
   const MAX_WALLET = 25_000_000n * E18;
   const FEE = 500n, CREATOR = 100n, PLATFORM = 200n;
-  const EXIT_FREE = 5_000_000n * E18; // positions worth up to this many coins at the sale price ($500) never pay the exit fee
 
   const FACTORY_ABI = [
     "function coinCount() view returns (uint256)",
@@ -37,7 +36,6 @@
     "function graduated() view returns (bool)",
     "function currentPrice() view returns (uint256)",
     "function floorLiability() view returns (uint256)",
-    "function EXIT_FREE_COINS() view returns (uint256)",
     "function buy(uint256 coinsOut, uint256 maxStableIn, uint256 deadline) returns (uint256)",
     "function buyWithNative(uint256 coinsOut, uint256 deadline) payable returns (uint256, uint256)",
     "function sell(uint256 coinsIn, uint256 minStableOut, address to, uint256 deadline) returns (uint256)",
@@ -103,26 +101,7 @@
     const creatorFee = total * CREATOR / BPS, platformFee = total * PLATFORM / BPS;
     return { fromFloor, fromCurve, floorPart, premiumPart, total, creatorFee, platformFee, communityFee: total - base - creatorFee - platformFee };
   }
-  function spotPrice(m) {
-    if (m.curveOut === 0n) return m.floorPrice;
-    const left = CURVE - m.curveOut;
-    return m.floorPrice + mulDiv(mulDiv(m.salePrice, CURVE, left, false), CURVE, left, false) - m.salePrice;
-  }
-  /* Exit fee, mirrored from CoinMarket.exitFeeBps: the total fee in basis points on the part above the floor. */
-  function exitCurve(share) {
-    if (share <= 1000n) return 500n;
-    if (share <= 2500n) return 500n + (share - 1000n) * 700n / 1500n;
-    if (share <= 5000n) return 1200n + (share - 2500n) * 1300n / 2500n;
-    if (share <= 7500n) return 2500n + (share - 5000n) * 1500n / 2500n;
-    if (share >= BPS) return 6000n;
-    return 4000n + (share - 7500n) * 2000n / 2500n;
-  }
-  function exitFeeBps(m, coins, held) {
-    if (!m.exitFee || !held || coins === 0n) return FEE;
-    if (mulDiv(held, spotPrice(m), E18, false) <= mulDiv(EXIT_FREE, m.salePrice, E18, false)) return FEE;
-    return exitCurve(coins >= held ? BPS : coins * BPS / held);
-  }
-  function quoteSell(m, coins, held) {
+  function quoteSell(m, coins) {
     const fromCurve = coins < m.curveOut ? coins : m.curveOut;
     const fromFloor = coins - fromCurve;
     if (fromFloor > m.floorOut) return null;
@@ -135,9 +114,7 @@
     }
     const gross = floorPart + premiumPart;
     const creatorFee = gross * CREATOR / BPS, platformFee = gross * PLATFORM / BPS, communityFee = gross * (FEE - CREATOR - PLATFORM) / BPS;
-    const feeBps = premiumPart > 0n ? exitFeeBps(m, coins, held) : FEE;
-    const exitFee = feeBps > FEE ? premiumPart * (feeBps - FEE) / BPS : 0n;
-    return { fromCurve, fromFloor, floorPart, premiumPart, gross, creatorFee, platformFee, communityFee, exitFee, feeBps, net: gross - creatorFee - platformFee - communityFee - exitFee };
+    return { fromCurve, fromFloor, floorPart, premiumPart, gross, creatorFee, platformFee, communityFee, net: gross - creatorFee - platformFee - communityFee };
   }
   /* Most coins a budget buys, fees included, without passing the wallet limit. */
   function coinsForBudget(m, budget, room) {
@@ -150,13 +127,13 @@
     while (hi - lo > 10n ** 12n) { const mid = (lo + hi) / 2n; if (fits(mid)) lo = mid; else hi = mid; }
     return lo;
   }
-  window.JISR_MATH = { quoteBuy, quoteSell, coinsForBudget, exitFeeBps };
+  window.JISR_MATH = { quoteBuy, quoteSell, coinsForBudget };
 
   /* ---------- state ---------- */
   const S = {
     chainId: null, cfg: null, ro: null, wallet: null, signer: null, account: null,
     factory: null, stable: null, router: null, weth: null,
-    view: "board", cur: null, m: null, board: [], exitFeeMarkets: {},
+    view: "board", cur: null, m: null, board: [],
     tab: "buy", payWith: "stable", recvIn: "stable", recvOn: "", feeCache: {}, buyAmt: "", sellAmt: "", plan: null, busy: false, quoteSeq: 0
   };
   const $ = s => document.querySelector(s);
@@ -388,9 +365,6 @@
     const more = await Promise.all([mk.creator(), mk.floorReserve(), mk.premiumReserve(), mk.creatorFees(), mk.platformFees(), mk.floorLiability(),
       S.account ? coin.balanceOf(S.account) : 0n]);
     Object.assign(m, { creator: more[0], floorReserve: more[1], premiumReserve: more[2], creatorFees: more[3], platformFees: more[4], liability: more[5], held: more[6] });
-    // Coins launched before the exit fee keep the old rules: only a market that has it charges it.
-    if (!(marketAddr in S.exitFeeMarkets)) S.exitFeeMarkets[marketAddr] = await mk.EXIT_FREE_COINS().then(() => true, () => false);
-    m.exitFee = S.exitFeeMarkets[marketAddr];
     return m;
   }
   async function loadBoard() {
@@ -540,17 +514,6 @@
     return '<div class="kv"><span>Trading fee, 5%</span><b>' + fUsd(base * FEE / BPS) + "</b></div>" +
       '<div class="sub">Creator ' + fUsd(q.creatorFee) + " · floor reserve " + fUsd(q.communityFee) + " · launchpad " + fUsd(q.platformFee) + "</div>";
   }
-  /* The exit fee row, and the warning shown before a large exit. */
-  function exitRows(m, q, amt) {
-    if (q.exitFee === 0n) return "";
-    const tenth = m.held / 10n, t = tenth > 0n ? quoteSell(m, tenth, m.held) : null;
-    const whole = amt >= m.held;
-    return '<div class="kv"><span>Exit fee, ' + (Number(q.feeBps) / 100) + "% on the part above the floor</span><b>" + fUsd(q.exitFee) + "</b></div>" +
-      '<div class="sub">Stays in the floor reserve and raises the floor for everyone who holds.</div>' +
-      '<div class="warn"><b>' + (whole ? "You are selling your whole position at once." : "This is a large part of your position.") + "</b> " +
-      "Selling 10% of your position or less costs the normal 5%." +
-      (t ? " Selling " + fTok(tenth) + " now returns " + fUsd(t.net) + "." : "") + "</div>";
-  }
   const path = (a, b) => [a, b];
   const slipUp = v => v + v * BigInt(CFG.slippageBps) / BPS, slipDown = v => v - v * BigInt(CFG.slippageBps) / BPS;
   function parseAmt(txt, dec) { try { const t = String(txt).replace(/,/g, ".").trim(); if (!t) return 0n; return ethers.parseUnits(t, dec); } catch (_) { return null; } }
@@ -571,7 +534,7 @@
       if (!q) return { html: '<div class="warn">That is too small to buy any coins.</div>' };
       const trimmed = q.total < budget - budget / 200n;
       const after = Object.assign({}, m, { floorOut: m.floorOut + q.fromFloor, curveOut: m.curveOut + q.fromCurve });
-      const back = quoteSell(Object.assign(after, { premiumReserve: m.premiumReserve + q.premiumPart }), coins, (m.held || 0n) + coins);
+      const back = quoteSell(Object.assign(after, { premiumReserve: m.premiumReserve + q.premiumPart }), coins);
       const floorBack = mulDiv(coins, m.floorPrice, SCALE, false) * (BPS - FEE) / BPS;
       let html = '<div class="kv"><span>Cost</span><b>' + fUsd(q.total) + "</b></div>" + feeRows(q, q.total) +
         '<div class="kv"><span>If you sell back at the floor</span><b>' + fUsd(floorBack) + "</b></div>" +
@@ -587,14 +550,13 @@
     if (amt === null) return { html: '<div class="warn">That amount is not a number.</div>' };
     if (amt === 0n) return { html: '<div class="hint">Enter how many coins to sell.</div>' };
     if (S.account && amt > m.held) return { html: '<div class="warn">You hold ' + fTok(m.held) + ". Lower the amount.</div>" };
-    const q = quoteSell(m, amt, m.held);
+    const q = quoteSell(m, amt);
     if (!q || q.net === 0n) return { html: '<div class="warn">That amount cannot be sold.</div>' };
-    const exitHtml = exitRows(m, q, amt);
     const dest = S.recvOn ? bridgeDests().find(d => d.id === S.recvOn) : null;
     if (dest) {
       // sold here, paid out on another network through Circle
       const f = await bridgeFees(dest.domain), maxFee = bridgeMaxFee(q.net, f), minOut = slipDown(q.net);
-      const top = '<div class="kv"><span>Sale value</span><b>' + fUsd(q.gross) + "</b></div>" + feeRows(q, q.gross) + exitHtml;
+      const top = '<div class="kv"><span>Sale value</span><b>' + fUsd(q.gross) + "</b></div>" + feeRows(q, q.gross);
       if (maxFee >= minOut) return { html: top + '<div class="warn">This sale is too small to send to ' + esc(dest.name) + ": Circle's fee for the transfer is about " + fStable(maxFee) + ".</div>" };
       return { ok: true, plan: { kind: "sell", coins: amt, q, nativeOut: 0n, bridge: { dest } }, html: top +
         '<div class="kv"><span>Transfer fee (Circle), up to</span><b>' + fStable(maxFee) + "</b></div>" +
@@ -605,7 +567,7 @@
     }
     let nativeOut = 0n;
     if (S.recvIn === "native") nativeOut = (await S.router.getAmountsOut(q.net, path(S.stable.addr, S.weth)))[1];
-    const html = '<div class="kv"><span>Sale value</span><b>' + fUsd(q.gross) + "</b></div>" + feeRows(q, q.gross) + exitHtml +
+    const html = '<div class="kv"><span>Sale value</span><b>' + fUsd(q.gross) + "</b></div>" + feeRows(q, q.gross) +
       '<div class="kv big"><span>You receive</span><b>' + (S.recvIn === "native" ? fNative(nativeOut) : fStable(q.net)) + "</b></div>" +
       (S.recvIn === "native" ? '<div class="sub">About ' + fUsd(q.net) + ", swapped to " + esc(S.cfg.native) + ".</div>" : "") +
       (!m.graduated ? '<div class="flag">Sold back at the fixed sale price. These coins go back on sale.</div>' : "");

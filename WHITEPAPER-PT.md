@@ -21,7 +21,6 @@ Todas as moedas lançadas na Landing Pad têm as mesmas condições. O criador e
 | Preço de venda (reserva em dólares) | $0.0001 por moeda, uma capitalização de $100,000 |
 | Acima do piso | As últimas 200,000,000 moedas, com preço numa curva crescente |
 | Taxa de negociação | 5% de cada compra e de cada venda |
-| Taxa de saída | Até 60% sobre a parte acima do piso, só quando uma posição de mais de $500 é vendida em grandes partes de uma vez |
 | Limite por carteira | 2.5% da oferta (25,000,000 moedas) por carteira |
 | Moedas dadas ao criador | Nenhuma |
 
@@ -78,24 +77,6 @@ O piso cobre apenas o preço de piso. Quem paga um prêmio acima do piso pode pe
 ### 2.6 O limite por carteira
 
 Nenhuma carteira pode ter mais de 2.5% da oferta de uma moeda. Isso vale para todas as carteiras, inclusive a do criador. O limite restringe quanto um endereço pode vender de uma vez. Não impede que uma pessoa use várias carteiras: uma blockchain não sabe que dois endereços pertencem à mesma pessoa.
-
-### 2.7 A taxa de saída
-
-As meme coins costumam desabar quando muitos detentores vendem tudo no mesmo momento. A taxa de saída torna vender em partes mais barato do que vender tudo de uma vez.
-
-| Parte da sua posição vendida numa venda | Taxa sobre a parte acima do piso |
-|---|---|
-| Até 10% | 5% (a taxa normal) |
-| 25% | 12% |
-| 50% | 25% |
-| 75% | 40% |
-| 100% | 60% |
-
-- Posições que valem $500 ou menos ao preço atual pagam sempre os 5% normais.
-- A taxa mais alta vale só para a parte da venda acima do piso. Moedas vendidas ao preço do piso recebem sempre o preço do piso menos 5%, então o piso coberto não muda.
-- Tudo o que passa dos 5% normais fica na reserva do piso e sobe o piso para todos que continuam com a moeda. Nada vai para a plataforma nem para o criador.
-- Não há tempo de espera. Qualquer um pode vender quando quiser, e a página mostra a taxa e a opção mais barata antes de cada venda.
-- Como o limite por carteira, não impede uma pessoa de espalhar suas moedas por várias carteiras.
 
 ## 3. Quem controla o quê
 
@@ -154,7 +135,7 @@ Leia esta seção antes de usar a plataforma com qualquer coisa de valor.
 Implantação de teste na Sepolia:
 
 - Fábrica da plataforma: `0x4e34BD62B8245Fa7841061eeFa010fF054FA9d06`
-- Solana devnet: `4VQunEkimU5vwJb8bc2zjv3YrKRttJAm4BNFYFfMRmGa`
+- Solana devnet: `5cbX2QdxMq948ySWxF6yHruKFtpp5Kf8WGA1wb3BaKC8`
 - Site: https://landingpad.fun/
 - Código: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 

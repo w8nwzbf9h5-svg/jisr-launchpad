@@ -248,6 +248,9 @@ q6kxm6 Tres cambios de reglas propuestos
 1dudzcg Sí
 r5wqai No
 qhud7f No estoy seguro
+i33djg Un freno a las ventas masivas
+d0lelu Cuando el precio cae desde su máximo reciente, la comisión por vender por encima del mínimo sube poco a poco del 5% al 25%. El extra va a la reserva del mínimo de la moneda, no a la plataforma ni al creador. Vender al precio mínimo sigue costando 5%.
+8b6gsn <1>El costo.</1> Quien vende en un mercado en caída se queda con menos, y la caída se frena, no se detiene.
 j61v8g Una parte de cada prima para el mínimo
 hsd11t El 10% de cada dólar pagado por encima del mínimo va directo a la reserva del mínimo y se queda ahí, así el mínimo sube cuando sube el precio.
 18chau2 <1>El costo.</1> Quien compra por encima del mínimo y vende de inmediato recupera cerca del 81% en lugar del 90%.
@@ -356,6 +359,3 @@ vgc9pq	¿Qué tan probable es que lances o negocies una moneda real aquí, de 0 
 w4fyow	Elegir
 w8gmng	Dirección de la moneda de prueba que lanzaste o negociaste
 xe0yic	Red en la que probaste
-1ok07pi	Una comisión de salida en ventas grandes, ya activa en la prueba
-iuth2h	Vender hasta el 10% de una posición cuesta el 5% normal. Vender más de una vez cuesta más sobre la parte por encima del piso, hasta el 60% por una posición entera. Las posiciones de $500 o menos pagan siempre el 5%. Lo extra va a la reserva del piso de la moneda, no a la plataforma ni al creador. ¿Debe quedarse para el lanzamiento real?
-1xzsv4a	<1>El costo.</1> Quien quiere salir todo de golpe se queda con menos. Vender por partes sigue siendo barato, y cualquiera puede vender en cualquier momento.
