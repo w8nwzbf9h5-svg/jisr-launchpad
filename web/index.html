@@ -27,7 +27,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=0f6db57b">
-<link rel="stylesheet" href="home.css?v=20ac4c19">
+<link rel="stylesheet" href="home.css?v=d7826450">
 </head>
 <body class="home">
 
@@ -148,6 +148,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
       <a class="btn primary" href="https://pump.fun/coin/GaWqCRMjHVZD6JNG9yDt9c9eLN1nZnQRJmR4w2zEpump" target="_blank" rel="noopener">Buy on pump.fun</a>
       <a class="btn" href="https://dexscreener.com/solana/GaWqCRMjHVZD6JNG9yDt9c9eLN1nZnQRJmR4w2zEpump" target="_blank" rel="noopener">Chart on DEX Screener</a>
       <a class="btn" href="https://www.dextools.io/app/token/landingpad" target="_blank" rel="noopener">DEXTools <span class="dexpaid">DEX paid</span></a>
+      <a class="btn gold-air" href="#airdrop">Enter the airdrop</a>
     </div>
     <div class="social p-social" translate="no">
       <a class="s-tg" href="https://t.me/landingpadfun" target="_blank" rel="noopener" aria-label="Landing Pad on Telegram"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg><span>Telegram</span></a>
@@ -452,6 +453,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
   <p class="w-tag">Public test, open now</p>
   <h2 id="wTitle">Launch a coin and try to break its floor.</h2>
   <p class="w-say">Landing Pad is being tested in public before any real money goes near it. The coins and the dollars here are free test tokens. Use it hard, then tell us what went wrong.</p>
+  <a class="w-air" href="#airdrop" id="wAir"><b>Tester airdrop</b> <span>500,000 LPAD for each of the first 75 testers</span></a>
   <div class="w-lpad">
     <img src="icon-180.png" width="46" height="46" alt="">
     <div class="w-lpad-say"><b>LPAD is live on pump.fun</b><span><span>Market cap</span> <b class="num is-words" id="wCap">reading…</b></span></div>
@@ -484,7 +486,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <script>
 /* Load the scripts in order. */
 (function () {
-  var files = ["deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=1a0b97dd", "solana/config.js?v=06202dc5", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "home.js?v=1fe69e84"];
+  var files = ["deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=1a0b97dd", "solana/config.js?v=06202dc5", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "home.js?v=6ed42a83"];
   function next(i) {
     if (i >= files.length) return;
     var s = document.createElement("script");

@@ -385,7 +385,7 @@
   function welcome() {
     const box = $("#welcome"), again = $("#wOpen");
     if (!box || typeof box.showModal !== "function") { if (again) again.hidden = true; return; }
-    const KEY = "jisr.welcomed";
+    const KEY = "jisr.welcomed.airdrop"; // renamed when the window gains news, so every visitor sees it once more
     const seen = () => { try { return localStorage.getItem(KEY) === "1"; } catch (_) { return false; } };
     const open = () => { if (!box.open) box.showModal(); };
     box.addEventListener("close", () => { try { localStorage.setItem(KEY, "1"); } catch (_) {} });
@@ -394,6 +394,8 @@
     if (again) again.addEventListener("click", open);
     const toRoad = $("#wRoad");
     if (toRoad) toRoad.addEventListener("click", () => box.close());
+    const toAir = $("#wAir");
+    if (toAir) toAir.addEventListener("click", () => box.close());
     const toContact = $("#wContact");
     if (toContact) toContact.addEventListener("click", () => box.close());
     if (!seen() && !/^#(board|launch|how|coin-)/.test(location.hash)) setTimeout(open, 700);

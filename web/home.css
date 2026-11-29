@@ -538,3 +538,9 @@ html{scroll-padding-top:120px}@media (max-width:640px){html{scroll-padding-top:1
 .ad-call span{color:var(--ink);opacity:.85}
 .ad-call i{margin-inline-start:auto;font-style:normal;color:#F1D67A}
 [dir="rtl"] .ad-call i{transform:scaleX(-1)}
+.welcome .w-air{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:14px 0 0;padding:12px 14px;border:1px solid #D4AF37;border-radius:12px;background:linear-gradient(90deg,#2a2109,#1b160a);color:var(--ink);text-decoration:none;font-size:14.5px;line-height:1.45}
+.welcome .w-air::before{content:"🎁";margin-inline-end:2px}
+.welcome .w-air b{color:#F1D67A;font-weight:800}
+.welcome .w-air:hover{border-color:#F1D67A}
+.p-acts .btn.gold-air{border-color:#D4AF37;color:#F1D67A}
+.ad-call a::before{content:"🎁";margin-inline-end:2px}
