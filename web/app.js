@@ -326,7 +326,15 @@
     strip(S.cfg.test ? "Test network. Coins and money here have no value." : "");
     await refresh();
   }
-  function setLabel(key, text) { document.querySelectorAll('option[value="' + key + '"]').forEach(o => { o.textContent = text; }); }
+  // when one network has several factories, say which rules each one has, so the choices can be told apart
+  function setLabel(key, text) {
+    const [id, i] = key.split(":"), c = CFG.chains[id] || {}, all = [c.factory].concat(c.extraFactories || []).filter(Boolean);
+    if (all.length > 1) {
+      const f = String(all[Number(i)] || "").toLowerCase(), has = l => Array.isArray(l) && l.some(x => String(x).toLowerCase() === f);
+      text += has(c.noCap) ? " · protection, no limit" : has(c.protection) ? " · protection, 2.5% limit" : " · no protection";
+    }
+    document.querySelectorAll('option[value="' + key + '"]').forEach(o => { o.textContent = text; });
+  }
   /* Fill in each network's currency name in the menus, in the background. */
   async function labelMarkets() {
     for (const mk of markets()) {
@@ -903,6 +911,7 @@
     const many = id => list.filter(x => x.id === id).length > 1;
     const opts = list.map((x, i) => '<option value="' + x.key + '">' + esc(CFG.chains[x.id].name + (many(x.id) ? " · currency " + (Number(x.key.split(":")[1]) + 1) : "")) + "</option>").join("") || "<option>No network</option>";
     sel.innerHTML = opts; $("#lNet").innerHTML = opts;
+    list.forEach(x => setLabel(x.key, CFG.chains[x.id].name + (many(x.id) ? " · currency " + (Number(x.key.split(":")[1]) + 1) : "")));
     const h = location.hash.replace("#", "");
     if (h.startsWith("coin-") && ethers.isAddress(h.slice(5))) { S.view = "coin"; S.cur = h.slice(5); }
     else if (VIEWS.includes(h) && h !== "coin") S.view = h;
