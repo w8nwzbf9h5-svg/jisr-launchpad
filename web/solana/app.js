@@ -168,6 +168,7 @@
       '<p class="note">The program is deployed but not started. Starting it records the reserve currency and makes the wallet that sends this the admin and the platform wallet. The admin can change the platform wallet and nothing else.</p>' +
       '<div class="kv"><span>1. The test dollar</span><b>' + (S.stableReady ? "Ready" : '<button class="btn" data-act="mkStable">Create it</button>') + "</b></div>" +
       '<div class="kv"><span>2. Start the launchpad with your wallet</span><b><button class="btn primary" data-act="init"' + (S.stableReady ? "" : " disabled") + ">Start</button></b></div>" +
+      (S.wallet && S.sol < LOW_SOL && helperKey() ? '<div class="kv"><span>Your wallet has no SOL for the network fee</span><b><button class="btn" data-act="solFaucet">Get 0.2 SOL for fees</button></b></div>' : "") +
       '<p class="hint">Each step is one transaction from your wallet and needs a little SOL on ' + esc(C.name) + ".</p></div>";
   }
   function renderBoard() {
