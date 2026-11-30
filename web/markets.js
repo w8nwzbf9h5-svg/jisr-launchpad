@@ -65,7 +65,8 @@
   const sol = { conn: null, pid: null, cfg: null, dec: 6 };
   async function loadSolana() {
     if (!SOL || !J || !web3 || !SOL.programId) return [];
-    sol.conn = sol.conn || new web3.Connection(SOL.rpcUrl, "confirmed");
+    // through the site's cache where there is one (solana/rpc.js): a chart reads one request per past trade
+    sol.conn = sol.conn || (window.JISR_RPC ? window.JISR_RPC.connection(web3, SOL.rpcUrl, "confirmed") : new web3.Connection(SOL.rpcUrl, "confirmed"));
     // every program on this cluster: the plan 2 test and the plan 3 test are two programs on the same devnet
     const programs = SOL.programs && SOL.programs.length ? SOL.programs : [{ key: SOL.key, name: SOL.name, programId: SOL.programId, curveVersion: SOL.curveVersion === 3 ? 3 : 1 }];
     const out = [], stableName = SOL.stableName || "USD";
@@ -99,8 +100,9 @@
   const amount = (list, owner, mint) => { const e = (list || []).find((b) => b.owner === owner && b.mint === mint); return e ? BigInt(e.uiTokenAmount.amount) : null; };
   async function parsedTxs(sigs) {
     const out = [], opt = { maxSupportedTransactionVersion: 0, commitment: "confirmed" };
-    for (let i = 0; i < sigs.length; i += 25) {
-      const part = sigs.slice(i, i + 25);
+    const step = window.JISR_RPC ? window.JISR_RPC.MAX : 25;               // the cache takes this many in one batch
+    for (let i = 0; i < sigs.length; i += step) {
+      const part = sigs.slice(i, i + step);
       try { out.push(...await sol.conn.getParsedTransactions(part, opt)); }
       catch (_) { for (const s of part) { try { out.push(await sol.conn.getParsedTransaction(s, opt)); } catch (e) { out.push(null); } } }
     }

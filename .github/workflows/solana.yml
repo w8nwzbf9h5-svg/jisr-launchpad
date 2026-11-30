@@ -5,7 +5,7 @@ name: Solana program
 on:
   push:
     branches: [main]
-    paths: ["solana/**", "web/solana/**", "metadata-service/**", "scripts/solana-deploy.sh", "scripts/solana-start.js", "scripts/solana-fetch-metaplex.sh", ".github/workflows/solana.yml"]
+    paths: ["solana/**", "web/solana/**", "metadata-service/**", "rpc-cache/**", "scripts/solana-deploy.sh", "scripts/solana-start.js", "scripts/solana-fetch-metaplex.sh", ".github/workflows/solana.yml"]
   workflow_dispatch:
 
 permissions:
@@ -64,6 +64,7 @@ jobs:
           }
           npm install --no-save --no-package-lock --no-audit --no-fund @solana/web3.js@1
           node metadata-service/test.mjs
+          node rpc-cache/test.mjs
           fresh_node
           PROGRAM_ID="$PROGRAM_ID" node solana/client-test/run.js || { echo "--- node log ---"; tail -40 /tmp/validator.log; exit 1; }
           fresh_node

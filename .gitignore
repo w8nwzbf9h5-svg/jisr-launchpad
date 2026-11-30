@@ -11,3 +11,6 @@ solana/programs/jisr/tests/fixtures/
 
 # written from the chain when the site is published (scripts/build-metadata.js)
 web/meta/
+
+# written by a local run of the Cloudflare tools
+.wrangler/
