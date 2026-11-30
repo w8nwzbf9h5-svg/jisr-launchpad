@@ -40,7 +40,11 @@
     const s = Math.max(0, Date.now() / 1000 - t);
     return s < 60 ? Math.floor(s) + "s" : s < 3600 ? Math.floor(s / 60) + "m" : s < 86400 ? Math.floor(s / 3600) + "h" : Math.floor(s / 86400) + "d";
   }
-  const safeImage = (u) => { try { const x = new URL(String(u || "")); return x.protocol === "https:" && x.href.length <= 200 ? x.href : ""; } catch (_) { return ""; } };
+  // a picture link, or a small picture stored with the coin itself (the same rule as the launchpad page)
+  const safeImage = (u) => {
+    if (typeof u === "string" && u.length <= 24000 && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(u)) return u;
+    try { const x = new URL(String(u || "")); return x.protocol === "https:" && x.href.length <= 200 ? x.href : ""; } catch (_) { return ""; }
+  };
   const ava = (c) => c.image
     ? '<span class="ava"><img src="' + esc(c.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer"></span>'
     : '<span class="ava" aria-hidden="true">' + esc(c.symbol.slice(0, 2)) + "</span>";
