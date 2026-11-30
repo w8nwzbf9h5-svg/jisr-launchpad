@@ -51,7 +51,7 @@ const arts = ["a5", "a1", "a2", "a3", "a4"].map((f) => {
   return { ...m, body };
 });
 for (const a of arts) {
-  const url = `https://landingpad.fun/learn/${a.slug}.html`;
+  const url = `https://landingpad.fun/learn/${a.slug}`;
   const others = arts.filter((x) => x !== a).map((x) => `<a href="${x.slug}.html">${esc(x.title)}</a>`).join("<br>");
   fs.writeFileSync(`${OUT}/${a.slug}.html`, head(a.title + " | Landing Pad", a.desc, url) +
     `<a class="back" href="./"><img src="../favicon.svg" width="24" height="24" alt="" style="vertical-align:-6px;margin-right:8px">Learn</a>
