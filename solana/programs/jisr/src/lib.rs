@@ -36,6 +36,8 @@ declare_id!("5cbX2QdxMq948ySWxF6yHruKFtpp5Kf8WGA1wb3BaKC8");
 pub const CONFIG_SEED: &[u8] = b"config";
 pub const COIN_SEED: &[u8] = b"coin";
 pub const MARKET_SEED: &[u8] = b"market";
+/// One account per buyer and coin holding the money that buyer set aside (draft proposal).
+pub const PROTECT_SEED: &[u8] = b"protect";
 
 /// The Metaplex Token Metadata program, which wallets and explorers read a token's name from.
 pub mod metaplex {
@@ -271,6 +273,118 @@ pub mod jisr {
         Ok(())
     }
 
+    /// Buy `coins_out` coins and set aside `protect_bps` (0, 3000, 5000 or 7000) of the money in the
+    /// buyer's name (draft proposal). The set-aside part buys nothing and does not move the price; it
+    /// comes back, with no fee, through `sell_protected` or `reclaim_protection`.
+    pub fn buy_protected(ctx: Context<BuyProtected>, coins_out: u64, protect_bps: u64, max_stable_in: u64) -> Result<()> {
+        let mut m = ctx.accounts.market.math();
+        let (q, kept) = m.quote_buy_protected(coins_out, protect_bps).map_err(JisrError::from)?;
+        require!(q.total <= max_stable_in, JisrError::Slippage);
+        let held_after = ctx.accounts.buyer_coin.amount.checked_add(coins_out).ok_or(JisrError::Overflow)?;
+        require!(held_after <= MAX_WALLET, JisrError::WalletLimit);
+
+        token::transfer(
+            CpiContext::new(
+                ctx.accounts.token_program.to_account_info(),
+                Transfer { from: ctx.accounts.buyer_stable.to_account_info(), to: ctx.accounts.stable_vault.to_account_info(), authority: ctx.accounts.buyer.to_account_info() },
+            ),
+            q.total,
+        )?;
+
+        let floor_before = m.floor_price;
+        let graduated_now = m.apply_buy_protected(&q, kept).map_err(JisrError::from)?;
+        ctx.accounts.market.store(&m);
+        let p = &mut ctx.accounts.protection;
+        p.owner = ctx.accounts.buyer.key();
+        p.market = ctx.accounts.market.key();
+        p.bump = ctx.bumps.protection;
+        p.amount = p.amount.checked_add(kept).ok_or(JisrError::Overflow)?;
+
+        let coin_mint = ctx.accounts.market.coin_mint;
+        let bump = [ctx.accounts.market.bump];
+        let seeds: &[&[u8]] = &[MARKET_SEED, coin_mint.as_ref(), &bump];
+        token::transfer(
+            CpiContext::new_with_signer(
+                ctx.accounts.token_program.to_account_info(),
+                Transfer { from: ctx.accounts.coin_vault.to_account_info(), to: ctx.accounts.buyer_coin.to_account_info(), authority: ctx.accounts.market.to_account_info() },
+                &[seeds],
+            ),
+            coins_out,
+        )?;
+
+        emit!(Bought { market: ctx.accounts.market.key(), buyer: ctx.accounts.buyer.key(), coins: coins_out, stable_paid: q.total });
+        if kept > 0 {
+            emit!(Protected { market: ctx.accounts.market.key(), buyer: ctx.accounts.buyer.key(), amount: kept });
+        }
+        if graduated_now {
+            emit!(Graduated { market: ctx.accounts.market.key(), floor_reserve: m.floor_reserve });
+        }
+        if m.floor_price > floor_before {
+            emit!(FloorRaised { market: ctx.accounts.market.key(), floor_price: m.floor_price });
+        }
+        Ok(())
+    }
+
+    /// Sell `coins_in` coins and receive, with the sale, the same share of the money set aside in the
+    /// seller's name as the share of their coins they sell (draft proposal).
+    pub fn sell_protected(ctx: Context<SellProtected>, coins_in: u64, min_stable_out: u64) -> Result<()> {
+        let mut m = ctx.accounts.market.math();
+        let q = m.quote_sell(coins_in).map_err(JisrError::from)?;
+        let back = jisr_math::protection_return(ctx.accounts.protection.amount, coins_in, ctx.accounts.seller_coin.amount).map_err(JisrError::from)?;
+        let out = q.net.checked_add(back).ok_or(JisrError::Overflow)?;
+        require!(out >= min_stable_out, JisrError::Slippage);
+
+        token::transfer(
+            CpiContext::new(
+                ctx.accounts.token_program.to_account_info(),
+                Transfer { from: ctx.accounts.seller_coin.to_account_info(), to: ctx.accounts.coin_vault.to_account_info(), authority: ctx.accounts.seller.to_account_info() },
+            ),
+            coins_in,
+        )?;
+
+        let floor_before = m.floor_price;
+        m.apply_sell(&q).map_err(JisrError::from)?;
+        m.release_protection(back).map_err(JisrError::from)?;
+        ctx.accounts.market.store(&m);
+        ctx.accounts.protection.amount -= back;
+
+        let coin_mint = ctx.accounts.market.coin_mint;
+        let bump = [ctx.accounts.market.bump];
+        let seeds: &[&[u8]] = &[MARKET_SEED, coin_mint.as_ref(), &bump];
+        token::transfer(
+            CpiContext::new_with_signer(
+                ctx.accounts.token_program.to_account_info(),
+                Transfer { from: ctx.accounts.stable_vault.to_account_info(), to: ctx.accounts.recipient_stable.to_account_info(), authority: ctx.accounts.market.to_account_info() },
+                &[seeds],
+            ),
+            out,
+        )?;
+
+        emit!(Sold { market: ctx.accounts.market.key(), seller: ctx.accounts.seller.key(), coins: coins_in, stable_out: out });
+        if back > 0 {
+            emit!(ProtectionReturned { market: ctx.accounts.market.key(), holder: ctx.accounts.seller.key(), amount: back });
+        }
+        if m.floor_price > floor_before {
+            emit!(FloorRaised { market: ctx.accounts.market.key(), floor_price: m.floor_price });
+        }
+        Ok(())
+    }
+
+    /// Take back everything set aside in your name once you hold none of this coin, for example after
+    /// selling with plain `sell` or moving the coins to another wallet (draft proposal).
+    pub fn reclaim_protection(ctx: Context<ReclaimProtection>) -> Result<()> {
+        require!(ctx.accounts.owner_coin.amount == 0, JisrError::StillHolding);
+        let amount = ctx.accounts.protection.amount;
+        require!(amount > 0, JisrError::ZeroAmount);
+        let mut m = ctx.accounts.market.math();
+        m.release_protection(amount).map_err(JisrError::from)?;
+        ctx.accounts.market.store(&m);
+        ctx.accounts.protection.amount = 0;
+        pay_from_vault(&ctx.accounts.market, &ctx.accounts.stable_vault, &ctx.accounts.recipient_stable, &ctx.accounts.token_program, amount)?;
+        emit!(ProtectionReturned { market: ctx.accounts.market.key(), holder: ctx.accounts.owner.key(), amount });
+        Ok(())
+    }
+
     /// Pay the creator the 1% fees collected so far. Anyone may call; the money goes to the creator.
     pub fn claim_creator_fees(ctx: Context<ClaimCreatorFees>) -> Result<()> {
         let amount = ctx.accounts.market.creator_fees;
@@ -364,6 +478,18 @@ pub struct Market {
     pub symbol: String,
     #[max_len(400)]
     pub uri: String,
+    /// Money set aside by buyers who chose protection (draft proposal), held in the vault in their names.
+    pub protected_total: u64,
+}
+
+/// Money one buyer set aside on one coin (draft proposal). Comes back, with no fee, as they sell.
+#[account]
+#[derive(InitSpace)]
+pub struct Protection {
+    pub owner: Pubkey,
+    pub market: Pubkey,
+    pub amount: u64,
+    pub bump: u8,
 }
 
 impl Market {
@@ -378,6 +504,7 @@ impl Market {
             creator_fees: self.creator_fees,
             platform_fees: self.platform_fees,
             graduated: self.graduated,
+            protected_total: self.protected_total,
         }
     }
 
@@ -390,6 +517,7 @@ impl Market {
         self.creator_fees = m.creator_fees;
         self.platform_fees = m.platform_fees;
         self.graduated = m.graduated;
+        self.protected_total = m.protected_total;
     }
 }
 
@@ -493,6 +621,67 @@ pub struct Sell<'info> {
 }
 
 #[derive(Accounts)]
+pub struct BuyProtected<'info> {
+    #[account(mut)]
+    pub buyer: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump)]
+    pub config: Box<Account<'info, Config>>,
+    #[account(mut, seeds = [MARKET_SEED, market.coin_mint.as_ref()], bump = market.bump)]
+    pub market: Box<Account<'info, Market>>,
+    #[account(init_if_needed, payer = buyer, space = 8 + Protection::INIT_SPACE, seeds = [PROTECT_SEED, market.key().as_ref(), buyer.key().as_ref()], bump)]
+    pub protection: Box<Account<'info, Protection>>,
+    #[account(mut, associated_token::mint = market.coin_mint, associated_token::authority = market)]
+    pub coin_vault: Box<Account<'info, TokenAccount>>,
+    #[account(mut, associated_token::mint = config.stable_mint, associated_token::authority = market)]
+    pub stable_vault: Box<Account<'info, TokenAccount>>,
+    #[account(mut, token::mint = config.stable_mint, token::authority = buyer)]
+    pub buyer_stable: Box<Account<'info, TokenAccount>>,
+    #[account(mut, associated_token::mint = market.coin_mint, associated_token::authority = buyer)]
+    pub buyer_coin: Box<Account<'info, TokenAccount>>,
+    pub token_program: Program<'info, Token>,
+    pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
+pub struct SellProtected<'info> {
+    pub seller: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump)]
+    pub config: Box<Account<'info, Config>>,
+    #[account(mut, seeds = [MARKET_SEED, market.coin_mint.as_ref()], bump = market.bump)]
+    pub market: Box<Account<'info, Market>>,
+    #[account(mut, seeds = [PROTECT_SEED, market.key().as_ref(), seller.key().as_ref()], bump = protection.bump)]
+    pub protection: Box<Account<'info, Protection>>,
+    #[account(mut, associated_token::mint = market.coin_mint, associated_token::authority = market)]
+    pub coin_vault: Box<Account<'info, TokenAccount>>,
+    #[account(mut, associated_token::mint = config.stable_mint, associated_token::authority = market)]
+    pub stable_vault: Box<Account<'info, TokenAccount>>,
+    /// The seller's canonical account: the share returned is counted against the coins held there.
+    #[account(mut, associated_token::mint = market.coin_mint, associated_token::authority = seller)]
+    pub seller_coin: Box<Account<'info, TokenAccount>>,
+    #[account(mut, token::mint = config.stable_mint)]
+    pub recipient_stable: Box<Account<'info, TokenAccount>>,
+    pub token_program: Program<'info, Token>,
+}
+
+#[derive(Accounts)]
+pub struct ReclaimProtection<'info> {
+    pub owner: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump)]
+    pub config: Box<Account<'info, Config>>,
+    #[account(mut, seeds = [MARKET_SEED, market.coin_mint.as_ref()], bump = market.bump)]
+    pub market: Box<Account<'info, Market>>,
+    #[account(mut, seeds = [PROTECT_SEED, market.key().as_ref(), owner.key().as_ref()], bump = protection.bump)]
+    pub protection: Box<Account<'info, Protection>>,
+    #[account(associated_token::mint = market.coin_mint, associated_token::authority = owner)]
+    pub owner_coin: Box<Account<'info, TokenAccount>>,
+    #[account(mut, associated_token::mint = config.stable_mint, associated_token::authority = market)]
+    pub stable_vault: Box<Account<'info, TokenAccount>>,
+    #[account(mut, token::mint = config.stable_mint)]
+    pub recipient_stable: Box<Account<'info, TokenAccount>>,
+    pub token_program: Program<'info, Token>,
+}
+
+#[derive(Accounts)]
 pub struct ClaimCreatorFees<'info> {
     #[account(seeds = [CONFIG_SEED], bump = config.bump)]
     pub config: Box<Account<'info, Config>>,
@@ -529,6 +718,20 @@ pub struct Reinforce<'info> {
 }
 
 // ------------------------------------------------------------------ events and errors
+
+#[event]
+pub struct Protected {
+    pub market: Pubkey,
+    pub buyer: Pubkey,
+    pub amount: u64,
+}
+
+#[event]
+pub struct ProtectionReturned {
+    pub market: Pubkey,
+    pub holder: Pubkey,
+    pub amount: u64,
+}
 
 #[event]
 pub struct CoinCreated {
@@ -593,6 +796,10 @@ pub enum JisrError {
     UnsupportedStablecoin,
     #[msg("Arithmetic overflow")]
     Overflow,
+    #[msg("Protection must be 0%, 30%, 50% or 70%")]
+    BadProtection,
+    #[msg("Sell or move every coin first")]
+    StillHolding,
 }
 
 impl From<MathError> for JisrError {
@@ -602,6 +809,7 @@ impl From<MathError> for JisrError {
             MathError::SoldOut => JisrError::SoldOut,
             MathError::NotOutstanding => JisrError::NotOutstanding,
             MathError::Overflow => JisrError::Overflow,
+            MathError::BadProtection => JisrError::BadProtection,
         }
     }
 }

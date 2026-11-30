@@ -45,6 +45,20 @@ pub enum MathError {
     /// More coins offered for sale than are outstanding.
     NotOutstanding,
     Overflow,
+    /// Protection must be 0%, 30%, 50% or 70%.
+    BadProtection,
+}
+
+/// What a holder gets back from `kept` set aside in their name on selling `coins_in` of the `held`
+/// coins they hold: the same share. Selling everything returns all of it.
+pub fn protection_return(kept: u64, coins_in: u64, held: u64) -> Result<u64, MathError> {
+    if kept == 0 || held == 0 {
+        return Ok(0);
+    }
+    if coins_in >= held {
+        return Ok(kept);
+    }
+    to_u64(mul_div(kept as u128, coins_in as u128, held as u128, false)?)
 }
 
 /// The sale price, $0.0001 a coin, for a stablecoin with `stable_decimals` decimals.
@@ -90,7 +104,13 @@ pub struct Market {
     pub platform_fees: u64,
     /// The sale has sold out at least once.
     pub graduated: bool,
+    /// Money set aside by buyers who chose protection (draft proposal). Held in the vault in their
+    /// names; part of neither reserve and never used to price or back a coin.
+    pub protected_total: u64,
 }
+
+/// Protection levels a buyer may choose, in basis points: none, 30%, 50% or 70%.
+pub const PROTECT_LEVELS: [u64; 4] = [0, 3_000, 5_000, 7_000];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct BuyQuote {
@@ -131,7 +151,7 @@ impl Market {
 
     /// Everything the market's stablecoin account must hold.
     pub fn accounted(&self) -> Result<u64, MathError> {
-        let sum = self.floor_reserve as u128 + self.premium_reserve as u128 + self.creator_fees as u128 + self.platform_fees as u128;
+        let sum = self.floor_reserve as u128 + self.premium_reserve as u128 + self.creator_fees as u128 + self.platform_fees as u128 + self.protected_total as u128;
         to_u64(sum)
     }
 
@@ -161,6 +181,40 @@ impl Market {
         }
         let inner = mul_div(s as u128, s as u128, (CURVE_SUPPLY - s) as u128, round_up)?;
         to_u64(mul_div(inner, self.sale_price, PRICE_SCALE, round_up)?)
+    }
+
+    /// A buy of `coins_out` with `bps` of the money set aside in the buyer's name. Returns the quote,
+    /// with the total and fees taken on the whole amount paid, and the amount set aside. A buy that
+    /// takes nothing from the curve has nothing above the floor to protect and sets nothing aside.
+    pub fn quote_buy_protected(&self, coins_out: u64, bps: u64) -> Result<(BuyQuote, u64), MathError> {
+        if !PROTECT_LEVELS.contains(&bps) {
+            return Err(MathError::BadProtection);
+        }
+        let mut q = self.quote_buy(coins_out)?;
+        if bps == 0 || q.from_curve == 0 {
+            return Ok((q, 0));
+        }
+        let base = q.floor_part as u128 + q.premium_part as u128;
+        let kept = mul_div(base, bps as u128, (BPS - bps) as u128, false)?;
+        let total = to_u64(mul_div(base + kept, BPS as u128, (BPS - FEE_BPS) as u128, true)?)?;
+        let kept = to_u64(kept)?;
+        q.total = total;
+        q.creator_fee = to_u64(total as u128 * CREATOR_BPS as u128 / BPS as u128)?;
+        q.platform_fee = to_u64(total as u128 * PLATFORM_BPS as u128 / BPS as u128)?;
+        q.community_fee = total - to_u64(base)? - kept - q.creator_fee - q.platform_fee;
+        Ok((q, kept))
+    }
+
+    /// Record a protected buy: the trade itself, plus the money set aside.
+    pub fn apply_buy_protected(&mut self, q: &BuyQuote, kept: u64) -> Result<bool, MathError> {
+        self.protected_total = self.protected_total.checked_add(kept).ok_or(MathError::Overflow)?;
+        self.apply_buy(q)
+    }
+
+    /// Hand back set-aside money that leaves the vault.
+    pub fn release_protection(&mut self, amount: u64) -> Result<(), MathError> {
+        self.protected_total = self.protected_total.checked_sub(amount).ok_or(MathError::Overflow)?;
+        Ok(())
     }
 
     pub fn quote_buy(&self, coins_out: u64) -> Result<BuyQuote, MathError> {
@@ -524,5 +578,58 @@ mod tests {
         // 9-decimal and 18-decimal stablecoins get a usable sale price too
         assert!(sale_price(9).is_some());
         assert_eq!(sale_price(18).unwrap(), 100_000_000_000_000_000_000_000_000);
+    }
+}
+
+
+#[cfg(test)]
+mod protection_tests {
+    use super::*;
+
+    fn graduated() -> Market {
+        let mut m = Market::new(sale_price(6).unwrap());
+        let q = m.quote_buy(SALE_SUPPLY).unwrap();
+        m.apply_buy(&q).unwrap();
+        m
+    }
+
+    #[test]
+    fn sets_aside_without_moving_the_curve() {
+        let m = graduated();
+        let plain = m.quote_buy(2_000_000 * COIN).unwrap();
+        let (q, kept) = m.quote_buy_protected(2_000_000 * COIN, 5_000).unwrap();
+        assert_eq!(kept, plain.floor_part + plain.premium_part);
+        assert_eq!((q.from_curve, q.premium_part), (plain.from_curve, plain.premium_part));
+        assert_eq!(q.total, q.floor_part + q.premium_part + kept + q.creator_fee + q.platform_fee + q.community_fee);
+        let (mut a, mut b) = (m, m);
+        a.apply_buy(&plain).unwrap();
+        b.apply_buy_protected(&q, kept).unwrap();
+        assert_eq!(a.curve_out, b.curve_out);
+        assert_eq!(a.premium_reserve, b.premium_reserve);
+        assert_eq!(b.protected_total, kept);
+        assert_eq!(b.accounted().unwrap(), b.floor_reserve + b.premium_reserve + b.creator_fees + b.platform_fees + kept);
+    }
+
+    #[test]
+    fn only_four_levels_and_nothing_inside_the_sale() {
+        let fresh = Market::new(sale_price(6).unwrap());
+        assert_eq!(fresh.quote_buy_protected(COIN, 4_000), Err(MathError::BadProtection));
+        let (q, kept) = fresh.quote_buy_protected(1_000_000 * COIN, 7_000).unwrap();
+        assert_eq!(kept, 0);
+        assert_eq!(q, fresh.quote_buy(1_000_000 * COIN).unwrap());
+    }
+
+    #[test]
+    fn returns_the_same_share_as_the_coins_sold() {
+        assert_eq!(protection_return(1_000, 25, 100).unwrap(), 250);
+        assert_eq!(protection_return(1_000, 100, 100).unwrap(), 1_000);
+        assert_eq!(protection_return(1_000, 150, 100).unwrap(), 1_000);
+        assert_eq!(protection_return(0, 50, 100).unwrap(), 0);
+        let mut m = graduated();
+        let (q, kept) = m.quote_buy_protected(COIN * 1_000_000, 3_000).unwrap();
+        m.apply_buy_protected(&q, kept).unwrap();
+        m.release_protection(kept).unwrap();
+        assert_eq!(m.protected_total, 0);
+        assert!(m.release_protection(1).is_err());
     }
 }

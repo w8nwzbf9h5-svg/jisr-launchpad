@@ -453,7 +453,8 @@ describe("No admin powers", function () {
   it("exposes no function that could move or freeze the reserve", async function () {
     const market = await ethers.getContractFactory("CoinMarket");
     const names = market.interface.fragments.filter((f) => f.type === "function" && !["view", "pure"].includes(f.stateMutability)).map((f) => f.name).sort();
-    expect(names).to.deep.equal(["buy", "buyWithNative", "claimCreatorFees", "initialize", "reinforce", "sell", "sellForNative", "sweepPlatformFees"]);
+    // buyProtected and reclaimProtection only move a buyer's own set-aside money back to that buyer
+    expect(names).to.deep.equal(["buy", "buyProtected", "buyWithNative", "claimCreatorFees", "initialize", "reclaimProtection", "reinforce", "sell", "sellForNative", "sweepPlatformFees"]);
     const coin = await ethers.getContractFactory("Coin");
     const coinNames = coin.interface.fragments.filter((f) => f.type === "function" && !["view", "pure"].includes(f.stateMutability)).map((f) => f.name).sort();
     expect(coinNames).to.deep.equal(["approve", "initialize", "transfer", "transferFrom"]);

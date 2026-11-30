@@ -1,0 +1,133 @@
+const { expect } = require("chai");
+const { ethers } = require("hardhat");
+
+// Optional protection (draft proposal): part of a buy above the sale is set aside in the buyer's name
+// and comes back, with no fee, when the buyer sells.
+const E18 = 10n ** 18n, M = 1_000_000n * E18, FAR = 2n ** 64n, MAXU = ethers.MaxUint256;
+
+async function setup() {
+  const [owner, platform, creator, ...users] = await ethers.getSigners();
+  const cap = 100000n * 10n ** 6n, unit = cap / 100000n;
+  const stable = await (await ethers.getContractFactory("MockStable")).deploy("Mock USD", "mUSD", 6);
+  const factory = await (await ethers.getContractFactory("LaunchpadFactory")).deploy(stable.target, ethers.ZeroAddress, platform.address, owner.address, cap);
+  const rc = await (await factory.connect(creator).createCoin("Camel Cash", "HUMP", "ipfs://meta")).wait();
+  const ev = rc.logs.map((l) => { try { return factory.interface.parseLog(l); } catch { return null; } }).find((x) => x && x.name === "CoinCreated");
+  const coin = await ethers.getContractAt("Coin", ev.args.coin);
+  const market = await ethers.getContractAt("CoinMarket", ev.args.market);
+  for (const u of users) {
+    await stable.mint(u.address, 10_000_000n * unit);
+    await stable.connect(u).approve(market.target, MAXU);
+    await coin.connect(u).approve(market.target, MAXU);
+  }
+  for (let i = 0; i < 40; i++) await market.connect(users[i]).buy(20n * M, MAXU, FAR); // the sale sells out
+  return { users, stable, coin, market, unit };
+}
+const held = async ({ stable, market }) => (await market.floorReserve()) + (await market.premiumReserve()) + (await market.creatorFees()) + (await market.platformFees()) + (await market.protectedTotal());
+
+describe("Optional protection (draft)", function () {
+  it("sets aside the chosen share without moving the price", async function () {
+    const ctx = await setup(), { market, users, unit } = ctx, [a, b] = users.slice(40);
+    const coins = 2n * M;
+    const plain = await market.quoteBuy(coins);
+    const [total, kept] = await market.quoteBuyProtected(coins, 5000);
+    const base = plain.floorPart + plain.premiumPart;
+    expect(kept).to.equal(base); // 50%: as much set aside as goes into the coins
+    expect(total).to.equal((base + kept) * 10000n / 9500n + ((base + kept) * 10000n % 9500n ? 1n : 0n));
+
+    const snap = await ethers.provider.send("evm_snapshot", []);
+    await market.connect(b).buy(coins, MAXU, FAR);
+    const curvePlain = await market.curveOut(), premiumPlain = await market.premiumReserve();
+    await ethers.provider.send("evm_revert", [snap]);
+    await market.connect(a).buyProtected(coins, 5000, MAXU, FAR);
+    expect(await market.protectedOf(a.address)).to.equal(kept);
+    // the set-aside money bought nothing: the curve and its premium reserve end exactly where the same
+    // buy without protection leaves them (only the 2% community fee on it adds to the floor reserve)
+    expect(await market.curveOut()).to.equal(curvePlain);
+    expect(await market.premiumReserve()).to.equal(premiumPlain);
+    expect(await ctx.stable.balanceOf(market.target)).to.equal(await held(ctx));
+    void b; void unit;
+  });
+
+  it("gives the set-aside money back in full on a sale, and the same share on a partial sale", async function () {
+    const ctx = await setup(), { market, stable, users } = ctx, a = users[40];
+    const coins = 4n * M;
+    await market.connect(a).buyProtected(coins, 7000, MAXU, FAR);
+    const kept = await market.protectedOf(a.address);
+    expect(await market.protectionReturnFor(a.address, coins / 4n)).to.equal(kept / 4n);
+
+    const q = await market.quoteSell(coins / 4n);
+    let before = await stable.balanceOf(a.address);
+    await market.connect(a).sell(coins / 4n, 0, a.address, FAR);
+    expect((await stable.balanceOf(a.address)) - before).to.equal(q.net + kept / 4n);
+
+    const rest = await market.protectedOf(a.address), q2 = await market.quoteSell(coins - coins / 4n);
+    before = await stable.balanceOf(a.address);
+    await market.connect(a).sell(coins - coins / 4n, 0, a.address, FAR);
+    expect((await stable.balanceOf(a.address)) - before).to.equal(q2.net + rest);
+    expect(await market.protectedOf(a.address)).to.equal(0n);
+    expect(await market.protectedTotal()).to.equal(0n);
+    expect(await stable.balanceOf(market.target)).to.equal(await held(ctx));
+  });
+
+  it("keeps a late buyer's set-aside money when the price falls to the floor", async function () {
+    const ctx = await setup(), { market, stable, users, unit } = ctx;
+    const early = users.slice(41, 61), late = users[40];
+    for (const u of early) await market.connect(u).buy(5n * M, MAXU, FAR); // push the price up the curve
+    const plainCost = (await market.quoteBuy(M)).total;
+    const [total] = await market.quoteBuyProtected(M, 5000);
+    await market.connect(late).buyProtected(M, 5000, MAXU, FAR);
+    for (const u of early) await market.connect(u).sell(5n * M, 0, u.address, FAR); // everyone before them leaves
+    const before = await stable.balanceOf(late.address);
+    await market.connect(late).sell(M, 0, late.address, FAR);
+    const back = (await stable.balanceOf(late.address)) - before;
+    // without protection the same 1M coins would fetch only their floor value now: about $95 less fees
+    const plainBack = (await market.quoteSell(M)).net;
+    gt(back, plainBack * 3n);
+    gt(back, total * 45n / 100n);
+    gt(plainCost, 0n);
+    expect(await stable.balanceOf(market.target)).to.equal(await held(ctx));
+    void unit;
+  });
+
+  it("accepts only 0%, 30%, 50% or 70%, and sets nothing aside inside the sale", async function () {
+    const ctx = await setup(), { market, users } = ctx, a = users[40];
+    await reverts(market.connect(a).buyProtected(M, 4000, MAXU, FAR), "BadProtection");
+    await reverts(market.connect(a).buyProtected(M, 8000, MAXU, FAR), "BadProtection");
+    // a fresh market: still in the sale, so a protected buy sets nothing aside
+    const [owner, platform, creator] = await ethers.getSigners();
+    const f = await (await ethers.getContractFactory("LaunchpadFactory")).deploy(ctx.stable.target, ethers.ZeroAddress, platform.address, owner.address, 100000n * 10n ** 6n);
+    const rc = await (await f.connect(creator).createCoin("Two", "TWO", "ipfs://x")).wait();
+    const ev = rc.logs.map((l) => { try { return f.interface.parseLog(l); } catch { return null; } }).find((x) => x && x.name === "CoinCreated");
+    const m2 = await ethers.getContractAt("CoinMarket", ev.args.market);
+    await ctx.stable.connect(a).approve(m2.target, MAXU);
+    const [total, kept] = await m2.quoteBuyProtected(M, 7000);
+    expect(kept).to.equal(0n);
+    expect(total).to.equal((await m2.quoteBuy(M)).total);
+  });
+
+  it("lets a holder who moved every coin away take the set-aside money back", async function () {
+    const ctx = await setup(), { market, stable, coin, users } = ctx, [a, b] = [users[40], users[41]];
+    await market.connect(a).buyProtected(M, 3000, MAXU, FAR);
+    const kept = await market.protectedOf(a.address);
+    await reverts(market.connect(a).reclaimProtection(a.address), "NotOutstanding");
+    await coin.connect(a).transfer(b.address, M);
+    const before = await stable.balanceOf(a.address);
+    await market.connect(a).reclaimProtection(a.address);
+    expect((await stable.balanceOf(a.address)) - before).to.equal(kept);
+    expect(await market.protectedTotal()).to.equal(0n);
+    // the coins themselves now sell like any other coins, with nothing set aside
+    expect(await market.protectionReturnFor(b.address, M)).to.equal(0n);
+    expect(await stable.balanceOf(market.target)).to.equal(await held(ctx));
+  });
+
+  it("never lets reinforce() take the set-aside money into the floor reserve", async function () {
+    const ctx = await setup(), { market, users } = ctx, a = users[40];
+    await market.connect(a).buyProtected(2n * M, 5000, MAXU, FAR);
+    const floor = await market.floorReserve();
+    await market.reinforce();
+    expect(await market.floorReserve()).to.equal(floor);
+  });
+});
+
+function gt(a, b) { if (!(a > b)) throw new Error(`expected ${a} > ${b}`); }
+async function reverts(p, name) { try { await p; } catch (e) { expect(String(e.message)).to.include(name); return; } throw new Error("expected revert: " + name); }

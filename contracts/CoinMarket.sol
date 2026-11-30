@@ -77,6 +77,14 @@ contract CoinMarket is Initializable, ReentrancyGuard {
     uint256 public platformFees; // owed to the platform wallet
     bool public graduated; // the sale has sold out at least once
 
+    // ---- optional protection (draft proposal, not live) ----
+    // A buyer above the sale may set aside part of what they pay. That part buys no coins, does not
+    // move the price and is not in either reserve: it is held here in the buyer's name and returned,
+    // with no fee, when the buyer sells. Selling some of the coins returns the same share of it.
+    uint256 public constant MAX_PROTECT_BPS = 7_000; // at most 70%
+    mapping(address => uint256) public protectedOf; // stablecoin held in each wallet's name
+    uint256 public protectedTotal; // the sum of protectedOf
+
     struct BuyQuote {
         uint256 fromFloor;
         uint256 fromCurve;
@@ -107,6 +115,8 @@ contract CoinMarket is Initializable, ReentrancyGuard {
     event CreatorFeesClaimed(address indexed creator, uint256 amount);
     event PlatformFeesSwept(address indexed platformWallet, uint256 amount);
     event Reinforced(uint256 amount);
+    event Protected(address indexed buyer, uint256 amount);
+    event ProtectionReturned(address indexed holder, address indexed to, uint256 amount);
 
     error ZeroAmount();
     error Expired();
@@ -117,6 +127,7 @@ contract CoinMarket is Initializable, ReentrancyGuard {
     error RefundFailed();
     error OnlyRouter();
     error NativeNotSupported();
+    error BadProtection();
 
     constructor() {
         _disableInitializers();
@@ -159,6 +170,42 @@ contract CoinMarket is Initializable, ReentrancyGuard {
         uint256 received = stable.balanceOf(address(this)) - before;
         if (received < total) revert ShortPayment();
 
+        _applyBuy(q, received - total);
+        coin.safeTransfer(msg.sender, coinsOut);
+        emit Bought(msg.sender, coinsOut, total, false);
+        _payFees();
+    }
+
+    /// @notice Buy exactly `coinsOut` coins and set aside `protectBps` of the money (0, 3000, 5000 or
+    ///         7000) in the buyer's name. The set-aside part is (base * bps / (10000 - bps)), where base
+    ///         is what the coins cost before fees; it buys nothing and comes back when the buyer sells.
+    ///         On a buy that takes no coin from the curve there is nothing above the floor to protect,
+    ///         so nothing is set aside.
+    function buyProtected(uint256 coinsOut, uint256 protectBps, uint256 maxStableIn, uint256 deadline)
+        external
+        nonReentrant
+        returns (uint256 total, uint256 protectedAmount)
+    {
+        if (block.timestamp > deadline) revert Expired();
+        BuyQuote memory q = _quoteBuy(coinsOut);
+        (total, protectedAmount) = _withProtection(q, protectBps);
+        if (total > maxStableIn) revert Slippage();
+
+        uint256 before = stable.balanceOf(address(this));
+        stable.safeTransferFrom(msg.sender, address(this), total);
+        uint256 received = stable.balanceOf(address(this)) - before;
+        if (received < total) revert ShortPayment();
+
+        if (protectedAmount > 0) {
+            // the fees are taken on the whole amount paid, the set-aside part included
+            q.total = total;
+            q.creatorFee = (total * CREATOR_BPS) / BPS;
+            q.platformFee = (total * PLATFORM_BPS) / BPS;
+            q.communityFee = total - q.floorPart - q.premiumPart - protectedAmount - q.creatorFee - q.platformFee;
+            protectedOf[msg.sender] += protectedAmount;
+            protectedTotal += protectedAmount;
+            emit Protected(msg.sender, protectedAmount);
+        }
         _applyBuy(q, received - total);
         coin.safeTransfer(msg.sender, coinsOut);
         emit Bought(msg.sender, coinsOut, total, false);
@@ -212,8 +259,10 @@ contract CoinMarket is Initializable, ReentrancyGuard {
         if (block.timestamp > deadline) revert Expired();
         SellQuote memory q = _quoteSell(coinsIn);
         net = q.net;
-        if (net < minStableOut) revert Slippage();
 
+        uint256 back = _releaseProtection(msg.sender, coinsIn, to);
+        net += back;
+        if (net < minStableOut) revert Slippage();
         coin.safeTransferFrom(msg.sender, address(this), coinsIn);
         _applySell(q);
         stable.safeTransfer(to, net);
@@ -229,6 +278,7 @@ contract CoinMarket is Initializable, ReentrancyGuard {
     {
         if (address(router) == address(0)) revert NativeNotSupported();
         SellQuote memory q = _quoteSell(coinsIn);
+        uint256 out = q.net + _releaseProtection(msg.sender, coinsIn, to);
 
         coin.safeTransferFrom(msg.sender, address(this), coinsIn);
         _applySell(q);
@@ -236,12 +286,24 @@ contract CoinMarket is Initializable, ReentrancyGuard {
         address[] memory path = new address[](2);
         path[0] = address(stable);
         path[1] = wrappedNative;
-        stable.forceApprove(address(router), q.net);
-        uint256[] memory amounts = router.swapExactTokensForETH(q.net, minNativeOut, path, to, deadline);
+        stable.forceApprove(address(router), out);
+        uint256[] memory amounts = router.swapExactTokensForETH(out, minNativeOut, path, to, deadline);
         stable.forceApprove(address(router), 0);
         nativeOut = amounts[amounts.length - 1];
-        emit Sold(msg.sender, to, coinsIn, q.net, true);
+        emit Sold(msg.sender, to, coinsIn, out, true);
         _payFees();
+    }
+
+    /// @notice Take back everything set aside in your name once you hold no coins of this market,
+    ///         for example after moving them to another wallet. Paid to `to`, with no fee.
+    function reclaimProtection(address to) external nonReentrant returns (uint256 amount) {
+        if (coin.balanceOf(msg.sender) != 0) revert NotOutstanding();
+        amount = protectedOf[msg.sender];
+        if (amount == 0) revert ZeroAmount();
+        protectedOf[msg.sender] = 0;
+        protectedTotal -= amount;
+        stable.safeTransfer(to, amount);
+        emit ProtectionReturned(msg.sender, to, amount);
     }
 
     // ------------------------------------------------------------------ fees
@@ -270,7 +332,7 @@ contract CoinMarket is Initializable, ReentrancyGuard {
     /// @notice Add any stablecoin sent to this contract by mistake, or as a gift, to the floor reserve.
     ///         It can only make the reserve larger.
     function reinforce() external nonReentrant returns (uint256 amount) {
-        uint256 accounted = floorReserve + premiumReserve + creatorFees + platformFees;
+        uint256 accounted = floorReserve + premiumReserve + creatorFees + platformFees + protectedTotal;
         uint256 balance = stable.balanceOf(address(this));
         if (balance > accounted) {
             amount = balance - accounted;
@@ -288,6 +350,20 @@ contract CoinMarket is Initializable, ReentrancyGuard {
 
     function quoteSell(uint256 coinsIn) external view returns (SellQuote memory) {
         return _quoteSell(coinsIn);
+    }
+
+    /// @notice What a protected buy of `coinsOut` costs in total, and how much of it is set aside.
+    function quoteBuyProtected(uint256 coinsOut, uint256 protectBps) external view returns (uint256 total, uint256 protectedAmount) {
+        return _withProtection(_quoteBuy(coinsOut), protectBps);
+    }
+
+    /// @notice What `holder` gets back from the set-aside money on selling `coinsIn` of their coins now.
+    function protectionReturnFor(address holder, uint256 coinsIn) public view returns (uint256) {
+        uint256 held = coin.balanceOf(holder);
+        uint256 kept = protectedOf[holder];
+        if (kept == 0 || held == 0) return 0;
+        if (coinsIn >= held) return kept;
+        return Math.mulDiv(kept, coinsIn, held);
     }
 
     /// @notice Coins held outside the market.
@@ -309,6 +385,24 @@ contract CoinMarket is Initializable, ReentrancyGuard {
     }
 
     // ------------------------------------------------------------------ internals
+
+    function _withProtection(BuyQuote memory q, uint256 bps) private pure returns (uint256 total, uint256 kept) {
+        if (bps != 0 && bps != 3_000 && bps != 5_000 && bps != MAX_PROTECT_BPS) revert BadProtection();
+        if (bps == 0 || q.fromCurve == 0) return (q.total, 0);
+        uint256 base = q.floorPart + q.premiumPart;
+        kept = Math.mulDiv(base, bps, BPS - bps);
+        total = Math.mulDiv(base + kept, BPS, BPS - FEE_BPS, Math.Rounding.Ceil);
+    }
+
+    /// Hand back the seller's share of the money set aside in their name: the same share as the
+    /// coins they sell out of the coins they hold. Selling everything returns all of it.
+    function _releaseProtection(address holder, uint256 coinsIn, address to) private returns (uint256 back) {
+        back = protectionReturnFor(holder, coinsIn);
+        if (back == 0) return 0;
+        protectedOf[holder] -= back;
+        protectedTotal -= back;
+        emit ProtectionReturned(holder, to, back);
+    }
 
     function _floorValue(uint256 coins, Math.Rounding rounding) private view returns (uint256) {
         return Math.mulDiv(coins, floorPrice, PRICE_SCALE, rounding);

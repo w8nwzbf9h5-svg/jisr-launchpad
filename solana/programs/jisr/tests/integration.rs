@@ -491,3 +491,86 @@ async fn a_vault_made_in_advance_cannot_block_a_launch() {
     let next = env.create_coin(&creator, "Second Coin", "TWO").await.unwrap();
     assert_ne!(next.stable_vault, vault);
 }
+
+fn protection_address(coin: &Coin, owner: &Pubkey) -> Pubkey {
+    Pubkey::find_program_address(&[jisr::PROTECT_SEED, coin.market.as_ref(), owner.as_ref()], &jisr::ID).0
+}
+
+/// Optional protection (draft proposal): part of a buy above the sale is set aside in the buyer's name
+/// and comes back, with no fee, when the buyer sells.
+#[tokio::test]
+async fn protected_buy_sets_money_aside_and_returns_it_on_the_sale() {
+    let mut env = Env::new().await;
+    let admin = env.user(0).await;
+    let platform = env.user(0).await;
+    let creator = env.user(0).await;
+    env.initialize(&admin, platform.pubkey()).await;
+    let coin = env.create_coin(&creator, "Karak Chai", "KARAK").await.unwrap();
+    let mut users = vec![];
+    for _ in 0..34 {
+        users.push(env.user(100_000).await);
+    }
+    for u in users.iter().take(32) {
+        env.buy(&coin, u, MAX_WALLET, u64::MAX).await.unwrap();
+    }
+    let (a, b) = (&users[32], &users[33]);
+    let buyer_coin = get_associated_token_address(&a.pubkey(), &coin.mint);
+    let create_ata = spl_associated_token_account::instruction::create_associated_token_account(&env.payer.pubkey(), &a.pubkey(), &coin.mint, &spl_token::id());
+    let protection = protection_address(&coin, &a.pubkey());
+    let (config, stable_mint) = (env.config, env.stable_mint);
+    let buy_ix = |bps: u64| Instruction {
+        program_id: jisr::ID,
+        accounts: jisr::accounts::BuyProtected {
+            buyer: a.pubkey(), config, market: coin.market, protection, coin_vault: coin.coin_vault, stable_vault: coin.stable_vault,
+            buyer_stable: get_associated_token_address(&a.pubkey(), &stable_mint), buyer_coin, token_program: spl_token::id(), system_program: solana_sdk::system_program::id(),
+        }.to_account_metas(None),
+        data: jisr::instruction::BuyProtected { coins_out: 4 * M, protect_bps: bps, max_stable_in: u64::MAX }.data(),
+    };
+    let bad = buy_ix(4_000);
+    assert!(env.send(vec![create_ata.clone(), bad], &[a]).await.is_err(), "only 0, 30, 50 or 70%");
+    let before_m: jisr::Market = env.load(coin.market).await;
+    let (_, expect_kept) = before_m.math().quote_buy_protected(4 * M, 7_000).unwrap();
+    let ix = buy_ix(7_000);
+    env.send(vec![create_ata, ix], &[a]).await.unwrap();
+    let p: jisr::Protection = env.load(protection).await;
+    assert_eq!(p.amount, expect_kept);
+    assert!(p.amount > 0);
+    let m = env.check(&coin).await;
+    assert_eq!(m.protected_total, expect_kept);
+
+    // a quarter of the coins brings back a quarter of the set-aside money
+    let sell_ix = |coins: u64| Instruction {
+        program_id: jisr::ID,
+        accounts: jisr::accounts::SellProtected {
+            seller: a.pubkey(), config, market: coin.market, protection, coin_vault: coin.coin_vault, stable_vault: coin.stable_vault,
+            seller_coin: buyer_coin, recipient_stable: get_associated_token_address(&a.pubkey(), &stable_mint), token_program: spl_token::id(),
+        }.to_account_metas(None),
+        data: jisr::instruction::SellProtected { coins_in: coins, min_stable_out: 0 }.data(),
+    };
+    let net = m.math().quote_sell(M).unwrap().net;
+    let before = env.stable_of(&a.pubkey()).await;
+    let ix = sell_ix(M);
+    env.send(vec![ix], &[a]).await.unwrap();
+    assert_eq!(env.stable_of(&a.pubkey()).await - before, net + expect_kept / 4);
+    env.check(&coin).await;
+
+    // move the rest away, then reclaim what is left
+    let give = spl_token::instruction::transfer(&spl_token::id(), &buyer_coin, &get_associated_token_address(&b.pubkey(), &coin.mint), &a.pubkey(), &[], 3 * M).unwrap();
+    let create_b = spl_associated_token_account::instruction::create_associated_token_account(&env.payer.pubkey(), &b.pubkey(), &coin.mint, &spl_token::id());
+    let reclaim = Instruction {
+        program_id: jisr::ID,
+        accounts: jisr::accounts::ReclaimProtection {
+            owner: a.pubkey(), config, market: coin.market, protection, owner_coin: buyer_coin, stable_vault: coin.stable_vault,
+            recipient_stable: get_associated_token_address(&a.pubkey(), &stable_mint), token_program: spl_token::id(),
+        }.to_account_metas(None),
+        data: jisr::instruction::ReclaimProtection {}.data(),
+    };
+    assert!(env.send(vec![reclaim.clone()], &[a]).await.is_err(), "not while still holding coins");
+    env.send(vec![create_b, give], &[a]).await.unwrap();
+    let left = expect_kept - expect_kept / 4;
+    let before = env.stable_of(&a.pubkey()).await;
+    env.send(vec![reclaim], &[a]).await.unwrap();
+    assert_eq!(env.stable_of(&a.pubkey()).await - before, left);
+    let m = env.check(&coin).await;
+    assert_eq!(m.protected_total, 0);
+}
