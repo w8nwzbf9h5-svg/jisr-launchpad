@@ -56,7 +56,7 @@
       <div><span class="label">Sale price</span><strong id="specPrice">One fixed price</strong><small>Same price for everyone. No early discount.</small></div>
       <div><span class="label">Trading fee</span><strong>5% per trade</strong><small>Creator 1 · floor reserve 2 · launchpad 2</small></div>
       <div><span class="label">Pay with</span><strong id="specPay">Stablecoin or native</strong><small id="specNet">Choose a network to begin</small></div>
-      <div><span class="label">Wallet limit</span><strong>2.5% of supply</strong><small>For every wallet, the creator included</small></div>
+      <div><span class="label">Wallet limit</span><strong>2.5% of supply</strong><small>On plain buys, the creator included. No limit on protected buys</small></div>
     </div>
   </div>
   <div class="boardhead">
@@ -104,7 +104,7 @@
         <div class="kv"><span>Your creator share</span><b class="num">1% of every trade</b></div>
         <div class="kv"><span>To the floor reserve</span><b class="num">2%</b></div>
         <div class="kv"><span>Launchpad share</span><b class="num">2%</b></div>
-        <div class="kv"><span>Most one wallet can hold</span><b class="num">2.5% of supply</b></div>
+        <div class="kv"><span>Most one wallet can hold</span><b class="num">2.5% of supply, no limit on protected buys</b></div>
         <div class="kv"><span>Who can withdraw the reserve</span><b class="num">Nobody</b></div>
       </div>
     </div>
@@ -143,7 +143,7 @@
 <script>
 /* Load the scripts in order. deployments.js is always fetched fresh, so a newly linked contract shows at once. */
 (function () {
-  var files = ["vendor/ethers.umd.min.js?v=53295051", "deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "wallet.js?v=52c21746", "app.js?v=1d020bba"];
+  var files = ["vendor/ethers.umd.min.js?v=53295051", "deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "wallet.js?v=52c21746", "app.js?v=0158bc1d"];
   (function next(i) {
     if (i >= files.length) return;
     var s = document.createElement("script");

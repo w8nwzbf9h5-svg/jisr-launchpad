@@ -133,7 +133,7 @@
   /* Most coins a budget buys, fees included, without passing the wallet limit. */
   function coinsForBudget(m, budget, room, bps) {
     // a buy that sets money aside (plan 2) is outside the 2.5% wallet limit
-    if (bps) { const all = (SALE - m.floorOut) + (CURVE_MAX - m.curveOut), c = coinsUpTo(m, budget, all, bps); if (c > 0n && quoteBuyProtected(m, c, bps).kept > 0n) return c; }
+    if (bps && S.cfg.noCap) { const all = (SALE - m.floorOut) + (CURVE_MAX - m.curveOut), c = coinsUpTo(m, budget, all, bps); if (c > 0n && quoteBuyProtected(m, c, bps).kept > 0n) return c; }
     return coinsUpTo(m, budget, room, bps);
   }
   function coinsUpTo(m, budget, room, bps) {
@@ -294,6 +294,9 @@
     // protection (plan 2) exists only on the factories listed for it; older factories on the same network lack it
     const prot = CFG.chains[mk.id].protection;
     S.cfg.protection = Array.isArray(prot) ? prot.some(f => String(f).toLowerCase() === mk.factory.toLowerCase()) : !!prot;
+    // the first plan 2 factory on Sepolia still caps protected buys at 2.5%; later ones list themselves in "noCap"
+    const nc = CFG.chains[mk.id].noCap;
+    S.cfg.noCap = S.cfg.protection && (Array.isArray(nc) ? nc.some(f => String(f).toLowerCase() === mk.factory.toLowerCase()) : !!nc);
     // the cross-network sale helper deployed for this factory, if any
     const brs = CFG.chains[mk.id].bridges || {}, brKey = Object.keys(brs).find(k => k.toLowerCase() === mk.factory.toLowerCase());
     S.cfg.bridge = brKey && ethers.isAddress(brs[brKey] || "") ? brs[brKey] : null;
@@ -552,7 +555,7 @@
       const amt = parseAmt(S.buyAmt, S.payWith === "stable" ? S.stable.dec : 18);
       if (amt === null) return { html: '<div class="warn">That amount is not a number.</div>' };
       if (amt === 0n) return { html: '<div class="hint">Enter an amount to see what you get.</div>' };
-      const room = MAX_WALLET + (m.uncapped || 0n) - (m.held || 0n), protecting = S.cfg.protection && S.payWith === "stable" && S.protect > 0;
+      const room = MAX_WALLET + (m.uncapped || 0n) - (m.held || 0n), protecting = S.cfg.noCap && S.payWith === "stable" && S.protect > 0;
       if (room <= 0n && !protecting) return { html: '<div class="warn">You already hold 2.5% of this coin, the most one wallet can hold without protection. A protected buy has no wallet limit.</div>' };
       let budget = amt;
       if (S.payWith === "native") budget = (await S.router.getAmountsOut(slipDown(amt), path(S.weth, S.stable.addr)))[1];
