@@ -41,11 +41,16 @@
     "function sell(uint256 coinsIn, uint256 minStableOut, address to, uint256 deadline) returns (uint256)",
     "function sellForNative(uint256 coinsIn, uint256 minNativeOut, address to, uint256 deadline) returns (uint256)",
     "function claimCreatorFees() returns (uint256)",
+    // optional protection (draft proposal): only on markets whose network config sets "protection"
+    "function buyProtected(uint256 coinsOut, uint256 protectBps, uint256 maxStableIn, uint256 deadline) returns (uint256, uint256)",
+    "function protectedOf(address) view returns (uint256)",
+    "function protectionReturnFor(address holder, uint256 coinsIn) view returns (uint256)",
+    "function reclaimProtection(address to) returns (uint256)",
     "function sweepPlatformFees() returns (uint256)",
     "event Bought(address indexed buyer, uint256 coins, uint256 stablePaid, bool paidInNative)",
     "event Sold(address indexed seller, address indexed to, uint256 coins, uint256 stableOut, bool paidInNative)",
     "error ZeroAmount()", "error Expired()", "error Slippage()", "error SoldOut()", "error NotOutstanding()",
-    "error ShortPayment()", "error RefundFailed()", "error OnlyRouter()", "error WalletLimit()", "error NativeNotSupported()"
+    "error ShortPayment()", "error RefundFailed()", "error OnlyRouter()", "error WalletLimit()", "error NativeNotSupported()", "error BadProtection()"
   ];
   const COIN_ABI = [
     "function name() view returns (string)",
@@ -116,25 +121,33 @@
     const creatorFee = gross * CREATOR / BPS, platformFee = gross * PLATFORM / BPS, communityFee = gross * (FEE - CREATOR - PLATFORM) / BPS;
     return { fromCurve, fromFloor, floorPart, premiumPart, gross, creatorFee, platformFee, communityFee, net: gross - creatorFee - platformFee - communityFee };
   }
+  /* A buy with `bps` of the money set aside in the buyer's name (draft proposal). Mirrors
+     CoinMarket._withProtection: nothing is set aside on a buy that takes no coin from the curve. */
+  function quoteBuyProtected(m, coins, bps) {
+    const q = quoteBuy(m, coins); if (!q || !bps || q.fromCurve === 0n) return q && Object.assign(q, { kept: 0n });
+    const base = q.floorPart + q.premiumPart, b = BigInt(bps), kept = base * b / (BPS - b), total = mulDiv(base + kept, BPS, BPS - FEE, true);
+    const creatorFee = total * CREATOR / BPS, platformFee = total * PLATFORM / BPS;
+    return Object.assign(q, { kept, total, creatorFee, platformFee, communityFee: total - base - kept - creatorFee - platformFee });
+  }
   /* Most coins a budget buys, fees included, without passing the wallet limit. */
-  function coinsForBudget(m, budget, room) {
+  function coinsForBudget(m, budget, room, bps) {
     let hi = (SALE - m.floorOut) + (CURVE_MAX - m.curveOut);
     if (room < hi) hi = room;
     if (hi <= 0n) return 0n;
-    const fits = c => { const q = quoteBuy(m, c); return q && q.total <= budget; };
+    const fits = c => { const q = bps ? quoteBuyProtected(m, c, bps) : quoteBuy(m, c); return q && q.total <= budget; };
     if (fits(hi)) return hi;
     let lo = 0n;
     while (hi - lo > 10n ** 12n) { const mid = (lo + hi) / 2n; if (fits(mid)) lo = mid; else hi = mid; }
     return lo;
   }
-  window.JISR_MATH = { quoteBuy, quoteSell, coinsForBudget };
+  window.JISR_MATH = { quoteBuy, quoteBuyProtected, quoteSell, coinsForBudget };
 
   /* ---------- state ---------- */
   const S = {
     chainId: null, cfg: null, ro: null, wallet: null, signer: null, account: null,
     factory: null, stable: null, router: null, weth: null,
     view: "board", cur: null, m: null, board: [],
-    tab: "buy", payWith: "stable", recvIn: "stable", recvOn: "", feeCache: {}, buyAmt: "", sellAmt: "", plan: null, busy: false, quoteSeq: 0
+    tab: "buy", protect: 0, payWith: "stable", recvIn: "stable", recvOn: "", feeCache: {}, buyAmt: "", sellAmt: "", plan: null, busy: false, quoteSeq: 0
   };
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -365,6 +378,7 @@
     const more = await Promise.all([mk.creator(), mk.floorReserve(), mk.premiumReserve(), mk.creatorFees(), mk.platformFees(), mk.floorLiability(),
       S.account ? coin.balanceOf(S.account) : 0n]);
     Object.assign(m, { creator: more[0], floorReserve: more[1], premiumReserve: more[2], creatorFees: more[3], platformFees: more[4], liability: more[5], held: more[6] });
+    m.kept = S.cfg.protection && S.account ? await mk.protectedOf(S.account).catch(() => 0n) : 0n;
     return m;
   }
   async function loadBoard() {
@@ -498,6 +512,9 @@
       h += '<div class="field"><label for="buyAmt">You pay</label><div class="amt-in"><input id="buyAmt" inputmode="decimal" autocomplete="off" placeholder="0.0" value="' + esc(S.buyAmt) + '"><span>' + esc(unit) + "</span></div>" +
         '<div class="hint">Balance: ' + bal + "</div></div>" +
         '<div class="stack"><div class="chips" role="group" aria-label="Pay with">' + payChips("payWith", S.payWith) + "</div></div>" +
+        (S.cfg.protection && S.payWith === "stable" ? '<div class="stack"><div class="flabel">Protect part of this buy</div><div class="chips" role="group" aria-label="Protect part of this buy">' +
+          [[0, "None"], [3000, "30%"], [5000, "50%"], [7000, "70%"]].map(([v, l]) => '<button class="chip" data-act="protect" data-v="' + v + '" aria-pressed="' + (S.protect === v) + '">' + l + "</button>").join("") +
+          '</div><div class="hint">The protected part buys no coins and does not move the price. It is kept in your name and comes back, with no fee, when you sell. The more you protect, the smaller your loss in a fall and the smaller your gain in a rise.</div></div>' : "") +
         '<div id="quote"></div><button class="btn primary wide" id="goBtn" data-act="buy">Buy $' + esc(m.symbol) + "</button>";
     } else {
       h += '<div class="field"><label for="sellAmt">You sell</label><div class="amt-in"><input id="sellAmt" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(S.sellAmt) + '"><span>' + esc(m.symbol) + "</span></div>" +
@@ -529,8 +546,9 @@
       if (room <= 0n) return { html: '<div class="warn">You already hold 2.5% of this coin, the most one wallet can hold.</div>' };
       let budget = amt;
       if (S.payWith === "native") budget = (await S.router.getAmountsOut(slipDown(amt), path(S.weth, S.stable.addr)))[1];
-      const coins = coinsForBudget(m, budget, room);
-      const q = coins > 0n ? quoteBuy(m, coins) : null;
+      const bps = S.cfg.protection && S.payWith === "stable" ? S.protect : 0;
+      const coins = coinsForBudget(m, budget, room, bps);
+      const q = coins > 0n ? (bps ? quoteBuyProtected(m, coins, bps) : quoteBuy(m, coins)) : null;
       if (!q) return { html: '<div class="warn">That is too small to buy any coins.</div>' };
       const trimmed = q.total < budget - budget / 200n;
       const after = Object.assign({}, m, { floorOut: m.floorOut + q.fromFloor, curveOut: m.curveOut + q.fromCurve });
@@ -539,12 +557,14 @@
       let html = '<div class="kv"><span>Cost</span><b>' + fUsd(q.total) + "</b></div>" + feeRows(q, q.total) +
         '<div class="kv"><span>If you sell back at the floor</span><b>' + fUsd(floorBack) + "</b></div>" +
         '<div class="kv big"><span>You receive</span><b>' + fTok(coins) + " " + esc(m.symbol) + "</b></div>" +
+        (q.kept > 0n ? '<div class="kv"><span>Kept in your name, back when you sell</span><b>' + fUsd(q.kept) + "</b></div>" : "") +
+        (bps && q.kept === 0n ? '<div class="sub">This buy is still inside the sale, at the floor price, so there is nothing above the floor to protect.</div>' : "") +
         (S.payWith === "native" ? '<div class="sub">Your ' + esc(S.cfg.native) + " is swapped to " + esc(S.stable.symbol) + " on the way in. Anything unused comes straight back.</div>" : "") +
         (q.fromCurve > 0n ? '<div class="flag">' + fTok(q.fromCurve) + " of these coins are priced above the floor. Selling right away would return " + fUsd(back ? back.net : 0n) + ".</div>" : "") +
         (!m.graduated && m.floorOut + q.fromFloor === SALE ? '<div class="flag"><b>This buy sells out the sale.</b> The coin graduates.</div>' : "") +
         (trimmed ? '<div class="flag"><b>Trimmed.</b> The wallet limit of 2.5%, or the coins left, caps this buy at ' + fUsd(q.total) + ". The rest stays in your wallet.</div>" : "");
       if (S.bal && amt > (S.payWith === "stable" ? S.bal.stable : S.bal.native)) return { html: html + '<div class="warn">Your balance is lower than this amount.</div>' };
-      return { ok: true, html, plan: { kind: "buy", coins, q, value: amt } };
+      return { ok: true, html, plan: { kind: "buy", coins, q, value: amt, bps } };
     }
     const amt = parseAmt(S.sellAmt, 18);
     if (amt === null) return { html: '<div class="warn">That amount is not a number.</div>' };
@@ -565,9 +585,13 @@
           ? "Sent to your own address on " + esc(dest.name) + ". Circle delivers it there, usually within a few minutes."
           : "Sent to your own address on " + esc(dest.name) + ". When Circle confirms it, usually within 20 minutes, you claim it from this page. Claiming needs a little " + esc(CFG.chains[dest.id].native) + " on " + esc(dest.name) + " for the network fee.") + "</div>" };
     }
+    let back = 0n;
+    if (S.cfg.protection && S.account && m.kept > 0n) back = await new ethers.Contract(m.marketAddr, MARKET_ABI, S.ro).protectionReturnFor(S.account, amt);
+    q.net += back;
     let nativeOut = 0n;
     if (S.recvIn === "native") nativeOut = (await S.router.getAmountsOut(q.net, path(S.stable.addr, S.weth)))[1];
     const html = '<div class="kv"><span>Sale value</span><b>' + fUsd(q.gross) + "</b></div>" + feeRows(q, q.gross) +
+      (back > 0n ? '<div class="kv"><span>Your protected money, back with no fee</span><b>' + fUsd(back) + "</b></div>" : "") +
       '<div class="kv big"><span>You receive</span><b>' + (S.recvIn === "native" ? fNative(nativeOut) : fStable(q.net)) + "</b></div>" +
       (S.recvIn === "native" ? '<div class="sub">About ' + fUsd(q.net) + ", swapped to " + esc(S.cfg.native) + ".</div>" : "") +
       (!m.graduated ? '<div class="flag">Sold back at the fixed sale price. These coins go back on sale.</div>' : "");
@@ -726,7 +750,7 @@
         const maxIn = slipUp(p.q.total);
         await ensureAllowance(S.stable.addr, S.m.marketAddr, maxIn);
         toast("Confirm the buy in your wallet…", 60000);
-        tx = await mk.buy(p.coins, maxIn, deadline());
+        tx = p.bps ? await mk.buyProtected(p.coins, p.bps, maxIn, deadline()) : await mk.buy(p.coins, maxIn, deadline());
       } else {
         tx = await mk.buyWithNative(p.coins, deadline(), { value: p.value });
       }
@@ -829,6 +853,7 @@
     else if (a === "refresh") refresh();
     else if (a === "tab") { S.tab = v; renderTrade(); }
     else if (a === "payWith") { S.payWith = v; S.buyAmt = ""; renderTrade(); }
+    else if (a === "protect") { S.protect = Number(v); renderTrade(); }
     else if (a === "recvIn") { S.recvIn = v; renderTrade(); }
     else if (a === "recvOn") { S.recvOn = v; if (v) S.recvIn = "stable"; renderTrade(); }
     else if (a === "claimXfer") claimXfer(v);
