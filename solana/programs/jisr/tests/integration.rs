@@ -538,6 +538,33 @@ async fn protected_buy_sets_money_aside_and_returns_it_on_the_sale() {
     let m = env.check(&coin).await;
     assert_eq!(m.protected_total, expect_kept);
 
+    // past the 2.5% limit: a protected buy may, a plain buy may not
+    let big = Instruction {
+        program_id: jisr::ID,
+        accounts: jisr::accounts::BuyProtected {
+            buyer: a.pubkey(), config, market: coin.market, protection, coin_vault: coin.coin_vault, stable_vault: coin.stable_vault,
+            buyer_stable: get_associated_token_address(&a.pubkey(), &stable_mint), buyer_coin, token_program: spl_token::id(), system_program: solana_sdk::system_program::id(),
+        }.to_account_metas(None),
+        data: jisr::instruction::BuyProtected { coins_out: MAX_WALLET, protect_bps: 3_000, max_stable_in: u64::MAX }.data(),
+    };
+    assert!(env.buy(&coin, a, M, u64::MAX).await.is_ok(), "a plain buy within the limit");
+    env.send(vec![big], &[a]).await.unwrap();
+    assert!(env.tokens(buyer_coin).await > MAX_WALLET, "a protected buy passed the 2.5% limit");
+    assert!(env.buy(&coin, a, M, u64::MAX).await.is_err(), "a plain buy on top of that is refused");
+    let give_back = env.tokens(buyer_coin).await - 4 * M;
+    let sell_extra = Instruction {
+        program_id: jisr::ID,
+        accounts: jisr::accounts::Sell {
+            seller: a.pubkey(), config, market: coin.market, coin_vault: coin.coin_vault, stable_vault: coin.stable_vault,
+            seller_coin: buyer_coin, recipient_stable: get_associated_token_address(&a.pubkey(), &stable_mint), token_program: spl_token::id(),
+        }.to_account_metas(None),
+        data: jisr::instruction::Sell { coins_in: give_back, min_stable_out: 0 }.data(),
+    };
+    env.send(vec![sell_extra], &[a]).await.unwrap();
+    let m: jisr::Market = env.load(coin.market).await;
+    let expect_kept = env.load::<jisr::Protection>(protection).await.amount;
+    let _ = m;
+
     // a quarter of the coins brings back a quarter of the set-aside money
     let sell_ix = |coins: u64| Instruction {
         program_id: jisr::ID,

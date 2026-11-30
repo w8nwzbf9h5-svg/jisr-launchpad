@@ -44,6 +44,7 @@
     // optional protection (draft proposal): only on markets whose network config sets "protection"
     "function buyProtected(uint256 coinsOut, uint256 protectBps, uint256 maxStableIn, uint256 deadline) returns (uint256, uint256)",
     "function protectedOf(address) view returns (uint256)",
+    "function uncappedOf(address) view returns (uint256)",
     "function protectionReturnFor(address holder, uint256 coinsIn) view returns (uint256)",
     "function reclaimProtection(address to) returns (uint256)",
     "function sweepPlatformFees() returns (uint256)",
@@ -131,6 +132,11 @@
   }
   /* Most coins a budget buys, fees included, without passing the wallet limit. */
   function coinsForBudget(m, budget, room, bps) {
+    // a buy that sets money aside (plan 2) is outside the 2.5% wallet limit
+    if (bps) { const all = (SALE - m.floorOut) + (CURVE_MAX - m.curveOut), c = coinsUpTo(m, budget, all, bps); if (c > 0n && quoteBuyProtected(m, c, bps).kept > 0n) return c; }
+    return coinsUpTo(m, budget, room, bps);
+  }
+  function coinsUpTo(m, budget, room, bps) {
     let hi = (SALE - m.floorOut) + (CURVE_MAX - m.curveOut);
     if (room < hi) hi = room;
     if (hi <= 0n) return 0n;
@@ -382,6 +388,7 @@
       S.account ? coin.balanceOf(S.account) : 0n]);
     Object.assign(m, { creator: more[0], floorReserve: more[1], premiumReserve: more[2], creatorFees: more[3], platformFees: more[4], liability: more[5], held: more[6] });
     m.kept = S.cfg.protection && S.account ? await mk.protectedOf(S.account).catch(() => 0n) : 0n;
+    m.uncapped = S.cfg.protection && S.account ? await mk.uncappedOf(S.account).catch(() => 0n) : 0n;
     return m;
   }
   async function loadBoard() {
@@ -517,7 +524,7 @@
         '<div class="stack"><div class="chips" role="group" aria-label="Pay with">' + payChips("payWith", S.payWith) + "</div></div>" +
         (S.cfg.protection && S.payWith === "stable" ? '<div class="stack"><div class="flabel">Protect part of this buy</div><div class="chips" role="group" aria-label="Protect part of this buy">' +
           [[0, "None"], [3000, "30%"], [5000, "50%"], [7000, "70%"]].map(([v, l]) => '<button class="chip" data-act="protect" data-v="' + v + '" aria-pressed="' + (S.protect === v) + '">' + l + "</button>").join("") +
-          '</div><div class="hint">The protected part buys no coins and does not move the price. It is kept in your name and comes back, with no fee, when you sell. The more you protect, the smaller your loss in a fall and the smaller your gain in a rise.</div></div>' : "") +
+          '</div><div class="hint">The protected part buys no coins and does not move the price. It is kept in your name and comes back, with no fee, when you sell. A protected buy has no 2.5% wallet limit. The more you protect, the smaller your loss in a fall and the smaller your gain in a rise.</div></div>' : "") +
         '<div id="quote"></div><button class="btn primary wide" id="goBtn" data-act="buy">Buy $' + esc(m.symbol) + "</button>";
     } else {
       h += '<div class="field"><label for="sellAmt">You sell</label><div class="amt-in"><input id="sellAmt" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(S.sellAmt) + '"><span>' + esc(m.symbol) + "</span></div>" +
@@ -545,8 +552,8 @@
       const amt = parseAmt(S.buyAmt, S.payWith === "stable" ? S.stable.dec : 18);
       if (amt === null) return { html: '<div class="warn">That amount is not a number.</div>' };
       if (amt === 0n) return { html: '<div class="hint">Enter an amount to see what you get.</div>' };
-      const room = MAX_WALLET - (m.held || 0n);
-      if (room <= 0n) return { html: '<div class="warn">You already hold 2.5% of this coin, the most one wallet can hold.</div>' };
+      const room = MAX_WALLET + (m.uncapped || 0n) - (m.held || 0n), protecting = S.cfg.protection && S.payWith === "stable" && S.protect > 0;
+      if (room <= 0n && !protecting) return { html: '<div class="warn">You already hold 2.5% of this coin, the most one wallet can hold without protection. A protected buy has no wallet limit.</div>' };
       let budget = amt;
       if (S.payWith === "native") budget = (await S.router.getAmountsOut(slipDown(amt), path(S.weth, S.stable.addr)))[1];
       const bps = S.cfg.protection && S.payWith === "stable" ? S.protect : 0;

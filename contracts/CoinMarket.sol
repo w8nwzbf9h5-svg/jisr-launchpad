@@ -84,6 +84,9 @@ contract CoinMarket is Initializable, ReentrancyGuard {
     uint256 public constant MAX_PROTECT_BPS = 7_000; // at most 70%
     mapping(address => uint256) public protectedOf; // stablecoin held in each wallet's name
     uint256 public protectedTotal; // the sum of protectedOf
+    /// Coins each wallet bought with money set aside. They are outside the 2.5% wallet limit: a buyer who
+    /// protects part of every buy may hold any number of coins. Selling or moving coins away lowers it.
+    mapping(address => uint256) public uncappedOf;
 
     struct BuyQuote {
         uint256 fromFloor;
@@ -128,6 +131,7 @@ contract CoinMarket is Initializable, ReentrancyGuard {
     error OnlyRouter();
     error NativeNotSupported();
     error BadProtection();
+    error OnlyCoin();
 
     constructor() {
         _disableInitializers();
@@ -204,6 +208,7 @@ contract CoinMarket is Initializable, ReentrancyGuard {
             q.communityFee = total - q.floorPart - q.premiumPart - protectedAmount - q.creatorFee - q.platformFee;
             protectedOf[msg.sender] += protectedAmount;
             protectedTotal += protectedAmount;
+            uncappedOf[msg.sender] += coinsOut;
             emit Protected(msg.sender, protectedAmount);
         }
         _applyBuy(q, received - total);
@@ -294,6 +299,20 @@ contract CoinMarket is Initializable, ReentrancyGuard {
         _payFees();
     }
 
+    /// @notice Called by the coin when a wallet moves coins to another wallet (not to this market).
+    ///         The coins moved stop counting as bought with protection.
+    function onTransferOut(address from, uint256 value, uint256 balanceBefore) external {
+        if (msg.sender != address(coin)) revert OnlyCoin();
+        _lowerUncapped(from, value, balanceBefore);
+    }
+
+    /// The share of a wallet's uncapped coins that leave it with `value` of its `held` coins.
+    function _lowerUncapped(address holder, uint256 value, uint256 held) private {
+        uint256 u = uncappedOf[holder];
+        if (u == 0) return;
+        uncappedOf[holder] = value >= held ? 0 : u - Math.mulDiv(u, value, held, Math.Rounding.Ceil);
+    }
+
     /// @notice Take back everything set aside in your name once you hold no coins of this market,
     ///         for example after moving them to another wallet. Paid to `to`, with no fee.
     function reclaimProtection(address to) external nonReentrant returns (uint256 amount) {
@@ -301,6 +320,7 @@ contract CoinMarket is Initializable, ReentrancyGuard {
         amount = protectedOf[msg.sender];
         if (amount == 0) revert ZeroAmount();
         protectedOf[msg.sender] = 0;
+        uncappedOf[msg.sender] = 0;
         protectedTotal -= amount;
         stable.safeTransfer(to, amount);
         emit ProtectionReturned(msg.sender, to, amount);
@@ -397,6 +417,7 @@ contract CoinMarket is Initializable, ReentrancyGuard {
     /// Hand back the seller's share of the money set aside in their name: the same share as the
     /// coins they sell out of the coins they hold. Selling everything returns all of it.
     function _releaseProtection(address holder, uint256 coinsIn, address to) private returns (uint256 back) {
+        _lowerUncapped(holder, coinsIn, coin.balanceOf(holder));
         back = protectionReturnFor(holder, coinsIn);
         if (back == 0) return 0;
         protectedOf[holder] -= back;

@@ -4,10 +4,18 @@ pragma solidity 0.8.26;
 
 import {ERC20Upgradeable} from "@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol";
 
+/// The market answers how many coins a wallet bought with protection (plan 2): those are not counted
+/// against the 2.5% limit. It is told when a wallet moves coins to another wallet.
+interface IProtectedCap {
+    function uncappedOf(address holder) external view returns (uint256);
+    function onTransferOut(address from, uint256 value, uint256 balanceBefore) external;
+}
+
 /// @title Coin
 /// @notice Fixed-supply launchpad coin. The whole supply is minted once to its market.
 ///         There is no owner, no further minting, no pause, no blacklist and no fee switch.
-///         One wallet can hold at most 2.5% of supply; the market is the only exception.
+///         One wallet can hold at most 2.5% of supply, plus whatever it bought with protection (plan 2);
+///         the market is the only other exception.
 /// @dev Deployed as an EIP-1167 minimal proxy of one template. A minimal proxy cannot be upgraded.
 contract Coin is ERC20Upgradeable {
     uint256 public constant TOTAL_SUPPLY = 1_000_000_000e18;
@@ -35,7 +43,10 @@ contract Coin is ERC20Upgradeable {
     }
 
     function _update(address from, address to, uint256 value) internal override {
+        uint256 before = from == address(0) ? 0 : balanceOf(from);
         super._update(from, to, value);
-        if (to != market && to != address(0) && balanceOf(to) > MAX_WALLET) revert WalletLimit();
+        // coins moved from one wallet to another no longer count as bought with protection
+        if (from != market && from != address(0) && to != market) IProtectedCap(market).onTransferOut(from, value, before);
+        if (to != market && to != address(0) && balanceOf(to) > MAX_WALLET && balanceOf(to) > MAX_WALLET + IProtectedCap(market).uncappedOf(to)) revert WalletLimit();
     }
 }

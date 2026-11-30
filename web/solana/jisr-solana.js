@@ -74,7 +74,12 @@
   const protectionReturn = (kept, coinsIn, held) => kept === 0n || held === 0n ? 0n : coinsIn >= held ? kept : kept * coinsIn / held;
   /* The most coins a budget buys, and the most a wallet holding `held` may still take. Whole base units. */
   function coinsForBudget(m, budget, held, bps) {
-    let hi = MAX_WALLET - (held || 0n);
+    // a buy that sets money aside (plan 2) is outside the 2.5% wallet limit
+    if (bps) { const c = coinsForBudgetUpTo(m, budget, SALE_SUPPLY - m.floorOut + CURVE_MAX - m.curveOut, bps); if (c > 0n && quoteBuyProtected(m, c, bps).kept > 0n) return c; }
+    return coinsForBudgetUpTo(m, budget, MAX_WALLET - (held || 0n), bps);
+  }
+  function coinsForBudgetUpTo(m, budget, limit, bps) {
+    let hi = limit;
     const left = SALE_SUPPLY - m.floorOut + CURVE_MAX - m.curveOut;
     if (left < hi) hi = left;
     if (hi <= 0n || budget <= 0n) return 0n;

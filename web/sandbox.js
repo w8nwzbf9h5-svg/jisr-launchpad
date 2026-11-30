@@ -71,7 +71,12 @@
   }
   const protectionBack = (kept, coinsIn, held) => kept === 0n || held === 0n ? 0n : coinsIn >= held ? kept : kept * coinsIn / held;
   function coinsForBudget(m, budget, held, bps) {
-    let hi = MAX_WALLET - held;
+    // a buy that sets money aside (plan 2) is outside the 2.5% wallet limit
+    if (bps) { const c = coinsUpTo(m, budget, SALE_SUPPLY - m.floorOut + CURVE_MAX - m.curveOut, bps); if (c > 0n && quoteBuy(m, c, bps).kept > 0n) return c; }
+    return coinsUpTo(m, budget, MAX_WALLET - held, bps);
+  }
+  function coinsUpTo(m, budget, limit, bps) {
+    let hi = limit;
     const left = SALE_SUPPLY - m.floorOut + CURVE_MAX - m.curveOut;
     if (left < hi) hi = left;
     if (hi <= 0n || budget <= 0n) return 0n;
@@ -240,7 +245,7 @@
         if (!budget) { out.append(el("p", "hint", "Enter an amount in test dollars.")); return; }
         if (budget > S.cash) { out.append(el("p", "warn", "Your test wallet holds " + usd(S.cash, 2) + ".")); return; }
         const coins = coinsForBudget(c.m, budget, me(c).coins, UI.bps);
-        if (coins <= 0n) { out.append(el("p", "warn", me(c).coins >= MAX_WALLET ? "You already hold 2.5% of this coin, the most one wallet may hold." : "That is too little to buy a coin.")); return; }
+        if (coins <= 0n) { out.append(el("p", "warn", me(c).coins >= MAX_WALLET && !UI.bps ? "You already hold 2.5% of this coin, the most one wallet may hold." : "That is too little to buy a coin.")); return; }
         const q = quoteBuy(c.m, coins, UI.bps);
         row("You pay", usd(q.total, 2));
         row("You receive", coinsTxt(coins) + " " + c.symbol, "big");
@@ -249,7 +254,7 @@
         if (q.kept > 0n) row("Kept in your name (plan 2), back when you sell", usd(q.kept, 2), "prot");
         if (UI.bps && q.kept === 0n) out.append(el("p", "hint", "This buy is still inside the sale, at the floor price: there is nothing above the floor to protect."));
         row("Fee 5%: creator, launchpad, reserve", usd(q.creatorFee + q.platformFee + q.communityFee, 2));
-        if (q.total < budget - budget / 200n) out.append(el("p", "hint", "Trimmed by the 2.5% wallet limit or the coins left."));
+        if (q.total < budget - budget / 200n) out.append(el("p", "hint", q.kept > 0n ? "Trimmed: the coins above the floor are nearly sold out." : "Trimmed by the 2.5% wallet limit or the coins left. A protected buy above the threshold has no wallet limit."));
         go.textContent = "Buy " + c.symbol; go.disabled = false; go.className = "btn primary";
       } else {
         const h = me(c);

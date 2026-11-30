@@ -127,7 +127,32 @@ describe("Optional protection (draft)", function () {
     await market.reinforce();
     expect(await market.floorReserve()).to.equal(floor);
   });
+  it("lets a protected buyer pass the 2.5% limit, while unprotected coins stay capped", async function () {
+    const ctx = await setup(), { market, coin, users, stable } = ctx, [a, b, c] = [users[40], users[41], users[42]];
+    // 30M coins in one protected buy: more than the 25M one wallet may otherwise hold
+    await market.connect(a).buyProtected(30n * M, 3000, MAXU, FAR);
+    expect(await coin.balanceOf(a.address)).to.equal(30n * M);
+    expect(await market.uncappedOf(a.address)).to.equal(30n * M);
+    // on top of that, unprotected coins up to the usual 25M, and not one more
+    await market.connect(a).buy(25n * M, MAXU, FAR);
+    await reverts(market.connect(a).buy(M, MAXU, FAR), "WalletLimit");
+    // the same 30M without protection is refused
+    await reverts(market.connect(b).buy(30n * M, MAXU, FAR), "WalletLimit");
+    // a wallet cannot receive more than 25M from another wallet: the exemption does not travel
+    await reverts(coin.connect(a).transfer(c.address, 26n * M), "WalletLimit");
+    // moving coins away lowers the exemption by the same share, so it cannot be used twice
+    await coin.connect(a).transfer(c.address, 11n * M); // a held 55M, moved a fifth
+    expect(await market.uncappedOf(a.address)).to.equal(24n * M);
+    await reverts(market.connect(a).buy(7n * M, MAXU, FAR), "WalletLimit"); // 44M + 7M > 25M + 24M
+    // selling lowers it the same way; selling everything clears it
+    await market.connect(a).sell(await coin.balanceOf(a.address), 0, a.address, FAR);
+    expect(await market.uncappedOf(a.address)).to.equal(0n);
+    expect(await market.protectedOf(a.address)).to.equal(0n);
+    await reverts(market.connect(a).onTransferOut(a.address, 1n, 1n), "OnlyCoin");
+    expect(await stable.balanceOf(market.target)).to.equal(await held(ctx));
+  });
 });
+
 
 function gt(a, b) { if (!(a > b)) throw new Error(`expected ${a} > ${b}`); }
 async function reverts(p, name) { try { await p; } catch (e) { expect(String(e.message)).to.include(name); return; } throw new Error("expected revert: " + name); }

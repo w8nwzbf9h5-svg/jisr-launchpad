@@ -280,8 +280,9 @@ pub mod jisr {
         let mut m = ctx.accounts.market.math();
         let (q, kept) = m.quote_buy_protected(coins_out, protect_bps).map_err(JisrError::from)?;
         require!(q.total <= max_stable_in, JisrError::Slippage);
+        // a buy that sets money aside is outside the 2.5% wallet limit; one that sets nothing aside is not
         let held_after = ctx.accounts.buyer_coin.amount.checked_add(coins_out).ok_or(JisrError::Overflow)?;
-        require!(held_after <= MAX_WALLET, JisrError::WalletLimit);
+        require!(kept > 0 || held_after <= MAX_WALLET, JisrError::WalletLimit);
 
         token::transfer(
             CpiContext::new(

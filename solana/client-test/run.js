@@ -278,6 +278,13 @@ function raise(n) {
   await send(J.reclaimProtectionIxs(programId, carol.publicKey, stableMint, coin), carol);
   assert.equal((await bal(carol, coin)).stable - cash, left, "an empty wallet takes back everything set aside");
   assert.equal((await market(coin)).protectedTotal, 0n);
+  // a protected buy is outside the 2.5% wallet limit; a plain buy is not
+  m = await market(coin);
+  const big = J.MAX_WALLET + M, bq = J.quoteBuyProtected(m, big, 3000);
+  await fails(send(J.buyIxs(programId, carol.publicKey, stableMint, coin, big, J.quoteBuy(m, big).total), carol), "a plain buy over the wallet limit");
+  await send(J.buyProtectedIxs(programId, carol.publicKey, stableMint, coin, big, 3000, bq.total), carol);
+  assert.equal((await bal(carol, coin)).coin, big, "a protected buy passed the 2.5% limit");
+  assert.equal(J.coinsForBudget(await market(coin), 10000n * U, big, 3000) > 0n, true, "the page lets a protected buyer keep buying");
   step("protection: a protected buy keeps money in the buyer's name, a sale returns its share, and an empty wallet reclaims the rest");
 
   console.log("\n  " + steps + " client steps passed against the program " + programId.toBase58());

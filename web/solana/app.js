@@ -240,7 +240,7 @@
         ? '<div class="field"><label for="buyAmt">You pay</label><div class="amt-in"><input id="buyAmt" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(S.buyAmt) + '"><span>' + esc(CUR) + "</span></div>" + '<div class="hint">Your balance: ' + fUsd(S.stable) + "</div></div>" +
           (C.protection ? '<div class="field"><label>Protect part of this buy</label><div class="chips" role="group" aria-label="Protect part of this buy">' +
             [[0, "None"], [3000, "30%"], [5000, "50%"], [7000, "70%"]].map(([v, l]) => '<button class="chip" data-act="protect" data-v="' + v + '" aria-pressed="' + (S.protect === v) + '">' + l + "</button>").join("") +
-            '</div><div class="hint">The protected part buys no coins and does not move the price. It is kept in your name and comes back, with no fee, when you sell.</div></div>' : "")
+            '</div><div class="hint">The protected part buys no coins and does not move the price. It is kept in your name and comes back, with no fee, when you sell. A protected buy has no 2.5% wallet limit.</div></div>' : "")
         : (S.kept > 0n && S.held === 0n ? '<div class="flag">' + fUsd(S.kept) + ' is still kept in your name on this coin. <button class="linkbtn" data-act="reclaim">Take it back</button></div>' : "") +
           '<div class="field"><label for="sellAmt">You sell</label><div class="amt-in"><input id="sellAmt" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(S.sellAmt) + '"><span>$' + esc(m.symbol) + '</span></div><div class="hint">You hold ' + fTok(S.held) + ' <button class="linkbtn" data-act="sellMax">Sell all</button></div></div>') +
       '<div id="quote" class="quote"></div><button class="btn ' + (buy ? "primary" : "sell") + ' wide" id="goBtn" data-act="' + (buy ? "buy" : "sell") + '">' + (buy ? "Buy" : "Sell") + " $" + esc(m.symbol) + "</button>";
@@ -253,7 +253,7 @@
       if (S.tab === "buy") {
         const budget = parseAmount(S.buyAmt, S.dec);
         if (!budget) return { html: "" };
-        if (S.held >= J.MAX_WALLET) return { html: '<div class="warn">Your wallet already holds the most one wallet may hold: 2.5% of the supply.</div>' };
+        if (S.held >= J.MAX_WALLET && !(C.protection && S.protect)) return { html: '<div class="warn">Your wallet already holds the most one wallet may hold without protection: 2.5% of the supply. A protected buy has no wallet limit.</div>' };
         const bps = C.protection ? S.protect : 0;
         const coins = J.coinsForBudget(m, budget, S.held, bps);
         if (coins === 0n) return { html: '<div class="warn">That amount is too small to buy a coin, or the coin is sold out.</div>' };
