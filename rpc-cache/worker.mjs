@@ -56,16 +56,17 @@ export async function handle(request, deps) {
   const fresh = {};                       // index -> { result } or { error }
   if (missing.length) {
     const ask = JSON.stringify(missing.map((i, n) => ({ jsonrpc: "2.0", id: n, method: items[i].method, params: items[i].params })));
-    let answers = null;
+    let answers = null, said = "";
     for (let attempt = 0; attempt < 2 && !answers; attempt++) {
       if (attempt) await sleep(400);
       try {
         const r = await deps.fetch(UPSTREAM[cluster], { method: "POST", headers: { "content-type": "application/json" }, body: ask });
-        if (r.ok) { const a = await r.json(); if (Array.isArray(a)) answers = a; }
-      } catch (_) { answers = null; }
+        said = String(r.status);
+        if (r.ok) { const a = await r.json(); if (Array.isArray(a)) answers = a; else said += " not a list"; }
+      } catch (e) { answers = null; said = "failed: " + String((e && e.message) || e).slice(0, 80); }
     }
     // the network did not answer: say so, and the page asks it directly
-    if (!answers) return json(502, { error: "the network did not answer" }, origin, { "x-rpc-cache": (items.length - missing.length) + "/" + items.length });
+    if (!answers) return json(502, { error: "the network did not answer", network: said }, origin, { "x-rpc-cache": (items.length - missing.length) + "/" + items.length });
     for (const a of answers) {
       const i = missing[a && a.id];
       if (i === undefined) continue;
