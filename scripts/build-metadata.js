@@ -40,7 +40,7 @@ async function retry(what, fn) {
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.mkdirSync(outDir, { recursive: true });
   let total = 0;
-  for (const net of ["devnet", "mainnet"]) {
+  for (const net of ["devnet", "devnet3", "mainnet"]) {
     const c = settings(net);
     if (!c || !c.programId || !c.metadataBase) { console.log(net + ": no program or no metadata address; skipped"); continue; }
     const conn = new web3.Connection(c.rpcUrl, { commitment: "confirmed", disableRetryOnRateLimit: true }), programId = new web3.PublicKey(c.programId);
@@ -53,7 +53,7 @@ async function retry(what, fn) {
       await sleep(300);
     }
     if (markets.length !== count) throw new Error(net + ": the network returned " + markets.length + " of " + count + " coins");
-    const pageUrl = site ? site + "/solana.html" + (net === "devnet" ? "?net=devnet" : "") : "";
+    const pageUrl = site ? site + "/solana.html" + (net !== "mainnet" ? "?net=" + net : "") : "";
     for (const m of markets) {
       const d = details(m.uri);
       // a picture stored with the coin goes out as its own small file, which every wallet can show

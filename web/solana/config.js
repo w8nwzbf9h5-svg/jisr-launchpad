@@ -21,6 +21,14 @@
       // little SOL for network fees to a wallet that has none. It guards nothing of value.
       feeHelperSeed: "064291e20f163c014a27b8e346d730d9d73d4d8c55365839b7b563c6f602c19f"
     },
+    // the plan 3 test: the same devnet, a second program with the two-phase curve (fast to about $100M, then
+    // slow, up to about $100B). Deployment 7.
+    devnet3: {
+      name: "Solana devnet · plan 3", rpcUrl: "https://api.devnet.solana.com", explorer: "https://explorer.solana.com", clusterParam: "?cluster=devnet",
+      programId: "DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ", test: true, protection: true, curveVersion: 3,
+      metadataBase: "https://landingpad.fun/meta",
+      feeHelperSeed: "064291e20f163c014a27b8e346d730d9d73d4d8c55365839b7b563c6f602c19f"
+    },
     mainnet: {
       name: "Solana", rpcUrl: "https://api.mainnet-beta.solana.com", explorer: "https://explorer.solana.com", clusterParam: "",
       programId: "", test: false, stableName: "USDC",
@@ -34,5 +42,7 @@
   try { asked = new URLSearchParams(location.search).get("net") || ""; } catch (_) { asked = ""; }
   const key = networks[asked] ? asked : networks.mainnet.programId ? "mainnet" : "devnet";
   const other = key === "mainnet" ? "devnet" : "mainnet";
-  window.JISR_SOLANA = Object.assign({ key, other: networks[other].programId || asked ? { key: other, name: networks[other].name } : null }, networks[key]);
+  const peers = { devnet: { key: "devnet3", label: "Try the plan 3 curve (to $100B)" }, devnet3: { key: "devnet", label: "Back to the plan 2 test" } };
+  const peer = peers[key] && networks[peers[key].key].programId ? peers[key] : null;
+  window.JISR_SOLANA = Object.assign({ key, peer, other: networks[other].programId || asked ? { key: other, name: networks[other].name } : null }, networks[key]);
 })();

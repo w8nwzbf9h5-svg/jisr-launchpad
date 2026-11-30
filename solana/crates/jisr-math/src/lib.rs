@@ -21,8 +21,16 @@ pub const TOTAL_SUPPLY: u64 = 1_000_000_000 * COIN;
 pub const SALE_SUPPLY: u64 = 800_000_000 * COIN;
 /// Sold above the floor price.
 pub const CURVE_SUPPLY: u64 = 200_000_000 * COIN;
-/// The curve stops here; beyond it the premium has no upper bound.
-pub const CURVE_MAX: u64 = 190_000_000 * COIN;
+/// The curve stops here (about 1.1 million times the sale price).
+pub const CURVE_MAX: u64 = 197_000_000 * COIN;
+/// The curve has two phases (plan 3). Phase one: the first 100M curve coins rise fast, to about 1,009 times
+/// the sale price. Phase two: the last 100M coins trade like a constant-product pool about 100M coins times
+/// that price deep, so the price moves slowly. The same formula as the EVM CoinMarket.
+pub const CURVE_VERSION: u8 = 3;
+pub const PHASE_ONE: u64 = 100_000_000 * COIN;
+const PHASE_ONE_VIRTUAL: u64 = 103_250_000 * COIN;
+const PHASE_ONE_GAP: u64 = PHASE_ONE_VIRTUAL - PHASE_ONE;
+const PHASE_TWO: u64 = CURVE_SUPPLY - PHASE_ONE;
 /// One wallet may hold 2.5% of supply.
 pub const MAX_WALLET: u64 = 25_000_000 * COIN;
 
@@ -165,8 +173,15 @@ impl Market {
         if self.curve_out == 0 {
             return Ok(self.floor_price);
         }
-        let left = (CURVE_SUPPLY - self.curve_out) as u128;
-        let scaled = mul_div(mul_div(self.sale_price, CURVE_SUPPLY as u128, left, false)?, CURVE_SUPPLY as u128, left, false)?;
+        let (v, g) = (PHASE_ONE_VIRTUAL as u128, PHASE_ONE_GAP as u128);
+        let scaled = if self.curve_out <= PHASE_ONE {
+            let left = (PHASE_ONE_VIRTUAL - self.curve_out) as u128;
+            mul_div(mul_div(self.sale_price, v, left, false)?, v, left, false)?
+        } else {
+            let left = (CURVE_SUPPLY - self.curve_out) as u128;
+            let start = mul_div(mul_div(self.sale_price, v, g, false)?, v, g, false)?;
+            mul_div(mul_div(start, PHASE_TWO as u128, left, false)?, PHASE_TWO as u128, left, false)?
+        };
         self.floor_price.checked_add(scaled - self.sale_price).ok_or(MathError::Overflow)
     }
 
@@ -174,13 +189,25 @@ impl Market {
         to_u64(mul_div(coins as u128, self.floor_price, PRICE_SCALE, round_up)?)
     }
 
-    /// Total premium held when `s` curve coins are outstanding: sale_price * s^2 / (CURVE_SUPPLY - s).
+    /// Total premium held when `s` curve coins are outstanding (the money paid above the sale price).
+    /// Phase one: sale_price * s^2 / (V - s). Phase two, with t = s - PHASE_ONE coins out of the pool:
+    /// premium(PHASE_ONE) + start * PHASE_TWO * t / (PHASE_TWO - t) - sale_price * t, start being the
+    /// price where phase one ends. Same rounding as the EVM CoinMarket.
     fn premium(&self, s: u64, round_up: bool) -> Result<u64, MathError> {
         if s == 0 {
             return Ok(0);
         }
-        let inner = mul_div(s as u128, s as u128, (CURVE_SUPPLY - s) as u128, round_up)?;
-        to_u64(mul_div(inner, self.sale_price, PRICE_SCALE, round_up)?)
+        let (v, g) = (PHASE_ONE_VIRTUAL as u128, PHASE_ONE_GAP as u128);
+        if s <= PHASE_ONE {
+            let inner = mul_div(s as u128, s as u128, (PHASE_ONE_VIRTUAL - s) as u128, round_up)?;
+            return to_u64(mul_div(inner, self.sale_price, PRICE_SCALE, round_up)?);
+        }
+        let t = (s - PHASE_ONE) as u128;
+        let first = mul_div(mul_div(PHASE_ONE as u128, PHASE_ONE as u128, g, round_up)?, self.sale_price, PRICE_SCALE, round_up)?;
+        let pool = mul_div(mul_div(mul_div(t, PHASE_TWO as u128, PHASE_TWO as u128 - t, round_up)?, v, g, round_up)?, v, g, round_up)?;
+        let up = mul_div(pool, self.sale_price, PRICE_SCALE, round_up)?;
+        let down = mul_div(t, self.sale_price, PRICE_SCALE, !round_up)?;
+        to_u64(first.checked_add(up).ok_or(MathError::Overflow)? - down)
     }
 
     /// A buy of `coins_out` with `bps` of the money set aside in the buyer's name. Returns the quote,
@@ -424,7 +451,7 @@ mod tests {
         assert_eq!(w.m.floor_price * 10_000 / w.m.sale_price, 10_210); // +2.1% from the fees kept during the sale
         let q = w.m.quote_buy(20 * M).unwrap();
         assert_eq!(q.from_curve, 20 * M);
-        assert!(q.premium_part / (USD / 100) == 22_222 || q.premium_part / (USD / 100) == 22_223); // $222.22
+        assert!(q.premium_part / (USD / 100) == 48_048 || q.premium_part / (USD / 100) == 48_049); // $480.48 in phase one
         let floor = w.m.floor_price;
         w.buy(40, 20 * M);
         assert!(w.m.current_price().unwrap() > w.m.floor_price);
@@ -444,7 +471,7 @@ mod tests {
         for i in 40..49 {
             w.buy(i, 20 * M);
         }
-        w.buy(49, 10 * M); // the curve is now at its 190M limit
+        w.buy(49, 17 * M); // the curve is now at its 197M limit
         assert_eq!(w.m.curve_out, CURVE_MAX);
         assert_eq!(w.m.quote_buy(1), Err(MathError::SoldOut));
     }
@@ -633,3 +660,4 @@ mod protection_tests {
         assert!(m.release_protection(1).is_err());
     }
 }
+

@@ -25,20 +25,35 @@
   const mulDiv = (a, b, d, up) => { const p = a * b, q = p / d; return up && p % d !== 0n ? q + 1n : q; };
   const u64 = (v) => { if (v < 0n || v > U64_MAX) throw new Error("Overflow"); return v; };
   const floorValue = (m, coins, up) => u64(mulDiv(coins, m.floorPrice, PRICE_SCALE, up));
-  const premium = (m, s, up) => s === 0n ? 0n : u64(mulDiv(mulDiv(s, s, CURVE_SUPPLY - s, up), m.salePrice, PRICE_SCALE, up));
+  /* Plan 3 programs (config curveVersion: 3) have a two-phase curve: fast for the first 100M coins, then a
+     constant-product pool on the last 100M, up to 197M. Earlier programs have one curve up to 190M. */
+  let VERSION = 1;
+  const setCurveVersion = (v) => { VERSION = v === 3 ? 3 : 1; };
+  const P1 = 100000000n * COIN, P1V = 103250000n * COIN, P1G = P1V - P1, P2 = CURVE_SUPPLY - P1;
+  const curveMax = () => VERSION === 3 ? 197000000n * COIN : CURVE_MAX;
+  function premium(m, s, up) {
+    if (s === 0n) return 0n;
+    if (VERSION !== 3) return u64(mulDiv(mulDiv(s, s, CURVE_SUPPLY - s, up), m.salePrice, PRICE_SCALE, up));
+    if (s <= P1) return u64(mulDiv(mulDiv(s, s, P1V - s, up), m.salePrice, PRICE_SCALE, up));
+    const t = s - P1, first = mulDiv(mulDiv(P1, P1, P1G, up), m.salePrice, PRICE_SCALE, up);
+    const pool = mulDiv(mulDiv(mulDiv(t, P2, P2 - t, up), P1V, P1G, up), P1V, P1G, up);
+    return u64(first + mulDiv(pool, m.salePrice, PRICE_SCALE, up) - mulDiv(t, m.salePrice, PRICE_SCALE, !up));
+  }
   const outstanding = (m) => m.floorOut + m.curveOut;
 
   function currentPrice(m) {
     if (m.curveOut === 0n) return m.floorPrice;
-    const left = CURVE_SUPPLY - m.curveOut;
-    const scaled = mulDiv(mulDiv(m.salePrice, CURVE_SUPPLY, left, false), CURVE_SUPPLY, left, false);
+    let scaled;
+    if (VERSION !== 3) { const left = CURVE_SUPPLY - m.curveOut; scaled = mulDiv(mulDiv(m.salePrice, CURVE_SUPPLY, left, false), CURVE_SUPPLY, left, false); }
+    else if (m.curveOut <= P1) { const left = P1V - m.curveOut; scaled = mulDiv(mulDiv(m.salePrice, P1V, left, false), P1V, left, false); }
+    else { const left = CURVE_SUPPLY - m.curveOut, start = mulDiv(mulDiv(m.salePrice, P1V, P1G, false), P1V, P1G, false); scaled = mulDiv(mulDiv(start, P2, left, false), P2, left, false); }
     return m.floorPrice + scaled - m.salePrice;
   }
   function quoteBuy(m, coinsOut) {
     if (coinsOut <= 0n) throw new Error("ZeroAmount");
     const room = SALE_SUPPLY - m.floorOut, fromFloor = coinsOut < room ? coinsOut : room, fromCurve = coinsOut - fromFloor;
     const newCurve = m.curveOut + fromCurve;
-    if (newCurve > CURVE_MAX) throw new Error("SoldOut");
+    if (newCurve > curveMax()) throw new Error("SoldOut");
     const floorPart = floorValue(m, coinsOut, true);
     const premiumPart = fromCurve > 0n ? premium(m, newCurve, true) - premium(m, m.curveOut, false) : 0n;
     const base = floorPart + premiumPart;
@@ -75,12 +90,12 @@
   /* The most coins a budget buys, and the most a wallet holding `held` may still take. Whole base units. */
   function coinsForBudget(m, budget, held, bps) {
     // a buy that sets money aside (plan 2) is outside the 2.5% wallet limit
-    if (bps) { const c = coinsForBudgetUpTo(m, budget, SALE_SUPPLY - m.floorOut + CURVE_MAX - m.curveOut, bps); if (c > 0n && quoteBuyProtected(m, c, bps).kept > 0n) return c; }
+    if (bps) { const c = coinsForBudgetUpTo(m, budget, SALE_SUPPLY - m.floorOut + curveMax() - m.curveOut, bps); if (c > 0n && quoteBuyProtected(m, c, bps).kept > 0n) return c; }
     return coinsForBudgetUpTo(m, budget, MAX_WALLET - (held || 0n), bps);
   }
   function coinsForBudgetUpTo(m, budget, limit, bps) {
     let hi = limit;
-    const left = SALE_SUPPLY - m.floorOut + CURVE_MAX - m.curveOut;
+    const left = SALE_SUPPLY - m.floorOut + curveMax() - m.curveOut;
     if (left < hi) hi = left;
     if (hi <= 0n || budget <= 0n) return 0n;
     const cost = (c) => (bps ? quoteBuyProtected(m, c, bps) : quoteBuy(m, c)).total;
@@ -397,6 +412,6 @@
     configAddress, coinMintAddress, marketAddress, protectionAddress, getProtection, decodeProtection, metadataAddress, metadataUri, ata,
     decodeConfig, decodeMarket, decodeMint, decodeMetadata, tokenAmount, getConfig, getMarkets, getMarket, getBalances,
     ensureAtaIx, initializeIx, setPlatformWalletIx, proposeAdminIx, acceptAdminIx, createCoinIxs, buyIxs, sellIxs, buyProtectedIxs, sellProtectedIxs, reclaimProtectionIxs, claimCreatorFeesIxs, sweepPlatformFeesIxs, readyPayoutIxs, reinforceIx,
-    TEST_DOLLAR, createTestDollarIxs, testDollarFaucetIxs, packMeta, unpackMeta, photoUrl, byteLength
+    TEST_DOLLAR, createTestDollarIxs, testDollarFaucetIxs, packMeta, unpackMeta, photoUrl, byteLength, setCurveVersion, curveMax
   };
 });

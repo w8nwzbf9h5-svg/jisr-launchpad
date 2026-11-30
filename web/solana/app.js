@@ -144,7 +144,8 @@
     $("#stripTxt").innerHTML = "<b>" + esc(C.name) + ".</b> " + (TEST ? "Test network. Coins and money here have no value." : "Trades here use real " + esc(CUR) + ".") + faucet +
       (S.wallet && S.sol < LOW_SOL ? " Your wallet has almost no SOL for network fees" + (!TEST ? "." : ": ") + (!TEST ? "" : helperKey()
         ? '<button class="linkbtn" data-act="solFaucet">Get SOL for fees</button>.'
-        : '<a class="linkbtn" href="https://faucet.solana.com" target="_blank" rel="noopener">get devnet SOL</a>.') : "");
+        : '<a class="linkbtn" href="https://faucet.solana.com" target="_blank" rel="noopener">get devnet SOL</a>.') : "") +
+      (C.peer ? ' <a class="linkbtn" href="solana.html?net=' + esc(C.peer.key) + '">' + esc(C.peer.label) + "</a>" : "");
     $("#specPay").textContent = TEST ? "Test dollars" : CUR;
     for (const v of ["board", "coin", "launch", "setup"]) $("#v-" + v).hidden = v !== shown();
     document.querySelectorAll("nav [data-act=nav]").forEach((b) => b.setAttribute("aria-current", b.dataset.v === S.view ? "page" : "false"));
@@ -522,6 +523,7 @@
 
   route();
   if (C.programId) {
+    J.setCurveVersion(C.curveVersion);
     try { S.programId = new web3.PublicKey(C.programId); S.conn = new web3.Connection(C.rpcUrl, "confirmed"); } catch (_) { S.programId = null; }
   }
   render();

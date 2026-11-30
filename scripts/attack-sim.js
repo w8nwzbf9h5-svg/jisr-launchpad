@@ -18,7 +18,7 @@ async function freshCoin() {
   const ready = new Set();
   const prep = async (u) => {
     if (ready.has(u.address)) return;
-    await stable.mint(u.address, 100_000_000n * U);
+    await stable.mint(u.address, 100_000_000_000n * U);
     await stable.connect(u).approve(market.target, MAXU);
     await coin.connect(u).approve(market.target, MAXU);
     ready.add(u.address);
@@ -45,10 +45,11 @@ async function freshCoin() {
       const owed = (await market.floorReserve()) + (await market.premiumReserve()) + (await market.creatorFees()) + (await market.platformFees()) + (await market.protectedTotal());
       return (await stable.balanceOf(market.target)) >= owed;
     },
-    // coins of the curve needed for a market cap: price = a(1 + s(2C-s)/(C-s)^2)  =>  C/(C-s) = sqrt(cap / 100k)
+    // curve coins needed for a market cap (plan 3): phase one price = a(V/(V-s))^2, phase two = P1 (X/(X-t))^2
     curveFor(capUsd) {
-      const C = 200_000_000; const r = Math.sqrt(capUsd / 100000);
-      return BigInt(Math.floor(C - C / r)) * E18;
+      const r = capUsd / 100000, V = 103.25e6, R2 = (103.25 / 3.25) ** 2;
+      if (r <= R2) return BigInt(Math.floor(V - V / Math.sqrt(r))) * E18;
+      return BigInt(Math.floor(100e6 + 100e6 * (1 - Math.sqrt(R2 / r)))) * E18;
     }
   };
   return ctx;
@@ -72,81 +73,71 @@ async function crowdSale(ctx, from) {
 
 async function main() {
   signers = await ethers.getSigners();
-  const crowd = 3, whaleA = 50, whaleB = 51, late = 43;
-  const out = [];
+  const crowd = 3, late = 43, whaleA = 50, whaleB = 51;
+  const pump = async (ctx, u, name, capUsd, bps) => { const need = ctx.curveFor(capUsd) - (await ctx.market.curveOut()); if (need > 0n) await ctx.buy(u, name, need, bps); };
+  const crowdOut = async (ctx) => { for (let k = 0; k < 40; k++) await ctx.sell(signers[crowd + k], "Early crowd (sale price)", await ctx.held(signers[crowd + k])); };
 
-  /* 1. Crowd pumps to $25M with no protection (wallet limit applies), then the late buyers all dump */
+  /* 1. Ordinary wallets (no protection, 25M limit) pump to $100M, then everyone sells, the late buyers first */
   {
     const ctx = await freshCoin(); await crowdSale(ctx, crowd);
-    const target = ctx.curveFor(25_000_000); let left = target, i = 0;
-    while (left > 0n) { const c = left > 25n * M ? 25n * M : left; await ctx.buy(signers[late + i++], "Late crowd (curve, no protection)", c, 0); left -= c; }
+    let left = ctx.curveFor(100_000_000), i = 0;
+    while (left > 0n) { const c = left > 25n * M ? 25n * M : left; await ctx.buy(signers[late + i++], "Late crowd (no protection)", c, 0); left -= c; }
     const peak = await ctx.mcap();
-    for (let k = 0; k < i; k++) await ctx.sell(signers[late + k], "Late crowd (curve, no protection)", await ctx.held(signers[late + k]));
-    const afterLate = await ctx.mcap(), floor = await ctx.market.floorPrice();
-    for (let k = 0; k < 40; k++) await ctx.sell(signers[crowd + k], "Early crowd (sale price)", await ctx.held(signers[crowd + k]));
-    report("1. Crowd pump to $25M without protection, then everyone sells (late buyers first)", ctx, [
-      "Late buyers needed: " + i + " wallets (25M limit each)", "Peak market cap: " + usd(peak), "After the late buyers sold: " + usd(afterLate),
-      "Floor price after: $" + (Number(floor) / 1e24).toFixed(6), "Contract solvent: " + await ctx.solvent()]);
-  }
-
-  /* 2. A whale with 50% protection pumps from the end of the sale to $25M, then dumps all at once */
-  for (const [bps, how] of [[5000, "all at once"], [5000, "in 10 equal parts"], [3000, "all at once"], [7000, "all at once"]]) {
-    const ctx = await freshCoin(); await crowdSale(ctx, crowd);
-    const w = signers[whaleA], name = "Whale (" + bps / 100 + "% protected)";
-    await ctx.buy(w, name, ctx.curveFor(25_000_000), bps);
-    const peak = await ctx.mcap(), kept = await ctx.market.protectedOf(w.address), coins = await ctx.held(w);
-    if (how === "all at once") await ctx.sell(w, name, coins);
-    else for (let k = 0; k < 10; k++) await ctx.sell(w, name, k === 9 ? await ctx.held(w) : coins / 10n);
+    for (let k = 0; k < i; k++) await ctx.sell(signers[late + k], "Late crowd (no protection)", await ctx.held(signers[late + k]));
     const after = await ctx.mcap();
-    for (let k = 0; k < 40; k++) await ctx.sell(signers[crowd + k], "Early crowd (sale price)", await ctx.held(signers[crowd + k]));
-    report("2. Whale " + bps / 100 + "% protection pumps to $25M, sells " + how + ", then the crowd sells", ctx, [
-      "Whale holds " + mil(coins) + " coins (" + (Number(coins * 10000n / (1_000_000_000n * E18)) / 100) + "% of supply)", "Set aside in the whale's name: " + usd(kept),
-      "Peak market cap: " + usd(peak), "Market cap after the whale sold: " + usd(after), "Contract solvent: " + await ctx.solvent()]);
+    await crowdOut(ctx);
+    report("1. " + i + " ordinary wallets pump to $100M, then everyone sells (late buyers first)", ctx, ["Peak: " + usd(peak), "After the late buyers sold: " + usd(after), "Solvent: " + await ctx.solvent()]);
   }
 
-  /* 3. Whale pumps to the top of the curve (~$40M) with 30% protection; a second whale follows in at the top; first whale dumps */
+  /* 2. A whale with 30% protection pumps to $1B, then dumps at once or in 10 parts */
+  for (const parts of [1, 10]) {
+    const ctx = await freshCoin(); await crowdSale(ctx, crowd);
+    const w = signers[whaleA], name = "Whale (30% protected)";
+    await pump(ctx, w, name, 1_000_000_000, 3000);
+    const peak = await ctx.mcap(), kept = await ctx.market.protectedOf(w.address), coins = await ctx.held(w), steps = [];
+    for (let k = 0; k < parts; k++) { await ctx.sell(w, name, k === parts - 1 ? await ctx.held(w) : coins / BigInt(parts)); steps.push(usd(await ctx.mcap())); }
+    await crowdOut(ctx);
+    report("2. Whale 30% pumps to $1B, sells " + (parts === 1 ? "all at once" : "in 10 equal parts"), ctx, [
+      "Whale coins: " + mil(coins) + ", kept in its name: " + usd(kept), "Peak: " + usd(peak), "Market cap after each sale: " + steps.join(" → "), "Solvent: " + await ctx.solvent()]);
+  }
+
+  /* 3. Whale A to $1B; whale B chases to $2B; whale A dumps first, then B */
   {
     const ctx = await freshCoin(); await crowdSale(ctx, crowd);
     const a = signers[whaleA], b = signers[whaleB];
-    await ctx.buy(a, "First whale (30%)", ctx.curveFor(25_000_000), 3000);
-    const mid = await ctx.mcap();
-    const rest = 190n * M - (await ctx.market.curveOut());
-    await ctx.buy(b, "Second whale, buys the top (no protection; 25M limit)", rest > 25n * M ? 25n * M : rest, 0);
+    await pump(ctx, a, "First whale (30%)", 1_000_000_000, 3000);
+    await pump(ctx, b, "Second whale chases to $2B (30%)", 2_000_000_000, 3000);
     const peak = await ctx.mcap();
-    await ctx.sell(a, "First whale (30%)", await ctx.held(a));
-    const after = await ctx.mcap();
-    await ctx.sell(b, "Second whale, buys the top (no protection; 25M limit)", await ctx.held(b));
-    for (let k = 0; k < 40; k++) await ctx.sell(signers[crowd + k], "Early crowd (sale price)", await ctx.held(signers[crowd + k]));
-    report("3. Whale 30% to $25M, a second buyer chases the top, the first whale dumps", ctx, [
-      "After the first whale: " + usd(mid), "Peak: " + usd(peak), "After the first whale dumped: " + usd(after), "Contract solvent: " + await ctx.solvent()]);
+    await ctx.sell(a, "First whale (30%)", await ctx.held(a)); const after = await ctx.mcap();
+    await ctx.sell(b, "Second whale chases to $2B (30%)", await ctx.held(b));
+    await crowdOut(ctx);
+    report("3. Whale to $1B, a second whale chases to $2B, the first dumps first", ctx, ["Peak: " + usd(peak), "After the first whale dumped: " + usd(after), "Solvent: " + await ctx.solvent()]);
   }
 
-  /* 4. Highest possible market cap: the curve stops at 190M of its 200M coins */
+  /* 4. Ordinary wallets to $100M, a 50% protected whale buys up to $1B, the crowd sells first */
+  {
+    const ctx = await freshCoin(); await crowdSale(ctx, crowd);
+    let left = ctx.curveFor(100_000_000), i = 0;
+    while (left > 0n) { const c = left > 25n * M ? 25n * M : left; await ctx.buy(signers[late + i++], "Late crowd (no protection)", c, 0); left -= c; }
+    const w = signers[whaleB];
+    await pump(ctx, w, "Whale buys $100M → $1B (50%)", 1_000_000_000, 5000);
+    const peak = await ctx.mcap();
+    for (let k = 0; k < i; k++) await ctx.sell(signers[late + k], "Late crowd (no protection)", await ctx.held(signers[late + k]));
+    await crowdOut(ctx);
+    const before = await ctx.mcap();
+    await ctx.sell(w, "Whale buys $100M → $1B (50%)", await ctx.held(w));
+    report("4. Crowd to $100M, a 50% protected whale buys up to $1B, everyone else sells first", ctx, ["Peak: " + usd(peak), "Market cap when the whale finally sells: " + usd(before), "Solvent: " + await ctx.solvent()]);
+  }
+
+  /* 5. To the top (~$112B) and a full dump */
   {
     const ctx = await freshCoin(); await crowdSale(ctx, crowd);
     const w = signers[whaleA];
-    await ctx.buy(w, "Whale (50%) to the end of the curve", 190n * M, 5000);
+    await ctx.buy(w, "Whale to the top (50%)", 197n * M, 5000);
     const peak = await ctx.mcap();
-    await ctx.sell(w, "Whale (50%) to the end of the curve", await ctx.held(w));
-    for (let k = 0; k < 40; k++) await ctx.sell(signers[crowd + k], "Early crowd (sale price)", await ctx.held(signers[crowd + k]));
-    report("4. The highest market cap the curve allows, then a full dump", ctx, ["Peak market cap: " + usd(peak), "Contract solvent: " + await ctx.solvent()]);
+    await ctx.sell(w, "Whale to the top (50%)", await ctx.held(w));
+    await crowdOut(ctx);
+    report("5. Whale to the top of the curve, then a full dump", ctx, ["Peak: " + usd(peak), "Solvent: " + await ctx.solvent()]);
   }
-
-  /* 5. The crowd pumps to $20M, a protected whale buys the top, and the crowd sells first: the whale is the last one out */
-  {
-    const ctx = await freshCoin(); await crowdSale(ctx, crowd);
-    let left = ctx.curveFor(20_000_000), i = 0;
-    while (left > 0n) { const c = left > 25n * M ? 25n * M : left; await ctx.buy(signers[late + i++], "Late crowd (curve, no protection)", c, 0); left -= c; }
-    const w = signers[whaleB];
-    const top = 190n * M - (await ctx.market.curveOut());
-    await ctx.buy(w, "Whale buys the top (50% protected)", top, 5000);
-    const peak = await ctx.mcap(), kept = await ctx.market.protectedOf(w.address);
-    for (let k = 0; k < i; k++) await ctx.sell(signers[late + k], "Late crowd (curve, no protection)", await ctx.held(signers[late + k]));
-    await ctx.sell(w, "Whale buys the top (50% protected)", await ctx.held(w));
-    for (let k = 0; k < 40; k++) await ctx.sell(signers[crowd + k], "Early crowd (sale price)", await ctx.held(signers[crowd + k]));
-    report("5. Crowd to $20M, a 50% protected whale buys the top, the crowd sells first", ctx, [
-      "Whale bought " + mil(top) + " coins at the top", "Set aside in the whale's name: " + usd(kept), "Peak: " + usd(peak), "Contract solvent: " + await ctx.solvent()]);
-  }
-  void out;
 }
 main().catch((e) => { console.error(e); process.exit(1); });

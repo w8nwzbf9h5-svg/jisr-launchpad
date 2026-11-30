@@ -41,7 +41,7 @@ async function setup(decimals, capTokens = 100000n, opts = {}) {
   const coin = await ethers.getContractAt("Coin", ev.args.coin);
   const market = await ethers.getContractAt("CoinMarket", ev.args.market);
   for (const u of users) {
-    await stable.mint(u.address, 10_000_000n * unit);
+    await stable.mint(u.address, 1_000_000_000n * unit);
     await stable.connect(u).approve(market.target, MAXU);
     await coin.connect(u).approve(market.target, MAXU);
   }
@@ -127,10 +127,10 @@ for (const R of RESERVES) {
       expect(floor * 10000n / sale).to.equal(10210n);
       gte(await market.floorReserve(), await market.floorLiability());
 
-      // 20M coins off the curve: floor price each, plus a premium of salePrice * s^2 / (200M - s) = $222.22
+      // 20M coins off the curve: floor price each, plus a phase-one premium of salePrice * s^2 / (103.25M - s) = $480.48
       const q = await market.quoteBuy(20n * M);
       expect(q.fromCurve).to.equal(20n * M);
-      expect(q.premiumPart / (unit / 100n)).to.be.oneOf([22222n, 22223n]);
+      expect(q.premiumPart / (unit / 100n)).to.be.oneOf([48048n, 48049n]);
       await market.connect(users[40]).buy(20n * M, MAXU, FAR);
       gt(await market.currentPrice(), await market.floorPrice());
 
@@ -187,13 +187,13 @@ for (const R of RESERVES) {
       await market.connect(users[5]).claimCreatorFees();
       await market.connect(users[5]).sweepPlatformFees();
       expect(await stable.balanceOf(creator.address)).to.equal(39n * unit);
-      expect(await stable.balanceOf(users[5].address)).to.equal(10_000_000n * unit);
+      expect(await stable.balanceOf(users[5].address)).to.equal(1_000_000_000n * unit);
 
       // only the factory owner can move the platform wallet, and that is all the owner can do
       await reverts(factory.connect(users[0]).setPlatformWallet(users[0].address), "OwnableUnauthorizedAccount");
       await factory.connect(owner).setPlatformWallet(users[9].address);
       await market.connect(users[1]).buy(coins, MAXU, FAR);
-      expect(await stable.balanceOf(users[9].address)).to.equal(10_000_000n * unit + 20n * unit);
+      expect(await stable.balanceOf(users[9].address)).to.equal(1_000_000_000n * unit + 20n * unit);
       expect(await stable.balanceOf(platform.address)).to.equal(78n * unit);
     });
 

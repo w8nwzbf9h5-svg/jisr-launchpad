@@ -16,17 +16,32 @@
   const LEVELS = [0, 3000, 5000, 7000];
   const mulDiv = (a, b, d, up) => { const p = a * b, q = p / d; return up && p % d !== 0n ? q + 1n : q; };
   const floorValue = (m, coins, up) => mulDiv(coins, m.floorPrice, PRICE_SCALE, up);
-  const premium = (m, s, up) => s === 0n ? 0n : mulDiv(mulDiv(s, s, CURVE_SUPPLY - s, up), m.salePrice, PRICE_SCALE, up);
+  /* Two curves. Version 1, live today: one curve up to 190M coins (about $40M). Version 3 (plan 3): fast for the
+     first 100M curve coins, to about $100M, then a constant-product pool about $10M deep on the last 100M coins,
+     up to 197M (about $112B). Same arithmetic as the contracts. */
+  const P1 = 100000000n * COIN, P1V = 103250000n * COIN, P1G = P1V - P1, P2 = CURVE_SUPPLY - P1;
+  const maxOf = (m) => m.v === 3 ? 197000000n * COIN : CURVE_MAX;
+  function premium(m, s, up) {
+    if (s === 0n) return 0n;
+    if (m.v !== 3) return mulDiv(mulDiv(s, s, CURVE_SUPPLY - s, up), m.salePrice, PRICE_SCALE, up);
+    if (s <= P1) return mulDiv(mulDiv(s, s, P1V - s, up), m.salePrice, PRICE_SCALE, up);
+    const t = s - P1, first = mulDiv(mulDiv(P1, P1, P1G, up), m.salePrice, PRICE_SCALE, up);
+    const pool = mulDiv(mulDiv(mulDiv(t, P2, P2 - t, up), P1V, P1G, up), P1V, P1G, up);
+    return first + mulDiv(pool, m.salePrice, PRICE_SCALE, up) - mulDiv(t, m.salePrice, PRICE_SCALE, !up);
+  }
   const outstanding = (m) => m.floorOut + m.curveOut;
   function currentPrice(m) {
     if (m.curveOut === 0n) return m.floorPrice;
-    const left = CURVE_SUPPLY - m.curveOut;
-    return m.floorPrice + mulDiv(mulDiv(m.salePrice, CURVE_SUPPLY, left, false), CURVE_SUPPLY, left, false) - m.salePrice;
+    let scaled;
+    if (m.v !== 3) { const left = CURVE_SUPPLY - m.curveOut; scaled = mulDiv(mulDiv(m.salePrice, CURVE_SUPPLY, left, false), CURVE_SUPPLY, left, false); }
+    else if (m.curveOut <= P1) { const left = P1V - m.curveOut; scaled = mulDiv(mulDiv(m.salePrice, P1V, left, false), P1V, left, false); }
+    else { const left = CURVE_SUPPLY - m.curveOut, start = mulDiv(mulDiv(m.salePrice, P1V, P1G, false), P1V, P1G, false); scaled = mulDiv(mulDiv(start, P2, left, false), P2, left, false); }
+    return m.floorPrice + scaled - m.salePrice;
   }
   function quoteBuy(m, coinsOut, bps) {
     if (coinsOut <= 0n) throw new Error("Enter an amount greater than zero.");
     const room = SALE_SUPPLY - m.floorOut, fromFloor = coinsOut < room ? coinsOut : room, fromCurve = coinsOut - fromFloor;
-    if (m.curveOut + fromCurve > CURVE_MAX) throw new Error("The coins above the floor are sold out.");
+    if (m.curveOut + fromCurve > maxOf(m)) throw new Error("The coins above the floor are sold out.");
     const floorPart = floorValue(m, coinsOut, true);
     const premiumPart = fromCurve > 0n ? premium(m, m.curveOut + fromCurve, true) - premium(m, m.curveOut, false) : 0n;
     const base = floorPart + premiumPart;
@@ -72,12 +87,12 @@
   const protectionBack = (kept, coinsIn, held) => kept === 0n || held === 0n ? 0n : coinsIn >= held ? kept : kept * coinsIn / held;
   function coinsForBudget(m, budget, held, bps) {
     // a buy that sets money aside (plan 2) is outside the 2.5% wallet limit
-    if (bps) { const c = coinsUpTo(m, budget, SALE_SUPPLY - m.floorOut + CURVE_MAX - m.curveOut, bps); if (c > 0n && quoteBuy(m, c, bps).kept > 0n) return c; }
+    if (bps) { const c = coinsUpTo(m, budget, SALE_SUPPLY - m.floorOut + maxOf(m) - m.curveOut, bps); if (c > 0n && quoteBuy(m, c, bps).kept > 0n) return c; }
     return coinsUpTo(m, budget, MAX_WALLET - held, bps);
   }
   function coinsUpTo(m, budget, limit, bps) {
     let hi = limit;
-    const left = SALE_SUPPLY - m.floorOut + CURVE_MAX - m.curveOut;
+    const left = SALE_SUPPLY - m.floorOut + maxOf(m) - m.curveOut;
     if (left < hi) hi = left;
     if (hi <= 0n || budget <= 0n) return 0n;
     const fits = (c) => quoteBuy(m, c, bps).total <= budget;
@@ -112,15 +127,15 @@
   const px = (p) => { const n = Number(p) / 1e18 * 1e6 / 1e6; return "$" + (n < 0.01 ? n.toFixed(7).replace(/0+$/, "").replace(/\.$/, "") : n.toFixed(4)); };
   const coinsTxt = (c) => { const n = Number(c / COIN); return n >= 1e6 ? (n / 1e6).toLocaleString("en-US", { maximumFractionDigits: 2 }) + "M" : n.toLocaleString("en-US"); };
   const cap = (m) => currentPrice(m) * TOTAL_SUPPLY / PRICE_SCALE;
-  const capTxt = (v) => { const n = Number(v) / 1e6; return n >= 1e6 ? "$" + (n / 1e6).toLocaleString("en-US", { maximumFractionDigits: 2 }) + "M" : "$" + Math.round(n).toLocaleString("en-US"); };
+  const capTxt = (v) => { const n = Number(v) / 1e6; return n >= 1e9 ? "$" + (n / 1e9).toLocaleString("en-US", { maximumFractionDigits: 2 }) + "B" : n >= 1e6 ? "$" + (n / 1e6).toLocaleString("en-US", { maximumFractionDigits: 2 }) + "M" : "$" + Math.round(n).toLocaleString("en-US"); };
   const parseUsd = (t) => { const n = Number(String(t).replace(/[$,\s]/g, "")); return n > 0 && n < 1e12 ? BigInt(Math.round(n * 1e6)) : 0n; };
 
   /* ---------- actions ---------- */
-  function launch(name, symbol) {
-    const c = { name, symbol, m: { salePrice: SALE_PRICE, floorPrice: SALE_PRICE, floorOut: 0n, curveOut: 0n, floorReserve: 0n, premiumReserve: 0n, creatorFees: 0n, platformFees: 0n, protectedTotal: 0n, graduated: false }, holders: {}, hist: [], bots: 0 };
+  function launch(name, symbol, v) {
+    const c = { name, symbol, m: { v: v === 3 ? 3 : 1, salePrice: SALE_PRICE, floorPrice: SALE_PRICE, floorOut: 0n, curveOut: 0n, floorReserve: 0n, premiumReserve: 0n, creatorFees: 0n, platformFees: 0n, protectedTotal: 0n, graduated: false }, holders: {}, hist: [], bots: 0 };
     point(c);
     S.coins.push(c); S.cur = S.coins.length - 1;
-    tx("You launched " + name + " (" + symbol + "). 1,000M coins, all in the market. You received none.", "launch");
+    tx("You launched " + name + " (" + symbol + ") on " + (v === 3 ? "the plan 3 curve (up to about $112B)" : "today's curve (up to about $40M)") + ". 1,000M coins, all in the market. You received none.", "launch");
   }
   function buy(c, who, budget, bps, isYou) {
     const h = c.holders[who] || (c.holders[who] = { coins: 0n, kept: 0n, paid: 0n, got: 0n });
@@ -160,7 +175,7 @@
   function crowdSells(c, share) {
     let done = 0, paid = 0n;
     for (const [who, h] of Object.entries(c.holders)) {
-      if (who === "you" || h.coins === 0n || Math.random() > share) continue;
+      if (who === "you" || who === "big" || h.coins === 0n || Math.random() > share) continue;
       const r = sell(c, who, h.coins, false);
       if (r) { done++; paid += r.q.net + r.back; }
     }
@@ -170,7 +185,7 @@
   function crowdTrades(c, n) {
     let b = 0, s = 0;
     for (let i = 0; i < n; i++) {
-      const others = Object.entries(c.holders).filter(([w, h]) => w !== "you" && h.coins > 0n);
+      const others = Object.entries(c.holders).filter(([w, h]) => w !== "you" && w !== "big" && h.coins > 0n);
       if (Math.random() < 0.58 || !others.length) {
         const who = Math.random() < 0.5 && others.length ? others[Math.floor(Math.random() * others.length)][0] : "w" + (++c.bots);
         if (buy(c, who, BigInt(Math.round(Math.exp(rnd(Math.log(50), Math.log(2500))))) * USD, LEVELS[Math.floor(Math.random() * 4)], false)) b++;
@@ -181,6 +196,26 @@
       }
     }
     tx("The market traded: " + b + " buys and " + s + " sells by other wallets. Price now " + px(currentPrice(c.m)) + ".", "crowd");
+  }
+
+  // a big buyer with as much money as it takes: pushes the market cap to a target, or sells everything
+  function bigBuy(c, target, bps) {
+    const m = c.m, who = "big";
+    let lo = 0n, hi = SALE_SUPPLY - m.floorOut + maxOf(m) - m.curveOut;
+    if (hi <= 0n || cap(m) >= target) return false;
+    while (hi - lo > COIN) { const mid = (lo + hi) / 2n, t = Object.assign({}, m, { floorOut: m.floorOut + (mid < SALE_SUPPLY - m.floorOut ? mid : SALE_SUPPLY - m.floorOut) }); t.curveOut = m.curveOut + (mid - (t.floorOut - m.floorOut)); if (cap(t) >= target) hi = mid; else lo = mid; }
+    // without protection a wallet stops at 2.5% of supply, so the big buyer protects 30% unless told otherwise
+    const h = c.holders[who] || (c.holders[who] = { coins: 0n, kept: 0n, paid: 0n, got: 0n });
+    const q = quoteBuy(m, hi, bps); applyBuy(m, q); h.coins += hi; h.kept += q.kept; h.paid += q.total; S.cash += q.creatorFee; point(c);
+    tx("A big buyer bought " + coinsTxt(hi) + " " + c.symbol + " for " + usd(q.total, 0) + (q.kept ? ", " + usd(q.kept, 0) + " of it kept in its name" : "") + ". Market cap now " + capTxt(cap(m)) + ".", "crowd");
+    return true;
+  }
+  function bigSell(c) {
+    const h = c.holders.big; if (!h || h.coins === 0n) return false;
+    const paid = h.paid, r = sell(c, "big", h.coins, false); if (!r) return false;
+    const got = r.q.net + r.back;
+    tx("The big buyer sold everything for " + usd(got, 0) + (r.back ? " (" + usd(r.back, 0) + " of it its kept money)" : "") + ". Its result: " + (h.got - paid >= 0n ? "+" : "") + usd(h.got - paid, 0) + ". Market cap now " + capTxt(cap(c.m)) + ".", "crash");
+    return true;
   }
 
   /* ---------- drawing ---------- */
@@ -223,10 +258,12 @@
   function drawChart(c) {
     const svg = $("#chart"), W = 640, H = 240, L = 70, R = 12, T = 12, B = 26, h = c.hist;
     const top = h.reduce((t, p) => p.p > t ? p.p : t, 0n) * 11n / 10n || 1n, n = Math.max(1, h.length - 1);
-    const x = (i) => L + i / n * (W - L - R), y = (v) => T + (1 - Number(v * 10000n / top) / 10000) * (H - T - B);
+    const low = h.reduce((t, p) => p.f < t ? p.f : t, top), wide = top > low * 200n; // past 200x, a log scale keeps both ends readable
+    const lt = Math.log(Number(top)), ll = Math.log(Number(low) * 0.9);
+    const x = (i) => L + i / n * (W - L - R), y = (v) => T + (1 - (wide ? (Math.log(Math.max(Number(v), Number(low) * 0.9)) - ll) / (lt - ll) : Number(v * 10000n / top) / 10000)) * (H - T - B);
     const d = (k) => h.map((p, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(p[k]).toFixed(1)).join(" ");
     let g = "";
-    for (let i = 0; i <= 3; i++) { const v = top * BigInt(i) / 3n; g += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '"/><text class="tick" x="' + (L - 6) + '" y="' + (y(v) + 4).toFixed(1) + '" text-anchor="end">' + px(v) + "</text>"; }
+    for (let i = 0; i <= 3; i++) { const v = wide ? BigInt(Math.round(Math.exp(ll + (lt - ll) * i / 3))) : top * BigInt(i) / 3n; g += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '"/><text class="tick" x="' + (L - 6) + '" y="' + (y(v) + 4).toFixed(1) + '" text-anchor="end">' + px(v) + "</text>"; }
     g += '<text class="tick" x="' + L + '" y="' + (H - 6) + '">first trade</text><text class="tick" x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end">now</text>';
     g += '<path class="lf" d="' + d("f") + '"/><path class="lp" d="' + d("p") + '"/>';
     svg.innerHTML = g;
@@ -285,7 +322,7 @@
       const name = $("#nName").value.trim(), sym = $("#nSym").value.trim().toUpperCase(), err = $("#nErr");
       if (name.length < 2 || name.length > 32) { err.textContent = "Give the coin a name of 2 to 32 characters."; return; }
       if (!/^[A-Z0-9]{2,10}$/.test(sym)) { err.textContent = "The ticker needs 2 to 10 letters or numbers."; return; }
-      err.textContent = ""; launch(name, sym); $("#nName").value = ""; $("#nSym").value = ""; save(); render();
+      err.textContent = ""; launch(name, sym, Number($("#nCurve").value)); $("#nName").value = ""; $("#nSym").value = ""; save(); render();
     });
     $("#coins").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.cur = Number(b.dataset.i); save(); render(); });
     $("#tBuy").addEventListener("click", () => { UI.tab = "buy"; renderTrade(); });
@@ -310,6 +347,9 @@
     $("#crowdBig").addEventListener("click", () => { const c = coin(); if (c) { crowdBuys(c, 150); save(); render(); } });
     $("#crowdMix").addEventListener("click", () => { const c = coin(); if (c) { crowdTrades(c, 60); save(); render(); } });
     $("#crash").addEventListener("click", () => { const c = coin(); if (c) { crowdSells(c, 1); save(); render(); } });
+    for (const [id, target] of [["big100m", 100000000n], ["big1b", 1000000000n], ["big10b", 10000000000n]])
+      $("#" + id).addEventListener("click", () => { const c = coin(); if (c && !bigBuy(c, target * USD, 3000)) tx("The market cap is already there, or the curve has no coins left.", "crowd"); save(); render(); });
+    $("#bigSell").addEventListener("click", () => { const c = coin(); if (c && !bigSell(c)) tx("The big buyer holds nothing in this coin.", "crowd"); save(); render(); });
     $("#reset").addEventListener("click", () => { S = fresh(); tx("A new pretend chain started. Your test wallet holds $10,000.", "launch"); save(); render(); });
   }
 
