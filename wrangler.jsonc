@@ -1,0 +1,14 @@
+// Publishes the web/ folder on Cloudflare (Workers static assets).
+// Cloudflare builds the site from this repository on every push to main:
+//   build command   npm install --no-save --no-package-lock --no-audit --no-fund @solana/web3.js@1 && node scripts/build-metadata.js
+//   deploy command  npx wrangler deploy
+// The build step writes the coins' metadata files into web/meta from the chain, as the GitHub
+// Pages workflow does. There is no server code here: every file is served as it is.
+{
+  "name": "landingpad",
+  "compatibility_date": "2026-11-30",
+  "assets": {
+    "directory": "./web",
+    "not_found_handling": "404-page"
+  }
+}
