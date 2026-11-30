@@ -125,11 +125,10 @@ const types = { ".html": "text/html", ".css": "text/css", ".js": "application/ja
     await fill("#lName", "Camel Cash"); await fill("#lTicker", "camel");
     await fill("#lImg", "example.org/camel.png"); await fill("#lDesc", "A coin for the caravan. <b>not bold</b>");
     await fill("#l-x", "https://x.com/camelcash"); await fill("#l-telegram", "t.me/camelcash"); await fill("#l-website", "https://camel.example");
-    console.log("      form before launch: " + JSON.stringify(await page.evaluate(() => ["#lName", "#lTicker", "#lImg", "#lDesc", "#l-x"].map((s) => document.querySelector(s).value))));
     await click("[data-act=launch]"); await toast("$CAMEL is live"); await idle();
     await has("#v-coin", "Camel Cash");
     const coinHtml = await page.$eval("#v-coin", (el) => el.innerHTML);
-    assert(coinHtml.includes("A coin for the caravan. &lt;b&gt;not bold&lt;/b&gt;"), "the description is shown as text, never as markup: " + coinHtml.slice(0, 900));
+    assert(coinHtml.includes("A coin for the caravan. &lt;b&gt;not bold&lt;/b&gt;"), "the description is shown as text, never as markup");
     assert.deepEqual(await page.$$eval("#v-coin .about a.chip", (as) => as.map((a) => a.getAttribute("href"))), ["https://x.com/camelcash", "https://t.me/camelcash", "https://camel.example"]);
     assert.equal(await page.$eval("#v-coin .chead img", (el) => el.getAttribute("src")), "https://example.org/camel.png");
     const [m0] = await J.getMarkets(conn, programId, 1n, 1);

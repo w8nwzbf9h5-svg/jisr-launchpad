@@ -22,10 +22,10 @@
       feeHelperSeed: "064291e20f163c014a27b8e346d730d9d73d4d8c55365839b7b563c6f602c19f"
     },
     // the plan 3 test: the same devnet, a second program with the two-phase curve (fast to about $100M, then
-    // slow, up to about $100B). Its address is filled in after its deployment job has run.
+    // slow, up to about $100B). Deployment 7.
     devnet3: {
       name: "Solana devnet · plan 3", rpcUrl: "https://api.devnet.solana.com", explorer: "https://explorer.solana.com", clusterParam: "?cluster=devnet",
-      programId: "", test: true, protection: true, curveVersion: 3,
+      programId: "DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ", test: true, protection: true, curveVersion: 3,
       metadataBase: "https://landingpad.fun/meta",
       feeHelperSeed: "064291e20f163c014a27b8e346d730d9d73d4d8c55365839b7b563c6f602c19f"
     },
