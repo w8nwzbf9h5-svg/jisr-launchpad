@@ -609,3 +609,13 @@ html{scroll-padding-top:120px}@media (max-width:640px){html{scroll-padding-top:1
 .pl-terms summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .pl-terms ul{margin:8px 0 0;padding-inline-start:18px}
 .plans .pl-ask{border:0;padding:0}
+/* keep every chart inside one laptop screen: the height follows the window, the width follows the height */
+.m-chart{max-width:calc(min(44vh,380px) * 640 / 250);margin-inline:auto}
+.s-chart{max-width:calc(min(40vh,340px) * 640 / 230);margin-inline:auto}
+.pl-chart svg{max-height:min(38vh,260px)}
+/* the model on its own page: chart and controls on the left, the numbers on the right */
+@media (min-width:1000px){
+  body[data-page=machine] .machine{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:0 28px;align-items:start}
+  body[data-page=machine] .m-foot{grid-column:1 / -1}
+  body[data-page=machine] .m-side{padding-top:44px}
+}
