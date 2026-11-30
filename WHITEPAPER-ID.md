@@ -78,6 +78,23 @@ Harga dasar hanya menjamin harga dasar. Pembeli yang membayar premi di atas harg
 
 Tidak ada dompet yang boleh memegang lebih dari 2.5% pasokan sebuah koin. Ini berlaku untuk semua dompet, termasuk dompet pembuat. Batas ini membatasi jumlah yang bisa dijual satu alamat sekaligus. Batas ini tidak bisa mencegah satu orang memakai beberapa dompet: blockchain tidak tahu bahwa dua alamat dimiliki orang yang sama.
 
+### 2.7 Di jaringan uji: tiga rencana
+
+Rencana 1 adalah koin yang dijelaskan di atas. Dua perubahan berjalan hanya di jaringan uji (Sepolia dan Solana devnet), dengan uang uji yang tidak bernilai, agar siapa pun bisa mencobanya dan memberi suara. Tidak satu pun berjalan di jaringan sungguhan.
+
+**Rencana 2: perlindungan opsional.** Sebelum pembelian di atas penjualan, pembeli boleh menyisihkan 0%, 30%, 50%, atau 70% uangnya atas namanya sendiri. Bagian itu tidak membeli koin dan tidak menggerakkan harga. Saat menjual, bagian itu kembali tanpa biaya, sebanding dengan koin yang dijual, dan dompet yang sudah menjual semuanya dapat mengambil sisanya. Pembelian terlindungi tidak punya batas dompet; pembelian lain tetap dibatasi 2,5%. Perlindungan mengurangi kerugian pembeli yang menjual terakhir. Tidak menghapusnya.
+
+**Rencana 3: kurva dua fase.** Pada fase pertama, 100 juta koin kurva pertama naik cepat, sampai nilai pasar sekitar 100 juta dolar. Pada fase kedua, 100 juta koin terakhir diperdagangkan seperti pool produk-konstan dengan kedalaman awal sekitar 10 juta dolar, sehingga harga bergerak pelan, sampai sekitar 112 miliar dolar saat 197 juta koin kurva terjual.
+
+| Nilai pasar | Koin kurva terjual | Uang yang masuk, kira-kira |
+|---|---|---|
+| 100 juta $ | 100 juta | 0,4 juta $ |
+| 1 miliar $ | 168 juta | 22 juta $ |
+| 10 miliar $ | 190 juta | 90 juta $ |
+| 100 miliar $ | 196,8 juta | 307 juta $ |
+
+Pada fase kedua, menggerakkan harga 1% butuh sekitar 50.000 $ pembelian di 100 juta dan sekitar 160.000 $ di 1 miliar, dan penjualan menurunkannya sama pelannya. Di bawah 100 juta, kurva naik lebih cepat daripada rencana 1. Di setiap rencana, pembeli yang membayar di atas lantai dan menjual setelah orang lain bisa kehilangan apa yang dibayar di atas lantai; lantai hanya menutup harga lantai.
+
 ## 3. Siapa mengendalikan apa
 
 | Hal | Siapa yang bisa memindahkan dananya atau mengubahnya |
@@ -124,7 +141,7 @@ Baca bagian ini sebelum menggunakan platform dengan apa pun yang bernilai.
 
 | Bagian | Keadaan |
 |---|---|
-| Kontrak EVM | Sudah dibangun dan diuji (47 pengujian kontrak) |
+| Kontrak EVM | Sudah dibangun dan diuji (58 pengujian kontrak) |
 | Aplikasi web dan halaman pemasangan | Sudah dibangun dan diuji (26 pengujian di peramban), sudah daring |
 | Pemasangan uji | Daring di jaringan uji Sepolia, dengan uang uji yang tidak bernilai |
 | Audit keamanan independen | Belum dilakukan |
@@ -134,8 +151,8 @@ Baca bagian ini sebelum menggunakan platform dengan apa pun yang bernilai.
 
 Pemasangan uji di Sepolia:
 
-- Pabrik platform: `0x4e34BD62B8245Fa7841061eeFa010fF054FA9d06`
-- Solana devnet: `5cbX2QdxMq948ySWxF6yHruKFtpp5Kf8WGA1wb3BaKC8`
+- Pabrik platform: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3)
+- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3)
 - Situs: https://landingpad.fun/
 - Kode: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 

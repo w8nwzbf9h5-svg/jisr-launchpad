@@ -239,7 +239,6 @@ jf732p No pudimos enviarlo desde aquí. Por favor, envíalo por correo a {to}.
 19yndlq Enviado. Gracias, responderemos a {to}.
 v2sgny Enviado. Gracias.
 1te54xh Votar
-1b6sw Son propuestas, no las reglas. Las monedas de la prueba conservan las reglas de hoy. Las reglas del lanzamiento real se fijan después de esta votación. El voto es consultivo: leemos cada respuesta, y el equipo decide.
 1rquull Quitar el techo al precio
 17l1ku7 Hoy el mercado de una moneda deja de vender cuando se han vendido 190 millones de sus últimos 200 millones de monedas, con una capitalización de unos $40M. La propuesta deja vender casi todas, para que el precio pueda seguir subiendo con la demanda.
 1ualogy <1>El costo.</1> Cuanto más alto el precio, menor la parte respaldada por dinero real: cerca del 1.2% a $40M, cerca del 0.2% a $1B.
@@ -357,7 +356,6 @@ vgc9pq	¿Qué tan probable es que lances o negocies una moneda real aquí, de 0 
 w4fyow	Elegir
 w8gmng	Dirección de la moneda de prueba que lanzaste o negociaste
 xe0yic	Red en la que probaste
-1gpzn9w Cuatro cambios de reglas propuestos
 1v46k8l Protege parte de lo que pagas
 typtvf Antes de cada compra por encima del umbral de graduación de 100 mil $, eliges cuánto de tu dinero proteger: nada, 30 %, 50 % o 70 %. La parte protegida se guarda a tu nombre y no mueve el precio. Cuando vendes, te vuelve completa, haga lo que haga el precio. Si se aprueba el freno a las ventas masivas, parte de su comisión extra se repartiría cada 12 horas entre los holders que eligieron protección.
 18nbt9y Un ejemplo: 1.000 $ con una capitalización de 1 M$ y un 50 % protegido. Si el precio cae hasta el suelo, recuperas unos 496 $ en lugar de 90 $. Si el precio se duplica, recibes unos 1.354 $ en lugar de 1.805 $.
@@ -372,27 +370,41 @@ s7o48y Mira la explicación de 3 minutos, con todos los escenarios.
 17icbol Crece 10×
 1a84xqm Esto es aritmética, no una previsión. El precio puede no llegar nunca a estos niveles.
 1al19t5 Comprando en la venta, una caída hasta el suelo aún devuelve unos {v}.
-1dicaks El plan 1 es el launchpad tal como funciona hoy. El plan 2 es una propuesta en votación y no está activo.
 1eh0m2c Se mantiene igual
 1jh7cpi El suelo se mantiene al precio de venta. En el trading real las comisiones lo suben un poco, así que estas cifras son prudentes.
 1lm0pb5 Lo que recuperas en cada plan, según la capitalización a la que vendes
-1urj5m6 Dos planes, uno al lado del otro
 1wq9sq3 Compras con una capitalización de <1/>
 1ws18to Pones
-1x3z7c El plan 2 protege
 9n3ycq <1/>Plan 1: hoy
 b4oown Aún en la venta: cada moneda al precio suelo, así que los dos planes son iguales.
 c202tl En una caída el plan 2 devuelve {a} en lugar de {b}. Si el precio crece 10×, el plan 2 devuelve {c} en lugar de {d}.
-drslr7 Se cobra un 5 % en la compra y en la venta. Una cartera puede tener 25M de monedas, el 2,5 % de una moneda.
 ehescu Por encima del umbral: lo que pagas sobre el suelo se puede perder, y el plan 2 protege una parte.
-h5roaa Protección en el plan 2
 ic52is Compras
 n7pdfl Se duplica
 p89uw6 <1/>Lo que pones
 uwpu3o Vendes todo de una vez. Vender una posición grande baja el precio, y las cifras lo tienen en cuenta.
 14muew3 <1/>Plan 1
 14wu0l2 <1/>Plan 2
-1q1irw2 El plan 1 es Landing Pad tal como funciona hoy. El plan 2 añade la propuesta de protección en votación: parte de cada compra por encima del umbral de 100 mil $ queda a tu nombre y vuelve cuando vendes.
 igl765 <1/>Plan 2: protegido <2/>
 1iv50ol Pruébalo sin billetera
 pnvqfk Prueba sin billetera
+bvyv70 Tres planes, uno al lado del otro
+1403nqw El plan 1 es Landing Pad tal como funciona hoy. El plan 2 añade protección: parte de cada compra por encima del umbral de 100.000 $ se guarda a tu nombre y vuelve cuando vendes. El plan 3 añade una curva en dos fases: rápida hasta unos 100 millones $, después lenta, hasta unos 100.000 millones $. Los planes 2 y 3 funcionan en las redes de prueba y están a votación.
+1vwxcyu Los planes 2 y 3 protegen
+11axi2z Protección en los planes 2 y 3
+mxnd0k <1/>Plan 3: dos fases <2/>
+156tma1 <1/>Plan 3
+e4llq3 El plan 1 es la plataforma tal como funciona hoy. Los planes 2 y 3 son propuestas a votación. Solo funcionan en las redes de prueba.
+1rocpa2 Los planes 1 y 2 terminan cerca de 40 millones $ de capitalización, donde acaba su curva; más allá solo el plan 3 tiene precio. El plan 3 sube más rápido que el plan 1 por debajo de 100 millones $ y mucho más despacio por encima.
+lqskrh Se cobra una comisión del 5% en la compra y en la venta. Sin protección una cartera puede tener 25M de monedas, el 2,5% de una moneda; una compra protegida no tiene límite por cartera.
+11ncvxg Cinco cambios de reglas propuestos
+5xbo84 Son propuestas, no las reglas. Los planes 2 y 3 se pueden probar en las redes de prueba y en el simulador. Las reglas del lanzamiento real se deciden después de esta votación. La votación es consultiva: leemos cada respuesta y el equipo decide.
+1nx5j7l Una curva en dos fases (plan 3)
+102m5tu La curva sube rápido en sus primeros 100 millones de monedas, hasta una capitalización cercana a 100 millones $. Después los últimos 100 millones se negocian como un fondo profundo, de unos 10 millones $ al empezar, así que el precio se mueve despacio, hasta unos 100.000 millones $. Hoy la curva termina cerca de 40 millones $.
+3kr8j5 Un ejemplo: con 1.000 millones $ de capitalización, mover el precio un 1% requiere unos 160.000 $ de compras, y una ballena que vende en 10 partes baja la capitalización paso a paso: 1.000M $, 428M $, 237M $, 150M $, 104M $.
+1ldjgjf <1>El coste.</1> Por debajo de 100 millones $ el precio sube más rápido que hoy. Quien compra arriba y vende el último aún puede perder lo pagado por encima del suelo.
+c64jzu Vídeo: el plan 3 explicado
+7261ww Pruébalo sin cartera en el <1>simulador</1>, o en las redes de prueba.
+1j43nc3 Los planes 1 y 2 terminan cerca de 40 millones $. Aquí solo el plan 3 tiene precio.
+9kylzb Solo el plan 3 llega a esta capitalización. En un desplome devuelve {a}; si el precio se multiplica por 10, {c}.
+154s4sp En un desplome el plan 2 devuelve {a} en lugar de {b}. Si el precio se duplica, el plan 2 devuelve {c} en lugar de {d}.

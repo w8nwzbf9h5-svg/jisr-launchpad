@@ -78,6 +78,23 @@ Le plancher ne couvre que le prix plancher. Un acheteur qui paie une prime au-de
 
 Aucun portefeuille ne peut détenir plus de 2.5 % de l'offre d'un jeton. Cela s'applique à tous les portefeuilles, celui du créateur compris. La limite restreint ce qu'une adresse peut vendre d'un coup. Elle ne peut pas empêcher une personne d'utiliser plusieurs portefeuilles : une blockchain ne sait pas que deux adresses appartiennent à la même personne.
 
+### 2.7 Sur les réseaux de test : trois plans
+
+Le plan 1 est la monnaie décrite ci-dessus. Deux changements fonctionnent uniquement sur les réseaux de test (Sepolia et Solana devnet), avec de l'argent de test sans valeur, pour que chacun puisse les essayer et voter. Aucun ne fonctionne sur un réseau réel.
+
+**Plan 2 : protection facultative.** Avant un achat au-delà de la vente, l'acheteur peut mettre de côté à son nom 0 %, 30 %, 50 % ou 70 % de la somme. Cette part n'achète aucune monnaie et ne fait pas bouger le prix. À la vente, elle revient sans frais, au prorata des monnaies vendues, et un portefeuille qui a tout vendu peut reprendre le reste. Un achat protégé n'a pas de limite par portefeuille ; les autres achats gardent la limite de 2,5 %. La protection réduit la perte de celui qui vend en dernier. Elle ne la supprime pas.
+
+**Plan 3 : une courbe en deux phases.** Dans la première phase, les 100 premiers millions de monnaies de la courbe montent vite, jusqu'à une valeur de marché proche de 100 millions de dollars. Dans la seconde, les 100 derniers millions s'échangent comme un pool à produit constant d'une profondeur de départ d'environ 10 millions de dollars : le prix bouge lentement, jusqu'à environ 112 milliards de dollars quand 197 millions de monnaies de la courbe sont vendues.
+
+| Valeur de marché | Monnaies de la courbe vendues | Argent versé, environ |
+|---|---|---|
+| 100 millions $ | 100 millions | 0,4 million $ |
+| 1 milliard $ | 168 millions | 22 millions $ |
+| 10 milliards $ | 190 millions | 90 millions $ |
+| 100 milliards $ | 196,8 millions | 307 millions $ |
+
+Dans la seconde phase, faire bouger le prix de 1 % demande environ 50 000 $ d'achats à 100 millions et environ 160 000 $ à 1 milliard, et les ventes le font baisser tout aussi graduellement. Sous 100 millions, la courbe monte plus vite que dans le plan 1. Dans tous les plans, un acheteur qui paie au-dessus du plancher et vend après les autres peut perdre ce qu'il a payé au-dessus du plancher ; le plancher ne couvre que le prix plancher.
+
 ## 3. Qui contrôle quoi
 
 | Élément | Qui peut déplacer ses fonds ou le modifier |
@@ -124,7 +141,7 @@ Lisez cette section avant d'utiliser la plateforme avec quoi que ce soit de vale
 
 | Partie | État |
 |---|---|
-| Contrats EVM | Construits et testés (47 tests de contrats) |
+| Contrats EVM | Construits et testés (58 tests de contrats) |
 | Application web et page de déploiement | Construites et testées (26 tests dans le navigateur), en ligne |
 | Déploiement de test | En ligne sur le réseau de test Sepolia, avec de l'argent de test sans valeur |
 | Audit de sécurité indépendant | Non réalisé |
@@ -134,8 +151,8 @@ Lisez cette section avant d'utiliser la plateforme avec quoi que ce soit de vale
 
 Déploiement de test sur Sepolia :
 
-- Fabrique de la plateforme : `0x4e34BD62B8245Fa7841061eeFa010fF054FA9d06`
-- Solana devnet: `5cbX2QdxMq948ySWxF6yHruKFtpp5Kf8WGA1wb3BaKC8`
+- Fabrique de la plateforme : `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3)
+- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3)
 - Site : https://landingpad.fun/
 - Code : https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 

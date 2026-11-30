@@ -78,6 +78,23 @@ O piso cobre apenas o preço de piso. Quem paga um prêmio acima do piso pode pe
 
 Nenhuma carteira pode ter mais de 2.5% da oferta de uma moeda. Isso vale para todas as carteiras, inclusive a do criador. O limite restringe quanto um endereço pode vender de uma vez. Não impede que uma pessoa use várias carteiras: uma blockchain não sabe que dois endereços pertencem à mesma pessoa.
 
+### 2.7 Nas redes de teste: três planos
+
+O plano 1 é a moeda descrita acima. Duas mudanças funcionam apenas nas redes de teste (Sepolia e Solana devnet), com dinheiro de teste sem valor, para que qualquer pessoa possa experimentá-las e votar. Nenhuma funciona numa rede real.
+
+**Plano 2: proteção opcional.** Antes de uma compra acima da venda, o comprador pode reservar em seu nome 0%, 30%, 50% ou 70% do valor. Essa parte não compra moedas nem mexe no preço. Na venda, ela volta sem taxa, na proporção das moedas vendidas, e uma carteira que vendeu tudo pode reaver o restante. Uma compra protegida não tem limite por carteira; as demais compras mantêm o limite de 2,5%. A proteção reduz a perda de quem vende por último. Não a elimina.
+
+**Plano 3: uma curva em duas fases.** Na primeira fase, os primeiros 100 milhões de moedas da curva sobem depressa, até um valor de mercado perto de 100 milhões de dólares. Na segunda, os últimos 100 milhões são negociados como um pool de produto constante que começa com cerca de 10 milhões de dólares de profundidade, por isso o preço anda devagar, até cerca de 112 mil milhões de dólares quando 197 milhões de moedas da curva estão vendidas.
+
+| Valor de mercado | Moedas da curva vendidas | Dinheiro pago, aprox. |
+|---|---|---|
+| 100 milhões $ | 100 milhões | 0,4 milhão $ |
+| 1 mil milhões $ | 168 milhões | 22 milhões $ |
+| 10 mil milhões $ | 190 milhões | 90 milhões $ |
+| 100 mil milhões $ | 196,8 milhões | 307 milhões $ |
+
+Na segunda fase, mover o preço 1% exige cerca de 50 000 $ de compras a 100 milhões e cerca de 160 000 $ a mil milhões, e as vendas fazem-no descer com a mesma suavidade. Abaixo de 100 milhões a curva sobe mais depressa do que no plano 1. Em todos os planos, quem paga acima do piso e vende depois dos outros pode perder o que pagou acima do piso; o piso cobre apenas o preço do piso.
+
 ## 3. Quem controla o quê
 
 | Item | Quem pode mover seus fundos ou alterá-lo |
@@ -124,7 +141,7 @@ Leia esta seção antes de usar a plataforma com qualquer coisa de valor.
 
 | Parte | Situação |
 |---|---|
-| Contratos EVM | Construídos e testados (47 testes de contratos) |
+| Contratos EVM | Construídos e testados (58 testes de contratos) |
 | Aplicação web e página de implantação | Construídas e testadas (26 testes no navegador), no ar |
 | Implantação de teste | No ar na rede de testes Sepolia, com dinheiro de teste sem valor |
 | Auditoria de segurança independente | Não realizada |
@@ -134,8 +151,8 @@ Leia esta seção antes de usar a plataforma com qualquer coisa de valor.
 
 Implantação de teste na Sepolia:
 
-- Fábrica da plataforma: `0x4e34BD62B8245Fa7841061eeFa010fF054FA9d06`
-- Solana devnet: `5cbX2QdxMq948ySWxF6yHruKFtpp5Kf8WGA1wb3BaKC8`
+- Fábrica da plataforma: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3)
+- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3)
 - Site: https://landingpad.fun/
 - Código: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 

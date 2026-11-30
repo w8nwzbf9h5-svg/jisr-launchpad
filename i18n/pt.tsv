@@ -239,7 +239,6 @@ jf732p Não conseguimos enviar daqui. Por favor, envie por e-mail para {to}.
 19yndlq Enviado. Obrigado, responderemos para {to}.
 v2sgny Enviado. Obrigado.
 1te54xh Votar
-1b6sw São propostas, não as regras. As moedas do teste mantêm as regras de hoje. As regras do lançamento real são definidas depois desta votação. O voto é consultivo: lemos cada resposta, e a equipe decide.
 1rquull Tirar o teto do preço
 17l1ku7 Hoje o mercado de uma moeda para de vender quando 190 milhões dos seus últimos 200 milhões de moedas são vendidos, com capitalização de cerca de $40M. A proposta permite vender quase todas, para que o preço possa continuar subindo com a demanda.
 1ualogy <1>O custo.</1> Quanto mais alto o preço, menor a parte dele sustentada por dinheiro real: cerca de 1.2% em $40M, cerca de 0.2% em $1B.
@@ -357,7 +356,6 @@ vgc9pq	De 0 a 10, qual a chance de você lançar ou negociar uma moeda real aqui
 w4fyow	Escolher
 w8gmng	Endereço da moeda de teste que você lançou ou negociou
 xe0yic	Rede em que você testou
-1gpzn9w Quatro mudanças de regras propostas
 1v46k8l Proteja parte do que você paga
 typtvf Antes de cada compra acima do limite de graduação de US$ 100 mil, você escolhe quanto do seu dinheiro proteger: nada, 30%, 50% ou 70%. A parte protegida fica guardada em seu nome e não move o preço. Quando você vende, ela volta inteira para você, faça o preço o que fizer. Se o freio às vendas em massa for aprovado, parte da taxa extra dele seria dividida a cada 12 horas entre os holders que escolheram proteção.
 18nbt9y Um exemplo: US$ 1.000 com valor de mercado de US$ 1 milhão e 50% protegidos. Se o preço cair até o piso, você recebe de volta cerca de US$ 496 em vez de US$ 90. Se o preço dobrar, você recebe cerca de US$ 1.354 em vez de US$ 1.805.
@@ -372,27 +370,41 @@ s7o48y Assista à explicação de 3 minutos, com todos os cenários.
 17icbol Cresce 10×
 1a84xqm Isto é aritmética, não uma previsão. O preço pode nunca chegar a esses níveis.
 1al19t5 Comprando na venda, uma queda até o piso ainda devolve cerca de {v}.
-1dicaks O plano 1 é o launchpad como funciona hoje. O plano 2 é uma proposta em votação e não está ativo.
 1eh0m2c Fica igual
 1jh7cpi O piso é mantido no preço de venda. No trading real as taxas o elevam um pouco, então estes números são cautelosos.
 1lm0pb5 O que você recebe de volta em cada plano, pelo valor de mercado em que vende
-1urj5m6 Dois planos, lado a lado
 1wq9sq3 Você compra com valor de mercado de <1/>
 1ws18to Você coloca
-1x3z7c O plano 2 protege
 9n3ycq <1/>Plano 1: hoje
 b4oown Ainda na venda: cada moeda pelo preço do piso, então os dois planos são iguais.
 c202tl Numa queda o plano 2 devolve {a} em vez de {b}. Se o preço crescer 10×, o plano 2 devolve {c} em vez de {d}.
-drslr7 Uma taxa de 5% é cobrada na compra e na venda. Uma carteira pode ter 25M de moedas, 2,5% de uma moeda.
 ehescu Acima do limite: o que você paga acima do piso pode ser perdido, e o plano 2 protege parte disso.
-h5roaa Proteção no plano 2
 ic52is Você compra
 n7pdfl Dobra
 p89uw6 <1/>O que você colocou
 uwpu3o Você vende tudo de uma vez. Vender uma posição grande derruba o preço, e os números levam isso em conta.
 14muew3 <1/>Plano 1
 14wu0l2 <1/>Plano 2
-1q1irw2 O plano 1 é o Landing Pad como funciona hoje. O plano 2 acrescenta a proposta de proteção em votação: parte de cada compra acima do limite de US$ 100 mil fica em seu nome e volta quando você vende.
 igl765 <1/>Plano 2: protegido <2/>
 1iv50ol Experimente sem carteira
 pnvqfk Teste sem carteira
+bvyv70 Três planos, lado a lado
+1403nqw O plano 1 é o Landing Pad como funciona hoje. O plano 2 acrescenta proteção: parte de cada compra acima do limiar de 100 mil $ fica guardada em seu nome e volta quando você vende. O plano 3 acrescenta uma curva em duas fases: rápida até cerca de 100 milhões $, depois lenta, até cerca de 100 mil milhões $. Os planos 2 e 3 funcionam nas redes de teste e estão em votação.
+1vwxcyu Os planos 2 e 3 protegem
+11axi2z Proteção nos planos 2 e 3
+mxnd0k <1/>Plano 3: duas fases <2/>
+156tma1 <1/>Plano 3
+e4llq3 O plano 1 é a plataforma como funciona hoje. Os planos 2 e 3 são propostas em votação. Funcionam apenas nas redes de teste.
+1rocpa2 Os planos 1 e 2 terminam perto de 40 milhões $ de valor de mercado, onde a curva deles acaba; daí para a frente só o plano 3 tem preço. O plano 3 sobe mais depressa que o plano 1 abaixo de 100 milhões $ e muito mais devagar acima.
+lqskrh É cobrada uma taxa de 5% na compra e na venda. Sem proteção, uma carteira pode ter 25 milhões de moedas, 2,5% de uma moeda; uma compra protegida não tem limite por carteira.
+11ncvxg Cinco mudanças de regras propostas
+5xbo84 São propostas, não as regras. Os planos 2 e 3 podem ser experimentados nas redes de teste e no simulador. As regras do lançamento real são decididas depois desta votação. A votação é consultiva: lemos cada resposta, e a equipa decide.
+1nx5j7l Uma curva em duas fases (plano 3)
+102m5tu A curva sobe depressa nas primeiras 100 milhões de moedas, até um valor de mercado perto de 100 milhões $. Depois as últimas 100 milhões são negociadas como um pool profundo, com cerca de 10 milhões $ no início, por isso o preço anda devagar, até cerca de 100 mil milhões $. Hoje a curva termina perto de 40 milhões $.
+3kr8j5 Um exemplo: com 1 mil milhões $ de valor de mercado, mover o preço 1% exige cerca de 160 000 $ de compras, e uma baleia que vende em 10 partes faz descer o valor de mercado passo a passo: 1 000 M$, 428 M$, 237 M$, 150 M$, 104 M$.
+1ldjgjf <1>O custo.</1> Abaixo de 100 milhões $ o preço sobe mais depressa do que hoje. Quem compra no topo e vende por último ainda pode perder o que pagou acima do piso.
+c64jzu Vídeo: o plano 3 explicado
+7261ww Experimente sem carteira no <1>simulador</1>, ou nas redes de teste.
+1j43nc3 Os planos 1 e 2 terminam perto de 40 milhões $. Aqui só o plano 3 tem preço.
+9kylzb Só o plano 3 chega a este valor de mercado. Numa queda devolve {a}; se o preço crescer 10×, {c}.
+154s4sp Numa queda o plano 2 devolve {a} em vez de {b}. Se o preço dobrar, o plano 2 devolve {c} em vez de {d}.

@@ -239,7 +239,6 @@ jf732p Buradan gönderemedik. Lütfen {to} adresine e-postayla gönderin.
 19yndlq Gönderildi. Teşekkürler, {to} adresine cevap vereceğiz.
 v2sgny Gönderildi. Teşekkürler.
 1te54xh Oylama
-1b6sw Bunlar öneridir, kural değildir. Testteki coinler bugünkü kurallarla kalır. Gerçek çıkışın kuralları bu oylamadan sonra belirlenir. Oylama danışma niteliğindedir: her cevabı okuruz, kararı ekip verir.
 1rquull Fiyattaki tavanı kaldırmak
 17l1ku7 Bugün bir coinin piyasası, son 200 milyon coininin 190 milyonu satıldığında, yaklaşık $40M piyasa değerinde satışı durdurur. Öneri, neredeyse tamamının satılmasına izin verir; böylece fiyat taleple birlikte yükselmeye devam edebilir.
 1ualogy <1>Bedeli.</1> Fiyat yükseldikçe arkasında duran gerçek paranın payı küçülür: $40M'de yaklaşık %1.2, $1B'de yaklaşık %0.2.
@@ -357,7 +356,6 @@ vgc9pq	Burada gerçek bir coin başlatma veya işlem yapma olasılığınız 0 i
 w4fyow	Seç
 w8gmng	Başlattığınız veya işlem yaptığınız test coininin adresi
 xe0yic	Test ettiğiniz ağ
-1gpzn9w Önerilen dört kural değişikliği
 1v46k8l Ödediğinizin bir kısmını koruyun
 typtvf 100 bin $ mezuniyet eşiğinin üzerindeki her alımdan önce paranızın ne kadarını koruyacağınızı seçersiniz: hiç, %30, %50 veya %70. Korunan kısım sizin adınıza saklanır ve fiyatı hareket ettirmez. Sattığınızda, fiyat ne yaparsa yapsın tamamı size geri döner. Toplu satış freni onaylanırsa, ek ücretinin bir kısmı her 12 saatte bir korumayı seçen sahipler arasında paylaştırılır.
 18nbt9y Bir örnek: 1 milyon $ piyasa değerinde %50'si korunan 1.000 $. Fiyat tabana kadar düşerse 90 $ yerine yaklaşık 496 $ geri alırsınız. Fiyat iki katına çıkarsa 1.805 $ yerine yaklaşık 1.354 $ alırsınız.
@@ -372,27 +370,41 @@ s7o48y Tüm senaryolarla 3 dakikalık açıklamayı izleyin.
 17icbol 10× büyür
 1a84xqm Bu bir hesaplama, tahmin değil. Fiyat bu seviyelere hiç ulaşmayabilir.
 1al19t5 Satıştan alındığında, tabana düşüş bile yaklaşık {v} geri verir.
-1dicaks Plan 1 bugün çalıştığı haliyle launchpad'dir. Plan 2 oylamadaki bir öneridir ve yürürlükte değildir.
 1eh0m2c Aynı kalır
 1jh7cpi Taban satış fiyatında tutulur. Gerçek işlemlerde ücretler onu biraz yükseltir, bu yüzden bu rakamlar temkinlidir.
 1lm0pb5 Sattığınız piyasa değerine göre her planda geri aldığınız
-1urj5m6 İki plan, yan yana
 1wq9sq3 <1/> piyasa değerinde alıyorsunuz
 1ws18to Yatırdığınız
-1x3z7c Plan 2'nin koruduğu
 9n3ycq <1/>Plan 1: bugün
 b4oown Hâlâ satışta: her coin taban fiyatında, bu yüzden iki plan aynı.
 c202tl Çöküşte plan 2, {b} yerine {a} geri verir. Fiyat 10× büyürse plan 2, {d} yerine {c} geri verir.
-drslr7 Alımda ve satışta %5 ücret alınır. Bir cüzdan en fazla 25M coin, yani bir coinin %2,5'ini tutabilir.
 ehescu Eşiğin üzerinde: tabanın üstünde ödediğiniz kaybedilebilir ve plan 2 bunun bir kısmını korur.
-h5roaa Plan 2'deki koruma
 ic52is Alıyorsunuz
 n7pdfl İki katına çıkar
 p89uw6 <1/>Yatırdığınız
 uwpu3o Hepsini tek seferde satarsınız. Büyük bir pozisyonu satmak fiyatı düşürür ve rakamlar bunu hesaba katar.
 14muew3 <1/>Plan 1
 14wu0l2 <1/>Plan 2
-1q1irw2 Plan 1, bugün çalıştığı haliyle Landing Pad'dir. Plan 2 oylamadaki koruma önerisini ekler: 100 bin $ eşiğinin üzerindeki her alımın bir kısmı adınıza saklanır ve sattığınızda geri döner.
 igl765 <1/>Plan 2: korumalı <2/>
 1iv50ol Cüzdansız deneyin
 pnvqfk Cüzdansız test
+bvyv70 Üç plan, yan yana
+1403nqw Plan 1, bugün çalıştığı haliyle Landing Pad'dir. Plan 2 koruma ekler: 100 bin $ eşiğinin üzerindeki her alımın bir kısmı sizin adınıza tutulur ve sattığınızda geri gelir. Plan 3 iki aşamalı bir eğri ekler: yaklaşık 100 milyon $'a kadar hızlı, sonra yavaş, yaklaşık 100 milyar $'a kadar. Plan 2 ve 3 test ağlarında çalışır ve oylamadadır.
+1vwxcyu Plan 2 ve 3 korur
+11axi2z Plan 2 ve 3'te koruma
+mxnd0k <1/>Plan 3: iki aşama <2/>
+156tma1 <1/>Plan 3
+e4llq3 Plan 1, platformun bugün çalıştığı halidir. Plan 2 ve 3 oylamadaki önerilerdir. Yalnızca test ağlarında çalışırlar.
+1rocpa2 Plan 1 ve 2, eğrilerinin bittiği yaklaşık 40 milyon $ piyasa değerinde biter; ötesinde yalnızca plan 3'ün fiyatı vardır. Plan 3, 100 milyon $'ın altında plan 1'den hızlı, üstünde çok daha yavaş yükselir.
+lqskrh Alımda ve satışta %5 ücret alınır. Koruma olmadan bir cüzdan 25 milyon coin, yani bir coinin %2,5'ini tutabilir; korumalı alımda cüzdan sınırı yoktur.
+11ncvxg Beş kural değişikliği önerisi
+5xbo84 Bunlar kural değil, öneridir. Plan 2 ve 3 test ağlarında ve simülatörde denenebilir. Gerçek lansmanın kuralları bu oylamadan sonra belirlenir. Oylama tavsiye niteliğindedir: her cevabı okuruz, karar ekibindir.
+1nx5j7l İki aşamalı eğri (plan 3)
+102m5tu Eğri ilk 100 milyon coininde hızla yükselir, yaklaşık 100 milyon $ piyasa değerine kadar. Sonra son 100 milyon coin, başlangıçta yaklaşık 10 milyon $ derinliğinde bir havuz gibi işlem görür; böylece fiyat yavaş hareket eder ve yaklaşık 100 milyar $'a kadar çıkar. Bugün eğri yaklaşık 40 milyon $'da biter.
+3kr8j5 Bir örnek: 1 milyar $ piyasa değerinde fiyatı %1 oynatmak yaklaşık 160.000 $ alım gerektirir ve 10 parçada satan bir balina piyasa değerini adım adım düşürür: 1 milyar $, 428 milyon $, 237 milyon $, 150 milyon $, 104 milyon $.
+1ldjgjf <1>Bedeli.</1> 100 milyon $'ın altında fiyat bugünden daha hızlı yükselir. Zirvede alıp en son satan, tabanın üstünde ödediğini yine kaybedebilir.
+c64jzu Video: plan 3 anlatımı
+7261ww Cüzdansız olarak <1>simülatörde</1> ya da test ağlarında deneyin.
+1j43nc3 Plan 1 ve 2 yaklaşık 40 milyon $'da biter. Burada yalnızca plan 3'ün fiyatı var.
+9kylzb Bu piyasa değerine yalnızca plan 3 ulaşır. Çöküşte {a} geri verir; fiyat 10 katına çıkarsa {c}.
+154s4sp Çöküşte plan 2, {b} yerine {a} geri verir. Fiyat iki katına çıkarsa plan 2, {d} yerine {c} geri verir.

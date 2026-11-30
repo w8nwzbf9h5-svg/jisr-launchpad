@@ -78,6 +78,23 @@ El mínimo cubre solo el precio mínimo. Quien paga una prima por encima del mí
 
 Ninguna billetera puede tener más del 2.5% del suministro de una moneda. Se aplica a todas las billeteras, incluida la del creador. Limita cuánto puede vender de golpe una dirección. No puede impedir que una persona use varias billeteras: una blockchain no sabe que dos direcciones pertenecen a la misma persona.
 
+### 2.7 En las redes de prueba: tres planes
+
+El plan 1 es la moneda descrita arriba. Dos cambios funcionan solo en las redes de prueba (Sepolia y Solana devnet), con dinero de prueba sin valor, para que cualquiera los pruebe y vote sobre ellos. Ninguno funciona en una red real.
+
+**Plan 2: protección opcional.** Antes de una compra por encima de la venta, el comprador puede apartar a su nombre el 0%, 30%, 50% o 70% del dinero. Esa parte no compra monedas ni mueve el precio. Cuando vende, se le devuelve sin comisión, en proporción a las monedas vendidas, y una cartera que lo ha vendido todo puede recuperar lo que quede. Una compra protegida no tiene límite por cartera; las demás compras mantienen el límite del 2,5%. La protección reduce la pérdida de quien vende último. No la elimina.
+
+**Plan 3: una curva en dos fases.** En la primera fase, los primeros 100 millones de monedas de la curva suben rápido, hasta un valor de mercado cercano a 100 millones de dólares. En la segunda fase, los últimos 100 millones se negocian como un fondo de producto constante que empieza con unos 10 millones de dólares de profundidad, así que el precio se mueve despacio, hasta unos 112.000 millones de dólares cuando se han vendido 197 millones de monedas de la curva.
+
+| Valor de mercado | Monedas de la curva vendidas | Dinero pagado, aprox. |
+|---|---|---|
+| 100 millones $ | 100 millones | 0,4 millones $ |
+| 1.000 millones $ | 168 millones | 22 millones $ |
+| 10.000 millones $ | 190 millones | 90 millones $ |
+| 100.000 millones $ | 196,8 millones | 307 millones $ |
+
+En la segunda fase, mover el precio un 1% requiere unos 50.000 $ de compras a 100 millones y unos 160.000 $ a 1.000 millones, y las ventas lo bajan con la misma suavidad. Por debajo de 100 millones la curva sube más rápido que en el plan 1. En todos los planes, quien paga por encima del suelo y vende después que otros puede perder lo pagado por encima del suelo; el suelo cubre solo el precio del suelo.
+
 ## 3. Quién controla qué
 
 | Elemento | Quién puede mover sus fondos o cambiarlo |
@@ -124,7 +141,7 @@ Lee esta sección antes de usar la plataforma con algo de valor.
 
 | Parte | Estado |
 |---|---|
-| Contratos EVM | Construidos y probados (47 pruebas de contratos) |
+| Contratos EVM | Construidos y probados (58 pruebas de contratos) |
 | Aplicación web y página de despliegue | Construidas y probadas (26 pruebas en navegador), en línea |
 | Despliegue de prueba | En línea en la red de pruebas Sepolia, con dinero de prueba sin valor |
 | Auditoría de seguridad independiente | No realizada |
@@ -134,8 +151,8 @@ Lee esta sección antes de usar la plataforma con algo de valor.
 
 Despliegue de prueba en Sepolia:
 
-- Fábrica de la plataforma: `0x4e34BD62B8245Fa7841061eeFa010fF054FA9d06`
-- Solana devnet: `5cbX2QdxMq948ySWxF6yHruKFtpp5Kf8WGA1wb3BaKC8`
+- Fábrica de la plataforma: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3)
+- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3)
 - Sitio: https://landingpad.fun/
 - Código: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 

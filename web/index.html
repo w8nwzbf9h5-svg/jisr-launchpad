@@ -18,7 +18,7 @@
 /* Addresses of the launchpad that used to live here (#board, #coin-0x…, #launch) now belong to app.html. */
 if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html" + location.hash);
 </script>
-<script src="i18n.js?v=914d9f57"></script>
+<script src="i18n.js?v=427368d7"></script>
 <script src="runway.js?v=c2b18b8e" defer></script>
 <script src="robot.js?v=39372c41" defer></script>
 <script src="ticker.js?v=c2519743" defer></script>
@@ -27,7 +27,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=0f6db57b">
-<link rel="stylesheet" href="home.css?v=b8e58022">
+<link rel="stylesheet" href="home.css?v=8d8ec54e">
 <link rel="canonical" href="https://landingpad.fun/">
 <meta property="og:url" content="https://landingpad.fun/">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "Landing Pad", "url": "https://landingpad.fun/", "logo": "https://landingpad.fun/press/landing-pad-icon-512.png", "sameAs": ["https://x.com/landingpadfun", "https://t.me/landingpadfun", "https://www.youtube.com/@landingpadfun", "https://www.tiktok.com/@landingpadfun", "https://github.com/w8nwzbf9h5-svg/jisr-launchpad"]}, {"@context": "https://schema.org", "@type": "WebSite", "name": "Landing Pad", "url": "https://landingpad.fun/", "description": "Landing Pad sells each coin at one fixed price and keeps the money in a reserve nobody can withdraw. Operate the model yourself and read the proof live from the chain. Public test on Solana devnet and Ethereum Sepolia."}]</script>
@@ -142,17 +142,17 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 
   <section class="sec" id="plans" aria-labelledby="plT">
     <div class="machine plans">
-      <h2 id="plT">Two plans, side by side</h2>
-      <p class="sub">Plan 1 is Landing Pad as it runs today. Plan 2 adds the protection proposal that is up for vote: part of each buy above the $100K threshold is kept in your name and comes back when you sell.</p>
+      <h2 id="plT">Three plans, side by side</h2>
+      <p class="sub">Plan 1 is Landing Pad as it runs today. Plan 2 adds protection: part of each buy above the $100K threshold is kept in your name and comes back when you sell. Plan 3 adds a curve in two phases: fast to about $100M, then slow, up to about $100B. Plans 2 and 3 run on the test networks and are up for vote.</p>
       <div class="pl-ctl">
         <div class="m-buy pl-ask"><div class="ask"><label for="plAmt">You put in</label><span class="amt">$<input id="plAmt" inputmode="decimal" autocomplete="off" value="1000" aria-label="Amount in dollars"></span></div></div>
         <div class="pl-at">
           <label for="plAt">You buy at a market cap of <output id="plAtOut"></output></label>
-          <input type="range" id="plAt" min="0" max="6" step="1" value="3">
+          <input type="range" id="plAt" min="0" max="8" step="1" value="3">
         </div>
         <div class="pl-k">
-          <span class="pl-lab">Plan 2 protects</span>
-          <div class="pl-seg" id="plK" role="radiogroup" aria-label="Protection in plan 2"><button type="button" data-k="0.3" role="radio">30%</button><button type="button" data-k="0.5" role="radio" aria-checked="true" class="on">50%</button><button type="button" data-k="0.7" role="radio">70%</button></div>
+          <span class="pl-lab">Plans 2 and 3 protect</span>
+          <div class="pl-seg" id="plK" role="radiogroup" aria-label="Protection in plans 2 and 3"><button type="button" data-k="0.3" role="radio">30%</button><button type="button" data-k="0.5" role="radio" aria-checked="true" class="on">50%</button><button type="button" data-k="0.7" role="radio">70%</button></div>
         </div>
       </div>
       <p class="hint pl-hint" id="plAtHint"></p>
@@ -160,15 +160,17 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
         <div class="pl-cards">
           <div class="pl-card p1"><h3><i class="sw-you"></i>Plan 1: today</h3><dl id="plC1"></dl></div>
           <div class="pl-card p2"><h3><i class="sw-plat"></i>Plan 2: protected <span id="plKOut"></span></h3><dl id="plC2"></dl></div>
+          <div class="pl-card p3"><h3><i class="sw-p3"></i>Plan 3: two phases <span id="plKOut3"></span></h3><dl id="plC3"></dl></div>
         </div>
         <div class="pl-chart"><svg id="plSvg" viewBox="0 0 640 300" role="img" aria-label="What you get back in each plan, by the market cap at which you sell"></svg>
-          <ul class="m-key"><li><i class="sw-you"></i>Plan 1</li><li><i class="sw-plat"></i>Plan 2</li><li><i class="sw-paid"></i>What you put in</li></ul></div>
+          <ul class="m-key"><li><i class="sw-you"></i>Plan 1</li><li><i class="sw-plat"></i>Plan 2</li><li><i class="sw-p3"></i>Plan 3</li><li><i class="sw-paid"></i>What you put in</li></ul></div>
       </div>
       <p class="pl-say" id="plSay"></p>
       <details class="pl-terms"><summary>The conditions behind these numbers</summary><ul>
-        <li>Plan 1 is the launchpad as it runs today. Plan 2 is a proposal on the vote and is not live.</li>
+        <li>Plan 1 is the launchpad as it runs today. Plans 2 and 3 are proposals on the vote. They run on the test networks only.</li>
+        <li>Plans 1 and 2 end near a $40M market cap, where their curve ends; past it only plan 3 has a price. Plan 3 rises faster than plan 1 below $100M and much more slowly above it.</li>
         <li>Up to a $100K market cap every coin sells at the floor price, so the whole buy is backed by the floor and protection changes nothing there.</li>
-        <li>A 5% fee is taken on the buy and on the sale. One wallet may hold 25M coins, 2.5% of a coin.</li>
+        <li>A 5% fee is taken on the buy and on the sale. Without protection one wallet may hold 25M coins, 2.5% of a coin; a protected buy has no wallet limit.</li>
         <li>You sell everything at once. Selling a large position moves the price down, and the numbers count that.</li>
         <li>The floor is kept at the sale price. In real trading the fees raise it a little, so these numbers are cautious.</li>
         <li>This is arithmetic, not a forecast. The price may never reach these levels.</li>
@@ -243,8 +245,8 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
   </section>
 
   <section class="sec" id="vote">
-    <h2>Four proposed rule changes</h2>
-    <p class="say">These are proposals, not the rules. Coins in the test keep today's rules. The rules for the real launch are settled after this vote. The vote is advisory: we read every answer, and the team decides.</p>
+    <h2>Five proposed rule changes</h2>
+    <p class="say">These are proposals, not the rules. Plans 2 and 3 can be tried on the test networks and in the simulator. The rules for the real launch are settled after this vote. The vote is advisory: we read every answer, and the team decides.</p>
     <form class="vote" id="vForm" novalidate>
       <fieldset class="v-card">
         <legend>Take the ceiling off the price</legend>
@@ -272,6 +274,15 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
         <video class="v-vid" src="videos/08-protect-your-buy-explained.mp4" poster="videos/08-protect-your-buy-explained.jpg" controls playsinline preload="none" aria-label="Video: the proposal explained"></video>
         <p class="v-cost">Watch the 3-minute explainer, with every scenario.</p>
         <div class="v-pick"><label><input type="radio" name="vProtect" value="Yes"><span>Yes</span></label><label><input type="radio" name="vProtect" value="No"><span>No</span></label><label><input type="radio" name="vProtect" value="Not sure"><span>Not sure</span></label></div>
+      </fieldset>
+      <fieldset class="v-card">
+        <legend>A curve in two phases (plan 3)</legend>
+        <p>The curve rises fast for its first 100 million coins, to a market cap near $100M. The last 100 million coins then trade like a deep pool, about $10M deep where it starts, so the price moves slowly, up to about $100B. Today the curve ends near $40M.</p>
+        <p>An example: at a $1B market cap, moving the price by 1% takes about $160,000 of buying, and a whale selling in 10 parts brings the market cap down step by step: $1B, $428M, $237M, $150M, $104M.</p>
+        <p class="v-cost"><b>The cost.</b> Below $100M the price rises faster than today. Whoever buys at the top and sells last can still lose what they paid above the floor.</p>
+        <video class="v-vid" src="videos/09-plan-3-two-phase-curve.mp4" poster="videos/09-plan-3-two-phase-curve.jpg" controls playsinline preload="none" aria-label="Video: plan 3 explained"></video>
+        <p class="v-cost">Try it with no wallet in the <a href="sandbox.html">simulator</a>, or on the test networks.</p>
+        <div class="v-pick"><label><input type="radio" name="vTwoPhase" value="Yes"><span>Yes</span></label><label><input type="radio" name="vTwoPhase" value="No"><span>No</span></label><label><input type="radio" name="vTwoPhase" value="Not sure"><span>Not sure</span></label></div>
       </fieldset>
       <div class="v-end">
         <label for="vWhy">Anything to add? You can leave this empty.</label>
@@ -595,7 +606,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <script>
 /* Load the scripts in order. */
 (function () {
-  var files = ["deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=26de952f", "solana/config.js?v=d8d91028", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "home.js?v=4131a514"];
+  var files = ["deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=26de952f", "solana/config.js?v=d8d91028", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "home.js?v=c5341feb"];
   function next(i) {
     if (i >= files.length) return;
     var s = document.createElement("script");

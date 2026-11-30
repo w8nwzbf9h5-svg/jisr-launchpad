@@ -239,7 +239,6 @@ jf732p Kami tidak bisa mengirimnya dari sini. Mohon kirim lewat email ke {to}.
 19yndlq Terkirim. Terima kasih, kami akan membalas ke {to}.
 v2sgny Terkirim. Terima kasih.
 1te54xh Voting
-1b6sw Ini usulan, bukan aturan. Koin dalam uji coba tetap memakai aturan hari ini. Aturan untuk peluncuran sungguhan ditetapkan setelah pemungutan suara ini. Suara bersifat masukan: kami membaca setiap jawaban, dan tim yang memutuskan.
 1rquull Melepas batas atas harga
 17l1ku7 Saat ini pasar sebuah koin berhenti menjual ketika 190 juta dari 200 juta koin terakhirnya terjual, pada kapitalisasi pasar sekitar $40M. Usulan ini mengizinkan hampir semuanya dijual, sehingga harga bisa terus naik mengikuti permintaan.
 1ualogy <1>Harganya.</1> Makin tinggi harga, makin kecil bagian yang ditopang uang sungguhan: sekitar 1.2% pada $40M, sekitar 0.2% pada $1B.
@@ -357,7 +356,6 @@ vgc9pq	Dari 0 sampai 10, seberapa mungkin kamu meluncurkan atau memperdagangkan 
 w4fyow	Pilih
 w8gmng	Alamat koin tes yang kamu luncurkan atau perdagangkan
 xe0yic	Jaringan tempat kamu mengetes
-1gpzn9w Empat usulan perubahan aturan
 1v46k8l Lindungi sebagian dari yang Anda bayar
 typtvf Sebelum setiap pembelian di atas ambang kelulusan $100 ribu, Anda memilih berapa banyak uang yang dilindungi: tidak ada, 30%, 50%, atau 70%. Bagian yang dilindungi disimpan atas nama Anda dan tidak menggerakkan harga. Saat menjual, bagian itu kembali utuh kepada Anda, apa pun yang terjadi pada harga. Jika rem penjualan massal disetujui, sebagian biaya tambahannya akan dibagikan setiap 12 jam kepada pemegang yang memilih perlindungan.
 18nbt9y Contoh: $1.000 pada kapitalisasi pasar $1 juta dengan 50% dilindungi. Jika harga jatuh sampai ke lantai, Anda mendapat kembali sekitar $496, bukan $90. Jika harga naik dua kali lipat, Anda mendapat sekitar $1.354, bukan $1.805.
@@ -372,27 +370,41 @@ s7o48y Tonton penjelasan 3 menit, dengan setiap skenario.
 17icbol Naik 10×
 1a84xqm Ini hitungan, bukan ramalan. Harga mungkin tidak pernah mencapai level ini.
 1al19t5 Membeli saat penjualan, kejatuhan ke lantai tetap mengembalikan sekitar {v}.
-1dicaks Rencana 1 adalah launchpad seperti berjalan hari ini. Rencana 2 adalah usulan yang sedang divoting dan belum aktif.
 1eh0m2c Tetap sama
 1jh7cpi Lantai dihitung pada harga penjualan. Dalam trading nyata biaya menaikkannya sedikit, jadi angka ini hati-hati.
 1lm0pb5 Yang Anda dapat kembali di tiap rencana, menurut kapitalisasi pasar saat Anda menjual
-1urj5m6 Dua rencana, berdampingan
 1wq9sq3 Anda membeli di kapitalisasi pasar <1/>
 1ws18to Anda memasukkan
-1x3z7c Rencana 2 melindungi
 9n3ycq <1/>Rencana 1: hari ini
 b4oown Masih dalam penjualan: setiap koin di harga lantai, jadi kedua rencana sama.
 c202tl Saat jatuh, rencana 2 mengembalikan {a}, bukan {b}. Jika harga naik 10×, rencana 2 mengembalikan {c}, bukan {d}.
-drslr7 Biaya 5% diambil saat membeli dan saat menjual. Satu dompet boleh memegang 25 juta koin, 2,5% dari satu koin.
 ehescu Di atas ambang: yang Anda bayar di atas lantai bisa hilang, dan rencana 2 melindungi sebagiannya.
-h5roaa Perlindungan di rencana 2
 ic52is Anda membeli
 n7pdfl Naik dua kali
 p89uw6 <1/>Yang Anda masukkan
 uwpu3o Anda menjual semuanya sekaligus. Menjual posisi besar menurunkan harga, dan angka ini memperhitungkannya.
 14muew3 <1/>Rencana 1
 14wu0l2 <1/>Rencana 2
-1q1irw2 Rencana 1 adalah Landing Pad seperti berjalan hari ini. Rencana 2 menambahkan usulan perlindungan yang sedang divoting: sebagian dari setiap pembelian di atas ambang $100 ribu disimpan atas nama Anda dan kembali saat Anda menjual.
 igl765 <1/>Rencana 2: dilindungi <2/>
 1iv50ol Coba tanpa dompet
 pnvqfk Uji tanpa dompet
+bvyv70 Tiga rencana, berdampingan
+1403nqw Rencana 1 adalah Landing Pad seperti yang berjalan hari ini. Rencana 2 menambah perlindungan: sebagian dari setiap pembelian di atas ambang 100 ribu $ disimpan atas nama Anda dan kembali saat Anda menjual. Rencana 3 menambah kurva dua fase: cepat sampai sekitar 100 juta $, lalu pelan, sampai sekitar 100 miliar $. Rencana 2 dan 3 berjalan di jaringan uji dan sedang divoting.
+1vwxcyu Rencana 2 dan 3 melindungi
+11axi2z Perlindungan di rencana 2 dan 3
+mxnd0k <1/>Rencana 3: dua fase <2/>
+156tma1 <1/>Rencana 3
+e4llq3 Rencana 1 adalah platform seperti yang berjalan hari ini. Rencana 2 dan 3 adalah usulan yang sedang divoting. Keduanya hanya berjalan di jaringan uji.
+1rocpa2 Rencana 1 dan 2 berakhir di sekitar nilai pasar 40 juta $, tempat kurvanya berakhir; setelah itu hanya rencana 3 yang punya harga. Rencana 3 naik lebih cepat dari rencana 1 di bawah 100 juta $ dan jauh lebih pelan di atasnya.
+lqskrh Biaya 5% diambil saat membeli dan saat menjual. Tanpa perlindungan satu dompet boleh memegang 25 juta koin, 2,5% dari satu koin; pembelian terlindungi tidak punya batas dompet.
+11ncvxg Lima usulan perubahan aturan
+5xbo84 Ini usulan, bukan aturan. Rencana 2 dan 3 bisa dicoba di jaringan uji dan di simulator. Aturan peluncuran sungguhan ditetapkan setelah voting ini. Voting ini bersifat saran: kami membaca setiap jawaban, dan tim yang memutuskan.
+1nx5j7l Kurva dua fase (rencana 3)
+102m5tu Kurva naik cepat pada 100 juta koin pertamanya, sampai nilai pasar sekitar 100 juta $. Lalu 100 juta koin terakhir diperdagangkan seperti pool yang dalam, sekitar 10 juta $ di awalnya, sehingga harga bergerak pelan, sampai sekitar 100 miliar $. Hari ini kurva berakhir di sekitar 40 juta $.
+3kr8j5 Contoh: pada nilai pasar 1 miliar $, menggerakkan harga 1% butuh sekitar 160.000 $ pembelian, dan paus yang menjual dalam 10 bagian menurunkan nilai pasar selangkah demi selangkah: 1 miliar $, 428 juta $, 237 juta $, 150 juta $, 104 juta $.
+1ldjgjf <1>Harganya.</1> Di bawah 100 juta $ harga naik lebih cepat daripada hari ini. Yang membeli di puncak dan menjual terakhir masih bisa kehilangan yang dibayar di atas lantai.
+c64jzu Video: penjelasan rencana 3
+7261ww Coba tanpa dompet di <1>simulator</1>, atau di jaringan uji.
+1j43nc3 Rencana 1 dan 2 berakhir di sekitar 40 juta $. Di sini hanya rencana 3 yang punya harga.
+9kylzb Hanya rencana 3 yang mencapai nilai pasar ini. Saat anjlok ia mengembalikan {a}; jika harga naik 10×, {c}.
+154s4sp Saat anjlok rencana 2 mengembalikan {a}, bukan {b}. Jika harga naik dua kali, rencana 2 mengembalikan {c}, bukan {d}.

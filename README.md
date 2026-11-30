@@ -38,18 +38,31 @@ Worked example: $1,000 buys 9,500,000 coins; selling them straight back returns 
 - **[White paper](https://landingpad.fun/whitepaper.html)**, with figures, in ten languages:
   [English](WHITEPAPER.md) · [العربية](WHITEPAPER-AR.md) · [中文](WHITEPAPER-ZH.md) · [Español](WHITEPAPER-ES.md) · [हिन्दी](WHITEPAPER-HI.md) · [Français](WHITEPAPER-FR.md) · [Русский](WHITEPAPER-RU.md) · [Português](WHITEPAPER-PT.md) · [Türkçe](WHITEPAPER-TR.md) · [Bahasa Indonesia](WHITEPAPER-ID.md)
 
+## Three plans on the test networks
+
+| Plan | What changes | Where to try it |
+|---|---|---|
+| 1 | The coin as described above. | Earlier test deployments. |
+| 2 | Optional protection: before a buy above the sale, keep 0%, 30%, 50% or 70% of the money in your own name. It buys no coins, does not move the price and comes back with no fee when you sell. A protected buy has no 2.5% wallet limit. | Sepolia and Solana devnet (the default test pages). |
+| 3 | A two-phase curve: fast for the first 100M curve coins, to about $100M; then a constant-product pool about $10M deep on the last 100M coins, so the price moves slowly, up to about $112B. | The "to $100B" option on the Sepolia page, and [Solana devnet, plan 3](https://landingpad.fun/solana.html?net=devnet3). |
+
+The [no-wallet simulator](https://landingpad.fun/sandbox.html) runs plans 2 and 3 in the browser, and
+[`scripts/attack-sim.js`](scripts/attack-sim.js) runs pump-and-dump scenarios against the contracts.
+
 ## Where it runs today
 
 | Network | Address | State |
 |---|---|---|
-| Solana devnet | program `5cbX2QdxMq948ySWxF6yHruKFtpp5Kf8WGA1wb3BaKC8` | Final: its upgrade authority is removed |
-| Ethereum Sepolia | factory `0x4e34BD62B8245Fa7841061eeFa010fF054FA9d06` | Current build: fees are paid out with every trade |
+| Solana devnet, plan 2 | program `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` | Final: its upgrade authority is removed |
+| Solana devnet, plan 3 | program `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` | Final: its upgrade authority is removed |
+| Ethereum Sepolia, plan 2 | factory `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` | Protected buys with no wallet limit |
+| Ethereum Sepolia, plan 3 | factory `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` | Plan 2 with the two-phase curve |
 
 ## Status
 
 | | |
 |---|---|
-| Ethereum-family contracts | Built. 47 contract tests and 26 browser test steps. |
+| Ethereum-family contracts | Built. 58 contract tests and 26 browser test steps. |
 | Solana program | Built. Tested on every change against a local node and the real Metaplex program. |
 | Selling to another network | Built with Circle's CCTP. Tested against stand-ins, not yet on Circle's live test bridge. |
 | Independent security audit | **Not done.** |

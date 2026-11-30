@@ -124,54 +124,73 @@
     bar.setAttribute("aria-label", parts.map((p) => p[1] + " " + usd(p[2])).join(", "));
   }
 
-  /* ---------- two plans, side by side ----------
-     Plan 1: the launchpad today. Plan 2: the protection proposal (not live). Floating-point model of
-     one coin: 800M coins at the sale price, then 200M on the curve; the floor held at the sale price. */
+  /* ---------- three plans, side by side ----------
+     Plan 1: the launchpad today. Plan 2: optional protection. Plan 3: protection with the two-phase curve.
+     Plans 2 and 3 run on the test networks only. Floating-point model of one coin: 800M coins at the sale
+     price, then 200M on the curve; the floor held at the sale price. */
   function wirePlans() {
     const svg = $("#plSvg"); if (!svg) return;
-    const A = 1e-4, C = 200e6, N = 1e9, CAP = 25e6, FEE = 0.05;
-    const Pf = (s) => A * s * s / (C - s), sAt = (mc) => mc <= 1e5 ? 0 : C * (1 - 1 / Math.sqrt(1 + (mc / N - A) / A));
-    const AT = [1e5, 2.5e5, 5e5, 1e6, 2e6, 5e6, 1e7];
+    const A = 1e-4, N = 1e9, CAP = 25e6, FEE = 0.05;
+    // one curve: premium above the sale price when s curve coins are out, the position for a market cap, and its end
+    const ONE = { pf: (s) => A * s * s / (200e6 - s), at: (mc) => 200e6 * (1 - 1 / Math.sqrt(mc / N / A)), end: 190e6 };
+    const V = 103.25e6, P1 = 100e6, G = V - P1, R2 = (V / G) * (V / G);
+    const TWO = {
+      pf: (s) => s <= P1 ? A * s * s / (V - s) : A * P1 * P1 / G + A * R2 * 100e6 * (s - P1) / (200e6 - s) - A * (s - P1),
+      at: (mc) => { const r = mc / N / A; return r <= R2 ? V - V / Math.sqrt(r) : P1 + 100e6 * (1 - Math.sqrt(R2 / r)); }, end: 197e6
+    };
+    const capOf = (c, s) => { let lo = 1e5, hi = 2e11; for (let i = 0; i < 80; i++) { const m = Math.sqrt(lo * hi); if (c.at(m) < s) lo = m; else hi = m; } return lo; };
+    const TOP1 = capOf(ONE, ONE.end), TOP3 = capOf(TWO, TWO.end);
+    const sAt = (c, mc) => mc <= 1e5 ? 0 : Math.min(c.end, c.at(mc));
+    const AT = [1e5, 2.5e5, 5e5, 1e6, 2e6, 5e6, 1e7, 1e8, 1e9];
     const S = { amt: 1000, at: 3, k: 0.5 };
-    const money = (v) => "$" + Math.round(v).toLocaleString("en-US"), capTxt = (v) => v >= 1e6 ? "$" + (v / 1e6).toLocaleString("en-US") + "M" : "$" + (v / 1e3) + "K";
-    function buy(net, s0) { // coins for net dollars starting at curve position s0 (0 = still in the sale)
-      if (s0 <= 0) return Math.min(CAP, net / A);
-      let lo = 0, hi = Math.min(CAP, C - s0 - 1);
-      for (let i = 0; i < 60; i++) { const q = (lo + hi) / 2; if (q * A + Pf(s0 + q) - Pf(s0) < net) lo = q; else hi = q; }
+    const money = (v) => v == null ? "—" : "$" + Math.round(v).toLocaleString("en-US");
+    const capTxt = (v) => v >= 1e9 ? "$" + (v / 1e9).toLocaleString("en-US") + "B" : v >= 1e6 ? "$" + (v / 1e6).toLocaleString("en-US") + "M" : "$" + (v / 1e3) + "K";
+    function buy(c, net, s0, limit) { // coins for net dollars starting at curve position s0 (0 = still in the sale)
+      if (s0 <= 0) return Math.min(limit, net / A);
+      let lo = 0, hi = Math.min(limit, c.end - s0);
+      for (let i = 0; i < 70; i++) { const q = (lo + hi) / 2; if (q * A + c.pf(s0 + q) - c.pf(s0) < net) lo = q; else hi = q; }
       return lo;
     }
-    const sell = (q, mc) => { const s1 = sAt(mc), cut = Math.min(q, s1); return (q * A + Pf(s1) - Pf(s1 - cut)) * (1 - FEE); };
-    function plan(k) {
-      const net = S.amt * (1 - FEE), s0 = sAt(AT[S.at]), prot = s0 > 0 ? k : 0, kept = net * prot;
-      const q = buy(net - kept, s0), unused = (net - kept) - (q * A + (s0 > 0 ? Pf(s0 + q) - Pf(s0) : 0));
-      return (mc) => sell(q, mc) + (kept + Math.max(0, unused)) * (1 - FEE);
+    const sell = (c, q, mc) => { const s1 = sAt(c, mc), cut = Math.min(q, s1); return (q * A + c.pf(s1) - c.pf(s1 - cut)) * (1 - FEE); };
+    // returns what you get back if you sell everything at a market cap, or null where the plan's curve has no price
+    function plan(c, k, top) {
+      const at = AT[S.at]; if (at > top * 1.0001) return () => null;
+      const net = S.amt * (1 - FEE), s0 = sAt(c, at), prot = s0 > 0 ? k : 0, kept = net * prot;
+      const q = buy(c, net - kept, s0, prot > 0 ? Infinity : CAP), unused = (net - kept) - (q * A + (s0 > 0 ? c.pf(s0 + q) - c.pf(s0) : 0));
+      return (mc) => mc > top * 1.0001 ? null : sell(c, q, mc) + (kept + Math.max(0, unused)) * (1 - FEE);
     }
-    const W = 640, H = 300, L = 84, R = 16, T = 16, B = 40, X0 = Math.log(1e5), X1 = Math.log(1e8);
+    const W = 640, H = 300, L = 84, R = 16, T = 16, B = 40, X0 = Math.log(1e5), X1 = Math.log(1e11);
     const x = (mc) => L + (Math.log(mc) - X0) / (X1 - X0) * (W - L - R);
-    const short = (v) => v >= 1e6 ? "$" + (v / 1e6).toLocaleString("en-US", { maximumFractionDigits: 1 }) + "M" : v >= 1e3 ? "$" + (v / 1e3).toLocaleString("en-US", { maximumFractionDigits: 1 }) + "K" : "$" + Math.round(v);
+    const short = (v) => v >= 1e9 ? "$" + (v / 1e9).toLocaleString("en-US", { maximumFractionDigits: 1 }) + "B" : v >= 1e6 ? "$" + (v / 1e6).toLocaleString("en-US", { maximumFractionDigits: 1 }) + "M" : v >= 1e3 ? "$" + (v / 1e3).toLocaleString("en-US", { maximumFractionDigits: 1 }) + "K" : "$" + Math.round(v);
     function render() {
-      const p1 = plan(0), p2 = plan(S.k), at = AT[S.at], xs = [];
-      for (let i = 0; i <= 120; i++) xs.push(Math.exp(X0 + (X1 - X0) * i / 120));
-      // value axis on a log scale, so a crash and a 100x rise both stay readable
-      const lo = Math.pow(10, Math.floor(Math.log10(Math.max(1, Math.min(p1(1e5), p2(1e5)) * 0.8)))), hi = Math.pow(10, Math.ceil(Math.log10(Math.max(S.amt, p1(1e8), p2(1e8)) * 1.05)));
+      const p1 = plan(ONE, 0, TOP1), p2 = plan(ONE, S.k, TOP1), p3 = plan(TWO, S.k, TOP3), at = AT[S.at], xs = [];
+      for (let i = 0; i <= 160; i++) xs.push(Math.exp(X0 + (X1 - X0) * i / 160));
+      const vals = [p1, p2, p3].flatMap((f) => xs.map(f)).filter((v) => v != null && v > 0);
+      // value axis on a log scale, so a crash and a big rise both stay readable
+      const lo = Math.pow(10, Math.floor(Math.log10(Math.max(1, Math.min(...vals, S.amt) * 0.8)))), hi = Math.pow(10, Math.ceil(Math.log10(Math.max(S.amt, ...vals) * 1.05)));
       const y = (v) => T + (1 - (Math.log10(Math.max(v, lo)) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo))) * (H - T - B);
-      const path = (f) => xs.map((m, i) => (i ? "L" : "M") + x(m).toFixed(1) + " " + y(f(m)).toFixed(1)).join(" ");
+      const path = (f) => { let d = "", on = false; xs.forEach((m) => { const v = f(m); if (v == null) { on = false; return; } d += (on ? "L" : "M") + x(m).toFixed(1) + " " + y(v).toFixed(1); on = true; }); return d; };
       let g = "";
       for (let v = lo; v <= hi * 1.001; v *= 10) g += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '"/><text class="tick" x="' + (L - 8) + '" y="' + (y(v) + 6).toFixed(1) + '" text-anchor="end">' + short(v) + "</text>";
-      [1e5, 1e6, 1e7, 1e8].forEach((m, i) => { g += '<text class="tick" x="' + x(m).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="' + (i === 0 ? "start" : i === 3 ? "end" : "middle") + '">' + capTxt(m) + "</text>"; });
+      [1e5, 1e7, 1e9, 1e11].forEach((m, i) => { g += '<text class="tick" x="' + x(m).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="' + (i === 0 ? "start" : i === 3 ? "end" : "middle") + '">' + capTxt(m) + "</text>"; });
       g += '<line class="lp" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(S.amt).toFixed(1) + '" y2="' + y(S.amt).toFixed(1) + '"/>';
       g += '<line class="at" x1="' + x(at).toFixed(1) + '" x2="' + x(at).toFixed(1) + '" y1="' + T + '" y2="' + (H - B) + '"/><text class="atl" x="' + (x(at) + 6).toFixed(1) + '" y="' + (T + 16) + '">' + tr("You buy") + "</text>";
-      g += '<path class="l1" d="' + path(p1) + '"/><path class="l2" d="' + path(p2) + '"/>';
+      g += '<path class="l1" d="' + path(p1) + '"/><path class="l2" d="' + path(p2) + '"/><path class="l3" d="' + path(p3) + '"/>';
       svg.innerHTML = g;
       $("#plAtOut").textContent = capTxt(at);
-      $("#plAtHint").textContent = S.at === 0 ? tr("Still in the sale: every coin at the floor price, so both plans are the same.") : tr("Above the threshold: what you pay over the floor can be lost, and plan 2 protects part of it.");
-      const rows = [[tr("Falls to the floor"), 1e5], [tr("Stays the same"), at], [tr("Doubles"), at * 2], [tr("Grows 10\u00d7"), at * 10]];
-      [["#plC1", p1], ["#plC2", p2]].forEach(([id, f]) => {
+      $("#plAtHint").textContent = S.at === 0 ? tr("Still in the sale: every coin at the floor price, so both plans are the same.")
+        : at > TOP1 ? tr("Plans 1 and 2 end near $40M. Only plan 3 still has a price here.")
+        : tr("Above the threshold: what you pay over the floor can be lost, and plan 2 protects part of it.");
+      const rows = [[tr("Falls to the floor"), 1e5], [tr("Stays the same"), at], [tr("Doubles"), at * 2], [tr("Grows 10×"), at * 10]];
+      [["#plC1", p1], ["#plC2", p2], ["#plC3", p3]].forEach(([id, f]) => {
         const dl = $(id); dl.textContent = "";
         rows.forEach((r) => { const d = el("div"); d.append(el("dt", "", r[0]), el("dd", "", money(f(r[1])))); dl.append(d); });
       });
-      $("#plKOut").textContent = Math.round(S.k * 100) + "%";
-      $("#plSay").textContent = S.at === 0 ? tr("Bought in the sale, a crash to the floor still returns about {v}.", { v: money(p1(1e5)) }) : tr("In a crash plan 2 returns {a} instead of {b}. If the price grows 10×, plan 2 returns {c} instead of {d}.", { a: money(p2(1e5)), b: money(p1(1e5)), c: money(p2(at * 10)), d: money(p1(at * 10)) });
+      $("#plKOut").textContent = $("#plKOut3").textContent = Math.round(S.k * 100) + "%";
+      $("#plSay").textContent = S.at === 0 ? tr("Bought in the sale, a crash to the floor still returns about {v}.", { v: money(p1(1e5)) })
+        : at > TOP1 ? tr("Only plan 3 reaches this market cap. In a crash it returns {a}; if the price grows 10×, {c}.", { a: money(p3(1e5)), c: money(p3(at * 10)) })
+        : at * 10 > TOP1 ? tr("In a crash plan 2 returns {a} instead of {b}. If the price doubles, plan 2 returns {c} instead of {d}.", { a: money(p2(1e5)), b: money(p1(1e5)), c: money(p2(at * 2)), d: money(p1(at * 2)) })
+        : tr("In a crash plan 2 returns {a} instead of {b}. If the price grows 10×, plan 2 returns {c} instead of {d}.", { a: money(p2(1e5)), b: money(p1(1e5)), c: money(p2(at * 10)), d: money(p1(at * 10)) });
     }
     const amt = $("#plAmt"), atIn = $("#plAt");
     amt.addEventListener("input", () => { const n = Number(String(amt.value).replace(/,/g, "")); S.amt = n > 0 && n < 1e8 ? n : 0; if (S.amt) render(); });
@@ -676,11 +695,11 @@
   function vote() {
     const form = $("#vForm"), L = window.JISR_LAUNCH || {};
     if (!form) return;
-    const note = $("#vNote"), send = $("#vSend"), to = L.contactEmail || "", names = ["vCap", "vBrake", "vShare", "vProtect"];
+    const note = $("#vNote"), send = $("#vSend"), to = L.contactEmail || "", names = ["vCap", "vBrake", "vShare", "vProtect", "vTwoPhase"];
     const say = (text, cls) => { note.textContent = text; note.className = "c-note" + (cls ? " " + cls : ""); };
     const picked = (name) => { const on = form.querySelector('input[name="' + name + '"]:checked'); return on ? on.value : ""; };
     let done = false, busy = false;
-    try { done = localStorage.getItem("jisr.voted2") === "1"; } catch (_) {}
+    try { done = localStorage.getItem("jisr.voted3") === "1"; } catch (_) {}
     const close = () => { send.disabled = true; form.querySelectorAll("input").forEach((i) => { i.disabled = true; }); };
     if (done) { close(); say(tr("Your vote from this browser is already in. Thank you."), "good"); return; }
     form.addEventListener("submit", async (e) => {
@@ -693,11 +712,11 @@
       const fallback = () => { say(tr("We could not send it from here. Please email it to {to}.", { to }), "bad"); send.disabled = false; };
       try {
         const body = { _subject: "Landing Pad vote", _template: "table", _captcha: "false", topic: "Vote on proposed rules",
-          ceiling_off: got[0], brake_on_selling: got[1], floor_share: got[2], optional_protection: got[3], message: why || "(no remark)", page: location.href };
+          ceiling_off: got[0], brake_on_selling: got[1], floor_share: got[2], optional_protection: got[3], two_phase_curve: got[4], message: why || "(no remark)", page: location.href };
         const r = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(L.contactKey || to), { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) });
         const j = await r.json().catch(() => ({}));
         if (r.ok && String(j.success) === "true") {
-          done = true; try { localStorage.setItem("jisr.voted2", "1"); } catch (_) {}
+          done = true; try { localStorage.setItem("jisr.voted3", "1"); } catch (_) {}
           close(); say(tr("Your vote is in. Thank you."), "good");
         } else fallback();
       } catch (_) { fallback(); }

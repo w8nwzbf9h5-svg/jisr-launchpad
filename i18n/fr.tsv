@@ -239,7 +239,6 @@ jf732p Nous n'avons pas pu l'envoyer d'ici. Merci de l'envoyer par e-mail à {to
 19yndlq Envoyé. Merci, nous répondrons à {to}.
 v2sgny Envoyé. Merci.
 1te54xh Voter
-1b6sw Ce sont des propositions, pas les règles. Les jetons du test gardent les règles d'aujourd'hui. Les règles du lancement réel seront fixées après ce vote. Le vote est consultatif : nous lisons chaque réponse, et l'équipe décide.
 1rquull Retirer le plafond du prix
 17l1ku7 Aujourd'hui, le marché d'un jeton cesse de vendre quand 190 millions de ses 200 derniers millions de jetons sont vendus, pour une capitalisation d'environ $40M. La proposition permet d'en vendre presque la totalité, afin que le prix puisse continuer à monter avec la demande.
 1ualogy <1>Le coût.</1> Plus le prix est haut, plus la part couverte par de l'argent réel est faible : environ 1.2 % à $40M, environ 0.2 % à $1B.
@@ -357,7 +356,6 @@ vgc9pq	De 0 à 10, quelle chance que vous lanciez ou échangiez un vrai coin ici
 w4fyow	Choisir
 w8gmng	Adresse du coin de test que vous avez lancé ou échangé
 xe0yic	Réseau utilisé pour le test
-1gpzn9w Quatre changements de règles proposés
 1v46k8l Protégez une partie de ce que vous payez
 typtvf Avant chaque achat au-dessus du seuil de graduation de 100 k$, vous choisissez quelle part de votre argent protéger : rien, 30 %, 50 % ou 70 %. La part protégée est conservée à votre nom et ne fait pas bouger le prix. Quand vous vendez, elle vous revient en entier, quoi qu'ait fait le prix. Si le frein aux ventes massives est approuvé, une partie de ses frais supplémentaires serait répartie toutes les 12 heures entre les détenteurs ayant choisi la protection.
 18nbt9y Un exemple : 1 000 $ à une capitalisation de 1 M$ avec 50 % protégés. Si le prix tombe jusqu'au plancher, vous récupérez environ 496 $ au lieu de 90 $. Si le prix double, vous obtenez environ 1 354 $ au lieu de 1 805 $.
@@ -372,27 +370,41 @@ s7o48y Regardez l'explication de 3 minutes, avec chaque scénario.
 17icbol Monte ×10
 1a84xqm C'est un calcul, pas une prévision. Le prix peut ne jamais atteindre ces niveaux.
 1al19t5 Acheté pendant la vente, une chute jusqu'au plancher rend encore environ {v}.
-1dicaks Le plan 1 est le launchpad tel qu'il fonctionne aujourd'hui. Le plan 2 est une proposition soumise au vote et n'est pas actif.
 1eh0m2c Reste le même
 1jh7cpi Le plancher est gardé au prix de vente. En trading réel, les frais le relèvent un peu, donc ces chiffres sont prudents.
 1lm0pb5 Ce que vous récupérez dans chaque plan, selon la capitalisation à laquelle vous vendez
-1urj5m6 Deux plans, côte à côte
 1wq9sq3 Vous achetez à une capitalisation de <1/>
 1ws18to Vous mettez
-1x3z7c Le plan 2 protège
 9n3ycq <1/>Plan 1 : aujourd'hui
 b4oown Toujours dans la vente : chaque jeton au prix plancher, donc les deux plans sont identiques.
 c202tl Lors d'une chute, le plan 2 rend {a} au lieu de {b}. Si le prix monte ×10, le plan 2 rend {c} au lieu de {d}.
-drslr7 Des frais de 5 % sont pris à l'achat et à la vente. Un portefeuille peut détenir 25M de jetons, 2,5 % d'un jeton.
 ehescu Au-dessus du seuil : ce que vous payez au-dessus du plancher peut être perdu, et le plan 2 en protège une partie.
-h5roaa Protection dans le plan 2
 ic52is Vous achetez
 n7pdfl Double
 p89uw6 <1/>Ce que vous mettez
 uwpu3o Vous vendez tout d'un coup. Vendre une grosse position fait baisser le prix, et les chiffres en tiennent compte.
 14muew3 <1/>Plan 1
 14wu0l2 <1/>Plan 2
-1q1irw2 Le plan 1 est Landing Pad tel qu'il fonctionne aujourd'hui. Le plan 2 ajoute la proposition de protection soumise au vote : une partie de chaque achat au-dessus du seuil de 100 k$ est gardée à votre nom et vous revient à la vente.
 igl765 <1/>Plan 2 : protégé <2/>
 1iv50ol Essayez sans portefeuille
 pnvqfk Test sans portefeuille
+bvyv70 Trois plans, côte à côte
+1403nqw Le plan 1 est Landing Pad tel qu'il fonctionne aujourd'hui. Le plan 2 ajoute la protection : une part de chaque achat au-dessus du seuil de 100 000 $ est gardée à votre nom et revient quand vous vendez. Le plan 3 ajoute une courbe en deux phases : rapide jusqu'à environ 100 M$, puis lente, jusqu'à environ 100 Md$. Les plans 2 et 3 tournent sur les réseaux de test et sont soumis au vote.
+1vwxcyu Les plans 2 et 3 protègent
+11axi2z Protection dans les plans 2 et 3
+mxnd0k <1/>Plan 3 : deux phases <2/>
+156tma1 <1/>Plan 3
+e4llq3 Le plan 1 est la plateforme telle qu'elle fonctionne aujourd'hui. Les plans 2 et 3 sont des propositions soumises au vote. Ils ne tournent que sur les réseaux de test.
+1rocpa2 Les plans 1 et 2 s'arrêtent vers 40 M$ de capitalisation, là où finit leur courbe ; au-delà, seul le plan 3 a un prix. Le plan 3 monte plus vite que le plan 1 sous 100 M$ et bien plus lentement au-dessus.
+lqskrh Des frais de 5 % sont pris à l'achat et à la vente. Sans protection, un portefeuille peut détenir 25 M de monnaies, 2,5 % d'une monnaie ; un achat protégé n'a pas de limite par portefeuille.
+11ncvxg Cinq changements de règles proposés
+5xbo84 Ce sont des propositions, pas les règles. Les plans 2 et 3 peuvent être essayés sur les réseaux de test et dans le simulateur. Les règles du vrai lancement seront fixées après ce vote. Le vote est consultatif : nous lisons chaque réponse, et l'équipe décide.
+1nx5j7l Une courbe en deux phases (plan 3)
+102m5tu La courbe monte vite sur ses 100 premiers millions de monnaies, jusqu'à une capitalisation proche de 100 M$. Les 100 derniers millions s'échangent ensuite comme un pool profond, d'environ 10 M$ au départ, donc le prix bouge lentement, jusqu'à environ 100 Md$. Aujourd'hui la courbe s'arrête vers 40 M$.
+3kr8j5 Un exemple : à 1 Md$ de capitalisation, faire bouger le prix de 1 % demande environ 160 000 $ d'achats, et une baleine qui vend en 10 fois fait baisser la capitalisation pas à pas : 1 Md$, 428 M$, 237 M$, 150 M$, 104 M$.
+1ldjgjf <1>Le coût.</1> Sous 100 M$, le prix monte plus vite qu'aujourd'hui. Celui qui achète au sommet et vend en dernier peut toujours perdre ce qu'il a payé au-dessus du plancher.
+c64jzu Vidéo : le plan 3 expliqué
+7261ww Essayez sans portefeuille dans le <1>simulateur</1>, ou sur les réseaux de test.
+1j43nc3 Les plans 1 et 2 s'arrêtent vers 40 M$. Ici, seul le plan 3 a encore un prix.
+9kylzb Seul le plan 3 atteint cette capitalisation. En cas de krach il rend {a} ; si le prix est multiplié par 10, {c}.
+154s4sp En cas de krach, le plan 2 rend {a} au lieu de {b}. Si le prix double, le plan 2 rend {c} au lieu de {d}.

@@ -78,6 +78,23 @@ The floor covers the floor price only. A buyer who pays a premium above the floo
 
 No wallet can hold more than 2.5% of a coin's supply. This applies to every wallet, the creator's included. It limits how much one address can sell at once. It cannot stop one person from using several wallets: a blockchain cannot tell that two addresses belong to the same person.
 
+### 2.7 On the test networks: three plans
+
+Plan 1 is the coin described above. Two changes run on the test networks only (Sepolia and Solana devnet), with test money that has no value, so that anyone can try them and vote on them. Neither runs on a real network.
+
+**Plan 2: optional protection.** Before a buy above the sale, the buyer may set aside 0%, 30%, 50% or 70% of the money in their own name. That part buys no coins and does not move the price. When the buyer sells, it comes back with no fee, in proportion to the coins sold, and a wallet that has sold everything can take back what is left. A protected buy has no wallet limit; other buys keep the 2.5% limit. Protection lowers the loss of a buyer who sells last. It does not remove it.
+
+**Plan 3: a two-phase curve.** In phase one, the first 100 million curve coins rise fast, to a market value near $100 million. In phase two, the last 100 million coins trade like a constant-product pool that starts about $10 million deep, so the price moves slowly, up to about $112 billion when 197 million curve coins are sold.
+
+| Market value | Curve coins sold | Money paid in, about |
+|---|---|---|
+| $100 million | 100 million | $0.4 million |
+| $1 billion | 168 million | $22 million |
+| $10 billion | 190 million | $90 million |
+| $100 billion | 196.8 million | $307 million |
+
+In phase two, moving the price by 1% takes about $50,000 of buying at $100 million and about $160,000 at $1 billion, and selling comes down just as gradually. Below $100 million the curve rises faster than in plan 1. In every plan, a buyer who pays above the floor and sells after others can lose what was paid above the floor; the floor covers the floor price only.
+
 ## 3. Who controls what
 
 | Thing | Who can move its funds or change it |
@@ -124,7 +141,7 @@ Read this section before using the launchpad with anything of value.
 
 | Part | State |
 |---|---|
-| EVM contracts | Built and tested (47 contract tests) |
+| EVM contracts | Built and tested (58 contract tests) |
 | Web app and deploy page | Built and tested (26 browser tests), live |
 | Test deployment | Live on the Sepolia test network, with test money that has no value |
 | Independent security audit | Not done |
@@ -134,8 +151,8 @@ Read this section before using the launchpad with anything of value.
 
 Test deployment on Sepolia:
 
-- Launchpad factory: `0x4e34BD62B8245Fa7841061eeFa010fF054FA9d06`
-- Solana devnet: `5cbX2QdxMq948ySWxF6yHruKFtpp5Kf8WGA1wb3BaKC8`
+- Launchpad factory: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3)
+- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3)
 - Site: https://landingpad.fun/
 - Code: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 

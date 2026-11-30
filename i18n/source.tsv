@@ -60,22 +60,25 @@ mzrfpc	Floor price
 1frh2q6	Buy at this point with
 1h5fdvz	Amount in dollars
 1sxm3z3	A model of one coin priced in dollars, with every coin bought in order and none sold back. Real coins move both ways; the reserve rule is the same.
-1urj5m6	Two plans, side by side
-1q1irw2	Plan 1 is Landing Pad as it runs today. Plan 2 adds the protection proposal that is up for vote: part of each buy above the $100K threshold is kept in your name and comes back when you sell.
+bvyv70	Three plans, side by side
+1403nqw	Plan 1 is Landing Pad as it runs today. Plan 2 adds protection: part of each buy above the $100K threshold is kept in your name and comes back when you sell. Plan 3 adds a curve in two phases: fast to about $100M, then slow, up to about $100B. Plans 2 and 3 run on the test networks and are up for vote.
 1ws18to	You put in
 1wq9sq3	You buy at a market cap of <1/>
-1x3z7c	Plan 2 protects
-h5roaa	Protection in plan 2
+1vwxcyu	Plans 2 and 3 protect
+11axi2z	Protection in plans 2 and 3
 9n3ycq	<1/>Plan 1: today
 igl765	<1/>Plan 2: protected <2/>
+mxnd0k	<1/>Plan 3: two phases <2/>
 1lm0pb5	What you get back in each plan, by the market cap at which you sell
 14muew3	<1/>Plan 1
 14wu0l2	<1/>Plan 2
+156tma1	<1/>Plan 3
 p89uw6	<1/>What you put in
 13ex42r	The conditions behind these numbers
-1dicaks	Plan 1 is the launchpad as it runs today. Plan 2 is a proposal on the vote and is not live.
+e4llq3	Plan 1 is the launchpad as it runs today. Plans 2 and 3 are proposals on the vote. They run on the test networks only.
+1rocpa2	Plans 1 and 2 end near a $40M market cap, where their curve ends; past it only plan 3 has a price. Plan 3 rises faster than plan 1 below $100M and much more slowly above it.
 157cvuo	Up to a $100K market cap every coin sells at the floor price, so the whole buy is backed by the floor and protection changes nothing there.
-drslr7	A 5% fee is taken on the buy and on the sale. One wallet may hold 25M coins, 2.5% of a coin.
+lqskrh	A 5% fee is taken on the buy and on the sale. Without protection one wallet may hold 25M coins, 2.5% of a coin; a protected buy has no wallet limit.
 uwpu3o	You sell everything at once. Selling a large position moves the price down, and the numbers count that.
 1jh7cpi	The floor is kept at the sale price. In real trading the fees raise it a little, so these numbers are cautious.
 1a84xqm	This is arithmetic, not a forecast. The price may never reach these levels.
@@ -104,8 +107,8 @@ qertfw	Trades, 24h
 t9d9b9	Network
 1oy2zwu	Supply
 edewnu	LPAD is a meme coin. It trades on pump.fun's curve, so it does not have the floor that coins launched on Landing Pad get, and it carries no claim on the launchpad or its fees. Other coins can copy the name: check the address above before you buy.
-1gpzn9w	Four proposed rule changes
-1b6sw	These are proposals, not the rules. Coins in the test keep today's rules. The rules for the real launch are settled after this vote. The vote is advisory: we read every answer, and the team decides.
+11ncvxg	Five proposed rule changes
+5xbo84	These are proposals, not the rules. Plans 2 and 3 can be tried on the test networks and in the simulator. The rules for the real launch are settled after this vote. The vote is advisory: we read every answer, and the team decides.
 1rquull	Take the ceiling off the price
 17l1ku7	Today a coin's market stops selling when 190 million of its last 200 million coins are sold, at a market cap of about $40M. The proposal lets it sell almost all of them, so the price can keep rising with demand.
 1ualogy	<1>The cost.</1> The higher the price, the smaller the share of it that real money stands behind: about 1.2% at $40M, about 0.2% at $1B.
@@ -124,6 +127,12 @@ typtvf	Before each buy above the $100k graduation threshold, you choose how much
 b2drz	<1>The cost.</1> The more you protect, the less you gain when the price rises. Choosing no protection works exactly as today.
 1xs2lwj	Video: the proposal explained
 s7o48y	Watch the 3-minute explainer, with every scenario.
+1nx5j7l	A curve in two phases (plan 3)
+102m5tu	The curve rises fast for its first 100 million coins, to a market cap near $100M. The last 100 million coins then trade like a deep pool, about $10M deep where it starts, so the price moves slowly, up to about $100B. Today the curve ends near $40M.
+3kr8j5	An example: at a $1B market cap, moving the price by 1% takes about $160,000 of buying, and a whale selling in 10 parts brings the market cap down step by step: $1B, $428M, $237M, $150M, $104M.
+1ldjgjf	<1>The cost.</1> Below $100M the price rises faster than today. Whoever buys at the top and sells last can still lose what they paid above the floor.
+c64jzu	Video: plan 3 explained
+7261ww	Try it with no wallet in the <1>simulator</1>, or on the test networks.
 r863bb	Anything to add? You can leave this empty.
 b6t6rl	Send my vote
 1v34vmd	Try the numbers first
@@ -295,12 +304,15 @@ nbyalh	Launchpad (2%)
 13qe0n8	Creator (1%)
 ic52is	You buy
 b4oown	Still in the sale: every coin at the floor price, so both plans are the same.
+1j43nc3	Plans 1 and 2 end near $40M. Only plan 3 still has a price here.
 ehescu	Above the threshold: what you pay over the floor can be lost, and plan 2 protects part of it.
 16n9lf3	Falls to the floor
 1eh0m2c	Stays the same
 n7pdfl	Doubles
 17icbol	Grows 10×
 1al19t5	Bought in the sale, a crash to the floor still returns about {v}.
+9kylzb	Only plan 3 reaches this market cap. In a crash it returns {a}; if the price grows 10×, {c}.
+154s4sp	In a crash plan 2 returns {a} instead of {b}. If the price doubles, plan 2 returns {c} instead of {d}.
 c202tl	In a crash plan 2 returns {a} instead of {b}. If the price grows 10×, plan 2 returns {c} instead of {d}.
 pilx8p	{n} times
 1ague9s	One attacker traded with himself through 40 wallets, because one wallet may hold only 2.5% of a coin: {buys} buys and {sells} sells, pushing {peak}M coins into circulation at the peak.

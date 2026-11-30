@@ -78,6 +78,23 @@ Taban yalnızca taban fiyatı karşılar. Tabanın üstünde prim ödeyen bir al
 
 Hiçbir cüzdan bir coinin arzının %2.5'inden fazlasını tutamaz. Bu, oluşturanın cüzdanı dahil bütün cüzdanlar için geçerlidir. Sınır, tek bir adresin bir seferde satabileceği miktarı kısıtlar. Bir kişinin birden çok cüzdan kullanmasını engelleyemez: bir blokzincir iki adresin aynı kişiye ait olduğunu bilemez.
 
+### 2.7 Test ağlarında: üç plan
+
+Plan 1, yukarıda anlatılan coindir. İki değişiklik yalnızca test ağlarında (Sepolia ve Solana devnet), değeri olmayan test parasıyla çalışır; herkes deneyip oy verebilsin diye. Hiçbiri gerçek bir ağda çalışmaz.
+
+**Plan 2: isteğe bağlı koruma.** Satış bittikten sonraki bir alımdan önce alıcı, tutarın %0, %30, %50 veya %70'ini kendi adına ayırabilir. Bu kısım coin almaz ve fiyatı oynatmaz. Satışta, satılan coin oranında ücretsiz geri döner; her şeyini satmış bir cüzdan kalanını geri alabilir. Korumalı alımda cüzdan sınırı yoktur; diğer alımlarda %2,5 sınırı sürer. Koruma, en son satanın kaybını azaltır. Ortadan kaldırmaz.
+
+**Plan 3: iki aşamalı eğri.** Birinci aşamada eğrinin ilk 100 milyon coini hızla yükselir, yaklaşık 100 milyon dolarlık piyasa değerine kadar. İkinci aşamada son 100 milyon coin, başlangıç derinliği yaklaşık 10 milyon dolar olan sabit çarpımlı bir havuz gibi işlem görür; böylece fiyat yavaş hareket eder ve eğriden 197 milyon coin satıldığında yaklaşık 112 milyar dolara ulaşır.
+
+| Piyasa değeri | Satılan eğri coini | Yatırılan para, yaklaşık |
+|---|---|---|
+| 100 milyon $ | 100 milyon | 0,4 milyon $ |
+| 1 milyar $ | 168 milyon | 22 milyon $ |
+| 10 milyar $ | 190 milyon | 90 milyon $ |
+| 100 milyar $ | 196,8 milyon | 307 milyon $ |
+
+İkinci aşamada fiyatı %1 oynatmak 100 milyon dolarda yaklaşık 50.000 $, 1 milyar dolarda yaklaşık 160.000 $ alım gerektirir; satışlar da fiyatı aynı yavaşlıkla düşürür. 100 milyon doların altında eğri, plan 1'dekinden daha hızlı yükselir. Her planda, tabanın üstünde ödeyip başkalarından sonra satan alıcı, tabanın üstünde ödediğini kaybedebilir; taban yalnızca taban fiyatını karşılar.
+
 ## 3. Kim neyi kontrol eder
 
 | Unsur | Parasını kim hareket ettirebilir veya onu kim değiştirebilir |
@@ -124,7 +141,7 @@ Platformu değeri olan herhangi bir şeyle kullanmadan önce bu bölümü okuyun
 
 | Bölüm | Durum |
 |---|---|
-| EVM sözleşmeleri | Yazıldı ve test edildi (47 sözleşme testi) |
+| EVM sözleşmeleri | Yazıldı ve test edildi (58 sözleşme testi) |
 | Web uygulaması ve kurulum sayfası | Yazıldı ve test edildi (26 tarayıcı testi), yayında |
 | Test kurulumu | Sepolia test ağında yayında, değeri olmayan test parasıyla |
 | Bağımsız güvenlik denetimi | Yapılmadı |
@@ -134,8 +151,8 @@ Platformu değeri olan herhangi bir şeyle kullanmadan önce bu bölümü okuyun
 
 Sepolia'daki test kurulumu:
 
-- Platform fabrikası: `0x4e34BD62B8245Fa7841061eeFa010fF054FA9d06`
-- Solana devnet: `5cbX2QdxMq948ySWxF6yHruKFtpp5Kf8WGA1wb3BaKC8`
+- Platform fabrikası: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3)
+- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3)
 - Site: https://landingpad.fun/
 - Kod: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 
