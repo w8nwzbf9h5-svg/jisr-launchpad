@@ -51,7 +51,6 @@ t9d9b9 Rede
 1oy2zwu Oferta
 edewnu A LPAD é uma moeda meme. Ela é negociada na curva da pump.fun, portanto não tem o piso que as moedas lançadas no Landing Pad recebem, e não dá nenhum direito sobre a plataforma nem sobre suas taxas. Outras moedas podem copiar o nome: confira o endereço acima antes de comprar.
 so3jod Tente quebrar
-pjd74 Inicie uma multidão de traders, ou um atacante. Cada negociação é calculada pela aritmética da própria plataforma, no seu navegador, e depois de cada uma a página verifica a regra que importa: a reserva consegue recomprar pelo preço do piso todas as moedas em circulação.
 1hgw6tp Rodar 60 traders
 yja9rq Rodar um atacante com 40 carteiras
 k6sj7i Negociações
@@ -408,3 +407,17 @@ c64jzu Vídeo: o plano 3 explicado
 1j43nc3 Os planos 1 e 2 terminam perto de 40 milhões $. Aqui só o plano 3 tem preço.
 9kylzb Só o plano 3 chega a este valor de mercado. Numa queda devolve {a}; se o preço crescer 10×, {c}.
 154s4sp Numa queda o plano 2 devolve {a} em vez de {b}. Se o preço dobrar, o plano 2 devolve {c} em vez de {d}.
+k0kw9h Inicie uma multidão de traders, um atacante ou uma baleia, na curva de hoje ou na curva do plano 3. Cada negociação é calculada pela aritmética da própria plataforma, no seu navegador, e depois de cada uma a página verifica a regra que importa: a reserva consegue recomprar pelo preço do piso todas as moedas em circulação.
+rfd0c2 Preço da próxima moeda, em preços de venda
+ag5fhw Curva
+1sawk0u Hoje
+1ekj5z3 Plano 3
+4gjg14 Lançar uma baleia até ao fim da curva
+5c7dy0 Valor de mercado, numa escala em que cada passo é 10 vezes
+1ang01m Valor de mercado ao preço do piso
+faqp4i Curva: plano 3, rápida até cerca de 100 milhões $, depois um pool profundo até cerca de 100 mil milhões $.
+cvh0b3 Curva: a de hoje, uma só curva que termina perto de 40 milhões $ de valor de mercado.
+16j5xo5 40 carteiras compraram toda a venda. Depois uma baleia levou o valor de mercado a {peak} em 10 compras, guardando em seu nome 30% de cada compra: pagou {paid}, dos quais {kept} ficaram guardados.
+xqmc43 Depois vendeu em 10 partes iguais. O valor de mercado depois de cada parte: {steps}.
+1nievyw A baleia recuperou {back}: um resultado de {res}. As 40 carteiras iniciais venderam depois dela, cada venda foi paga por inteiro, e o resultado delas em conjunto foi {early}.
+1gb3pxe Lançar uma baleia até 1 mil milhões $

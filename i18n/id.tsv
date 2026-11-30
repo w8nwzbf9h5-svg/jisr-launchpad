@@ -51,7 +51,6 @@ t9d9b9 Jaringan
 1oy2zwu Pasokan
 edewnu LPAD adalah koin meme. Koin ini diperdagangkan pada kurva pump.fun, jadi tidak memiliki harga dasar seperti koin yang diluncurkan di Landing Pad, dan tidak memberi hak apa pun atas launchpad atau biayanya. Koin lain bisa meniru namanya: periksa alamat di atas sebelum membeli.
 so3jod Coba rusak
-pjd74 Jalankan kerumunan trader, atau seorang penyerang. Setiap transaksi dihargai dengan aritmetika launchpad sendiri, di browser Anda, dan setelah tiap transaksi halaman memeriksa aturan yang penting: cadangan mampu membeli kembali setiap koin yang beredar pada harga dasar.
 1hgw6tp Jalankan 60 trader
 yja9rq Jalankan penyerang dengan 40 dompet
 k6sj7i Transaksi
@@ -408,3 +407,17 @@ c64jzu Video: penjelasan rencana 3
 1j43nc3 Rencana 1 dan 2 berakhir di sekitar 40 juta $. Di sini hanya rencana 3 yang punya harga.
 9kylzb Hanya rencana 3 yang mencapai nilai pasar ini. Saat anjlok ia mengembalikan {a}; jika harga naik 10×, {c}.
 154s4sp Saat anjlok rencana 2 mengembalikan {a}, bukan {b}. Jika harga naik dua kali, rencana 2 mengembalikan {c}, bukan {d}.
+k0kw9h Jalankan kerumunan trader, seorang penyerang, atau seekor paus, di kurva hari ini atau di kurva rencana 3. Setiap transaksi dihargai dengan aritmetika launchpad sendiri, di browser Anda, dan setelah tiap transaksi halaman memeriksa aturan yang penting: cadangan mampu membeli kembali setiap koin yang beredar pada harga dasar.
+rfd0c2 Harga koin berikutnya, dalam kelipatan harga jual
+ag5fhw Kurva
+1sawk0u Hari ini
+1ekj5z3 Rencana 3
+4gjg14 Jalankan paus sampai ujung kurva
+5c7dy0 Nilai pasar, pada skala yang tiap langkahnya 10 kali
+1ang01m Nilai pasar pada harga dasar
+faqp4i Kurva: rencana 3, cepat sampai sekitar 100 juta $, lalu pool yang dalam sampai sekitar 100 miliar $.
+cvh0b3 Kurva: yang berjalan hari ini, satu kurva yang berakhir di sekitar nilai pasar 40 juta $.
+16j5xo5 40 dompet membeli seluruh penjualan. Lalu seekor paus mendorong nilai pasar ke {peak} dalam 10 pembelian, menyimpan 30% dari tiap pembelian atas namanya sendiri: ia membayar {paid}, dan {kept} di antaranya disimpan.
+xqmc43 Lalu ia menjual dalam 10 bagian yang sama. Nilai pasar setelah tiap bagian: {steps}.
+1nievyw Paus mendapat kembali {back}: hasilnya {res}. 40 dompet awal menjual setelahnya, setiap penjualan dibayar penuh, dan hasil mereka bersama adalah {early}.
+1gb3pxe Jalankan paus sampai 1 miliar $

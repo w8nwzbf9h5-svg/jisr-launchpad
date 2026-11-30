@@ -51,7 +51,6 @@ t9d9b9 Red
 1oy2zwu Suministro
 edewnu LPAD es una moneda meme. Se negocia en la curva de pump.fun, así que no tiene el mínimo que reciben las monedas lanzadas en Landing Pad, y no da ningún derecho sobre la plataforma ni sobre sus comisiones. Otras monedas pueden copiar el nombre: comprueba la dirección de arriba antes de comprar.
 so3jod Intenta romperlo
-pjd74 Pon en marcha una multitud de operadores, o un atacante. Cada operación se calcula con la aritmética de la propia plataforma, en tu navegador, y después de cada una la página comprueba la regla que importa: la reserva puede recomprar al precio mínimo todas las monedas en circulación.
 1hgw6tp Lanzar 60 operadores
 yja9rq Lanzar un atacante con 40 billeteras
 k6sj7i Operaciones
@@ -408,3 +407,17 @@ c64jzu Vídeo: el plan 3 explicado
 1j43nc3 Los planes 1 y 2 terminan cerca de 40 millones $. Aquí solo el plan 3 tiene precio.
 9kylzb Solo el plan 3 llega a esta capitalización. En un desplome devuelve {a}; si el precio se multiplica por 10, {c}.
 154s4sp En un desplome el plan 2 devuelve {a} en lugar de {b}. Si el precio se duplica, el plan 2 devuelve {c} en lugar de {d}.
+k0kw9h Pon en marcha una multitud de operadores, un atacante o una ballena, en la curva de hoy o en la curva del plan 3. Cada operación se calcula con la aritmética de la propia plataforma, en tu navegador, y después de cada una la página comprueba la regla que importa: la reserva puede recomprar al precio mínimo todas las monedas en circulación.
+rfd0c2 Precio de la siguiente moneda, en precios de venta
+ag5fhw Curva
+1sawk0u Hoy
+1ekj5z3 Plan 3
+4gjg14 Lanza una ballena hasta el final de la curva
+5c7dy0 Capitalización, en una escala donde cada paso es 10 veces
+1ang01m Capitalización al precio mínimo
+faqp4i Curva: plan 3, rápida hasta unos 100 millones $, después un fondo profundo hasta unos 100.000 millones $.
+cvh0b3 Curva: la de hoy, una sola curva que termina cerca de 40 millones $ de capitalización.
+16j5xo5 40 carteras compraron toda la venta. Después una ballena llevó la capitalización a {peak} en 10 compras, guardando a su nombre el 30% de cada compra: pagó {paid}, de los que {kept} quedaron guardados.
+xqmc43 Luego vendió en 10 partes iguales. La capitalización después de cada parte: {steps}.
+1nievyw La ballena recuperó {back}: un resultado de {res}. Las 40 carteras iniciales vendieron después, cada venta se pagó completa y su resultado conjunto fue {early}.
+1gb3pxe Lanza una ballena hasta 1.000 millones $

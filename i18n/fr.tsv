@@ -51,7 +51,6 @@ t9d9b9 Réseau
 1oy2zwu Offre
 edewnu LPAD est un jeton mème. Il s'échange sur la courbe de pump.fun ; il n'a donc pas le plancher qu'obtiennent les jetons lancés sur Landing Pad, et il ne donne aucun droit sur la plateforme ni sur ses frais. D'autres jetons peuvent copier le nom : vérifiez l'adresse ci-dessus avant d'acheter.
 so3jod Essayez de le casser
-pjd74 Lancez une foule de traders, ou un attaquant. Chaque transaction est calculée avec l'arithmétique de la plateforme, dans votre navigateur, et après chacune la page vérifie la règle qui compte : la réserve peut racheter au prix plancher tous les jetons en circulation.
 1hgw6tp Lancer 60 traders
 yja9rq Lancer un attaquant avec 40 portefeuilles
 k6sj7i Transactions
@@ -408,3 +407,17 @@ c64jzu Vidéo : le plan 3 expliqué
 1j43nc3 Les plans 1 et 2 s'arrêtent vers 40 M$. Ici, seul le plan 3 a encore un prix.
 9kylzb Seul le plan 3 atteint cette capitalisation. En cas de krach il rend {a} ; si le prix est multiplié par 10, {c}.
 154s4sp En cas de krach, le plan 2 rend {a} au lieu de {b}. Si le prix double, le plan 2 rend {c} au lieu de {d}.
+k0kw9h Lancez une foule de traders, un attaquant ou une baleine, sur la courbe d'aujourd'hui ou sur celle du plan 3. Chaque transaction est calculée avec l'arithmétique de la plateforme, dans votre navigateur, et après chacune la page vérifie la règle qui compte : la réserve peut racheter au prix plancher tous les jetons en circulation.
+rfd0c2 Prix du prochain jeton, en prix de vente
+ag5fhw Courbe
+1sawk0u Aujourd'hui
+1ekj5z3 Plan 3
+4gjg14 Lancer une baleine jusqu'au bout de la courbe
+5c7dy0 Capitalisation, sur une échelle où chaque cran vaut 10 fois
+1ang01m Capitalisation au prix plancher
+faqp4i Courbe : plan 3, rapide jusqu'à environ 100 M$, puis un pool profond jusqu'à environ 100 Md$.
+cvh0b3 Courbe : celle d'aujourd'hui, une seule courbe qui s'arrête vers 40 M$ de capitalisation.
+16j5xo5 40 portefeuilles ont acheté toute la vente. Puis une baleine a poussé la capitalisation à {peak} en 10 achats, en gardant à son nom 30 % de chaque achat : elle a payé {paid}, dont {kept} mis de côté.
+xqmc43 Elle a ensuite vendu en 10 parts égales. La capitalisation après chaque part : {steps}.
+1nievyw La baleine a récupéré {back} : un résultat de {res}. Les 40 premiers portefeuilles ont vendu après elle, chaque vente a été payée en entier, et leur résultat total est de {early}.
+1gb3pxe Lancer une baleine jusqu'à 1 Md$

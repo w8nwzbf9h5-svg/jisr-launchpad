@@ -224,7 +224,63 @@
      launchpad promises: the reserve can buy back every coin in circulation at the floor price, the floor
      has not gone down, and no dollar has appeared or vanished. At the end every holder sells everything. */
   function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-  function simulate(mode, seed) {
+  /* `curve` is 1 for today's curve or 3 for the plan 3 curve (fast to about $100M, then a deep pool up to about
+     $100B). The pricing library holds one curve at a time, so it is switched for the run and put back after. */
+  function simulate(mode, seed, curve) {
+    J.setCurveVersion(curve === 3 ? 3 : 1);
+    try { const r = mode === "whale" ? simulateWhale(seed, curve === 3 ? 3 : 1) : simulateCrowd(mode, seed); r.curve = curve === 3 ? 3 : 1; return r; }
+    finally { J.setCurveVersion(1); }
+  }
+  /* A whale: 40 wallets buy the whole sale, then one wallet with as much money as it takes pushes the market cap
+     to $1B on the plan 3 curve (or to the end of today's curve, about $40M) in 10 buys, keeping 30% of each buy
+     in its own name so the 2.5% wallet limit does not stop it. It then sells in 10 equal parts, and the 40 early
+     wallets sell after it. The same three rules are checked after every trade; kept money counts as dollars. */
+  function simulateWhale(seed, curve) {
+    const rand = rng(seed), N = 40, EARLY = 2500n * USD, WHALE = 80000000n * USD, BPS = 3000, SUPPLY = 1000000000n * J.COIN;
+    const wallets = []; for (let i = 0; i < N; i++) wallets.push({ cash: EARLY, coins: 0n });
+    const whale = { cash: WHALE, coins: 0n, kept: 0n }, total = EARLY * BigInt(N) + WHALE;
+    let m = fresh(), creator = 0n, platform = 0n, broken = 0, checks = 0, lastFloor = m.floorPrice, buys = 0, sells = 0, graduatedAt = -1;
+    const series = [], capOf = (x) => J.currentPrice(x) * SUPPLY / J.PRICE_SCALE;
+    const check = () => {
+      checks++;
+      const held = wallets.reduce((t, w) => t + w.cash, 0n) + whale.cash + whale.kept;
+      if (m.floorReserve < liability(m) || m.floorPrice < lastFloor || held + m.floorReserve + m.premiumReserve + creator + platform !== total) broken++;
+      lastFloor = m.floorPrice;
+    };
+    const point = (kind) => series.push({ kind, price: Number(J.currentPrice(m)) / 1e18, floor: Number(m.floorPrice) / 1e18, reserve: Number(m.floorReserve) / 1e6, owed: Number(liability(m)) / 1e6, out: Number(J.outstanding(m) / J.COIN) });
+    const sellAll = (w) => { const q = J.quoteSell(m, w.coins); m = applySell(m, q); w.cash += q.net; w.coins = 0n; creator += q.creatorFee; platform += q.platformFee; sells++; };
+    point("start");
+    // the sale: 40 wallets, 20M coins each, in a random order
+    wallets.map((w, i) => i).sort(() => rand() - 0.5).forEach((i) => {
+      const w = wallets[i], q = J.quoteBuy(m, 20000000n * J.COIN);
+      m = applyBuy(m, q); w.cash -= q.total; w.coins += 20000000n * J.COIN; creator += q.creatorFee; platform += q.platformFee; buys++;
+      if (m.graduated && graduatedAt < 0) graduatedAt = series.length;
+      check(); point("buy");
+    });
+    // the curve coins the target market cap needs
+    const target = curve === 3 ? 1000000000n * USD : null, end = J.curveMax();
+    let need = end;
+    if (target) { let lo = 0n, hi = end; while (hi - lo > J.COIN) { const mid = (lo + hi) / 2n; if (capOf(Object.assign({}, m, { curveOut: mid })) >= target) hi = mid; else lo = mid; } need = hi; }
+    const pumpFrom = series.length; let paid = 0n;
+    for (let k = 0; k < 10; k++) {
+      const coins = k === 9 ? need - m.curveOut : need / 10n, q = J.quoteBuyProtected(m, coins, BPS);
+      m = applyBuy(m, q); whale.cash -= q.total; whale.coins += coins; whale.kept += q.kept; paid += q.total; creator += q.creatorFee; platform += q.platformFee; buys++;
+      check(); point("buy");
+    }
+    const peakCap = capOf(m), keptAtPeak = whale.kept, whaleCoins = whale.coins, dumpFrom = series.length, steps = [];
+    for (let k = 0; k < 10; k++) {
+      const coins = k === 9 ? whale.coins : whaleCoins / 10n, q = J.quoteSell(m, coins), back = J.protectionReturn(whale.kept, coins, whale.coins);
+      m = applySell(m, q); whale.cash += q.net + back; whale.kept -= back; whale.coins -= coins; creator += q.creatorFee; platform += q.platformFee; sells++;
+      check(); point("sell"); steps.push(capOf(m));
+    }
+    const exitFrom = series.length; let exits = 0;
+    wallets.map((w, i) => i).sort(() => rand() - 0.5).forEach((i) => { sellAll(wallets[i]); exits++; check(); point("exit"); });
+    const earlyEnd = wallets.reduce((t, w) => t + w.cash, 0n), cashEnd = earlyEnd + whale.cash;
+    return { mode: "whale", seed, series, exitFrom, pumpFrom, dumpFrom, graduatedAt, trades: buys + sells, buys, sells, checks, broken, holders: N, exits, peak: Number(SUPPLY / J.COIN),
+      left: J.outstanding(m), floorRise: Number(m.floorPrice * 10000n / SALE_PRICE) / 100 - 100, reserveLeft: m.floorReserve + m.premiumReserve, creator, platform, start: total, end: cashEnd, loss: total - cashEnd,
+      peakCap, steps, whalePaid: paid, whaleKept: keptAtPeak, whaleBack: whale.cash - (WHALE - paid), whaleCoins, earlyStart: EARLY * BigInt(N), earlyEnd };
+  }
+  function simulateCrowd(mode, seed) {
     const rand = rng(seed), attack = mode === "attacker";
     const N = attack ? 40 : 60, START = (attack ? 12000n : 6000n) * USD, TRADES = attack ? 500 : 600;
     const wallets = []; for (let i = 0; i < N; i++) wallets.push({ cash: START, coins: 0n });
@@ -275,7 +331,12 @@
   function drawStress(r, upTo) {
     const s = r.series.slice(0, upTo), n = r.series.length - 1 || 1;
     const x = (i) => T.l + i / n * (T.w - T.l - T.r);
-    const top = Math.max.apply(null, r.series.map((p) => p.price)) * 1.08, yp = (v) => T.t + (1 - v / top) * (T.h - T.t - T.b);
+    // a whale moves the price by thousands of times, so its chart is drawn on a log scale, labelled in market cap
+    const wide = r.mode === "whale", low = 0.00008, capTick = (v) => { const c = v * 1e9; return "$" + (c >= 1e9 ? (c / 1e9) + "B" : c >= 1e6 ? (c / 1e6) + "M" : (c / 1e3) + "K"); };
+    $("#sKeyP").textContent = wide ? tr("Market cap, on a scale where each step is 10 times") : tr("Price of the next coin, in sale prices");
+    $("#sKeyF").textContent = wide ? tr("Market cap at the floor price") : tr("Floor price");
+    const top = Math.max.apply(null, r.series.map((p) => p.price)) * (wide ? 1.6 : 1.08);
+    const yp = wide ? (v) => T.t + (1 - Math.log(Math.max(v, low) / low) / Math.log(top / low)) * (T.h - T.t - T.b) : (v) => T.t + (1 - v / top) * (T.h - T.t - T.b);
     const d = (key, y) => s.map((p, i) => (i ? "L" : "M") + r1(x(i)) + " " + r1(y(p[key]))).join(" ");
     $("#sPrice").setAttribute("d", d("price", yp)); $("#sFloor").setAttribute("d", d("floor", yp));
     const topR = Math.max.apply(null, r.series.map((p) => Math.max(p.reserve, p.owed))) * 1.1 || 1, B = { t: 8, b: 20, h: 130 }, yr = (v) => B.t + (1 - v / topR) * (B.h - B.t - B.b);
@@ -283,27 +344,34 @@
     $("#sOwed").setAttribute("d", d("owed", yr));
     // round tick values: prices as multiples of the $0.0001 sale price, money in thousands of dollars
     const steps = (max, count) => { const raw = max / count, pow = Math.pow(10, Math.floor(Math.log10(raw))), nice = [1, 2, 2.5, 5, 10].find((k) => k * pow >= raw) * pow; const out = []; for (let v = nice; v <= max * 1.0001; v += nice) out.push(v); return out; };
-    const sale = 0.0001, tick = (v) => "$" + v.toFixed(6).replace(/0+$/, ""), money = (v) => "$" + (v >= 1000 ? (v / 1000).toLocaleString("en-US", { maximumFractionDigits: 1 }) + "K" : Math.round(v));
+    const sale = 0.0001, tick = (v) => "$" + v.toFixed(6).replace(/0+$/, ""), money = (v) => "$" + (v >= 1e6 ? (v / 1e6).toLocaleString("en-US", { maximumFractionDigits: 2 }) + "M" : v >= 1000 ? (v / 1000).toLocaleString("en-US", { maximumFractionDigits: 1 }) + "K" : Math.round(v));
     const rowAt = (y, label) => '<line class="grid" x1="' + T.l + '" x2="' + (T.w - T.r) + '" y1="' + r1(y) + '" y2="' + r1(y) + '"/><text class="tick" x="' + (T.l - 8) + '" y="' + (r1(y) + 4) + '" text-anchor="end">' + label + "</text>";
-    $("#sTicks").innerHTML = steps(top / sale, 4).map((k) => rowAt(yp(k * sale), (Math.round(k * 100) / 100) + "\u00d7")).join("") +
+    $("#sTicks").innerHTML = (wide ? [1e-4, 1e-3, 1e-2, 1e-1, 1, 10, 100].filter((v) => v < top).map((v) => rowAt(yp(v), capTick(v))) : steps(top / sale, 4).map((k) => rowAt(yp(k * sale), (Math.round(k * 100) / 100) + "\u00d7"))).join("") +
       (upTo > r.exitFrom ? '<line class="mark" x1="' + r1(x(r.exitFrom)) + '" x2="' + r1(x(r.exitFrom)) + '" y1="' + T.t + '" y2="' + (T.h - T.b) + '"/>' : "");
     $("#sTicksB").innerHTML = steps(topR, 2).map((v) => rowAt(yr(v), money(v))).join("");
     const p = s[s.length - 1] || r.series[0], doneTrades = Math.min(r.trades, Math.max(0, Math.min(upTo, r.exitFrom) - 1));
     $("#sT").textContent = doneTrades.toLocaleString("en-US"); $("#sOut").textContent = (p.out / 1e6).toFixed(1) + "M";
     $("#sFl").textContent = tick(p.floor); $("#sChk").textContent = Math.max(0, upTo - 1).toLocaleString("en-US");
   }
-  let stressTimer = 0;
+  let stressTimer = 0, stressCurve = 1;
   function runStress(mode, opts) {
     opts = opts || {};
-    const r = simulate(mode, opts.seed == null ? Math.floor(Math.random() * 1e9) : opts.seed), out = $("#sSay"), calm = opts.animate === false || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const curve = opts.curve == null ? stressCurve : opts.curve;
+    const r = simulate(mode, opts.seed == null ? Math.floor(Math.random() * 1e9) : opts.seed, curve), out = $("#sSay"), calm = opts.animate === false || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     cancelAnimationFrame(stressTimer);
     $("#stressBox").hidden = false; out.textContent = "";
     $("#sBroken").textContent = "…"; $("#sBroken").parentNode.className = "";
     const finish = () => {
       drawStress(r, r.series.length);
       $("#sBroken").textContent = r.broken === 0 ? tr("0 times") : tr("{n} times", { n: r.broken }); $("#sBroken").parentNode.className = r.broken === 0 ? "good" : "bad";
-      const lines = [];
-      if (mode === "attacker") {
+      const lines = [], capTxt = (v) => { const n = Number(v) / 1e6; return n >= 1e9 ? "$" + (n / 1e9).toLocaleString("en-US", { maximumFractionDigits: 2 }) + "B" : n >= 1e6 ? "$" + (n / 1e6).toLocaleString("en-US", { maximumFractionDigits: n >= 1e7 ? 0 : 1 }) + "M" : "$" + (n / 1e3).toLocaleString("en-US", { maximumFractionDigits: 0 }) + "K"; };
+      lines.push(r.curve === 3 ? tr("Curve: plan 3, fast to about $100M, then a deep pool up to about $100B.") : tr("Curve: today's, one curve that ends near a $40M market cap."));
+      if (mode === "whale") {
+        const res = r.whaleBack - r.whalePaid, early = r.earlyEnd - r.earlyStart;
+        lines.push(tr("40 wallets bought the whole sale. Then one whale pushed the market cap to {peak} in 10 buys, keeping 30% of each buy in its own name: it paid {paid}, of which {kept} was kept.", { peak: capTxt(r.peakCap), paid: usd(r.whalePaid, 0), kept: usd(r.whaleKept, 0) }));
+        lines.push(tr("It then sold in 10 equal parts. The market cap after each part: {steps}.", { steps: r.steps.map(capTxt).join(" \u2192 ") }));
+        lines.push(tr("The whale got back {back}: a result of {res}. The 40 early wallets sold after it, every sale was paid in full, and their result together was {early}.", { back: usd(r.whaleBack, 0), res: (res >= 0n ? "+" : "\u2212") + usd(res >= 0n ? res : -res, 0), early: (early >= 0n ? "+" : "\u2212") + usd(early >= 0n ? early : -early, 0) }));
+      } else if (mode === "attacker") {
         lines.push(tr("One attacker traded with himself through 40 wallets, because one wallet may hold only 2.5% of a coin: {buys} buys and {sells} sells, pushing {peak}M coins into circulation at the peak.", { buys: r.buys, sells: r.sells, peak: (r.peak / 1e6).toFixed(0) }) + (r.graduatedAt >= 0 ? " " + tr("That pushed the price up the curve.") : ""));
         lines.push(tr("He put in {start} and left with {end}: a loss of {loss}. That money went to the creator ({creator}), the launchpad ({platform}) and the coin's reserve ({reserve}).", { start: usd(r.start, 0), end: usd(r.end, 0), loss: usd(r.loss, 0), creator: usd(r.creator, 0), platform: usd(r.platform, 0), reserve: usd(r.reserveLeft, 0) }));
       } else {
@@ -449,6 +517,16 @@
     $("#cRun").addEventListener("click", runChecks);
     $("#sCrowd").addEventListener("click", () => runStress("crowd"));
     $("#sAttack").addEventListener("click", () => runStress("attacker"));
+    $("#sWhale").addEventListener("click", () => runStress("whale"));
+    const whaleLabel = () => { $("#sWhale").textContent = stressCurve === 3 ? tr("Run a whale to $1B") : tr("Run a whale to the end of the curve"); };
+    $("#sCurve").addEventListener("click", (ev) => {
+      const b = ev.target.closest("button"); if (!b) return;
+      stressCurve = Number(b.dataset.c);
+      [...$("#sCurve").children].forEach((c) => { c.classList.toggle("on", c === b); c.setAttribute("aria-checked", c === b ? "true" : "false"); });
+      whaleLabel();
+      if ($("#stress").dataset.done) runStress($("#stress").dataset.done);
+    });
+    whaleLabel();
     // the checks start when they scroll into view, so a visitor sees them answer
     const box = $("#proof");
     if ("IntersectionObserver" in window) {

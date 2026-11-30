@@ -51,7 +51,6 @@ t9d9b9 Ağ
 1oy2zwu Arz
 edewnu LPAD bir meme coindir. pump.fun'un eğrisinde işlem görür; bu yüzden Landing Pad'de çıkarılan coinlerin aldığı tabana sahip değildir ve launchpad ya da ücretleri üzerinde hiçbir hak vermez. Başka coinler adı kopyalayabilir: almadan önce yukarıdaki adresi kontrol edin.
 so3jod Bozmayı deneyin
-pjd74 Bir trader kalabalığı ya da bir saldırgan başlatın. Her işlem tarayıcınızda launchpad'in kendi aritmetiğiyle fiyatlanır ve her birinden sonra sayfa asıl kuralı kontrol eder: rezerv, dolaşımdaki her coini taban fiyattan geri alabilir.
 1hgw6tp 60 trader çalıştır
 yja9rq 40 cüzdanlı bir saldırgan çalıştır
 k6sj7i İşlemler
@@ -408,3 +407,17 @@ c64jzu Video: plan 3 anlatımı
 1j43nc3 Plan 1 ve 2 yaklaşık 40 milyon $'da biter. Burada yalnızca plan 3'ün fiyatı var.
 9kylzb Bu piyasa değerine yalnızca plan 3 ulaşır. Çöküşte {a} geri verir; fiyat 10 katına çıkarsa {c}.
 154s4sp Çöküşte plan 2, {b} yerine {a} geri verir. Fiyat iki katına çıkarsa plan 2, {d} yerine {c} geri verir.
+k0kw9h Bir trader kalabalığı, bir saldırgan ya da bir balina başlatın; bugünkü eğride ya da plan 3 eğrisinde. Her işlem tarayıcınızda launchpad'in kendi aritmetiğiyle fiyatlanır ve her birinden sonra sayfa asıl kuralı kontrol eder: rezerv, dolaşımdaki her coini taban fiyattan geri alabilir.
+rfd0c2 Sıradaki coinin fiyatı, satış fiyatı cinsinden
+ag5fhw Eğri
+1sawk0u Bugün
+1ekj5z3 Plan 3
+4gjg14 Balinayı eğrinin sonuna kadar çalıştır
+5c7dy0 Piyasa değeri, her adımın 10 kat olduğu bir ölçekte
+1ang01m Taban fiyattan piyasa değeri
+faqp4i Eğri: plan 3, yaklaşık 100 milyon $'a kadar hızlı, sonra yaklaşık 100 milyar $'a kadar derin bir havuz.
+cvh0b3 Eğri: bugünkü, yaklaşık 40 milyon $ piyasa değerinde biten tek bir eğri.
+16j5xo5 40 cüzdan satışın tamamını aldı. Sonra bir balina 10 alımda piyasa değerini {peak} seviyesine çıkardı ve her alımın %30'unu kendi adına ayırdı: {paid} ödedi, bunun {kept} kadarı ayrıldı.
+xqmc43 Sonra 10 eşit parçada sattı. Her parçadan sonraki piyasa değeri: {steps}.
+1nievyw Balina {back} geri aldı: sonuç {res}. İlk 40 cüzdan ondan sonra sattı, her satış tam ödendi ve toplam sonuçları {early} oldu.
+1gb3pxe Balinayı 1 milyar $'a kadar çalıştır
