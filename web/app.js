@@ -285,6 +285,9 @@
   async function setChain(key) {
     const mk = markets().find(x => x.key === key) || markets()[0];
     S.marketKey = mk.key; S.chainId = mk.id; S.cfg = Object.assign({}, CFG.chains[mk.id], { factory: mk.factory });
+    // protection (plan 2) exists only on the factories listed for it; older factories on the same network lack it
+    const prot = CFG.chains[mk.id].protection;
+    S.cfg.protection = Array.isArray(prot) ? prot.some(f => String(f).toLowerCase() === mk.factory.toLowerCase()) : !!prot;
     // the cross-network sale helper deployed for this factory, if any
     const brs = CFG.chains[mk.id].bridges || {}, brKey = Object.keys(brs).find(k => k.toLowerCase() === mk.factory.toLowerCase());
     S.cfg.bridge = brKey && ethers.isAddress(brs[brKey] || "") ? brs[brKey] : null;
