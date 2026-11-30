@@ -60,9 +60,10 @@ export async function handle(request, deps) {
     for (let attempt = 0; attempt < 2 && !answers; attempt++) {
       if (attempt) await sleep(400);
       try {
-        const r = await deps.fetch(UPSTREAM[cluster], { method: "POST", headers: { "content-type": "application/json" }, body: ask });
+        const r = await deps.fetch(UPSTREAM[cluster], { method: "POST", headers: { "content-type": "application/json", "user-agent": "landingpad-rpc-cache/1 (+https://landingpad.fun)" }, body: ask });
         said = String(r.status);
         if (r.ok) { const a = await r.json(); if (Array.isArray(a)) answers = a; else said += " not a list"; }
+        else said += " " + (await r.text().catch(() => "")).replace(/\s+/g, " ").slice(0, 160);
       } catch (e) { answers = null; said = "failed: " + String((e && e.message) || e).slice(0, 80); }
     }
     // the network did not answer: say so, and the page asks it directly
