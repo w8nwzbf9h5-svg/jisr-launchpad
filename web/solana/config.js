@@ -44,5 +44,8 @@
   const other = key === "mainnet" ? "devnet" : "mainnet";
   const peers = { devnet: { key: "devnet3", label: "Try the plan 3 curve (to $100B)" }, devnet3: { key: "devnet", label: "Back to the plan 2 test" } };
   const peer = peers[key] && networks[peers[key].key].programId ? peers[key] : null;
-  window.JISR_SOLANA = Object.assign({ key, peer, other: networks[other].programId || asked ? { key: other, name: networks[other].name } : null }, networks[key]);
+  // every program on the same cluster as the chosen network, the chosen one first: the charts and the coin count cover them all
+  const programs = Object.keys(networks).filter((k) => networks[k].programId && networks[k].rpcUrl === networks[key].rpcUrl).sort((a, b) => (b === key) - (a === key))
+    .map((k) => ({ key: k, name: networks[k].name, programId: networks[k].programId, curveVersion: networks[k].curveVersion === 3 ? 3 : 1 }));
+  window.JISR_SOLANA = Object.assign({ key, peer, programs, other: networks[other].programId || asked ? { key: other, name: networks[other].name } : null }, networks[key]);
 })();

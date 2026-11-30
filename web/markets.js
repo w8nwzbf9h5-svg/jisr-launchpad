@@ -46,34 +46,51 @@
     : '<span class="ava" aria-hidden="true">' + esc(c.symbol.slice(0, 2)) + "</span>";
 
   /* The launchpad's price, in the reserve currency per coin, when `sold` coins are in buyers' hands. */
-  function priceAt(sold, sale, floor) {
-    const c = Math.min(Math.max(0, sold - SALE), CURVE * 0.999999), k = CURVE / (CURVE - c);
-    return (floor == null ? sale : floor) + sale * (k * k - 1);
+  /* `curve` is 3 for a coin on the two-phase curve (plan 3): fast for its first 100M curve coins, then a
+     constant-product pool on the last 100M. Any other coin is on the one-phase curve. */
+  function priceAt(sold, sale, floor, curve) {
+    const c = Math.max(0, sold - SALE); let k2;
+    if (curve === 3) {
+      const V = 103.25e6, P1 = 1e8, end = (V / (V - P1)) * (V / (V - P1));
+      if (c <= P1) k2 = (V / (V - c)) * (V / (V - c)); else { const left = Math.max(CURVE - c, 1); k2 = end * (P1 / left) * (P1 / left); }
+    } else { const x = Math.min(c, CURVE * 0.999999), k = CURVE / (CURVE - x); k2 = k * k; }
+    return (floor == null ? sale : floor) + sale * (k2 - 1);
   }
 
   /* ---------- Solana ---------- */
   const sol = { conn: null, pid: null, cfg: null, dec: 6 };
   async function loadSolana() {
     if (!SOL || !J || !web3 || !SOL.programId) return [];
-    sol.pid = new web3.PublicKey(SOL.programId);
     sol.conn = sol.conn || new web3.Connection(SOL.rpcUrl, "confirmed");
-    sol.cfg = await J.getConfig(sol.conn, sol.pid);
-    if (!sol.cfg) return [];
-    try { sol.dec = J.decodeMint(await sol.conn.getAccountInfo(sol.cfg.stableMint)).decimals; } catch (_) { sol.dec = 6; }
-    const ms = await J.getMarkets(sol.conn, sol.pid, sol.cfg.coinCount, LIST_SIZE);
-    const unit = Math.pow(10, sol.dec), coin = Number(J.COIN), scale = 1e18 * unit / coin;
-    const stableName = SOL.stableName || "USD";
-    return ms.map((m) => {
-      const sold = Number(m.floorOut + m.curveOut) / coin, sale = Number(m.salePrice) / scale, floor = Number(m.floorPrice) / scale, mint = m.coinMint.toBase58();
-      const meta = J.unpackMeta(m.uri) || {};
-      const ex = (kind, v) => SOL.explorer + "/" + kind + "/" + v + (SOL.clusterParam || "");
-      return {
-        id: "s/" + mint, kind: "sol", net: SOL.name, tag: "SOL", order: Number(m.index), name: m.name, symbol: m.symbol, image: safeImage(meta.image),
-        usd: /usd/i.test(stableName) || SOL.test !== false, unit: stableName, sale, floor, sold, graduated: m.graduated, price: Number(J.currentPrice(m)) / scale,
-        reserve: Number(m.floorReserve + m.premiumReserve) / unit, owed: sold * floor, creator: m.creator.toBase58(), coinAddr: mint, marketAddr: m.address.toBase58(),
-        trade: "solana.html" + (SOL.key && SOL.key !== "devnet" ? "?net=" + SOL.key : "") + "#coin/" + mint, addrUrl: (a) => ex("address", a), txUrl: (t) => ex("tx", t), created: null
-      };
-    });
+    // every program on this cluster: the plan 2 test and the plan 3 test are two programs on the same devnet
+    const programs = SOL.programs && SOL.programs.length ? SOL.programs : [{ key: SOL.key, name: SOL.name, programId: SOL.programId, curveVersion: SOL.curveVersion === 3 ? 3 : 1 }];
+    const out = [], stableName = SOL.stableName || "USD";
+    for (const pr of programs) {
+      try {
+        const pid = new web3.PublicKey(pr.programId), cfg = await J.getConfig(sol.conn, pid);
+        if (!cfg) continue;
+        let dec = 6; try { dec = J.decodeMint(await sol.conn.getAccountInfo(cfg.stableMint)).decimals; } catch (_) { dec = 6; }
+        const ms = await J.getMarkets(sol.conn, pid, cfg.coinCount, LIST_SIZE);
+        const unit = Math.pow(10, dec), coin = Number(J.COIN), scale = 1e18 * unit / coin, stable = cfg.stableMint.toBase58();
+        const ex = (kind, v) => SOL.explorer + "/" + kind + "/" + v + (SOL.clusterParam || "");
+        // the pricing library holds one curve at a time: set this program's for the prices worked out here
+        if (J.setCurveVersion) J.setCurveVersion(pr.curveVersion);
+        try {
+          ms.forEach((m) => {
+            const sold = Number(m.floorOut + m.curveOut) / coin, sale = Number(m.salePrice) / scale, floor = Number(m.floorPrice) / scale, mint = m.coinMint.toBase58();
+            const meta = J.unpackMeta(m.uri) || {};
+            out.push({
+              id: "s/" + mint, kind: "sol", net: pr.name || SOL.name, tag: "SOL", order: Number(m.index), name: m.name, symbol: m.symbol, image: safeImage(meta.image),
+              usd: /usd/i.test(stableName) || SOL.test !== false, unit: stableName, sale, floor, sold, graduated: m.graduated, price: Number(J.currentPrice(m)) / scale,
+              reserve: Number(m.floorReserve + m.premiumReserve) / unit, owed: sold * floor, creator: m.creator.toBase58(), coinAddr: mint, marketAddr: m.address.toBase58(),
+              curve: pr.curveVersion, stable, dec,
+              trade: "solana.html" + (pr.key && pr.key !== "devnet" ? "?net=" + pr.key : "") + "#coin/" + mint, addrUrl: (a) => ex("address", a), txUrl: (t) => ex("tx", t), created: null
+            });
+          });
+        } finally { if (J.setCurveVersion) J.setCurveVersion(SOL.curveVersion); }
+      } catch (e) { if (pr.programId === SOL.programId) throw e; S.notes.push((pr.name || "Solana") + " did not answer."); }
+    }
+    return out;
   }
   const amount = (list, owner, mint) => { const e = (list || []).find((b) => b.owner === owner && b.mint === mint); return e ? BigInt(e.uiTokenAmount.amount) : null; };
   async function parsedTxs(sigs) {
@@ -86,7 +103,7 @@
     return out;
   }
   async function solDetail(c) {
-    const market = new web3.PublicKey(c.marketAddr), stable = sol.cfg.stableMint.toBase58(), unit = Math.pow(10, sol.dec), coin = Number(J.COIN);
+    const market = new web3.PublicKey(c.marketAddr), stable = c.stable, unit = Math.pow(10, c.dec), coin = Number(J.COIN);
     const sigs = await sol.conn.getSignaturesForAddress(market, { limit: SOL_LIMIT });
     const txs = await parsedTxs(sigs.filter((s) => !s.err).map((s) => s.signature));
     const trades = []; let created = null;
@@ -104,7 +121,7 @@
         const va = amount(tx.meta.preTokenBalances, c.marketAddr, stable) || 0n, vb = amount(tx.meta.postTokenBalances, c.marketAddr, stable) || 0n;
         paid = Math.abs(Number(vb - va)) / unit;
       }
-      trades.push({ t: tx.blockTime || 0, buy, coins, value: paid, price: priceAt(SUPPLY - Number(post) / coin, c.sale), who: whoKey, tx: tx.transaction.signatures[0] });
+      trades.push({ t: tx.blockTime || 0, buy, coins, value: paid, price: priceAt(SUPPLY - Number(post) / coin, c.sale, undefined, c.curve), who: whoKey, tx: tx.transaction.signatures[0] });
     }
     trades.sort((x, y) => x.t - y.t);
     // Holders: the network's own list of the largest accounts. The public endpoint often refuses that call, so
@@ -201,6 +218,12 @@
           const F = new ethers.Contract(fac, FACTORY, p), [count, stableAddr] = await Promise.all([F.coinCount(), F.stable()]);
           const T = new ethers.Contract(stableAddr, TOKEN, p), [sym, dec] = await Promise.all([T.symbol(), T.decimals()]);
           const unit = Math.pow(10, Number(dec)), n = Number(count), idx = [];
+          // the curve of this factory's coins, from its market contract; the list in deployments.js if that does not answer
+          let curve = Array.isArray(ch.plan3) && ch.plan3.some((x) => String(x).toLowerCase() === fac.toLowerCase()) ? 3 : 1;
+          try {
+            const tpl = await new ethers.Contract(fac, ["function marketTemplate() view returns (address)"], p).marketTemplate();
+            curve = await new ethers.Contract(tpl, ["function CURVE_VERSION() view returns (uint256)"], p).CURVE_VERSION().then((v) => (v === 3n ? 3 : 1), (e) => { if (e && (e.code === "CALL_EXCEPTION" || e.code === "BAD_DATA")) return 1; throw e; });
+          } catch (_) { /* keep the listed value */ }
           for (let i = n - 1; i >= 0 && idx.length < LIST_SIZE; i--) idx.push(i);
           const rows = await Promise.all(idx.map(async (i) => {
             const coinAddr = await F.coins(i), marketAddr = await F.marketOf(coinAddr);
@@ -210,7 +233,7 @@
             return {
               id: "e/" + id + "/" + coinAddr, kind: "evm", chain: id, net: ch.name, tag: ch.native || "EVM", order: i, name: v[0], symbol: v[1], image: imageOf(v[2]),
               usd: /usd/i.test(sym), unit: sym, sale: per(v[4]), floor: per(v[5]), sold: coins(v[6]) + coins(v[7]), graduated: v[10], price: per(v[11]),
-              reserve: (Number(v[8]) + Number(v[9])) / unit, owed: Number(v[12]) / unit, creator: v[3], coinAddr, marketAddr, factory: fac, unitScale: unit,
+              reserve: (Number(v[8]) + Number(v[9])) / unit, owed: Number(v[12]) / unit, creator: v[3], coinAddr, marketAddr, factory: fac, unitScale: unit, curve,
               trade: "app.html#coin-" + coinAddr, addrUrl: (a) => ch.explorer ? ch.explorer + "/address/" + a : "", txUrl: (t) => ch.explorer ? ch.explorer + "/tx/" + t : "", created: null
             };
           }));
@@ -233,7 +256,7 @@
     });
     // The number of coins sold after each trade, counted back from what is sold now, gives the price at that moment.
     let sold = c.sold;
-    for (let i = trades.length - 1; i >= 0; i--) { trades[i].price = priceAt(sold, c.sale); sold += trades[i].buy ? -trades[i].coins : trades[i].coins; }
+    for (let i = trades.length - 1; i >= 0; i--) { trades[i].price = priceAt(sold, c.sale, undefined, c.curve); sold += trades[i].buy ? -trades[i].coins : trades[i].coins; }
     let holders = null;
     if (hl) {
       const bal = {};
