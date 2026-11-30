@@ -5,6 +5,7 @@
 mlh3jc	Main
 n0mxf2	Home
 1lmyixt	The model
+161dh4l	Two plans
 rknizx	Videos
 4psmej	Stress test
 1fcs3tg	Live checks
@@ -57,6 +58,26 @@ mzrfpc	Floor price
 1frh2q6	Buy at this point with
 1h5fdvz	Amount in dollars
 1sxm3z3	A model of one coin priced in dollars, with every coin bought in order and none sold back. Real coins move both ways; the reserve rule is the same.
+1urj5m6	Two plans, side by side
+2idk0c	Plan 1 is Landing Pad as it runs today. Plan 2 adds the protection proposal that is up for vote: before each buy above the $100K threshold you protect part of your money, it stays in your name and comes back when you sell. Pick an amount, where you buy and how much to protect, then see what you would get back wherever the price goes.
+1ws18to	You put in
+1wq9sq3	You buy at a market cap of <1/>
+1x3z7c	Plan 2 protects
+h5roaa	Protection in plan 2
+1lm0pb5	What you get back in each plan, by the market cap at which you sell
+9n3ycq	<1/>Plan 1: today
+122awjb	<1/>Plan 2: with protection
+p89uw6	<1/>What you put in
+e187av	If you sell when the price
+1f4idd1	Plan 1
+1eajka4	Plan 2
+13ex42r	The conditions behind these numbers
+1dicaks	Plan 1 is the launchpad as it runs today. Plan 2 is a proposal on the vote and is not live.
+157cvuo	Up to a $100K market cap every coin sells at the floor price, so the whole buy is backed by the floor and protection changes nothing there.
+drslr7	A 5% fee is taken on the buy and on the sale. One wallet may hold 25M coins, 2.5% of a coin.
+uwpu3o	You sell everything at once. Selling a large position moves the price down, and the numbers count that.
+1jh7cpi	The floor is kept at the sale price. In real trading the fees raise it a little, so these numbers are cautious.
+1a84xqm	This is arithmetic, not a forecast. The price may never reach these levels.
 1y1trwb	Tester airdrop
 46s5m3	500,000 LPAD for each of the first 75 testers
 1ddtdog	LPAD is live on pump.fun
@@ -271,6 +292,15 @@ w4qi33	You pay {pay} and receive {coins} coins. Sell them straight back and you 
 f7bdzp	Stays in the reserve (2%)
 nbyalh	Launchpad (2%)
 13qe0n8	Creator (1%)
+ic52is	You buy
+b4oown	Still in the sale: every coin at the floor price, so both plans are the same.
+ehescu	Above the threshold: what you pay over the floor can be lost, and plan 2 protects part of it.
+16n9lf3	Falls to the floor
+1eh0m2c	Stays the same
+n7pdfl	Doubles
+17icbol	Grows 10×
+1al19t5	Bought in the sale, a crash to the floor still returns about {v}.
+c202tl	In a crash plan 2 returns {a} instead of {b}. If the price grows 10×, plan 2 returns {c} instead of {d}.
 pilx8p	{n} times
 1ague9s	One attacker traded with himself through 40 wallets, because one wallet may hold only 2.5% of a coin: {buys} buys and {sells} sells, pushing {peak}M coins into circulation at the peak.
 1yzemmm	That pushed the price up the curve.

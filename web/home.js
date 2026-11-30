@@ -124,6 +124,59 @@
     bar.setAttribute("aria-label", parts.map((p) => p[1] + " " + usd(p[2])).join(", "));
   }
 
+  /* ---------- two plans, side by side ----------
+     Plan 1: the launchpad today. Plan 2: the protection proposal (not live). Floating-point model of
+     one coin: 800M coins at the sale price, then 200M on the curve; the floor held at the sale price. */
+  function wirePlans() {
+    const svg = $("#plSvg"); if (!svg) return;
+    const A = 1e-4, C = 200e6, N = 1e9, CAP = 25e6, FEE = 0.05;
+    const Pf = (s) => A * s * s / (C - s), sAt = (mc) => mc <= 1e5 ? 0 : C * (1 - 1 / Math.sqrt(1 + (mc / N - A) / A));
+    const AT = [1e5, 2.5e5, 5e5, 1e6, 2e6, 5e6, 1e7];
+    const S = { amt: 1000, at: 3, k: 0.5 };
+    const money = (v) => "$" + Math.round(v).toLocaleString("en-US"), capTxt = (v) => v >= 1e6 ? "$" + (v / 1e6).toLocaleString("en-US") + "M" : "$" + (v / 1e3) + "K";
+    function buy(net, s0) { // coins for net dollars starting at curve position s0 (0 = still in the sale)
+      if (s0 <= 0) return Math.min(CAP, net / A);
+      let lo = 0, hi = Math.min(CAP, C - s0 - 1);
+      for (let i = 0; i < 60; i++) { const q = (lo + hi) / 2; if (q * A + Pf(s0 + q) - Pf(s0) < net) lo = q; else hi = q; }
+      return lo;
+    }
+    const sell = (q, mc) => { const s1 = sAt(mc), cut = Math.min(q, s1); return (q * A + Pf(s1) - Pf(s1 - cut)) * (1 - FEE); };
+    function plan(k) {
+      const net = S.amt * (1 - FEE), s0 = sAt(AT[S.at]), prot = s0 > 0 ? k : 0, kept = net * prot;
+      const q = buy(net - kept, s0), unused = (net - kept) - (q * A + (s0 > 0 ? Pf(s0 + q) - Pf(s0) : 0));
+      return (mc) => sell(q, mc) + (kept + Math.max(0, unused)) * (1 - FEE);
+    }
+    const W = 640, H = 340, L = 84, R = 16, T = 16, B = 40, X0 = Math.log(1e5), X1 = Math.log(1e8);
+    const x = (mc) => L + (Math.log(mc) - X0) / (X1 - X0) * (W - L - R);
+    const short = (v) => v >= 1e6 ? "$" + (v / 1e6).toLocaleString("en-US", { maximumFractionDigits: 1 }) + "M" : v >= 1e3 ? "$" + (v / 1e3).toLocaleString("en-US", { maximumFractionDigits: 1 }) + "K" : "$" + Math.round(v);
+    function render() {
+      const p1 = plan(0), p2 = plan(S.k), at = AT[S.at], xs = [];
+      for (let i = 0; i <= 120; i++) xs.push(Math.exp(X0 + (X1 - X0) * i / 120));
+      // value axis on a log scale, so a crash and a 100x rise both stay readable
+      const lo = Math.pow(10, Math.floor(Math.log10(Math.max(1, Math.min(p1(1e5), p2(1e5)) * 0.8)))), hi = Math.pow(10, Math.ceil(Math.log10(Math.max(S.amt, p1(1e8), p2(1e8)) * 1.05)));
+      const y = (v) => T + (1 - (Math.log10(Math.max(v, lo)) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo))) * (H - T - B);
+      const path = (f) => xs.map((m, i) => (i ? "L" : "M") + x(m).toFixed(1) + " " + y(f(m)).toFixed(1)).join(" ");
+      let g = "";
+      for (let v = lo; v <= hi * 1.001; v *= 10) g += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '"/><text class="tick" x="' + (L - 8) + '" y="' + (y(v) + 6).toFixed(1) + '" text-anchor="end">' + short(v) + "</text>";
+      [1e5, 1e6, 1e7, 1e8].forEach((m, i) => { g += '<text class="tick" x="' + x(m).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="' + (i === 0 ? "start" : i === 3 ? "end" : "middle") + '">' + capTxt(m) + "</text>"; });
+      g += '<line class="lp" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(S.amt).toFixed(1) + '" y2="' + y(S.amt).toFixed(1) + '"/>';
+      g += '<line class="at" x1="' + x(at).toFixed(1) + '" x2="' + x(at).toFixed(1) + '" y1="' + T + '" y2="' + (H - B) + '"/><text class="atl" x="' + (x(at) + 6).toFixed(1) + '" y="' + (T + 16) + '">' + tr("You buy") + "</text>";
+      g += '<path class="l1" d="' + path(p1) + '"/><path class="l2" d="' + path(p2) + '"/>';
+      svg.innerHTML = g;
+      $("#plAtOut").textContent = capTxt(at);
+      $("#plAtHint").textContent = S.at === 0 ? tr("Still in the sale: every coin at the floor price, so both plans are the same.") : tr("Above the threshold: what you pay over the floor can be lost, and plan 2 protects part of it.");
+      const rows = [[tr("Falls to the floor"), 1e5], [tr("Stays the same"), at], [tr("Doubles"), at * 2], [tr("Grows 10×"), at * 10]];
+      const body = $("#plRows"); body.textContent = "";
+      rows.forEach((r) => { const tr_ = el("tr"); tr_.append(el("td", "", r[0]), el("td", "", money(p1(r[1]))), el("td", "p2", money(p2(r[1])))); body.append(tr_); });
+      $("#plSay").textContent = S.at === 0 ? tr("Bought in the sale, a crash to the floor still returns about {v}.", { v: money(p1(1e5)) }) : tr("In a crash plan 2 returns {a} instead of {b}. If the price grows 10×, plan 2 returns {c} instead of {d}.", { a: money(p2(1e5)), b: money(p1(1e5)), c: money(p2(at * 10)), d: money(p1(at * 10)) });
+    }
+    const amt = $("#plAmt"), atIn = $("#plAt");
+    amt.addEventListener("input", () => { const n = Number(String(amt.value).replace(/,/g, "")); S.amt = n > 0 && n < 1e8 ? n : 0; if (S.amt) render(); });
+    atIn.addEventListener("input", () => { S.at = Number(atIn.value); render(); });
+    $("#plK").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (!b) return; S.k = Number(b.dataset.k); [...$("#plK").children].forEach((c) => { c.classList.toggle("on", c === b); c.setAttribute("aria-checked", c === b ? "true" : "false"); }); render(); });
+    render();
+  }
+
   function wireMachine() {
     drawFrame();
     const sold = $("#mSoldIn"), vol = $("#mVol"), buy = $("#bAmt"), chart = $("#mChart");
@@ -370,6 +423,7 @@
   function start() {
     if (!J || !web3) { $("#bOut").textContent = tr("This page could not load its scripts. Reload to try again."); return; }
     wireMachine();
+    wirePlans();
     $("#cRun").addEventListener("click", runChecks);
     $("#sCrowd").addEventListener("click", () => runStress("crowd"));
     $("#sAttack").addEventListener("click", () => runStress("attacker"));

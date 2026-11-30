@@ -41,6 +41,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
     <nav aria-label="Main">
       <a href="./" data-home>Home</a>
       <a href="#machine">The model</a>
+      <a href="#plans">Two plans</a>
       <a href="videos.html">Videos</a>
       <a href="#stress">Stress test</a>
       <a href="#proof">Live checks</a>
@@ -130,6 +131,39 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
         <ul id="bKey"></ul>
       </div>
       <p class="m-foot">A model of one coin priced in dollars, with every coin bought in order and none sold back. Real coins move both ways; the reserve rule is the same.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="plans" aria-labelledby="plT">
+    <div class="machine plans">
+      <h2 id="plT">Two plans, side by side</h2>
+      <p class="sub">Plan 1 is Landing Pad as it runs today. Plan 2 adds the protection proposal that is up for vote: before each buy above the $100K threshold you protect part of your money, it stays in your name and comes back when you sell. Pick an amount, where you buy and how much to protect, then see what you would get back wherever the price goes.</p>
+      <div class="m-buy pl-ask">
+        <div class="ask"><label for="plAmt">You put in</label><span class="amt">$<input id="plAmt" inputmode="decimal" autocomplete="off" value="1000" aria-label="Amount in dollars"></span></div>
+      </div>
+      <div class="m-ctl">
+        <div>
+          <label for="plAt">You buy at a market cap of <output id="plAtOut"></output></label>
+          <input type="range" id="plAt" min="0" max="6" step="1" value="3">
+          <p class="hint" id="plAtHint"></p>
+        </div>
+        <div>
+          <span class="pl-lab">Plan 2 protects</span>
+          <div class="pl-seg" id="plK" role="radiogroup" aria-label="Protection in plan 2"><button type="button" data-k="0.3" role="radio">30%</button><button type="button" data-k="0.5" role="radio" aria-checked="true" class="on">50%</button><button type="button" data-k="0.7" role="radio">70%</button></div>
+        </div>
+      </div>
+      <div class="pl-chart"><svg id="plSvg" viewBox="0 0 640 340" role="img" aria-label="What you get back in each plan, by the market cap at which you sell"></svg></div>
+      <ul class="m-key"><li><i class="sw-you"></i>Plan 1: today</li><li><i class="sw-plat"></i>Plan 2: with protection</li><li><i class="sw-paid"></i>What you put in</li></ul>
+      <table class="pl-tab"><thead><tr><th>If you sell when the price</th><th>Plan 1</th><th>Plan 2</th></tr></thead><tbody id="plRows"></tbody></table>
+      <p class="pl-say" id="plSay"></p>
+      <details class="pl-terms"><summary>The conditions behind these numbers</summary><ul>
+        <li>Plan 1 is the launchpad as it runs today. Plan 2 is a proposal on the vote and is not live.</li>
+        <li>Up to a $100K market cap every coin sells at the floor price, so the whole buy is backed by the floor and protection changes nothing there.</li>
+        <li>A 5% fee is taken on the buy and on the sale. One wallet may hold 25M coins, 2.5% of a coin.</li>
+        <li>You sell everything at once. Selling a large position moves the price down, and the numbers count that.</li>
+        <li>The floor is kept at the sale price. In real trading the fees raise it a little, so these numbers are cautious.</li>
+        <li>This is arithmetic, not a forecast. The price may never reach these levels.</li>
+      </ul></details>
     </div>
   </section>
 

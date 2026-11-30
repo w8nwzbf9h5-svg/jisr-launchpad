@@ -564,3 +564,31 @@ html{scroll-padding-top:120px}@media (max-width:640px){html{scroll-padding-top:1
 .ad-hint,.ad-count{margin:0;font-size:13px;color:var(--muted);line-height:1.45}
 
 .v-vid{display:block;width:100%;max-width:280px;aspect-ratio:9/16;border-radius:12px;background:#0A0D14;margin:10px 0 4px}
+
+/* two plans, side by side */
+.plans .pl-ask{margin:0 0 12px}
+.plans .pl-lab{display:block;font-size:13.5px;font-weight:600;margin-bottom:6px}
+.pl-seg{display:flex;gap:6px}
+.pl-seg button{flex:1;font:600 15px var(--mono);padding:9px 0;border-radius:10px;border:1px solid var(--line);background:var(--raise);color:var(--muted);cursor:pointer}
+.pl-seg button.on{border-color:var(--f-plat);color:var(--ink);background:color-mix(in srgb,var(--f-plat) 18%,var(--raise))}
+.pl-seg button:focus-visible{outline:2px solid var(--f-plat);outline-offset:2px}
+.pl-chart svg{width:100%;height:auto;display:block}
+.pl-chart .grid{stroke:var(--line);stroke-width:1}
+.pl-chart .tick{fill:var(--muted);font:17px var(--mono)}
+.pl-chart .l1{fill:none;stroke:var(--f-you);stroke-width:3.5}
+.pl-chart .l2{fill:none;stroke:var(--f-plat);stroke-width:3.5}
+.pl-chart .lp{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4}
+.pl-chart .at{stroke:var(--f-floor);stroke-width:1.5}
+.pl-chart .atl{fill:var(--f-floor);font:600 17px var(--mono)}
+.sw-you{background:var(--f-you)}
+.sw-paid{background:repeating-linear-gradient(90deg,var(--muted) 0 5px,transparent 5px 9px)}
+.pl-tab{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0 10px}
+.pl-tab th{font-size:12.5px;font-weight:600;color:var(--muted);text-align:end;padding:6px 4px}
+.pl-tab th:first-child,.pl-tab td:first-child{text-align:start}
+.pl-tab td{font:600 15px var(--mono);text-align:end;padding:9px 4px;border-top:1px solid var(--line)}
+.pl-tab td:first-child{font:500 14px inherit;font-family:inherit}
+.pl-tab td.p2{color:var(--f-plat)}
+.pl-say{font-size:13.5px;line-height:1.55;color:var(--muted);margin:0 0 10px}
+.pl-terms{font-size:13px;color:var(--muted);line-height:1.55}
+.pl-terms summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.pl-terms ul{margin:8px 0 0;padding-inline-start:18px}

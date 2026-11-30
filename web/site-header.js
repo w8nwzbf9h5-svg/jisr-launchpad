@@ -7,7 +7,7 @@
   const base = new URL(".", me ? me.src : location.href).href; // folder that holds index.html
   const here = location.href.split("#")[0];
   const items = [
-    ["", "Home"], ["#machine", "The model"], ["videos.html", "Videos"], ["#stress", "Stress test"],
+    ["", "Home"], ["#machine", "The model"], ["#plans", "Two plans"], ["videos.html", "Videos"], ["#stress", "Stress test"],
     ["#proof", "Live checks"], ["#try", "Try it"], ["markets.html", "Charts"], ["#econ", "Calendar"],
     ["#vote", "Vote"], ["governance.html", "Governance"], ["#promo", "LPAD coin"], ["#airdrop", "Airdrop"], ["#contact", "Contact"],
     ["whitepaper.html", "White paper"], ["learn/", "Learn", true]
