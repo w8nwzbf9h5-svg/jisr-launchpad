@@ -4,6 +4,7 @@
 const assert = require("assert");
 const web3 = require("@solana/web3.js");
 const J = require("../../web/solana/jisr-solana.js");
+J.setCurveVersion(3); // the program in this repository has the two-phase curve (plan 3)
 const { Connection, Keypair, PublicKey, Transaction, LAMPORTS_PER_SOL } = web3;
 
 const programId = new PublicKey(process.env.PROGRAM_ID);

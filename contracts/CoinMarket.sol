@@ -50,7 +50,16 @@ contract CoinMarket is Initializable, ReentrancyGuard {
 
     uint256 public constant SALE_SUPPLY = 800_000_000e18; // sold at the floor price
     uint256 public constant CURVE_SUPPLY = 200_000_000e18; // sold above the floor price
-    uint256 public constant CURVE_MAX = 190_000_000e18; // the curve stops here; the premium has no upper bound beyond it
+    uint256 public constant CURVE_MAX = 197_000_000e18; // the curve stops here (about 1.1 million times the sale price)
+    /// The curve has two phases (plan 3). Phase one: the first 100M curve coins rise fast, to about 1,009 times the
+    /// sale price (a market cap near $100M at a $0.0001 sale price). Phase two: the last 100M coins trade like a
+    /// constant-product pool whose depth at the start is about 100M coins times that price (about $10M), so the
+    /// price moves slowly. CURVE_VERSION lets a page tell this curve from the earlier one-phase curve.
+    uint256 public constant CURVE_VERSION = 3;
+    uint256 public constant PHASE_ONE = 100_000_000e18; // curve coins in phase one
+    uint256 private constant PHASE_ONE_VIRTUAL = 103_250_000e18; // phase one price: salePrice * (V / (V - s))^2
+    uint256 private constant PHASE_ONE_GAP = PHASE_ONE_VIRTUAL - PHASE_ONE; // 3.25M: V - PHASE_ONE
+    uint256 private constant PHASE_TWO = CURVE_SUPPLY - PHASE_ONE; // 100M coins, also the pool's virtual coin reserve
 
     uint256 public constant BPS = 10_000;
     uint256 public constant FEE_BPS = 500; // 5% of every trade
@@ -394,8 +403,15 @@ contract CoinMarket is Initializable, ReentrancyGuard {
     /// @notice Price of the next coin, before fees.
     function currentPrice() external view returns (uint256) {
         if (curveOut == 0) return floorPrice;
-        uint256 left = CURVE_SUPPLY - curveOut;
-        uint256 scaled = Math.mulDiv(Math.mulDiv(salePrice, CURVE_SUPPLY, left), CURVE_SUPPLY, left);
+        uint256 scaled;
+        if (curveOut <= PHASE_ONE) {
+            uint256 left = PHASE_ONE_VIRTUAL - curveOut;
+            scaled = Math.mulDiv(Math.mulDiv(salePrice, PHASE_ONE_VIRTUAL, left), PHASE_ONE_VIRTUAL, left);
+        } else {
+            uint256 left = CURVE_SUPPLY - curveOut; // coins left in the phase-two pool
+            uint256 start = Math.mulDiv(Math.mulDiv(salePrice, PHASE_ONE_VIRTUAL, PHASE_ONE_GAP), PHASE_ONE_VIRTUAL, PHASE_ONE_GAP);
+            scaled = Math.mulDiv(Math.mulDiv(start, PHASE_TWO, left), PHASE_TWO, left);
+        }
         return floorPrice + scaled - salePrice;
     }
 
@@ -429,10 +445,19 @@ contract CoinMarket is Initializable, ReentrancyGuard {
         return Math.mulDiv(coins, floorPrice, PRICE_SCALE, rounding);
     }
 
-    /// Total premium held when `s` curve coins are outstanding: salePrice * s^2 / (CURVE_SUPPLY - s).
+    /// Total premium held when `s` curve coins are outstanding (the money paid above the sale price).
+    /// Phase one: salePrice * s^2 / (V - s). Phase two, with t = s - PHASE_ONE coins out of the pool:
+    /// premium(PHASE_ONE) + start * PHASE_TWO * t / (PHASE_TWO - t) - salePrice * t, where start is the price
+    /// where phase one ends; the middle term is what a constant-product pool charges for t coins.
     function _premium(uint256 s, Math.Rounding rounding) private view returns (uint256) {
         if (s == 0) return 0;
-        return Math.mulDiv(Math.mulDiv(s, s, CURVE_SUPPLY - s, rounding), salePrice, PRICE_SCALE, rounding);
+        if (s <= PHASE_ONE) return Math.mulDiv(Math.mulDiv(s, s, PHASE_ONE_VIRTUAL - s, rounding), salePrice, PRICE_SCALE, rounding);
+        uint256 t = s - PHASE_ONE;
+        uint256 first = Math.mulDiv(Math.mulDiv(PHASE_ONE, PHASE_ONE, PHASE_ONE_GAP, rounding), salePrice, PRICE_SCALE, rounding);
+        // start * PHASE_TWO * t / (PHASE_TWO - t), with start = salePrice * V^2 / GAP^2, kept in coins first for precision
+        uint256 pool = Math.mulDiv(Math.mulDiv(Math.mulDiv(t, PHASE_TWO, PHASE_TWO - t, rounding), PHASE_ONE_VIRTUAL, PHASE_ONE_GAP, rounding), PHASE_ONE_VIRTUAL, PHASE_ONE_GAP, rounding);
+        Math.Rounding other = rounding == Math.Rounding.Ceil ? Math.Rounding.Floor : Math.Rounding.Ceil;
+        return first + Math.mulDiv(pool, salePrice, PRICE_SCALE, rounding) - Math.mulDiv(t, salePrice, PRICE_SCALE, other);
     }
 
     function _quoteBuy(uint256 coinsOut) private view returns (BuyQuote memory q) {

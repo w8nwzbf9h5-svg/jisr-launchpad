@@ -15,7 +15,7 @@ async function setup() {
   const coin = await ethers.getContractAt("Coin", ev.args.coin);
   const market = await ethers.getContractAt("CoinMarket", ev.args.market);
   for (const u of users) {
-    await stable.mint(u.address, 10_000_000n * unit);
+    await stable.mint(u.address, 1_000_000_000n * unit);
     await stable.connect(u).approve(market.target, MAXU);
     await coin.connect(u).approve(market.target, MAXU);
   }

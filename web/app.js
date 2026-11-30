@@ -95,11 +95,22 @@
 
   /* ---------- pricing, mirrored from CoinMarket.sol so quotes need one read ---------- */
   function mulDiv(a, b, d, up) { const p = a * b; let q = p / d; if (up && p % d !== 0n) q += 1n; return q; }
-  function premium(m, s, up) { return s === 0n ? 0n : mulDiv(mulDiv(s, s, CURVE - s, up), m.salePrice, SCALE, up); }
+  /* Plan 3 factories (listed in deployments.js as "plan3") have a two-phase curve: fast for the first 100M coins,
+     then a constant-product pool on the last 100M, up to 197M. Earlier factories have one curve up to 190M. */
+  const P1 = 100_000_000n * E18, P1V = 103_250_000n * E18, P1G = P1V - P1, P2 = CURVE - P1;
+  const curveMax = () => S.cfg && S.cfg.plan3 ? 197_000_000n * E18 : CURVE_MAX;
+  function premium(m, s, up) {
+    if (s === 0n) return 0n;
+    if (!S.cfg || !S.cfg.plan3) return mulDiv(mulDiv(s, s, CURVE - s, up), m.salePrice, SCALE, up);
+    if (s <= P1) return mulDiv(mulDiv(s, s, P1V - s, up), m.salePrice, SCALE, up);
+    const t = s - P1, first = mulDiv(mulDiv(P1, P1, P1G, up), m.salePrice, SCALE, up);
+    const pool = mulDiv(mulDiv(mulDiv(t, P2, P2 - t, up), P1V, P1G, up), P1V, P1G, up);
+    return first + mulDiv(pool, m.salePrice, SCALE, up) - mulDiv(t, m.salePrice, SCALE, !up);
+  }
   function quoteBuy(m, coins) {
     const fromFloor = coins < SALE - m.floorOut ? coins : SALE - m.floorOut;
     const fromCurve = coins - fromFloor;
-    if (m.curveOut + fromCurve > CURVE_MAX) return null;
+    if (m.curveOut + fromCurve > curveMax()) return null;
     const floorPart = mulDiv(coins, m.floorPrice, SCALE, true);
     const premiumPart = fromCurve > 0n ? premium(m, m.curveOut + fromCurve, true) - premium(m, m.curveOut, false) : 0n;
     const base = floorPart + premiumPart;
@@ -133,11 +144,11 @@
   /* Most coins a budget buys, fees included, without passing the wallet limit. */
   function coinsForBudget(m, budget, room, bps) {
     // a buy that sets money aside (plan 2) is outside the 2.5% wallet limit
-    if (bps && S.cfg.noCap) { const all = (SALE - m.floorOut) + (CURVE_MAX - m.curveOut), c = coinsUpTo(m, budget, all, bps); if (c > 0n && quoteBuyProtected(m, c, bps).kept > 0n) return c; }
+    if (bps && S.cfg.noCap) { const all = (SALE - m.floorOut) + (curveMax() - m.curveOut), c = coinsUpTo(m, budget, all, bps); if (c > 0n && quoteBuyProtected(m, c, bps).kept > 0n) return c; }
     return coinsUpTo(m, budget, room, bps);
   }
   function coinsUpTo(m, budget, room, bps) {
-    let hi = (SALE - m.floorOut) + (CURVE_MAX - m.curveOut);
+    let hi = (SALE - m.floorOut) + (curveMax() - m.curveOut);
     if (room < hi) hi = room;
     if (hi <= 0n) return 0n;
     const fits = c => { const q = bps ? quoteBuyProtected(m, c, bps) : quoteBuy(m, c); return q && q.total <= budget; };
@@ -296,6 +307,8 @@
     S.cfg.protection = Array.isArray(prot) ? prot.some(f => String(f).toLowerCase() === mk.factory.toLowerCase()) : !!prot;
     // the first plan 2 factory on Sepolia still caps protected buys at 2.5%; later ones list themselves in "noCap"
     const nc = CFG.chains[mk.id].noCap;
+    const p3 = CFG.chains[mk.id].plan3;
+    S.cfg.plan3 = Array.isArray(p3) && p3.some(f => String(f).toLowerCase() === mk.factory.toLowerCase());
     S.cfg.noCap = S.cfg.protection && (Array.isArray(nc) ? nc.some(f => String(f).toLowerCase() === mk.factory.toLowerCase()) : !!nc);
     // the cross-network sale helper deployed for this factory, if any
     const brs = CFG.chains[mk.id].bridges || {}, brKey = Object.keys(brs).find(k => k.toLowerCase() === mk.factory.toLowerCase());
@@ -331,7 +344,7 @@
     const [id, i] = key.split(":"), c = CFG.chains[id] || {}, all = [c.factory].concat(c.extraFactories || []).filter(Boolean);
     if (all.length > 1) {
       const f = String(all[Number(i)] || "").toLowerCase(), has = l => Array.isArray(l) && l.some(x => String(x).toLowerCase() === f);
-      text += has(c.noCap) ? " · protection, no limit" : has(c.protection) ? " · protection, 2.5% limit" : " · no protection";
+      text += (has(c.plan3) ? " · to $100B" : "") + (has(c.noCap) ? " · protection, no limit" : has(c.protection) ? " · protection, 2.5% limit" : " · no protection");
     }
     document.querySelectorAll('option[value="' + key + '"]').forEach(o => { o.textContent = text; });
   }

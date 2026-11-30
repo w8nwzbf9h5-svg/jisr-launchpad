@@ -522,6 +522,7 @@
 
   route();
   if (C.programId) {
+    J.setCurveVersion(C.curveVersion);
     try { S.programId = new web3.PublicKey(C.programId); S.conn = new web3.Connection(C.rpcUrl, "confirmed"); } catch (_) { S.programId = null; }
   }
   render();
