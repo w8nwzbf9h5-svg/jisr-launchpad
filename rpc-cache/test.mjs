@@ -7,7 +7,7 @@ const store = new Map(), asked = [];
 let network = "up";
 const deps = {
   cache: { match: async (k) => (store.has(k) ? new Response(store.get(k).body) : undefined), put: async (k, r) => { store.set(k, { body: await r.text(), cc: r.headers.get("cache-control") }); } },
-  waitUntil: () => {},
+  waitUntil: () => {}, env: { SOLANA_DEVNET_RPC: "https://rpc.example/key-123" },
   fetch: async (url, init) => {
     const items = JSON.parse(init.body); asked.push({ url, items });
     if (network === "down") return new Response("busy", { status: 429 });
@@ -27,7 +27,7 @@ assert.equal(r.status, 200); assert.equal(r.headers.get("x-rpc-cache"), "0/3");
 let out = await r.json();
 assert.deepEqual(out.map((o) => o.id), ["x1", "x2", "x3"]);
 assert.equal(out[1].result.echo, 'getTransaction:["b",{"encoding":"jsonParsed"}]');
-assert.equal(asked.length, 1); assert.equal(asked[0].url, "https://api.devnet.solana.com"); assert.equal(asked[0].items.length, 3);
+assert.equal(asked.length, 1); assert.equal(asked[0].url, "https://rpc.example/key-123"); assert.equal(asked[0].items.length, 3);
 assert.equal(store.size, 3); assert.ok([...store.values()].every((v) => /s-maxage=604800/.test(v.cc)), "a past trade is kept for a week");
 
 // the second visitor: two answers come from the store, only the new one goes to the network
@@ -67,7 +67,13 @@ assert.equal((await post("[" + " ".repeat(17000) + "]")).status, 413);
 assert.equal((await post(tx("a", 1), { origin: "https://evil.example" })).status, 403);
 assert.equal((await post(tx("a", 1), { origin: null })).status, 403);
 assert.equal((await post(tx("a", 1), { origin: "https://www.landingpad.fun" })).status, 200);
-assert.equal((await post(tx("a", 1), { path: "/rpc/solana/mainnet" })).status, 404);
+assert.equal((await post(tx("a", 1), { path: "/rpc/solana/testnet" })).status, 404);
+// a network with no address set: 503 at once
+r = await post(tx("a", 1), { path: "/rpc/solana/mainnet" });
+assert.equal(r.status, 503);
+// the address is never shown to a visitor, even when the network fails
+network = "down"; r = await post(tx("never-seen", 1)); network = "up";
+assert.equal(r.status, 502); assert.ok(!/rpc\.example|key-123/.test(await r.text()));
 assert.equal((await post(null, { method: "GET" })).status, 405);
-assert.equal(asked.length, 6, "refused requests never reach the network");
+assert.equal(asked.length, 8, "refused requests never reach the network");
 console.log("rpc-cache: all checks passed");

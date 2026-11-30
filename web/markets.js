@@ -62,11 +62,11 @@
   }
 
   /* ---------- Solana ---------- */
-  const sol = { conn: null, pid: null, cfg: null, dec: 6 };
+  const sol = { conn: null, quick: null, pid: null, cfg: null, dec: 6 };
   async function loadSolana() {
     if (!SOL || !J || !web3 || !SOL.programId) return [];
-    // through the site's cache where there is one (solana/rpc.js): a chart reads one request per past trade
-    sol.conn = sol.conn || (window.JISR_RPC ? window.JISR_RPC.connection(web3, SOL.rpcUrl, "confirmed") : new web3.Connection(SOL.rpcUrl, "confirmed"));
+    // paced, and through the site's cache where one is set up (solana/rpc.js): a chart reads one request per past trade
+    sol.conn = sol.conn || (window.JISR_RPC ? window.JISR_RPC.connection(web3, SOL.rpcUrl, "confirmed", SOL.readCache) : new web3.Connection(SOL.rpcUrl, "confirmed"));
     // every program on this cluster: the plan 2 test and the plan 3 test are two programs on the same devnet
     const programs = SOL.programs && SOL.programs.length ? SOL.programs : [{ key: SOL.key, name: SOL.name, programId: SOL.programId, curveVersion: SOL.curveVersion === 3 ? 3 : 1 }];
     const out = [], stableName = SOL.stableName || "USD";
@@ -97,54 +97,83 @@
     }
     return out;
   }
-  const amount = (list, owner, mint) => { const e = (list || []).find((b) => b.owner === owner && b.mint === mint); return e ? BigInt(e.uiTokenAmount.amount) : null; };
-  async function parsedTxs(sigs) {
-    const out = [], opt = { maxSupportedTransactionVersion: 0, commitment: "confirmed" };
-    const step = window.JISR_RPC ? window.JISR_RPC.MAX : 25;               // the cache takes this many in one batch
-    for (let i = 0; i < sigs.length; i += step) {
-      const part = sigs.slice(i, i + step);
-      try { out.push(...await sol.conn.getParsedTransactions(part, opt)); }
-      catch (_) { for (const s of part) { try { out.push(await sol.conn.getParsedTransaction(s, opt)); } catch (e) { out.push(null); } } }
-    }
-    return out;
+  /* A past transaction never changes, so what a chart needs from each one is remembered in this browser, and
+     the next visit reads only the new ones. Each is kept small: its time, who signed it, and the coin and
+     money balances before and after. */
+  const TX_STORE = "jisr.sol.tx1.";
+  const amount = (list, owner, mint) => { const e = (list || []).find((b) => b[0] === owner && b[1] === mint); return e ? BigInt(e[2]) : null; };
+  function slim(tx, mints) {
+    if (!tx || !tx.meta || !tx.transaction) return null;
+    const bal = (list) => (list || []).filter((b) => mints[b.mint]).map((b) => [b.owner || "", b.mint, b.uiTokenAmount.amount]);
+    const signer = (tx.transaction.message.accountKeys.find((k) => k.signer) || {}).pubkey;
+    return { t: tx.blockTime || 0, err: !!tx.meta.err, sig: tx.transaction.signatures[0], who: signer ? String(signer.toBase58 ? signer.toBase58() : signer) : "", pre: bal(tx.meta.preTokenBalances), post: bal(tx.meta.postTokenBalances) };
   }
-  async function solDetail(c) {
+  function remembered(market) {
+    try { const v = JSON.parse(localStorage.getItem(TX_STORE + market) || "{}"); return v && typeof v === "object" ? v : {}; } catch (_) { return {}; }
+  }
+  function remember(market, map) {
+    const text = JSON.stringify(map);
+    try { localStorage.setItem(TX_STORE + market, text); }
+    catch (_) {
+      // no room: drop what was kept for other coins, and try once more
+      try { Object.keys(localStorage).forEach((k) => { if (k.indexOf(TX_STORE) === 0 && k !== TX_STORE + market) localStorage.removeItem(k); }); localStorage.setItem(TX_STORE + market, text); } catch (e) { /* nothing is kept; the chart still shows */ }
+    }
+  }
+  /* The transactions for these signatures, newest first as given: remembered ones at once, the rest read in batches. */
+  async function slimTxs(market, sigs, mints, progress) {
+    const kept = remembered(market), map = {}, todo = [];
+    sigs.forEach((sg) => { if (kept[sg] && kept[sg].sig === sg) map[sg] = kept[sg]; else todo.push(sg); });
+    const opt = { maxSupportedTransactionVersion: 0, commitment: "confirmed" }, step = (window.JISR_RPC && window.JISR_RPC.BATCH) || 25;
+    for (let i = 0; i < todo.length; i += step) {
+      const part = todo.slice(i, i + step); let got;
+      if (progress && todo.length > step) progress(sigs.length - todo.length + i, sigs.length);
+      try { got = await sol.conn.getParsedTransactions(part, opt); }
+      catch (_) { got = []; for (const sg of part) { try { got.push(await sol.conn.getParsedTransaction(sg, opt)); } catch (e) { got.push(null); } } }
+      got.forEach((tx, j) => { const r = slim(tx, mints); if (r) map[part[j]] = r; });
+    }
+    if (todo.length) remember(market, map);
+    return sigs.map((sg) => map[sg] || null);
+  }
+  async function solDetail(c, progress) {
     const market = new web3.PublicKey(c.marketAddr), stable = c.stable, unit = Math.pow(10, c.dec), coin = Number(J.COIN);
     const sigs = await sol.conn.getSignaturesForAddress(market, { limit: SOL_LIMIT });
-    const txs = await parsedTxs(sigs.filter((s) => !s.err).map((s) => s.signature));
+    const mints = {}; mints[c.coinAddr] = 1; mints[stable] = 1;
+    const txs = await slimTxs(c.marketAddr, sigs.filter((s) => !s.err).map((s) => s.signature), mints, progress);
     const trades = []; let created = null;
     for (const tx of txs) {
-      if (!tx || !tx.meta || tx.meta.err) continue;
-      const pre = amount(tx.meta.preTokenBalances, c.marketAddr, c.coinAddr), post = amount(tx.meta.postTokenBalances, c.marketAddr, c.coinAddr);
+      if (!tx || tx.err) continue;
+      const pre = amount(tx.pre, c.marketAddr, c.coinAddr), post = amount(tx.post, c.marketAddr, c.coinAddr);
       if (post == null) continue;
-      if (pre == null) { created = tx.blockTime || created; continue; }      // the launch itself: the coins arrive in the market
+      if (pre == null) { created = tx.t || created; continue; }             // the launch itself: the coins arrive in the market
       if (pre === post) continue;                                           // a fee payout or a top-up, not a trade
-      const who = (tx.transaction.message.accountKeys.find((k) => k.signer) || {}).pubkey, whoKey = who ? who.toBase58() : "";
+      const whoKey = tx.who;
       const buy = post < pre, coins = Number(buy ? pre - post : post - pre) / coin;
-      const a = amount(tx.meta.preTokenBalances, whoKey, stable) || 0n, b = amount(tx.meta.postTokenBalances, whoKey, stable) || 0n;
+      const a = amount(tx.pre, whoKey, stable) || 0n, b = amount(tx.post, whoKey, stable) || 0n;
       let paid = Number(buy ? a - b : b - a) / unit;
       if (!(paid > 0)) {                                                    // paid from another account: fall back to what moved in the reserve
-        const va = amount(tx.meta.preTokenBalances, c.marketAddr, stable) || 0n, vb = amount(tx.meta.postTokenBalances, c.marketAddr, stable) || 0n;
+        const va = amount(tx.pre, c.marketAddr, stable) || 0n, vb = amount(tx.post, c.marketAddr, stable) || 0n;
         paid = Math.abs(Number(vb - va)) / unit;
       }
-      trades.push({ t: tx.blockTime || 0, buy, coins, value: paid, price: priceAt(SUPPLY - Number(post) / coin, c.sale, undefined, c.curve), who: whoKey, tx: tx.transaction.signatures[0] });
+      trades.push({ t: tx.t || 0, buy, coins, value: paid, price: priceAt(SUPPLY - Number(post) / coin, c.sale, undefined, c.curve), who: whoKey, tx: tx.sig });
     }
     trades.sort((x, y) => x.t - y.t);
     // Holders: the network's own list of the largest accounts. The public endpoint often refuses that call, so
     // it is tried twice, and failing that the list is built from the balances seen in the trades read above
-    // (complete for wallets that traded here, blind to coins sent wallet to wallet).
+    // (complete for wallets that traded here, blind to coins sent wallet to wallet). A refusal is taken at
+    // once: left to try again by itself, each refused call would hold the whole chart back for 15 seconds.
+    sol.quick = sol.quick || (window.JISR_RPC ? window.JISR_RPC.connection(web3, SOL.rpcUrl, "confirmed", SOL.readCache, true) : new web3.Connection(SOL.rpcUrl, { commitment: "confirmed", disableRetryOnRateLimit: true }));
     let holders = null, more = false, approx = false;
     for (let k = 0; k < 2 && !holders; k++) {
       try {
-        const big = (await sol.conn.getTokenLargestAccounts(new web3.PublicKey(c.coinAddr))).value.filter((h) => Number(h.amount) > 0);
-        const owners = (await sol.conn.getMultipleParsedAccounts(big.map((h) => h.address))).value;
+        const big = (await sol.quick.getTokenLargestAccounts(new web3.PublicKey(c.coinAddr))).value.filter((h) => Number(h.amount) > 0);
+        const owners = (await sol.quick.getMultipleParsedAccounts(big.map((h) => h.address))).value;
         holders = big.map((h, i) => { const o = owners[i] && owners[i].data && owners[i].data.parsed && owners[i].data.parsed.info.owner; return { who: o || h.address.toBase58(), coins: Number(h.amount) / coin }; });
         more = big.length >= 20;
       } catch (_) { if (k === 0) await new Promise((r) => setTimeout(r, 1500)); }
     }
     if (!holders) {
       const bal = {};
-      txs.slice().reverse().forEach((tx) => { if (tx && tx.meta && !tx.meta.err) (tx.meta.postTokenBalances || []).forEach((b) => { if (b.mint === c.coinAddr && b.owner) bal[b.owner] = Number(b.uiTokenAmount.amount) / coin; }); });
+      txs.slice().reverse().forEach((tx) => { if (tx && !tx.err) tx.post.forEach((b) => { if (b[1] === c.coinAddr && b[0]) bal[b[0]] = Number(b[2]) / coin; }); });
       const list = Object.keys(bal).filter((o) => bal[o] > 0).map((o) => ({ who: o, coins: bal[o] })).sort((x, y) => y.coins - x.coins);
       if (list.length) { holders = list; approx = true; }
     }
@@ -429,7 +458,9 @@
     if (!c) return;
     if (S.cache[c.id] && !fresh) return;
     const mine = ++S.seq;
-    try { const d = await (c.kind === "sol" ? solDetail(c) : evmDetail(c)); d.stamp = stamp(c); S.cache[c.id] = d; if (d.created) c.created = d.created; }
+    // a long history is read in paced batches: say how far it is
+    const progress = (done, total) => { const n = $("#chartNote"); if (n && S.cur && S.cur.id === c.id && !S.cache[c.id]) n.textContent = "Reading the trades from the chain: " + done + " of " + total + "…"; };
+    try { const d = await (c.kind === "sol" ? solDetail(c, progress) : evmDetail(c)); d.stamp = stamp(c); S.cache[c.id] = d; if (d.created) c.created = d.created; }
     catch (e) { if (!S.cache[c.id]) S.cache[c.id] = { failed: true, trades: [], holders: null }; }
     if (S.cur && S.cur.id === c.id && mine <= S.seq) { renderDetail(); renderList(); }
   }

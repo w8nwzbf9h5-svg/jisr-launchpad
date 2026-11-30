@@ -11,10 +11,16 @@
 // transaction and holds no key. The pages ask the network directly whenever this service fails, is
 // over its daily allowance, or is not there, so the site never depends on it.
 //
+// Setting up: the public Solana endpoints refuse requests from Cloudflare ("Your IP or provider is blocked"),
+// so the cache needs an address from an RPC provider. Put it in the Worker's secrets as SOLANA_DEVNET_RPC
+// (Cloudflare dashboard: the landingpad Worker, Settings, Variables and Secrets), then set readCache: true
+// for the network in web/solana/config.js. Until then it answers 503 and the pages do not use it.
+// The address stays on Cloudflare: it is never sent to a visitor.
+//
 // Published with the site by wrangler.jsonc (Cloudflare Workers; the site's files are served without it).
 // Test: node rpc-cache/test.mjs
 
-const UPSTREAM = { devnet: "https://api.devnet.solana.com" };
+const NETWORKS = { devnet: "SOLANA_DEVNET_RPC", mainnet: "SOLANA_MAINNET_RPC" };     // network -> the secret that holds its address
 // seconds an answer is kept, by request
 const TTL = { getTransaction: 7 * 24 * 3600, getSignaturesForAddress: 8, getAccountInfo: 3, getMultipleAccounts: 3, getTokenLargestAccounts: 60 };
 const MAX_ITEMS = 20, MAX_BODY = 16000;
@@ -32,11 +38,13 @@ async function keyOf(cluster, item) {
 // an answer worth keeping: a transaction the network does not know yet (null) may appear a moment later
 const keeps = (method, result) => result !== undefined && !(method === "getTransaction" && result === null);
 
-/* deps: { fetch, cache: { match(url), put(url, response) }, waitUntil(promise) } */
+/* deps: { fetch, cache: { match(url), put(url, response) }, waitUntil(promise), env: { SOLANA_DEVNET_RPC } } */
 export async function handle(request, deps) {
   const url = new URL(request.url), m = /^\/rpc\/solana\/([a-z0-9]+)\/?$/.exec(url.pathname);
   const origin = request.headers.get("origin") || "", allowed = ORIGINS.some((re) => re.test(origin));
-  if (!m || !UPSTREAM[m[1]]) return json(404, { error: "no such network" }, allowed ? origin : "");
+  if (!m || !NETWORKS[m[1]]) return json(404, { error: "no such network" }, allowed ? origin : "");
+  const upstream = String((deps.env && deps.env[NETWORKS[m[1]]]) || "");
+  if (!/^https:\/\//.test(upstream)) return json(503, { error: "this cache has no network address yet" }, allowed ? origin : "");
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { "access-control-allow-origin": allowed ? origin : "null", "access-control-allow-methods": "POST", "access-control-allow-headers": "content-type, solana-client", "access-control-max-age": "86400", vary: "Origin" } });
   if (request.method !== "POST") return json(405, { error: "POST only" }, allowed ? origin : "");
   if (!allowed) return json(403, { error: "this address serves the site's own pages only" }, "");
@@ -60,11 +68,10 @@ export async function handle(request, deps) {
     for (let attempt = 0; attempt < 2 && !answers; attempt++) {
       if (attempt) await sleep(400);
       try {
-        const r = await deps.fetch(UPSTREAM[cluster], { method: "POST", headers: { "content-type": "application/json", "user-agent": "landingpad-rpc-cache/1 (+https://landingpad.fun)" }, body: ask });
+        const r = await deps.fetch(upstream, { method: "POST", headers: { "content-type": "application/json", "user-agent": "landingpad-rpc-cache/1 (+https://landingpad.fun)" }, body: ask });
         said = String(r.status);
         if (r.ok) { const a = await r.json(); if (Array.isArray(a)) answers = a; else said += " not a list"; }
-        else said += " " + (await r.text().catch(() => "")).replace(/\s+/g, " ").slice(0, 160);
-      } catch (e) { answers = null; said = "failed: " + String((e && e.message) || e).slice(0, 80); }
+      } catch (_) { answers = null; said = "no connection"; }
     }
     // the network did not answer: say so, and the page asks it directly
     if (!answers) return json(502, { error: "the network did not answer", network: said }, origin, { "x-rpc-cache": (items.length - missing.length) + "/" + items.length });
@@ -91,7 +98,7 @@ export async function handle(request, deps) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname.startsWith("/rpc/")) return handle(request, { fetch: (u, o) => fetch(u, o), cache: caches.default, waitUntil: (p) => ctx.waitUntil(p) });
+    if (url.pathname.startsWith("/rpc/")) return handle(request, { fetch: (u, o) => fetch(u, o), cache: caches.default, waitUntil: (p) => ctx.waitUntil(p), env });
     return env.ASSETS.fetch(request);      // every other address is a file of the site
   }
 };

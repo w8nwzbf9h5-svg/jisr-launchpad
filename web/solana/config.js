@@ -9,6 +9,9 @@
 //
 // rpcUrl is the endpoint the page reads from and sends through. The public endpoints are rate-limited;
 // for the real network use your own provider's address.
+//
+// readCache: true makes the charts page read through the site's cache (rpc-cache/worker.mjs) first. Leave it
+// out until the cache has a network address of its own: the public endpoints refuse requests from Cloudflare.
 (function () {
   const networks = {
     devnet: {
