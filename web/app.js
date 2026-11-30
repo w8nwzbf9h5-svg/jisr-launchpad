@@ -299,17 +299,35 @@
     }
     return out;
   }
+  /* What a factory's coins can do: protected buys (plan 2), no wallet limit on them, and the two-phase curve
+     (plan 3). Read from the factory's own market contract, so a newly deployed factory is priced correctly with
+     nothing to list by hand. The lists in deployments.js are used only until the network has answered, or if it
+     does not. */
+  const featNow = new Map(), featAsked = new Map();
+  const featKey = (id, factory) => id + ":" + String(factory).toLowerCase();
+  function featListed(id, factory) {
+    const c = CFG.chains[id] || {}, f = String(factory).toLowerCase(), has = l => Array.isArray(l) ? l.some(x => String(x).toLowerCase() === f) : false;
+    const protection = Array.isArray(c.protection) ? has(c.protection) : !!c.protection;
+    return { protection, noCap: protection && (Array.isArray(c.noCap) ? has(c.noCap) : !!c.noCap), plan3: has(c.plan3) };
+  }
+  const featOf = (id, factory) => featNow.get(featKey(id, factory)) || featListed(id, factory);
+  function features(id, factory, ro) {
+    const key = featKey(id, factory);
+    if (!featAsked.has(key)) featAsked.set(key, (async () => {
+      try {
+        const absent = e => { if (e && (e.code === "CALL_EXCEPTION" || e.code === "BAD_DATA")) return null; throw e; };
+        const tpl = await new ethers.Contract(factory, ["function marketTemplate() view returns (address)"], ro).marketTemplate();
+        const t = new ethers.Contract(tpl, ["function CURVE_VERSION() view returns (uint256)", "function protectedTotal() view returns (uint256)", "function uncappedOf(address) view returns (uint256)"], ro);
+        const [ver, prot, unc] = await Promise.all([t.CURVE_VERSION().catch(absent), t.protectedTotal().catch(absent), t.uncappedOf(ethers.ZeroAddress).catch(absent)]);
+        const f = { protection: prot !== null, noCap: prot !== null && unc !== null, plan3: ver === 3n };
+        featNow.set(key, f); return f;
+      } catch (_) { featAsked.delete(key); return featListed(id, factory); } // the network did not answer: ask again next time
+    })());
+    return featAsked.get(key);
+  }
   async function setChain(key) {
     const mk = markets().find(x => x.key === key) || markets()[0];
-    S.marketKey = mk.key; S.chainId = mk.id; S.cfg = Object.assign({}, CFG.chains[mk.id], { factory: mk.factory });
-    // protection (plan 2) exists only on the factories listed for it; older factories on the same network lack it
-    const prot = CFG.chains[mk.id].protection;
-    S.cfg.protection = Array.isArray(prot) ? prot.some(f => String(f).toLowerCase() === mk.factory.toLowerCase()) : !!prot;
-    // the first plan 2 factory on Sepolia still caps protected buys at 2.5%; later ones list themselves in "noCap"
-    const nc = CFG.chains[mk.id].noCap;
-    const p3 = CFG.chains[mk.id].plan3;
-    S.cfg.plan3 = Array.isArray(p3) && p3.some(f => String(f).toLowerCase() === mk.factory.toLowerCase());
-    S.cfg.noCap = S.cfg.protection && (Array.isArray(nc) ? nc.some(f => String(f).toLowerCase() === mk.factory.toLowerCase()) : !!nc);
+    S.marketKey = mk.key; S.chainId = mk.id; S.cfg = Object.assign({}, CFG.chains[mk.id], { factory: mk.factory }, featOf(mk.id, mk.factory));
     // the cross-network sale helper deployed for this factory, if any
     const brs = CFG.chains[mk.id].bridges || {}, brKey = Object.keys(brs).find(k => k.toLowerCase() === mk.factory.toLowerCase());
     S.cfg.bridge = brKey && ethers.isAddress(brs[brKey] || "") ? brs[brKey] : null;
@@ -319,7 +337,9 @@
     S.board = []; S.m = null; S.signer = null;
     if (!S.ro) { strip("Connect a wallet on " + S.cfg.name + " to load this network."); renderAll(); return; }
     S.factory = new ethers.Contract(S.cfg.factory, FACTORY_ABI, S.ro);
-    const [stableAddr, routerAddr, weth, cap] = await Promise.all([S.factory.stable(), S.factory.router(), S.factory.wrappedNative(), S.factory.saleMarketCap()]);
+    const cfg = S.cfg;
+    const [stableAddr, routerAddr, weth, cap, feat] = await Promise.all([S.factory.stable(), S.factory.router(), S.factory.wrappedNative(), S.factory.saleMarketCap(), features(mk.id, mk.factory, S.ro)]);
+    Object.assign(cfg, feat);
     const st = new ethers.Contract(stableAddr, ERC20_ABI, S.ro);
     const [symbol, dec] = await Promise.all([st.symbol(), st.decimals()]);
     S.stable = { addr: stableAddr, symbol, dec: Number(dec), c: st, isUsd: /usd|dai/i.test(symbol) };
@@ -343,8 +363,8 @@
   function setLabel(key, text) {
     const [id, i] = key.split(":"), c = CFG.chains[id] || {}, all = [c.factory].concat(c.extraFactories || []).filter(Boolean);
     if (all.length > 1) {
-      const f = String(all[Number(i)] || "").toLowerCase(), has = l => Array.isArray(l) && l.some(x => String(x).toLowerCase() === f);
-      text += (has(c.plan3) ? " · to $100B" : "") + (has(c.noCap) ? " · protection, no limit" : has(c.protection) ? " · protection, 2.5% limit" : " · no protection");
+      const f = featOf(id, all[Number(i)] || "");
+      text += (f.plan3 ? " · to $100B" : "") + (f.noCap ? " · protection, no limit" : f.protection ? " · protection, 2.5% limit" : " · no protection");
     }
     document.querySelectorAll('option[value="' + key + '"]').forEach(o => { o.textContent = text; });
   }
@@ -355,7 +375,7 @@
       if (!c.rpcUrl || mk.key === S.marketKey) continue;
       try {
         const ro = new ethers.JsonRpcProvider(c.rpcUrl, Number(mk.id), { staticNetwork: true });
-        const st = await new ethers.Contract(mk.factory, FACTORY_ABI, ro).stable();
+        const [st] = await Promise.all([new ethers.Contract(mk.factory, FACTORY_ABI, ro).stable(), features(mk.id, mk.factory, ro)]);
         setLabel(mk.key, c.name + " · " + await new ethers.Contract(st, ERC20_ABI, ro).symbol());
       } catch (_) { /* leave the plain name */ }
     }

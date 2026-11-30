@@ -440,7 +440,7 @@
         ctx.markets = found;
         let all = true; const lines = [];
         ctx.markets.forEach((m, i) => {
-          const held = J.tokenAmount(vaults[i]), owed = liability(m), set = m.floorReserve + m.premiumReserve + m.creatorFees + m.platformFees;
+          const held = J.tokenAmount(vaults[i]), owed = liability(m), set = m.floorReserve + m.premiumReserve + m.creatorFees + m.platformFees + (m.protectedTotal || 0n);
           const fine = held >= set && m.floorReserve >= owed; if (!fine) all = false;
           lines.push(tr("${symbol}: holds {held}, owes holders {owed} at the floor", { symbol: m.symbol, held: usd(held), owed: usd(owed) }));
         });
@@ -617,24 +617,33 @@
   async function readCoins() {
     if (!$("#rCoins")) return false;
     let total = 0, known = false, sol = null, eth = null;
+    // every program and every factory the site lists is counted: the plan 2 and plan 3 tests, and earlier factories
     if (SOL.programId) {
-      try {
-        const conn = new web3.Connection(SOL.rpcUrl, { commitment: "confirmed", disableRetryOnRateLimit: true });
-        const cfg = await within(12000, J.getConfig(conn, new web3.PublicKey(SOL.programId)));
-        sol = cfg ? Number(cfg.coinCount) : 0; total += sol; known = true;
-      } catch (_) { /* this network is left out of the count */ }
+      const conn = new web3.Connection(SOL.rpcUrl, { commitment: "confirmed", disableRetryOnRateLimit: true });
+      const ids = (SOL.programs && SOL.programs.length ? SOL.programs.map((p) => p.programId) : [SOL.programId]);
+      for (const id of ids) {
+        try {
+          const cfg = await within(12000, J.getConfig(conn, new web3.PublicKey(id)));
+          sol = (sol || 0) + (cfg ? Number(cfg.coinCount) : 0); known = true;
+        } catch (_) { /* this program is left out of the count */ }
+      }
+      if (sol != null) total += sol;
     }
     if (evm.factory && evm.rpcUrl) {
-      try {
-        const n = parseInt(await within(12000, ethCall("eth_call", [{ to: evm.factory, data: "0x678fd289" }, "latest"])), 16); // coinCount()
-        if (Number.isFinite(n)) { eth = n; total += n; known = true; }
-      } catch (_) { /* this network is left out of the count */ }
+      const seen = {}, facs = [evm.factory].concat(evm.extraFactories || []).filter((f) => /^0x[0-9a-fA-F]{40}$/.test(f || "") && !seen[f.toLowerCase()] && (seen[f.toLowerCase()] = true));
+      for (const f of facs) {
+        try {
+          const n = parseInt(await within(12000, ethCall("eth_call", [{ to: f, data: "0x678fd289" }, "latest"])), 16); // coinCount()
+          if (Number.isFinite(n)) { eth = (eth || 0) + n; known = true; }
+        } catch (_) { /* this factory is left out of the count */ }
+      }
+      if (eth != null) total += eth;
     }
     if (!known) { missing("#rCoins", tr("not available now")); return false; }
     LIVE.coins = total;
     figure("#rCoins", total, whole);
     const parts = [];
-    if (sol != null) parts.push(tr("{n} on {net}", { n: sol, net: SOL.name }));
+    if (sol != null) parts.push(tr("{n} on {net}", { n: sol, net: String(SOL.name || "Solana").split(" \u00b7 ")[0] }));
     if (eth != null) parts.push(tr("{n} on {net}", { n: eth, net: evm.name || "Ethereum Sepolia" }));
     say("#rCoinsBy", parts.join(", ") + ".");
     const solBar = $("#nSolBar"), ethBar = $("#nEvmBar");
