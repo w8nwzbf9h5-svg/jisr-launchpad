@@ -146,7 +146,7 @@
       const q = buy(net - kept, s0), unused = (net - kept) - (q * A + (s0 > 0 ? Pf(s0 + q) - Pf(s0) : 0));
       return (mc) => sell(q, mc) + (kept + Math.max(0, unused)) * (1 - FEE);
     }
-    const W = 640, H = 340, L = 84, R = 16, T = 16, B = 40, X0 = Math.log(1e5), X1 = Math.log(1e8);
+    const W = 640, H = 300, L = 84, R = 16, T = 16, B = 40, X0 = Math.log(1e5), X1 = Math.log(1e8);
     const x = (mc) => L + (Math.log(mc) - X0) / (X1 - X0) * (W - L - R);
     const short = (v) => v >= 1e6 ? "$" + (v / 1e6).toLocaleString("en-US", { maximumFractionDigits: 1 }) + "M" : v >= 1e3 ? "$" + (v / 1e3).toLocaleString("en-US", { maximumFractionDigits: 1 }) + "K" : "$" + Math.round(v);
     function render() {
@@ -165,9 +165,12 @@
       svg.innerHTML = g;
       $("#plAtOut").textContent = capTxt(at);
       $("#plAtHint").textContent = S.at === 0 ? tr("Still in the sale: every coin at the floor price, so both plans are the same.") : tr("Above the threshold: what you pay over the floor can be lost, and plan 2 protects part of it.");
-      const rows = [[tr("Falls to the floor"), 1e5], [tr("Stays the same"), at], [tr("Doubles"), at * 2], [tr("Grows 10×"), at * 10]];
-      const body = $("#plRows"); body.textContent = "";
-      rows.forEach((r) => { const tr_ = el("tr"); tr_.append(el("td", "", r[0]), el("td", "", money(p1(r[1]))), el("td", "p2", money(p2(r[1])))); body.append(tr_); });
+      const rows = [[tr("Falls to the floor"), 1e5], [tr("Stays the same"), at], [tr("Doubles"), at * 2], [tr("Grows 10\u00d7"), at * 10]];
+      [["#plC1", p1], ["#plC2", p2]].forEach(([id, f]) => {
+        const dl = $(id); dl.textContent = "";
+        rows.forEach((r) => { const d = el("div"); d.append(el("dt", "", r[0]), el("dd", "", money(f(r[1])))); dl.append(d); });
+      });
+      $("#plKOut").textContent = Math.round(S.k * 100) + "%";
       $("#plSay").textContent = S.at === 0 ? tr("Bought in the sale, a crash to the floor still returns about {v}.", { v: money(p1(1e5)) }) : tr("In a crash plan 2 returns {a} instead of {b}. If the price grows 10×, plan 2 returns {c} instead of {d}.", { a: money(p2(1e5)), b: money(p1(1e5)), c: money(p2(at * 10)), d: money(p1(at * 10)) });
     }
     const amt = $("#plAmt"), atIn = $("#plAt");

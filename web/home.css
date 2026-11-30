@@ -566,29 +566,46 @@ html{scroll-padding-top:120px}@media (max-width:640px){html{scroll-padding-top:1
 .v-vid{display:block;width:100%;max-width:280px;aspect-ratio:9/16;border-radius:12px;background:#0A0D14;margin:10px 0 4px}
 
 /* two plans, side by side */
-.plans .pl-ask{margin:0 0 12px}
+.plans .sub{max-width:60em}
+.pl-ctl{display:grid;gap:10px 22px;align-items:end;margin:4px 0 4px}
+@media (min-width:760px){.pl-ctl{grid-template-columns:auto minmax(0,1fr) minmax(220px,280px)}}
+.plans .pl-ask{margin:0}
+.pl-at label{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;font-weight:600;margin-bottom:2px}
+.pl-at output{font-family:var(--mono)}
+.pl-at input{width:100%;accent-color:var(--accent);height:26px;margin:0}
 .plans .pl-lab{display:block;font-size:13.5px;font-weight:600;margin-bottom:6px}
 .pl-seg{display:flex;gap:6px}
-.pl-seg button{flex:1;font:600 15px var(--mono);padding:9px 0;border-radius:10px;border:1px solid var(--line);background:var(--raise);color:var(--muted);cursor:pointer}
+.pl-seg button{flex:1;font:600 14px var(--mono);padding:7px 0;border-radius:10px;border:1px solid var(--line);background:var(--raise);color:var(--muted);cursor:pointer}
 .pl-seg button.on{border-color:var(--f-plat);color:var(--ink);background:color-mix(in srgb,var(--f-plat) 18%,var(--raise))}
 .pl-seg button:focus-visible{outline:2px solid var(--f-plat);outline-offset:2px}
-.pl-chart svg{width:100%;height:auto;display:block}
+.pl-hint{font-size:12.5px;color:var(--muted);margin:4px 0 12px;line-height:1.45}
+.pl-body{display:grid;gap:14px}
+@media (min-width:900px){.pl-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.pl-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pl-card{background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.pl-card.p2{border-color:color-mix(in srgb,var(--f-plat) 55%,var(--line))}
+.pl-card h3{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:13.5px;font-weight:700;margin:0 0 6px}
+.pl-card h3 i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.pl-card h3 span{font-family:var(--mono);color:var(--f-plat)}
+.pl-card dl{margin:0;display:grid;gap:0}
+.pl-card dl div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.pl-card dt{font-size:12.5px;color:var(--muted)}
+.pl-card dd{margin:0;font:600 15.5px var(--mono)}
+.pl-card.p2 dd{color:var(--f-plat)}
+.pl-chart svg{width:100%;height:auto;max-height:260px;display:block}
+.pl-chart .m-key{margin:4px 0 0}
 .pl-chart .grid{stroke:var(--line);stroke-width:1}
-.pl-chart .tick{fill:var(--muted);font:17px var(--mono)}
+.pl-chart .tick{fill:var(--muted);font:15px var(--mono)}
 .pl-chart .l1{fill:none;stroke:var(--f-you);stroke-width:3.5}
 .pl-chart .l2{fill:none;stroke:var(--f-plat);stroke-width:3.5}
 .pl-chart .lp{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4}
 .pl-chart .at{stroke:var(--f-floor);stroke-width:1.5}
-.pl-chart .atl{fill:var(--f-floor);font:600 17px var(--mono)}
+.pl-chart .atl{fill:var(--f-floor);font:600 15px var(--mono)}
+@media (max-width:620px){.pl-chart .tick,.pl-chart .atl{font-size:20px}}
 .sw-you{background:var(--f-you)}
 .sw-paid{background:repeating-linear-gradient(90deg,var(--muted) 0 5px,transparent 5px 9px)}
-.pl-tab{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0 10px}
-.pl-tab th{font-size:12.5px;font-weight:600;color:var(--muted);text-align:end;padding:6px 4px}
-.pl-tab th:first-child,.pl-tab td:first-child{text-align:start}
-.pl-tab td{font:600 15px var(--mono);text-align:end;padding:9px 4px;border-top:1px solid var(--line)}
-.pl-tab td:first-child{font:500 14px inherit;font-family:inherit}
-.pl-tab td.p2{color:var(--f-plat)}
-.pl-say{font-size:13.5px;line-height:1.55;color:var(--muted);margin:0 0 10px}
+.pl-say{font-size:13.5px;line-height:1.55;color:var(--muted);margin:10px 0 8px}
 .pl-terms{font-size:13px;color:var(--muted);line-height:1.55}
 .pl-terms summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .pl-terms ul{margin:8px 0 0;padding-inline-start:18px}
+.plans .pl-ask{border:0;padding:0}

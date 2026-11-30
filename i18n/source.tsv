@@ -59,18 +59,17 @@ mzrfpc	Floor price
 1h5fdvz	Amount in dollars
 1sxm3z3	A model of one coin priced in dollars, with every coin bought in order and none sold back. Real coins move both ways; the reserve rule is the same.
 1urj5m6	Two plans, side by side
-2idk0c	Plan 1 is Landing Pad as it runs today. Plan 2 adds the protection proposal that is up for vote: before each buy above the $100K threshold you protect part of your money, it stays in your name and comes back when you sell. Pick an amount, where you buy and how much to protect, then see what you would get back wherever the price goes.
+1q1irw2	Plan 1 is Landing Pad as it runs today. Plan 2 adds the protection proposal that is up for vote: part of each buy above the $100K threshold is kept in your name and comes back when you sell.
 1ws18to	You put in
 1wq9sq3	You buy at a market cap of <1/>
 1x3z7c	Plan 2 protects
 h5roaa	Protection in plan 2
-1lm0pb5	What you get back in each plan, by the market cap at which you sell
 9n3ycq	<1/>Plan 1: today
-122awjb	<1/>Plan 2: with protection
+igl765	<1/>Plan 2: protected <2/>
+1lm0pb5	What you get back in each plan, by the market cap at which you sell
+14muew3	<1/>Plan 1
+14wu0l2	<1/>Plan 2
 p89uw6	<1/>What you put in
-e187av	If you sell when the price
-1f4idd1	Plan 1
-1eajka4	Plan 2
 13ex42r	The conditions behind these numbers
 1dicaks	Plan 1 is the launchpad as it runs today. Plan 2 is a proposal on the vote and is not live.
 157cvuo	Up to a $100K market cap every coin sells at the floor price, so the whole buy is backed by the floor and protection changes nothing there.
