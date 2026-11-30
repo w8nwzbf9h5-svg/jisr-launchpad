@@ -308,11 +308,71 @@
       S.sellAmt = ""; toast("Sold " + fTok(p.coins) + " $" + S.m.symbol + " for about " + fUsd(p.q.net + p.back) + ".");
     });
   }
+  /* A picture chosen from the device. Solana keeps a coin's details in 400 bytes, so the picture is shrunk to a
+     tiny WebP square that fits in the room the description and links leave. */
+  async function loadPhoto(file) {
+    if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) throw new Error("Choose a PNG, JPEG, WebP or GIF picture.");
+    const url = URL.createObjectURL(file);
+    try {
+      return await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("That file could not be read as a picture.")); i.src = url; });
+    } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+  }
+  /* Browsers add a colour profile (about 470 bytes) to every WebP they make. Keep only the picture itself:
+     a plain RIFF/WEBP file with its one "VP8 " or "VP8L" chunk, which every browser and wallet reads. */
+  function bareWebp(b64) {
+    const bin = atob(b64);
+    for (let k = 12; k + 8 <= bin.length;) {
+      const type = bin.slice(k, k + 4), n = (bin.charCodeAt(k + 4) | bin.charCodeAt(k + 5) << 8 | bin.charCodeAt(k + 6) << 16 | bin.charCodeAt(k + 7) << 24) >>> 0;
+      if (type === "VP8 " || type === "VP8L") {
+        const chunk = bin.slice(k, k + 8 + n + (n & 1)), size = 4 + chunk.length;
+        return btoa("RIFF" + String.fromCharCode(size & 255, size >> 8 & 255, size >> 16 & 255, size >>> 24) + "WEBP" + chunk);
+      }
+      k += 8 + n + (n & 1);
+    }
+    return b64;
+  }
+  // the largest, sharpest version whose base64 fits in `room` characters; null if none fits
+  function encodePhoto(img, room) {
+    const side = Math.min(img.naturalWidth, img.naturalHeight);
+    if (!side) throw new Error("That picture is empty.");
+    for (const px of [64, 56, 48, 40, 32, 24]) {
+      for (const q of [0.6, 0.45, 0.3, 0.2]) {
+        const c = document.createElement("canvas"); c.width = px; c.height = px;
+        const g = c.getContext("2d");
+        g.fillStyle = "#ffffff"; g.fillRect(0, 0, px, px);
+        g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, px, px);
+        const data = c.toDataURL("image/webp", q);
+        if (!data.startsWith("data:image/webp;base64,")) throw new Error("This browser cannot make WebP pictures. Use Chrome, Edge or Firefox, or paste a picture link instead.");
+        const b64 = bareWebp(data.slice(23));
+        if (b64.length <= room) return b64;
+      }
+    }
+    return null;
+  }
+  function showPhoto() {
+    const prev = $("#lImgPrev"), hint = $("#lImgHint"), clear = $("#lImgClear");
+    if (!S.photoImg) { prev.innerHTML = "?"; clear.hidden = true; hint.textContent = "Choose a picture from your device. It is shrunk to a small square and stored with the coin."; return; }
+    let b64 = null, msg = "";
+    try { b64 = encodePhoto(S.photoImg, 300); } catch (e) { msg = e.message; }
+    prev.innerHTML = b64 ? '<img src="data:image/webp;base64,' + b64 + '" alt="">' : "!";
+    clear.hidden = false;
+    hint.textContent = msg || "Ready. Stored with the coin as a small square; a long description leaves it less room.";
+  }
   async function doLaunch() {
     const name = $("#lName").value.trim(), symbol = $("#lTicker").value.trim().toUpperCase(), err = $("#lErr");
     const link = (id) => { const v = $(id).value.trim(); return v && !/^https:\/\//i.test(v) ? "https://" + v.replace(/^https?:\/\//i, "") : v; };
-    const details = J.packMeta({ description: $("#lDesc").value.trim(), image: link("#lImg"), x: link("#l-x"), telegram: link("#l-telegram"), website: link("#l-website") });
-    const bad = J.byteLength(name) < 2 || J.byteLength(name) > 32 ? "The name must be 2 to 32 letters."
+    const fields = { description: $("#lDesc").value.trim(), image: link("#lImg"), x: link("#l-x"), telegram: link("#l-telegram"), website: link("#l-website") };
+    let details = J.packMeta(fields), photoErr = "";
+    if (S.photoImg && !fields.image) {
+      // room left for "p":"…" inside the details, after the description and links
+      const room = J.MAX_URI_BYTES - J.byteLength(details) - (details ? 7 : 8);
+      try {
+        const photo = room >= 120 ? encodePhoto(S.photoImg, room) : null;
+        if (photo) details = J.packMeta({ ...fields, photo });
+        else photoErr = "There is not enough room left for the picture. Shorten the description or remove a link.";
+      } catch (e) { photoErr = e.message; }
+    }
+    const bad = photoErr ? photoErr : J.byteLength(name) < 2 || J.byteLength(name) > 32 ? "The name must be 2 to 32 letters."
       : !/^[A-Z0-9]{2,10}$/.test(symbol) ? "The ticker must be 2 to 10 letters or digits."
       : J.byteLength(details) > J.MAX_URI_BYTES ? "The description and links are too long together: " + J.byteLength(details) + " of " + J.MAX_URI_BYTES + " bytes. Shorten the description."
       : "";
@@ -327,7 +387,8 @@
       if (link && J.byteLength(link) > J.MAX_METADATA_URI) throw new Error("The metadata service address in the settings is too long.");
       const made = J.createCoinIxs(S.programId, S.wallet, cfg.stableMint, cfg.coinCount, name, symbol, details, link);
       await send(made.ixs);
-      for (const id of ["#lName", "#lTicker", "#lDesc", "#lImg", "#l-x", "#l-telegram", "#l-website"]) $(id).value = "";
+      for (const id of ["#lName", "#lTicker", "#lDesc", "#lImg", "#l-x", "#l-telegram", "#l-website", "#lImgFile"]) $(id).value = "";
+      S.photoImg = null; showPhoto();
       S.cur = made.coinMint.toBase58(); S.view = "coin"; location.hash = "coin/" + S.cur;
       toast("$" + symbol + " is live.");
     });
@@ -436,6 +497,7 @@
     else if (a === "protect") { S.protect = Number(v); renderTrade(); }
     else if (a === "reclaim") run("Confirm in your wallet…", async () => { await send(J.reclaimProtectionIxs(S.programId, S.wallet, S.cfg.stableMint, mk())); toast("Your protected money is back in your wallet."); });
     else if (a === "launch") doLaunch();
+    else if (a === "clearPhoto") { $("#lImgFile").value = ""; S.photoImg = null; showPhoto(); }
     else if (a === "faucet") doFaucet();
     else if (a === "solFaucet") doSolFaucet();
     else if (a === "mkStable") doMkStable();
@@ -445,6 +507,12 @@
     else if (a === "admWallet") doAdmWallet();
     else if (a === "admNext") doAdmNext();
     else if (a === "admAccept") doAdmAccept();
+  });
+  $("#lImgFile").addEventListener("change", async (ev) => {
+    const f = ev.target.files && ev.target.files[0];
+    if (!f) { S.photoImg = null; showPhoto(); return; }
+    try { S.photoImg = await loadPhoto(f); showPhoto(); }
+    catch (e) { S.photoImg = null; ev.target.value = ""; showPhoto(); $("#lImgHint").textContent = e.message; }
   });
   document.addEventListener("input", (ev) => {
     if (ev.target.id === "buyAmt") { S.buyAmt = ev.target.value; renderQuote(); }

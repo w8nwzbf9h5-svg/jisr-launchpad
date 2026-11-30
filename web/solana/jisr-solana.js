@@ -366,11 +366,13 @@
 
   /* ---------- coin details ----------
      The program keeps up to 400 bytes of text per coin. The page stores a small JSON there:
-     d = description, i = picture link, x / t / w = X, Telegram and website links. Read as untrusted text. */
+     d = description, i = picture link, p = a tiny picture (WebP, base64, no prefix), x / t / w = X, Telegram
+     and website links. Read as untrusted text. */
   function packMeta(m) {
     const o = {};
     if (m.description) o.d = String(m.description);
     if (m.image) o.i = String(m.image);
+    if (m.photo) o.p = String(m.photo);
     if (m.x) o.x = String(m.x);
     if (m.telegram) o.t = String(m.telegram);
     if (m.website) o.w = String(m.website);
@@ -381,7 +383,11 @@
     let o = null;
     try { o = JSON.parse(uri); } catch (_) { /* not JSON: treat as a bare link */ }
     if (!o || typeof o !== "object") return { description: "", image: link(uri), x: "", telegram: "", website: "" };
-    return { description: typeof o.d === "string" ? o.d.slice(0, 300) : "", image: link(o.i), x: link(o.x), telegram: link(o.t), website: link(o.w) };
+    return { description: typeof o.d === "string" ? o.d.slice(0, 300) : "", image: link(o.i) || photoUrl(o.p), x: link(o.x), telegram: link(o.t), website: link(o.w) };
+  }
+  // a picture stored with the coin itself: plain base64 that starts like a WebP file ("RIFF....WEBP")
+  function photoUrl(v) {
+    return typeof v === "string" && v.length <= 400 && /^UklGR[A-Za-z0-9+/]+={0,2}$/.test(v) ? "data:image/webp;base64," + v : "";
   }
   const byteLength = (s) => enc.encode(s).length;
 
@@ -391,6 +397,6 @@
     configAddress, coinMintAddress, marketAddress, protectionAddress, getProtection, decodeProtection, metadataAddress, metadataUri, ata,
     decodeConfig, decodeMarket, decodeMint, decodeMetadata, tokenAmount, getConfig, getMarkets, getMarket, getBalances,
     ensureAtaIx, initializeIx, setPlatformWalletIx, proposeAdminIx, acceptAdminIx, createCoinIxs, buyIxs, sellIxs, buyProtectedIxs, sellProtectedIxs, reclaimProtectionIxs, claimCreatorFeesIxs, sweepPlatformFeesIxs, readyPayoutIxs, reinforceIx,
-    TEST_DOLLAR, createTestDollarIxs, testDollarFaucetIxs, packMeta, unpackMeta, byteLength
+    TEST_DOLLAR, createTestDollarIxs, testDollarFaucetIxs, packMeta, unpackMeta, photoUrl, byteLength
   };
 });

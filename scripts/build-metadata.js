@@ -55,7 +55,13 @@ async function retry(what, fn) {
     if (markets.length !== count) throw new Error(net + ": the network returned " + markets.length + " of " + count + " coins");
     const pageUrl = site ? site + "/solana.html" + (net === "devnet" ? "?net=devnet" : "") : "";
     for (const m of markets) {
-      const body = build({ coinMint: m.coinMint.toBase58(), name: m.name, symbol: m.symbol, details: details(m.uri) }, pageUrl);
+      const d = details(m.uri);
+      // a picture stored with the coin goes out as its own small file, which every wallet can show
+      if (!/^https:/.test(d.image) && d.photo) {
+        fs.writeFileSync(path.join(outDir, m.address.toBase58() + ".webp"), Buffer.from(d.photo, "base64"));
+        d.image = c.metadataBase.replace(/\/+$/, "") + "/" + m.address.toBase58() + ".webp";
+      }
+      const body = build({ coinMint: m.coinMint.toBase58(), name: m.name, symbol: m.symbol, details: d }, pageUrl);
       // the address the coin's own metadata points at; a coin launched before the address was set points nowhere, and gets a file anyway
       fs.writeFileSync(path.join(outDir, m.address.toBase58() + ".json"), JSON.stringify(body));
       total++;

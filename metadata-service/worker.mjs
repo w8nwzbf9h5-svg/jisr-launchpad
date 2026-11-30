@@ -30,15 +30,17 @@ const json = (status, body, cache) => new Response(JSON.stringify(body), {
   status,
   headers: { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*", "cache-control": cache || "no-store" }
 });
+// a tiny WebP picture stored with the coin (base64 with no prefix), as the launch page writes it
+const photo = (v) => (typeof v === "string" && v.length <= 400 && /^UklGR[A-Za-z0-9+/]+={0,2}$/.test(v) ? "data:image/webp;base64," + v : "");
 const https = (v) => (typeof v === "string" && /^https:\/\/[^\s"'<>]+$/i.test(v) ? v : "");
 
-/* The coin's details as the launch page packs them: {"d": description, "i": picture, "x", "t", "w"}. An
+/* The coin's details as the launch page packs them: {"d": description, "i": picture link, "p": tiny picture, "x", "t", "w"}. An
    older or hand-made coin may hold a bare link or nothing. Same reading rules as the page (unpackMeta). */
 export function details(text) {
   let o = null;
   try { o = JSON.parse(text); } catch (_) { o = null; }
   if (!o || typeof o !== "object") return { description: "", image: https(text), x: "", telegram: "", website: "" };
-  return { description: typeof o.d === "string" ? o.d.slice(0, 300) : "", image: https(o.i), x: https(o.x), telegram: https(o.t), website: https(o.w) };
+  return { description: typeof o.d === "string" ? o.d.slice(0, 300) : "", image: https(o.i) || photo(o.p), photo: photo(o.p) ? o.p : "", x: https(o.x), telegram: https(o.t), website: https(o.w) };
 }
 
 /* A market account: 8 bytes kind, creator 32, coin mint 32, then 130 bytes of numbers and flags, then
