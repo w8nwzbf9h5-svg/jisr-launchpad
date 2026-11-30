@@ -56,7 +56,7 @@ const types = { ".html": "text/html", ".css": "text/css", ".js": "application/ja
     page.on("pageerror", (e) => errors.push(String(e)));
     await page.setViewport({ width: 393, height: 852, isMobile: true });
     // the page's settings, pointed at the local node
-    const settings = { name: "Local Solana node", rpcUrl: RPC, explorer: "https://explorer.solana.com", clusterParam: "?cluster=custom", programId: programId.toBase58(), feeHelperSeed: helperSeed, metadataBase: "https://meta.example" };
+    const settings = { name: "Local Solana node", rpcUrl: RPC, explorer: "https://explorer.solana.com", clusterParam: "?cluster=custom", programId: programId.toBase58(), feeHelperSeed: helperSeed, metadataBase: "https://meta.example", protection: true, curveVersion: 3 };
     await page.setRequestInterception(true);
     page.on("request", (req) => {
       if (new URL(req.url()).pathname.endsWith("/solana/config.js")) {
@@ -128,7 +128,7 @@ const types = { ".html": "text/html", ".css": "text/css", ".js": "application/ja
     await click("[data-act=launch]"); await toast("$CAMEL is live"); await idle();
     await has("#v-coin", "Camel Cash");
     const coinHtml = await page.$eval("#v-coin", (el) => el.innerHTML);
-    assert(coinHtml.includes("A coin for the caravan. &lt;b&gt;not bold&lt;/b&gt;"), "the description is shown as text, never as markup");
+    assert(coinHtml.includes("A coin for the caravan. &lt;b&gt;not bold&lt;/b&gt;"), "the description is shown as text, never as markup: " + coinHtml.slice(0, 900));
     assert.deepEqual(await page.$$eval("#v-coin .about a.chip", (as) => as.map((a) => a.getAttribute("href"))), ["https://x.com/camelcash", "https://t.me/camelcash", "https://camel.example"]);
     assert.equal(await page.$eval("#v-coin .chead img", (el) => el.getAttribute("src")), "https://example.org/camel.png");
     const [m0] = await J.getMarkets(conn, programId, 1n, 1);
