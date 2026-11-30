@@ -435,6 +435,18 @@
     m.uncapped = S.cfg.protection && S.account ? await mk.uncappedOf(S.account).catch(() => 0n) : 0n;
     return m;
   }
+  /* The factory, among those this page lists, that launched a coin. Null if none did. */
+  async function findCoinMarket(coinAddr) {
+    for (const mk of markets()) {
+      const c = CFG.chains[mk.id];
+      if (mk.key === S.marketKey || !c.rpcUrl) continue;
+      try {
+        const ro = new ethers.JsonRpcProvider(c.rpcUrl, Number(mk.id), { staticNetwork: true });
+        if (await new ethers.Contract(mk.factory, FACTORY_ABI, ro).marketOf(coinAddr) !== ethers.ZeroAddress) return mk.key;
+      } catch (_) { /* that network did not answer: keep looking */ }
+    }
+    return null;
+  }
   async function loadBoard() {
     const n = Number(await S.factory.coinCount());
     const from = Math.max(0, n - CFG.boardSize), idx = [];
@@ -463,7 +475,16 @@
     S.loading = (S.loading || 0) + 1; document.body.dataset.loading = "1";
     try {
       await loadWallet();
-      if (S.view === "coin" && S.cur) { S.m = await readMarket(S.cur, true); S.trades = await loadTrades(S.m); }
+      if (S.view === "coin" && S.cur) {
+        // a coin link can point at a coin launched through another factory than the chosen one: find it and switch
+        const here = await S.factory.marketOf(S.cur);
+        if (here !== ethers.ZeroAddress) { S.missing = null; S.m = await readMarket(S.cur, true); S.trades = await loadTrades(S.m); }
+        else if (S.missing !== S.cur) {
+          const key = await findCoinMarket(S.cur);
+          if (key) { $("#netSel").value = key; await setChain(key); }
+          else S.missing = S.cur;
+        }
+      }
       else await loadBoard();
     } catch (e) { toast("Could not read " + S.cfg.name + ". " + explain(e)); }
     S.loading -= 1; if (!S.loading) delete document.body.dataset.loading;
@@ -516,6 +537,7 @@
   }
   function renderCoin() {
     const m = S.m, el = $("#v-coin");
+    if (S.missing === S.cur) { el.innerHTML = '<button class="back" data-act="nav" data-v="board">← All coins</button><div class="empty">This coin was not found on the networks this page lists. Check the link.</div>'; return; }
     if (!m || m.coinAddr !== S.cur) { el.innerHTML = '<button class="back" data-act="nav" data-v="board">← All coins</button><div class="empty">Loading the coin…</div>'; return; }
     const cover = m.liability > 0n ? Number(m.floorReserve * 1000n / m.liability) / 10 : null;
     const rise = Number(m.floorPrice * 10000n / m.salePrice) / 100 - 100;

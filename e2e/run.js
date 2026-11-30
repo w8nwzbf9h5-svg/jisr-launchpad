@@ -516,7 +516,18 @@ function waitFor(child, text, ms) {
     await page.select("#netSel", "31337:1");
     await page.waitForFunction(() => document.querySelector("#rows").textContent.includes("No coins yet"));
     assert((await text("#foot")).includes(realFactory));
-    step("two currencies on one network: each factory is offered separately with its own coins");
+    // a link to a coin of the other factory opens it and switches the menu to that factory; an unknown coin says so
+    await page.goto("about:blank");
+    await page.goto(APP + "#coin-" + dep.coins[0], { waitUntil: "networkidle0" });
+    await page.waitForFunction(() => { const h = document.querySelector("#v-coin h1"); return h && h.textContent.length > 0; }, { timeout: 30000 });
+    assert.equal(await page.$eval("#netSel", (e) => e.value), "31337:0", "the menu switched to the factory that launched the coin");
+    await page.goto("about:blank");
+    await page.goto(APP + "#coin-0x00000000000000000000000000000000000000aa", { waitUntil: "networkidle0" });
+    await page.waitForFunction(() => document.querySelector("#v-coin").textContent.includes("was not found"), { timeout: 30000 });
+    await page.goto(APP + "#board", { waitUntil: "networkidle0" });
+    await page.select("#netSel", "31337:1");
+    await page.waitForFunction(() => document.querySelector("#rows").textContent.includes("No coins yet"));
+    step("two currencies on one network: each factory is offered separately with its own coins, and a coin link opens in its own factory");
 
     // 16b. Markets: every coin with its chart, its trades and its holders, read from the chain with no wallet.
     {
