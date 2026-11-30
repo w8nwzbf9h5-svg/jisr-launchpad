@@ -138,14 +138,19 @@ b6t6rl	Send my vote
 1v34vmd	Try the numbers first
 qyxw4p	Choose an answer for each proposal.
 so3jod	Try to break it
-pjd74	Start a crowd of traders, or an attacker. Every trade is priced by the launchpad's own arithmetic, in your browser, and after each one the page checks the rule that matters: the reserve can buy back every coin in circulation at the floor price.
+k0kw9h	Start a crowd of traders, an attacker, or a whale, on today's curve or on the plan 3 curve. Every trade is priced by the launchpad's own arithmetic, in your browser, and after each one the page checks the rule that matters: the reserve can buy back every coin in circulation at the floor price.
+ag5fhw	Curve
+1sawk0u	Today
+1ekj5z3	Plan 3
 1hgw6tp	Run 60 traders
 yja9rq	Run an attacker with 40 wallets
+4gjg14	Run a whale to the end of the curve
 k6sj7i	Trades
 45f5ob	Coins in circulation
 5fn4ca	Rule checked
 1puurbg	Rule broken
 imejod	0 times
+rfd0c2	Price of the next coin, in sale prices
 rduqei	Price and floor price over the simulated trades
 1ysnulm	<1/>Held in the floor reserve
 19g7lzq	<1/>Needed to buy back every coin at the floor
@@ -314,7 +319,14 @@ n7pdfl	Doubles
 9kylzb	Only plan 3 reaches this market cap. In a crash it returns {a}; if the price grows 10×, {c}.
 154s4sp	In a crash plan 2 returns {a} instead of {b}. If the price doubles, plan 2 returns {c} instead of {d}.
 c202tl	In a crash plan 2 returns {a} instead of {b}. If the price grows 10×, plan 2 returns {c} instead of {d}.
+5c7dy0	Market cap, on a scale where each step is 10 times
+1ang01m	Market cap at the floor price
 pilx8p	{n} times
+faqp4i	Curve: plan 3, fast to about $100M, then a deep pool up to about $100B.
+cvh0b3	Curve: today's, one curve that ends near a $40M market cap.
+16j5xo5	40 wallets bought the whole sale. Then one whale pushed the market cap to {peak} in 10 buys, keeping 30% of each buy in its own name: it paid {paid}, of which {kept} was kept.
+xqmc43	It then sold in 10 equal parts. The market cap after each part: {steps}.
+1nievyw	The whale got back {back}: a result of {res}. The 40 early wallets sold after it, every sale was paid in full, and their result together was {early}.
 1ague9s	One attacker traded with himself through 40 wallets, because one wallet may hold only 2.5% of a coin: {buys} buys and {sells} sells, pushing {peak}M coins into circulation at the peak.
 1yzemmm	That pushed the price up the curve.
 oybbb8	He put in {start} and left with {end}: a loss of {loss}. That money went to the creator ({creator}), the launchpad ({platform}) and the coin's reserve ({reserve}).
@@ -366,6 +378,7 @@ u4q0xb	The public endpoint did not answer. It limits how often it can be asked.
 1m4clja	{n} of {all} checks answered as promised.
 m7ypch	{n} got no answer; press Run again in a moment.
 1xqpvjf	This page could not load its scripts. Reload to try again.
+1gb3pxe	Run a whale to $1B
 154vynt	not available now
 19oymsf	{n} on {net}
 11eggdl	{n} of {goal}

@@ -148,17 +148,17 @@ function waitFor(child, text, ms) {
       assert(posted[1].body.message === "The sell button stays grey after I connect." && posted[1].body.topic === "Bug or problem" && posted[1].body._replyto === "tester@example.org", "the message, its topic and the reply address are sent: " + JSON.stringify(posted[1].body));
       assert.equal(await page.$eval("#cMsg", (m) => m.value), "", "the box is cleared once the message is sent");
       await page.evaluate(() => { window.fetch = window.__realFetch; });
-      // the vote on the proposed rule changes: all three answers are needed, they are sent in English, and one vote is kept per browser
+      // the vote on the proposed rule changes: all five answers are needed, they are sent in English, and one vote is kept per browser
       await page.evaluate(() => { window.__votes = []; window.__fetchBefore = window.fetch; window.fetch = (u, o) => (String(u).includes("formsubmit.co") ? (window.__votes.push({ url: String(u), body: JSON.parse(o.body) }), Promise.resolve(new Response(JSON.stringify({ success: "true" }), { status: 200 }))) : window.__fetchBefore(u, o)); });
       await page.$eval("#vSend", (b) => b.click());
       assert.equal(await text("#vNote"), "Choose an answer for each proposal.");
       assert.equal(await page.evaluate(() => window.__votes.length), 0, "a vote with a missing answer is not sent");
-      await page.evaluate(() => { [["vCap", "Yes"], ["vBrake", "No"], ["vShare", "Not sure"]].forEach(([n, v]) => document.querySelector('input[name="' + n + '"][value="' + v + '"]').click()); document.querySelector("#vWhy").value = "Keep the fee low."; });
+      await page.evaluate(() => { [["vCap", "Yes"], ["vBrake", "No"], ["vShare", "Not sure"], ["vProtect", "Yes"], ["vTwoPhase", "No"]].forEach(([n, v]) => document.querySelector('input[name="' + n + '"][value="' + v + '"]').click()); document.querySelector("#vWhy").value = "Keep the fee low."; });
       await page.$eval("#vSend", (b) => b.click());
       await page.waitForFunction(() => document.querySelector("#vNote").textContent.startsWith("Your vote is in."));
       const ballot = await page.evaluate(() => window.__votes);
       assert.equal(ballot.length, 1);
-      assert(/^https:\/\/formsubmit\.co\/ajax\/[0-9a-f]{32}$/.test(ballot[0].url) && ballot[0].body.ceiling_off === "Yes" && ballot[0].body.brake_on_selling === "No" && ballot[0].body.floor_share === "Not sure" && ballot[0].body.message === "Keep the fee low.", "the three answers and the remark are sent: " + JSON.stringify(ballot[0]));
+      assert(/^https:\/\/formsubmit\.co\/ajax\/[0-9a-f]{32}$/.test(ballot[0].url) && ballot[0].body.ceiling_off === "Yes" && ballot[0].body.brake_on_selling === "No" && ballot[0].body.floor_share === "Not sure" && ballot[0].body.optional_protection === "Yes" && ballot[0].body.two_phase_curve === "No" && ballot[0].body.message === "Keep the fee low.", "the five answers and the remark are sent: " + JSON.stringify(ballot[0]));
       assert.equal(await page.$eval("#vSend", (b) => b.disabled), true, "the vote cannot be sent twice");
       await page.evaluate(() => { window.fetch = window.__fetchBefore; });
       assert((await text("#rCoins")).length > 0 && (await text("#rVisits")).length > 0, "the counts of coins and visits are shown, or say they are not available");
@@ -188,11 +188,14 @@ function waitFor(child, text, ms) {
       // the stress test: 20 random sequences of each kind; the promised rules hold after every trade, everyone can exit, the attacker loses
       const stress = await page.evaluate(() => {
         const out = { broken: 0, unpaid: 0, attackerGain: 0, trades: 0 };
-        for (let seed = 1; seed <= 20; seed++) for (const mode of ["crowd", "attacker"]) {
-          const r = window.JISR_HOME.simulate(mode, seed);
+        // on today's curve and on the plan 3 curve; the whale pumps in 10 protected buys and sells in 10 parts
+        for (const curve of [1, 3]) for (let seed = 1; seed <= 20; seed++) for (const mode of ["crowd", "attacker", "whale"]) {
+          if (mode === "whale" && seed > 5) continue;
+          const r = window.JISR_HOME.simulate(mode, seed, curve);
           out.broken += r.broken; out.trades += r.checks;
           if (r.exits !== r.holders || r.left !== 0n) out.unpaid++;
           if (mode === "attacker" && r.loss <= 0n) out.attackerGain++;
+          if (mode === "whale" && curve === 3 && (r.peakCap < 1000000000000000n || r.steps[0] > r.peakCap / 2n)) out.unpaid++; // $1B reached; the first tenth sold takes it below half
         }
         return out;
       });
@@ -200,6 +203,9 @@ function waitFor(child, text, ms) {
       await page.evaluate(() => window.JISR_HOME.runStress("attacker", { seed: 3, animate: false }));
       assert.equal(await text("#sBroken"), "0 times");
       assert((await text("#sSay")).includes("a loss of $"), "the attacker's loss is reported");
+      await page.evaluate(() => { document.querySelector('#sCurve [data-c="3"]').click(); window.JISR_HOME.runStress("whale", { seed: 3, animate: false }); });
+      assert.equal(await text("#sBroken"), "0 times");
+      assert((await text("#sSay")).includes("$428M"), "the whale's sale on the plan 3 curve is reported step by step");
       assert.deepEqual(thrown, [], "the stress test threw errors: " + thrown.join(" | "));
       await page.goto("about:blank");
       await page.goto(WEB + "/#board", { waitUntil: "networkidle0" });
@@ -262,7 +268,7 @@ function waitFor(child, text, ms) {
     for (const code of ["zh", "es", "hi", "fr", "ru", "pt", "tr", "id"]) {
       await page.select("#langSel", code);
       assert.equal(await page.$eval("#paper-" + code, (el) => el.hidden), false);
-      assert((await text("#paper-" + code)).includes("0x4e34BD62B8245Fa7841061eeFa010fF054FA9d06"), code + " carries the same facts");
+      assert((await text("#paper-" + code)).includes("0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19"), code + " carries the same facts");
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true, code + " fits a phone screen");
     }
     await page.select("#langSel", "ar");
