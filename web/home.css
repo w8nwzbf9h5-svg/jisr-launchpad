@@ -613,9 +613,31 @@ html{scroll-padding-top:120px}@media (max-width:640px){html{scroll-padding-top:1
 .m-chart{max-width:calc(min(44vh,380px) * 640 / 250);margin-inline:auto}
 .s-chart{max-width:calc(min(40vh,340px) * 640 / 230);margin-inline:auto}
 .pl-chart svg{max-height:min(38vh,260px)}
-/* the model on its own page: chart and controls on the left, the numbers on the right */
-@media (min-width:1000px){
-  body[data-page=machine] .machine{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:0 28px;align-items:start}
-  body[data-page=machine] .m-foot{grid-column:1 / -1}
-  body[data-page=machine] .m-side{padding-top:44px}
+/* the model: chart and controls on one side, the numbers on the other, whenever there is room */
+.machine{display:flex;flex-wrap:wrap;gap:0 26px;align-items:flex-start}
+.m-main{flex:7 1 500px;min-width:0}
+.m-side{flex:5 1 360px;min-width:0}
+.m-foot{flex:1 1 100%}
+.m-chart{max-width:calc(min(32vh,340px) * 640 / 250)}
+.m-ctl{gap:6px;margin-bottom:6px}
+.m-ctl .hint{margin:0}
+.m-key{margin:6px 0 6px}
+.m-read b{font-size:16px}
+.m-read div{padding:8px 12px}
+@media (min-width:900px){
+  .m-side .m-read{margin-top:4px}
+  .m-buy ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px}
+}
+@media (min-width:900px){
+  .machine{padding:14px 18px 12px}
+  .m-cover{margin-top:8px}
+  .m-buy{margin-top:10px;padding-top:10px}
+  .m-buy .out{margin:6px 0 8px;font-size:14px;line-height:1.5}
+  .m-buy ul{margin-top:8px}
+  .m-buy li{font-size:13px}
+  .m-foot{margin-top:6px}
+}
+@media (min-width:900px){
+  .m-chart .tick{font-size:16px}
+  .m-buy ul{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
 }
