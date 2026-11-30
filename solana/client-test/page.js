@@ -123,7 +123,7 @@ const types = { ".html": "text/html", ".css": "text/css", ".js": "application/ja
     // 3. launch a coin with a description and links
     await click("nav [data-v=launch]");
     await fill("#lName", "Camel Cash"); await fill("#lTicker", "camel");
-    await fill("#lImg", "example.org/camel.png"); await fill("#lDesc", "A coin for the caravan. <b>not bold</b>");
+    await click("details.photo-link summary"); await fill("#lImg", "example.org/camel.png"); // the picture link sits behind "Or use a picture link" await fill("#lDesc", "A coin for the caravan. <b>not bold</b>");
     await fill("#l-x", "https://x.com/camelcash"); await fill("#l-telegram", "t.me/camelcash"); await fill("#l-website", "https://camel.example");
     await click("[data-act=launch]"); await toast("$CAMEL is live"); await idle();
     await has("#v-coin", "Camel Cash");
