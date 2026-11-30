@@ -15,7 +15,7 @@
     conn: null, programId: null, cfg: null, dec: 6, stableReady: false,
     provider: null, wallet: null, sol: 0n, stable: 0n,
     view: "board", markets: [], cur: null, m: null, held: 0n,
-    tab: "buy", buyAmt: "", sellAmt: "", busy: false, loaded: false, loadError: ""
+    tab: "buy", protect: 0, kept: 0n, buyAmt: "", sellAmt: "", busy: false, loaded: false, loadError: ""
   };
 
   /* ---------- formatting ---------- */
@@ -123,7 +123,8 @@
       }
       if (S.wallet) {
         S.sol = BigInt(await S.conn.getBalance(S.wallet));
-        if (S.cfg) { const b = await J.getBalances(S.conn, S.wallet, S.cfg.stableMint, S.m ? S.m.coinMint : null); S.stable = b.stable; S.held = b.coin; }
+        if (S.cfg) { const b = await J.getBalances(S.conn, S.wallet, S.cfg.stableMint, S.m ? S.m.coinMint : null); S.stable = b.stable; S.held = b.coin;
+          S.kept = C.protection && S.m ? await J.getProtection(S.conn, S.programId, S.m.coinMint, S.wallet).catch(() => 0n) : 0n; }
       }
     } catch (e) { S.loadError = explain(e); }
     S.loaded = true;
@@ -235,8 +236,12 @@
     el.innerHTML =
       '<div class="tabs" role="tablist"><button role="tab" data-act="tab" data-v="buy" aria-selected="' + buy + '">Buy</button><button role="tab" data-act="tab" data-v="sell" aria-selected="' + !buy + '">Sell</button></div>' +
       (buy
-        ? '<div class="field"><label for="buyAmt">You pay</label><div class="amt-in"><input id="buyAmt" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(S.buyAmt) + '"><span>' + esc(CUR) + "</span></div>" + '<div class="hint">Your balance: ' + fUsd(S.stable) + "</div></div>"
-        : '<div class="field"><label for="sellAmt">You sell</label><div class="amt-in"><input id="sellAmt" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(S.sellAmt) + '"><span>$' + esc(m.symbol) + '</span></div><div class="hint">You hold ' + fTok(S.held) + ' <button class="linkbtn" data-act="sellMax">Sell all</button></div></div>') +
+        ? '<div class="field"><label for="buyAmt">You pay</label><div class="amt-in"><input id="buyAmt" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(S.buyAmt) + '"><span>' + esc(CUR) + "</span></div>" + '<div class="hint">Your balance: ' + fUsd(S.stable) + "</div></div>" +
+          (C.protection ? '<div class="field"><label>Protect part of this buy</label><div class="chips" role="group" aria-label="Protect part of this buy">' +
+            [[0, "None"], [3000, "30%"], [5000, "50%"], [7000, "70%"]].map(([v, l]) => '<button class="chip" data-act="protect" data-v="' + v + '" aria-pressed="' + (S.protect === v) + '">' + l + "</button>").join("") +
+            '</div><div class="hint">The protected part buys no coins and does not move the price. It is kept in your name and comes back, with no fee, when you sell.</div></div>' : "")
+        : (S.kept > 0n && S.held === 0n ? '<div class="flag">' + fUsd(S.kept) + ' is still kept in your name on this coin. <button class="linkbtn" data-act="reclaim">Take it back</button></div>' : "") +
+          '<div class="field"><label for="sellAmt">You sell</label><div class="amt-in"><input id="sellAmt" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(S.sellAmt) + '"><span>$' + esc(m.symbol) + '</span></div><div class="hint">You hold ' + fTok(S.held) + ' <button class="linkbtn" data-act="sellMax">Sell all</button></div></div>') +
       '<div id="quote" class="quote"></div><button class="btn ' + (buy ? "primary" : "sell") + ' wide" id="goBtn" data-act="' + (buy ? "buy" : "sell") + '">' + (buy ? "Buy" : "Sell") + " $" + esc(m.symbol) + "</button>";
     renderQuote();
   }
@@ -248,11 +253,14 @@
         const budget = parseAmount(S.buyAmt, S.dec);
         if (!budget) return { html: "" };
         if (S.held >= J.MAX_WALLET) return { html: '<div class="warn">Your wallet already holds the most one wallet may hold: 2.5% of the supply.</div>' };
-        const coins = J.coinsForBudget(m, budget, S.held);
+        const bps = C.protection ? S.protect : 0;
+        const coins = J.coinsForBudget(m, budget, S.held, bps);
         if (coins === 0n) return { html: '<div class="warn">That amount is too small to buy a coin, or the coin is sold out.</div>' };
-        const q = J.quoteBuy(m, coins), capped = coins === J.MAX_WALLET - S.held && J.quoteBuy(m, coins).total < budget - unit() / 100n;
-        return { ok: true, kind: "buy", coins, q, html:
+        const q = bps ? J.quoteBuyProtected(m, coins, bps) : J.quoteBuy(m, coins), capped = coins === J.MAX_WALLET - S.held && q.total < budget - unit() / 100n;
+        return { ok: true, kind: "buy", coins, q, bps, html:
           '<div class="kv"><span>Coins you receive</span><b>' + fTok(coins) + " $" + esc(m.symbol) + "</b></div>" +
+          (q.kept > 0n ? '<div class="kv"><span>Kept in your name, back when you sell</span><b>' + fUsd(q.kept) + "</b></div>" : "") +
+          (bps && !q.kept ? '<div class="sub">This buy is still inside the sale, at the floor price, so there is nothing above the floor to protect.</div>' : "") +
           '<div class="kv"><span>Fee (5%)</span><b>' + fUsd(q.fee) + "</b></div>" +
           '<div class="kv big"><span>You pay</span><b>' + fUsd(q.total) + "</b></div>" +
           (capped ? '<div class="sub">Limited to the 2.5% a wallet may hold.</div>' : "") +
@@ -261,11 +269,12 @@
       const coins = parseAmount(S.sellAmt, J.COIN_DECIMALS);
       if (!coins) return { html: "" };
       if (S.wallet && coins > S.held) return { html: '<div class="warn">You hold ' + fTok(S.held) + " $" + esc(m.symbol) + ".</div>" };
-      const q = J.quoteSell(m, coins);
-      return { ok: true, kind: "sell", coins, q, html:
+      const q = J.quoteSell(m, coins), back = J.protectionReturn(S.kept, coins, S.held);
+      return { ok: true, kind: "sell", coins, q, back, html:
         '<div class="kv"><span>Sale value</span><b>' + fUsd(q.gross) + "</b></div>" +
         '<div class="kv"><span>Fee (5%)</span><b>' + fUsd(q.fee) + "</b></div>" +
-        '<div class="kv big"><span>You receive</span><b>' + fUsd(q.net) + "</b></div>" };
+        (back > 0n ? '<div class="kv"><span>Your protected money, with no fee</span><b>' + fUsd(back) + "</b></div>" : "") +
+        '<div class="kv big"><span>You receive</span><b>' + fUsd(q.net + back) + "</b></div>" };
     } catch (e) { return { html: '<div class="warn">' + esc(explain(/SoldOut/.test(String(e.message)) ? { message: '"Custom":6002' } : /NotOutstanding/.test(String(e.message)) ? { message: '"Custom":6003' } : e)) + "</div>" }; }
   }
   function renderQuote() { const p = plan(), q = $("#quote"), b = $("#goBtn"); if (q) q.innerHTML = p.html; if (b) b.disabled = !p.ok; }
@@ -286,16 +295,16 @@
     await run("Confirm the purchase in your wallet…", async () => {
       await refresh(); const p = plan(); if (!p.ok || p.kind !== "buy") return;
       const maxIn = p.q.total + p.q.total * SLIP_BPS / 10000n;
-      await send(J.buyIxs(S.programId, S.wallet, S.cfg.stableMint, mk(), p.coins, maxIn).concat(await payouts(p.q)));
+      await send((p.bps ? J.buyProtectedIxs(S.programId, S.wallet, S.cfg.stableMint, mk(), p.coins, p.bps, maxIn) : J.buyIxs(S.programId, S.wallet, S.cfg.stableMint, mk(), p.coins, maxIn)).concat(await payouts(p.q)));
       S.buyAmt = ""; toast("Bought " + fTok(p.coins) + " $" + S.m.symbol + ".");
     });
   }
   async function doSell() {
     await run("Confirm the sale in your wallet…", async () => {
       await refresh(); const p = plan(); if (!p.ok || p.kind !== "sell") return;
-      const minOut = p.q.net - p.q.net * SLIP_BPS / 10000n;
-      await send(J.sellIxs(S.programId, S.wallet, S.cfg.stableMint, mk(), p.coins, minOut).concat(await payouts(p.q)));
-      S.sellAmt = ""; toast("Sold " + fTok(p.coins) + " $" + S.m.symbol + " for about " + fUsd(p.q.net) + ".");
+      const minOut = p.q.net - p.q.net * SLIP_BPS / 10000n + p.back;
+      await send((p.back > 0n ? J.sellProtectedIxs(S.programId, S.wallet, S.cfg.stableMint, mk(), p.coins, minOut) : J.sellIxs(S.programId, S.wallet, S.cfg.stableMint, mk(), p.coins, minOut)).concat(await payouts(p.q)));
+      S.sellAmt = ""; toast("Sold " + fTok(p.coins) + " $" + S.m.symbol + " for about " + fUsd(p.q.net + p.back) + ".");
     });
   }
   async function doLaunch() {
@@ -423,6 +432,8 @@
     else if (a === "sellMax") { S.sellAmt = (Number(S.held) / 10 ** J.COIN_DECIMALS).toString(); renderTrade(); }
     else if (a === "buy") doBuy();
     else if (a === "sell") doSell();
+    else if (a === "protect") { S.protect = Number(v); renderTrade(); }
+    else if (a === "reclaim") run("Confirm in your wallet…", async () => { await send(J.reclaimProtectionIxs(S.programId, S.wallet, S.cfg.stableMint, mk())); toast("Your protected money is back in your wallet."); });
     else if (a === "launch") doLaunch();
     else if (a === "faucet") doFaucet();
     else if (a === "solFaucet") doSolFaucet();

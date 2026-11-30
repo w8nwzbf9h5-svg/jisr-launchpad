@@ -34,6 +34,9 @@ async function fund(kp, sol) {
 }
 const dollars = (kp, amount) => send(J.testDollarFaucetIxs(kp.publicKey, kp.publicKey, amount), kp, [J.TEST_DOLLAR.faucetKey()]);
 const stableMint = J.TEST_DOLLAR.mintKey().publicKey;
+// SPL Token Transfer (instruction 3): move `amount` from one token account to another
+const transferIx = (from, to, owner, amount) => { const d = new Uint8Array(9); d[0] = 3; new DataView(d.buffer).setBigUint64(1, amount, true);
+  return new web3.TransactionInstruction({ programId: J.TOKEN_PROGRAM, keys: [{ pubkey: from, isWritable: true, isSigner: false }, { pubkey: to, isWritable: true, isSigner: false }, { pubkey: owner, isWritable: false, isSigner: true }], data: d }); };
 const bal = (kp, coinMint) => J.getBalances(conn, kp.publicKey, stableMint, coinMint);
 const market = (coinMint) => J.getMarket(conn, programId, coinMint);
 // A market account's money fields, for comparing with what the page's math predicts.
@@ -242,6 +245,40 @@ function raise(n) {
   const md2 = J.decodeMetadata(await conn.getAccountInfo(second.metadata));
   assert.deepEqual([md2.name, md2.symbol, md2.uri, md2.isMutable], ["Second Coin", "TWO", "", false], "a coin with no metadata service still has its name and ticker for wallets");
   step("listing: a second coin appears first; an account made for it in advance cannot block its launch");
+
+  // 8. plan 2: a protected buy sets money aside in the buyer's name and it comes back with the sale
+  const carol = Keypair.generate();
+  await fund(carol, 2); await dollars(carol, 20000n * U);
+  // first refill the sale, so the next buy is on the curve
+  for (m = await market(coin); m.floorOut < J.SALE_SUPPLY; m = await market(coin)) {
+    const k = Keypair.generate(), want = J.SALE_SUPPLY - m.floorOut < J.MAX_WALLET ? J.SALE_SUPPLY - m.floorOut : J.MAX_WALLET;
+    await fund(k, 1); await dollars(k, 5000n * U);
+    await send(J.buyIxs(programId, k.publicKey, stableMint, coin, want, J.quoteBuy(m, want).total), k);
+  }
+  q = J.quoteBuyProtected(m, 3n * M, 5000);
+  assert(q.kept > 0n, "a buy on the curve sets money aside");
+  await fails(send(J.buyProtectedIxs(programId, carol.publicKey, stableMint, coin, 3n * M, 4000, q.total), carol), "a protection level other than 0/30/50/70%");
+  let cash = (await bal(carol, coin)).stable;
+  await send(J.buyProtectedIxs(programId, carol.publicKey, stableMint, coin, 3n * M, 5000, q.total), carol);
+  assert.equal(cash - (await bal(carol, coin)).stable, q.total, "a protected buy costs exactly the quoted amount");
+  assert.equal(await J.getProtection(conn, programId, coin, carol.publicKey), q.kept, "the money set aside is recorded in the buyer's name");
+  let after = await market(coin);
+  assert.equal(after.protectedTotal, q.kept);
+  assert.equal(after.curveOut, m.curveOut + q.fromCurve);
+  assert.equal(after.premiumReserve, m.premiumReserve + q.premiumPart, "the set-aside money bought nothing and sits in neither reserve");
+  // sell a third: a third of the set-aside money comes back with the sale, with no fee
+  m = after; const held = (await bal(carol, coin)).coin, part = held / 3n, back = J.protectionReturn(q.kept, part, held), sq = J.quoteSell(m, part);
+  cash = (await bal(carol, coin)).stable;
+  await send(J.sellProtectedIxs(programId, carol.publicKey, stableMint, coin, part, sq.net + back), carol);
+  assert.equal((await bal(carol, coin)).stable - cash, sq.net + back, "the sale pays the market's share plus the seller's share of the protection");
+  // move the rest away, then reclaim what is left
+  const left = await J.getProtection(conn, programId, coin, carol.publicKey);
+  await send([J.ensureAtaIx(carol.publicKey, bob.publicKey, coin), transferIx(J.ata(carol.publicKey, coin), J.ata(bob.publicKey, coin), carol.publicKey, held - part)], carol);
+  cash = (await bal(carol, coin)).stable;
+  await send(J.reclaimProtectionIxs(programId, carol.publicKey, stableMint, coin), carol);
+  assert.equal((await bal(carol, coin)).stable - cash, left, "an empty wallet takes back everything set aside");
+  assert.equal((await market(coin)).protectedTotal, 0n);
+  step("protection: a protected buy keeps money in the buyer's name, a sale returns its share, and an empty wallet reclaims the rest");
 
   console.log("\n  " + steps + " client steps passed against the program " + programId.toBase58());
 })().catch((e) => { console.error(e); process.exit(1); });

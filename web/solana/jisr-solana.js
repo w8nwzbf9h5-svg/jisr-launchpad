@@ -61,15 +61,27 @@
     const creatorFee = gross * CREATOR_BPS / BPS, platformFee = gross * PLATFORM_BPS / BPS, communityFee = gross * (FEE_BPS - CREATOR_BPS - PLATFORM_BPS) / BPS;
     return { fromCurve, fromFloor, floorPart, premiumPart, gross, creatorFee, platformFee, communityFee, fee: creatorFee + platformFee + communityFee, net: gross - creatorFee - platformFee - communityFee };
   }
+  /* Protection (plan 2): a buy with `bps` (0, 3000, 5000 or 7000) of the money set aside in the buyer's
+     name. Mirrors jisr-math quote_buy_protected: nothing is set aside on a buy that takes no coin from the curve. */
+  function quoteBuyProtected(m, coinsOut, bps) {
+    const q = quoteBuy(m, coinsOut), b = BigInt(bps || 0);
+    if (b === 0n || q.fromCurve === 0n) return Object.assign(q, { kept: 0n });
+    const base = q.floorPart + q.premiumPart, kept = base * b / (BPS - b), total = u64(mulDiv(base + kept, BPS, BPS - FEE_BPS, true));
+    const creatorFee = total * CREATOR_BPS / BPS, platformFee = total * PLATFORM_BPS / BPS;
+    return Object.assign(q, { kept, total, creatorFee, platformFee, communityFee: total - base - kept - creatorFee - platformFee, fee: total - base - kept });
+  }
+  /* What a holder gets back from `kept` on selling `coinsIn` of the `held` coins they hold: the same share. */
+  const protectionReturn = (kept, coinsIn, held) => kept === 0n || held === 0n ? 0n : coinsIn >= held ? kept : kept * coinsIn / held;
   /* The most coins a budget buys, and the most a wallet holding `held` may still take. Whole base units. */
-  function coinsForBudget(m, budget, held) {
+  function coinsForBudget(m, budget, held, bps) {
     let hi = MAX_WALLET - (held || 0n);
     const left = SALE_SUPPLY - m.floorOut + CURVE_MAX - m.curveOut;
     if (left < hi) hi = left;
     if (hi <= 0n || budget <= 0n) return 0n;
-    if (quoteBuy(m, hi).total <= budget) return hi;
+    const cost = (c) => (bps ? quoteBuyProtected(m, c, bps) : quoteBuy(m, c)).total;
+    if (cost(hi) <= budget) return hi;
     let lo = 0n;
-    while (hi - lo > 1n) { const mid = (lo + hi) / 2n; if (quoteBuy(m, mid).total <= budget) lo = mid; else hi = mid; }
+    while (hi - lo > 1n) { const mid = (lo + hi) / 2n; if (cost(mid) <= budget) lo = mid; else hi = mid; }
     return lo;
   }
   /* What the whole supply is worth at a price, in stablecoin base units. */
@@ -88,6 +100,13 @@
      With no address the link is empty, and wallets show the name and ticker without a picture. */
   const metadataUri = (base, market) => base ? String(base).replace(/\/+$/, "") + "/" + market.toBase58() + ".json" : "";
   /* A wallet's one standard token account for a mint. `owner` may be a program address (the market's vaults). */
+  const protectionAddress = (programId, market, owner) => pda([enc.encode("protect"), market.toBytes(), owner.toBytes()], programId);
+  /* The money `owner` has set aside on a coin (plan 2). 0 when they never protected a buy there. */
+  async function getProtection(conn, programId, coinMint, owner) {
+    const info = await conn.getAccountInfo(protectionAddress(programId, marketAddress(programId, coinMint), owner));
+    if (!info || !info.owner.equals(programId)) return 0n;
+    try { return decodeProtection(info.data).amount; } catch (_) { return 0n; }
+  }
   const ata = (owner, mint) => pda([owner.toBytes(), TOKEN_PROGRAM.toBytes(), mint.toBytes()], ATA_PROGRAM);
 
   /* ---------- reading accounts ---------- */
@@ -96,7 +115,8 @@
     propose_admin: [121, 214, 199, 212, 87, 39, 117, 234], accept_admin: [112, 42, 45, 90, 116, 181, 13, 170],
     create_coin: [208, 85, 34, 37, 235, 182, 111, 78], buy: [102, 6, 61, 18, 1, 218, 235, 234], sell: [51, 230, 133, 164, 1, 127, 131, 173],
     claim_creator_fees: [0, 23, 125, 234, 156, 118, 134, 89], sweep_platform_fees: [190, 168, 25, 182, 75, 123, 135, 189], reinforce: [254, 170, 163, 213, 240, 38, 189, 205],
-    Config: [155, 12, 170, 224, 30, 250, 204, 130], Market: [219, 190, 213, 55, 0, 227, 198, 154]
+    buy_protected: [7, 97, 46, 240, 88, 144, 191, 88], sell_protected: [33, 1, 6, 27, 110, 5, 98, 127], reclaim_protection: [64, 14, 172, 171, 78, 11, 194, 60],
+    Config: [155, 12, 170, 224, 30, 250, 204, 130], Market: [219, 190, 213, 55, 0, 227, 198, 154], Protection: [41, 63, 154, 141, 26, 157, 118, 214]
   };
   function reader(data, name) {
     const u8 = data instanceof Uint8Array ? data : new Uint8Array(data), view = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
@@ -107,6 +127,7 @@
       u8: () => u8[o++],
       u64: () => { const v = view.getBigUint64(o, true); o += 8; return v; },
       u128: () => { const lo = view.getBigUint64(o, true), hi = view.getBigUint64(o + 8, true); o += 16; return (hi << 64n) | lo; },
+      left: () => u8.length - o,
       str: () => { const n = view.getUint32(o, true); o += 4; if (o + n > u8.length) throw new Error("Bad text length"); const s = dec.decode(u8.slice(o, o + n)); o += n; return s; }
     };
     return r;
@@ -120,8 +141,14 @@
     return {
       creator: r.key(), coinMint: r.key(), index: r.u64(), salePrice: r.u128(), floorPrice: r.u128(), floorOut: r.u64(), curveOut: r.u64(),
       floorReserve: r.u64(), premiumReserve: r.u64(), creatorFees: r.u64(), platformFees: r.u64(), graduated: r.u8() !== 0, bump: r.u8(),
-      name: r.str(), symbol: r.str(), uri: r.str()
+      name: r.str(), symbol: r.str(), uri: r.str(),
+      // added with protection (plan 2); markets of older program builds end before it
+      protectedTotal: r.left() >= 8 ? r.u64() : 0n
     };
+  }
+  function decodeProtection(data) {
+    const r = reader(data, "Protection");
+    return { owner: r.key(), market: r.key(), amount: r.u64(), bump: r.u8() };
   }
   /* Token account: the amount is the 8 bytes at offset 64. A missing account holds nothing. */
   const tokenAmount = (info) => info && info.data && info.data.length >= 72 ? new DataView(info.data.buffer, info.data.byteOffset, info.data.byteLength).getBigUint64(64, true) : 0n;
@@ -241,6 +268,40 @@
       ], [le8(coinsIn), le8(minStableOut)])
     ];
   }
+  /* Plan 2: buy with `bps` of the money set aside in the buyer's name. */
+  function buyProtectedIxs(programId, buyer, stableMint, coinMint, coinsOut, bps, maxStableIn) {
+    const market = marketAddress(programId, coinMint);
+    return [
+      ensureAtaIx(buyer, buyer, coinMint),
+      ix(programId, "buy_protected", [
+        meta(buyer, true, true), meta(configAddress(programId)), meta(market, true), meta(protectionAddress(programId, market, buyer), true),
+        meta(ata(market, coinMint), true), meta(ata(market, stableMint), true), meta(ata(buyer, stableMint), true), meta(ata(buyer, coinMint), true),
+        meta(TOKEN_PROGRAM), meta(SystemProgram.programId)
+      ], [le8(coinsOut), le8(bps), le8(maxStableIn)])
+    ];
+  }
+  /* Plan 2: sell and receive, with the sale, the seller's share of the money set aside in their name. */
+  function sellProtectedIxs(programId, seller, stableMint, coinMint, coinsIn, minStableOut) {
+    const market = marketAddress(programId, coinMint);
+    return [
+      ensureAtaIx(seller, seller, stableMint),
+      ix(programId, "sell_protected", [
+        meta(seller, false, true), meta(configAddress(programId)), meta(market, true), meta(protectionAddress(programId, market, seller), true),
+        meta(ata(market, coinMint), true), meta(ata(market, stableMint), true), meta(ata(seller, coinMint), true), meta(ata(seller, stableMint), true), meta(TOKEN_PROGRAM)
+      ], [le8(coinsIn), le8(minStableOut)])
+    ];
+  }
+  /* Plan 2: take back everything set aside, once the wallet holds none of the coin. */
+  function reclaimProtectionIxs(programId, owner, stableMint, coinMint) {
+    const market = marketAddress(programId, coinMint);
+    return [
+      ensureAtaIx(owner, owner, stableMint),
+      ix(programId, "reclaim_protection", [
+        meta(owner, false, true), meta(configAddress(programId)), meta(market, true), meta(protectionAddress(programId, market, owner), true),
+        meta(ata(owner, coinMint)), meta(ata(market, stableMint), true), meta(ata(owner, stableMint), true), meta(TOKEN_PROGRAM)
+      ])
+    ];
+  }
   /* Pay the creator's fees to the creator, or the launchpad's fees to the platform wallet. Anyone may send these. */
   function payoutIxs(programId, payer, stableMint, coinMint, name, receiver) {
     const market = marketAddress(programId, coinMint);
@@ -321,10 +382,10 @@
 
   return {
     TOKEN_PROGRAM, ATA_PROGRAM, METADATA_PROGRAM, MAX_METADATA_URI, COIN, COIN_DECIMALS, TOTAL_SUPPLY, SALE_SUPPLY, CURVE_SUPPLY, CURVE_MAX, MAX_WALLET, PRICE_SCALE, MAX_URI_BYTES: 400,
-    quoteBuy, quoteSell, coinsForBudget, currentPrice, marketCap, outstanding,
-    configAddress, coinMintAddress, marketAddress, metadataAddress, metadataUri, ata,
+    quoteBuy, quoteBuyProtected, protectionReturn, quoteSell, coinsForBudget, currentPrice, marketCap, outstanding,
+    configAddress, coinMintAddress, marketAddress, protectionAddress, getProtection, decodeProtection, metadataAddress, metadataUri, ata,
     decodeConfig, decodeMarket, decodeMint, decodeMetadata, tokenAmount, getConfig, getMarkets, getMarket, getBalances,
-    ensureAtaIx, initializeIx, setPlatformWalletIx, proposeAdminIx, acceptAdminIx, createCoinIxs, buyIxs, sellIxs, claimCreatorFeesIxs, sweepPlatformFeesIxs, readyPayoutIxs, reinforceIx,
+    ensureAtaIx, initializeIx, setPlatformWalletIx, proposeAdminIx, acceptAdminIx, createCoinIxs, buyIxs, sellIxs, buyProtectedIxs, sellProtectedIxs, reclaimProtectionIxs, claimCreatorFeesIxs, sweepPlatformFeesIxs, readyPayoutIxs, reinforceIx,
     TEST_DOLLAR, createTestDollarIxs, testDollarFaucetIxs, packMeta, unpackMeta, byteLength
   };
 });
