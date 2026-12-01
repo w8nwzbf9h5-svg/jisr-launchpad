@@ -672,3 +672,23 @@ html{scroll-padding-top:120px}@media (max-width:640px){html{scroll-padding-top:1
 .poef-tag:hover{background:rgba(212,181,112,.12);color:#ECD7A4}.poef-tag:focus-visible{outline:2px solid #F1D67A;outline-offset:2px}
 .poef-tag svg{flex:none}
 @media (max-width:1180px){.poef-tag span{display:none}.poef-tag{padding:5px 7px}}
+
+/* grouped menus: five entries, each group a short list under its button */
+.mg{position:relative;display:flex}
+.home .top nav .mg-b{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-family:inherit;padding:9px 12px 10px}
+.mg-b::after{content:"";width:6px;height:6px;border-inline-end:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translateY(-2px);opacity:.7}
+.mg-b.on,.mg.mg-open>.mg-b{color:var(--ink)}
+.mg-b.on{border-bottom-color:var(--accent)}
+.mg-b:focus-visible{outline:2px solid var(--gold-2);outline-offset:-2px}
+.mg-m{display:none;position:absolute;top:100%;inset-inline-start:0;z-index:40;min-width:240px;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.mg.mg-open>.mg-m{display:flex}
+@media (hover:hover) and (min-width:820px){.mg:hover>.mg-m{display:flex}}
+.mg.mg-shut>.mg-m{display:none!important}
+.home .top nav .mg-m a{display:block;padding:10px 12px;border:0;border-radius:8px;font-size:14.5px;font-weight:500;color:var(--ink);white-space:nowrap}
+.home .top nav .mg-m a:hover,.home .top nav .mg-m a:focus-visible{background:var(--raise)}
+.home .top nav .mg-m a.on{color:var(--gold-2)}
+@media (min-width:1100px){.home .top nav{justify-content:flex-start;gap:2px 10px;margin:0 -12px;width:calc(100% + 24px)}.home .top nav>a{padding-inline:12px}}
+@media (max-width:819px){.home .top nav,[dir="rtl"] .home .top nav{overflow:visible;flex-wrap:wrap;-webkit-mask-image:none;mask-image:none}.mg{position:static}.mg-m{inset-inline:12px;min-width:0}.home .top nav .mg-m a{white-space:normal}}
+.drawer-h{padding:16px 14px 4px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.drawer-h:first-child{padding-top:4px}
+@media (max-width:640px){.home .top nav>a[data-home]{display:none}.home .top nav{gap:0 2px}.home .top nav .mg-b{padding:9px 6px 10px;font-size:13px;gap:0}.home .top nav .mg-b::after{display:none}}

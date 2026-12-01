@@ -6,14 +6,16 @@
   const me = document.currentScript;
   const base = new URL(".", me ? me.src : location.href).href; // folder that holds index.html
   const here = location.href.split("#")[0];
-  const items = [
-    ["", "Home"], ["#machine", "The model"], ["#plans", "Two plans"], ["sandbox.html", "No-wallet test"], ["videos.html", "Videos"], ["#stress", "Stress test"],
-    ["#proof", "Live checks"], ["#try", "Try it"], ["markets.html", "Charts"], ["#econ", "Calendar"],
-    ["#vote", "Vote"], ["governance.html", "Governance"], ["#promo", "LPAD coin"], ["#airdrop", "Airdrop"], ["#contact", "Contact"],
-    ["whitepaper.html", "White paper"], ["poef.html", "PoEF"], ["learn/", "Learn", true]
+  // the same five entries as the home page: Home, then four groups
+  const groups = [
+    ["Home", ""],
+    ["Launch and trade", [["solana.html", "Open on Solana devnet"], ["app.html", "Open on Ethereum Sepolia"], ["sandbox.html", "No-wallet test"], ["#try", "Try it"], ["markets.html", "Charts"]]],
+    ["How it works", [["#machine", "The model"], ["#plans", "Two plans"], ["#stress", "Stress test"], ["#proof", "Live checks"], ["whitepaper.html", "White paper"], ["videos.html", "Videos"], ["learn/", "Learn"]]],
+    ["PoEF", [["poef.html", "Overview"], ["poef.html#engines", "Engines"], ["poef.html#sim", "Simulation"], ["poef.html#testnet", "Testnet"], ["poef.html#fairness", "Fairness"], ["poef.html#lab", "Quant Lab"], ["poef.html#build", "Developers"]]],
+    ["Community", [["#promo", "LPAD coin"], ["#airdrop", "Airdrop"], ["#vote", "Vote"], ["governance.html", "Governance"], ["#econ", "Calendar"], ["#contact", "Contact"]]]
   ];
   const url = (h) => (h.startsWith("#") ? base + h : new URL(h, base).href);
-  const current = (h) => h && !h.startsWith("#") && here.startsWith(url(h)) && (h !== "learn/" || here.includes("/learn/"));
+  const current = (h) => h && !h.startsWith("#") && !h.includes("#") && here.startsWith(url(h)) && (h !== "learn/" || here.includes("/learn/"));
 
   const css = `
 .lp-top{position:sticky;top:0;z-index:50;background:rgba(10,13,20,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #1E2A3D;font:500 14px/1.4 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#E4E8ED}
@@ -34,11 +36,22 @@
 .lp-soc{display:flex;gap:6px;align-items:center}.lp-soc a{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid #1E2A3D;border-radius:10px;color:#C9D1DC;text-decoration:none}.lp-soc a:hover{color:#F1D67A;border-color:#D4AF37}.lp-soc a:focus-visible{outline:2px solid #F1D67A;outline-offset:2px}
 .lp-btn{display:inline-flex;align-items:center;padding:9px 14px;border-radius:10px;border:1px solid #1E2A3D;background:#152238;color:#E4E8ED;text-decoration:none;font-weight:600;font-size:14px}
 .lp-btn.gold{background:#D4AF37;border-color:#D4AF37;color:#1A1405}
-.lp-nav{width:min(1240px,calc(100% - 2 * clamp(20px,5vw,80px)));margin:0 auto;display:flex;gap:4px 20px;overflow-x:auto;scrollbar-width:none;padding:2px 0 10px}
-.lp-nav::-webkit-scrollbar{display:none}
-.lp-nav a{color:#B6BEC9;text-decoration:none;white-space:nowrap;padding:4px 0}.lp-nav a:hover{color:#E4E8ED}.lp-nav a.on{color:#F1D67A}
-.lp-nav a.in-drawer{display:none}
-@media (min-width:1100px){.lp-nav{justify-content:space-between}}
+.lp-nav{width:min(1240px,calc(100% - 2 * clamp(20px,5vw,80px)));margin:0 auto;display:flex;flex-wrap:wrap;gap:0 14px;padding:0 0 6px;position:relative}
+.lp-nav>a,.lp-gb{color:#B6BEC9;text-decoration:none;white-space:nowrap;padding:8px 6px;background:none;border:0;font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px;border-radius:6px}
+.lp-nav>a:first-child,.lp-g:first-child .lp-gb{margin-inline-start:-6px}
+.lp-nav>a:hover,.lp-gb:hover,.lp-g.lp-open>.lp-gb{color:#E4E8ED}.lp-nav>a.on,.lp-gb.on{color:#F1D67A}
+.lp-nav>a:focus-visible,.lp-gb:focus-visible,.lp-gm a:focus-visible{outline:2px solid #F1D67A;outline-offset:-2px}
+.lp-gb::after{content:"";width:6px;height:6px;border-inline-end:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translateY(-2px);opacity:.7}
+.lp-g{position:relative;display:flex}
+.lp-gm{display:none;position:absolute;top:100%;inset-inline-start:0;z-index:60;min-width:240px;flex-direction:column;background:#0F1826;border:1px solid #1E2A3D;border-radius:12px;padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.lp-g.lp-open>.lp-gm{display:flex}
+@media (hover:hover) and (min-width:820px){.lp-g:hover>.lp-gm{display:flex}}
+.lp-g.lp-shut>.lp-gm{display:none!important}
+.lp-gm a{display:block;padding:10px 12px;border-radius:8px;color:#E4E8ED;text-decoration:none;font-weight:500;white-space:nowrap}
+.lp-gm a:hover{background:#152238}.lp-gm a.on{color:#F1D67A}
+@media (max-width:819px){.lp-g{position:static}.lp-gm{inset-inline:0;min-width:0}.lp-gm a{white-space:normal;padding:12px}}
+@media (max-width:640px){.lp-nav{gap:0 2px}.lp-nav>a:first-child{display:none}.lp-gb{font-size:13px;padding:8px 6px;gap:0}.lp-gb::after{display:none}.lp-g:nth-child(2) .lp-gb{margin-inline-start:-6px}}
+.lp-drawer-h{padding:16px 14px 4px;font-size:12.5px;font-weight:700;color:#8E98A8}
 @media (max-width:640px){.lp-row{min-height:56px}.lp-brand b{font-size:17px}.lp-brand::before{width:28px;height:18px}.lp-btn{padding:8px 10px;font-size:13px}}
 @media (max-width:420px){.lp-btn:not(.gold){display:none}.lp-soc{gap:4px}.lp-soc a{width:32px;height:32px}}
 @media (max-width:480px){.lp-row{flex-wrap:wrap;padding-bottom:6px}.lp-right{margin-inline-start:auto}}
@@ -51,8 +64,9 @@ body.lp-drawer-open{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.lp-burger i{transition:none}}`;
   const style = document.createElement("style"); style.textContent = css; document.head.appendChild(style);
 
-  const links = items.map(([h, t, drawerOnly]) =>
-    `<a href="${url(h)}"${current(h) ? ' class="on" aria-current="page"' : drawerOnly ? ' class="in-drawer"' : ""}>${t}</a>`).join("");
+  const link = ([h, t]) => `<a href="${url(h)}"${current(h) ? ' class="on" aria-current="page"' : ""}>${t}</a>`;
+  const links = groups.map(([t, g]) => typeof g === "string" ? link([g, t])
+    : `<div class="lp-g"${t === "PoEF" ? ' translate="no"' : ""}><button type="button" class="lp-gb${g.some(([h]) => current(h)) ? " on" : ""}" aria-expanded="false" aria-haspopup="true">${t}</button><div class="lp-gm">${g.map(link).join("")}</div></div>`).join("");
   const header = document.createElement("header");
   header.className = "lp-top";
   header.innerHTML =
@@ -65,7 +79,7 @@ body.lp-drawer-open{overflow:hidden}
 
   const shade = document.createElement("div"); shade.className = "lp-shade"; shade.hidden = true;
   const drawer = document.createElement("nav"); drawer.className = "lp-drawer"; drawer.hidden = true; drawer.setAttribute("aria-label", "All pages");
-  drawer.innerHTML = items.map(([h, t]) => `<a href="${url(h)}"${current(h) ? ' class="on"' : ""}>${t}</a>`).join("");
+  drawer.innerHTML = groups.map(([t, g]) => typeof g === "string" ? link([g, t]) : `<div class="lp-drawer-h">${t}</div>` + g.map(link).join("")).join("");
   document.body.append(shade, drawer);
   const btn = header.querySelector(".lp-burger");
   function set(open) {
@@ -74,6 +88,17 @@ body.lp-drawer-open{overflow:hidden}
     btn.classList.toggle("x", open); document.body.classList.toggle("lp-drawer-open", open);
     if (open) (drawer.querySelector("a.on") || drawer.querySelector("a")).focus({ preventScroll: true });
   }
+  // the groups: open on a click or a key press (and on hover where there is a mouse), close on a click elsewhere, on Escape, and when a link is followed
+  const gs = [...header.querySelectorAll(".lp-g")];
+  const shut = (except) => gs.forEach((g) => { if (g !== except) { g.classList.remove("lp-open"); g.querySelector(".lp-gb").setAttribute("aria-expanded", "false"); } });
+  gs.forEach((g) => {
+    const b = g.querySelector(".lp-gb");
+    b.addEventListener("click", (e) => { e.stopPropagation(); const open = !g.classList.contains("lp-open"); shut(g); g.classList.remove("lp-shut"); g.classList.toggle("lp-open", open); b.setAttribute("aria-expanded", String(open)); });
+    g.addEventListener("click", (e) => { if (e.target.closest(".lp-gm a")) { shut(null); g.classList.add("lp-shut"); } });
+    g.addEventListener("mouseleave", () => g.classList.remove("lp-shut"));
+    g.addEventListener("keydown", (e) => { if (e.key === "Escape") { shut(null); b.focus(); } });
+  });
+  document.addEventListener("click", () => shut(null));
   btn.addEventListener("click", () => set(drawer.hidden));
   shade.addEventListener("click", () => set(false));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !drawer.hidden) { set(false); btn.focus(); } });

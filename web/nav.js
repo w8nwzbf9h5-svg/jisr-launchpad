@@ -51,7 +51,14 @@
   drawer.id = "drawer"; drawer.className = "drawer"; drawer.hidden = true;
   const list = document.createElement("nav");
   list.setAttribute("aria-label", nav.getAttribute("aria-label") || "Main");
-  nav.querySelectorAll("a").forEach((a) => { const c = a.cloneNode(true); c.classList.remove("in-drawer", "on"); list.appendChild(c); });
+  // the same groups as the menu bar: a heading, then the group's links
+  const add = (a) => { const c = a.cloneNode(true); c.classList.remove("in-drawer", "on"); list.appendChild(c); };
+  [...nav.children].forEach((el) => {
+    if (el.tagName === "A") { add(el); return; }
+    const b = el.querySelector(".mg-b"); if (!b) return;
+    const h = document.createElement("div"); h.className = "drawer-h"; h.textContent = b.textContent; if (b.getAttribute("translate")) h.setAttribute("translate", b.getAttribute("translate")); list.appendChild(h);
+    el.querySelectorAll(".mg-m a").forEach(add);
+  });
   drawer.appendChild(list);
   const shade = document.createElement("div"); shade.className = "drawer-shade"; shade.hidden = true;
   document.body.append(shade, drawer);
