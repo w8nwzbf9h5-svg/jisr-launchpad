@@ -18,7 +18,7 @@
 /* Addresses of the launchpad that used to live here (#board, #coin-0x…, #launch) now belong to app.html. */
 if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html" + location.hash);
 </script>
-<script src="i18n.js?v=ce11e41b"></script>
+<script src="i18n.js?v=7b5eb35c"></script>
 <script src="runway.js?v=c2b18b8e" defer></script>
 <script src="robot.js?v=39372c41" defer></script>
 <script src="ticker.js?v=c2519743" defer></script>
@@ -27,7 +27,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=0f6db57b">
-<link rel="stylesheet" href="home.css?v=a07f05e7">
+<link rel="stylesheet" href="home.css?v=48cf556c">
 <link rel="canonical" href="https://landingpad.fun/">
 <meta property="og:url" content="https://landingpad.fun/">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "Landing Pad", "url": "https://landingpad.fun/", "logo": "https://landingpad.fun/press/landing-pad-icon-512.png", "sameAs": ["https://x.com/landingpadfun", "https://t.me/landingpadfun", "https://www.youtube.com/@landingpadfun", "https://www.tiktok.com/@landingpadfun", "https://github.com/w8nwzbf9h5-svg/jisr-launchpad"]}, {"@context": "https://schema.org", "@type": "WebSite", "name": "Landing Pad", "url": "https://landingpad.fun/", "description": "Landing Pad sells each coin at one fixed price and keeps the money in a reserve nobody can withdraw. Operate the model yourself and read the proof live from the chain. Public test on Solana devnet and Ethereum Sepolia."}]</script>
@@ -488,13 +488,21 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
       <textarea id="cMsg" rows="5" maxlength="2000"></textarea>
       <label for="cEmail">Your email, if you want a reply</label>
       <input id="cEmail" type="email" maxlength="120" autocomplete="email" inputmode="email">
+      <div class="c-check"><input id="cShow" type="checkbox"><label for="cShow">You may show this message on the site. We read it first, and never show your email.</label></div>
+      <label for="cName" id="cNameL" hidden>A name to show with it, if you want one</label>
+      <input id="cName" type="text" maxlength="40" autocomplete="nickname" hidden>
       <input id="cTrap" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="c-trap">
       <div class="c-go">
         <button type="submit" class="btn primary" id="cSend" disabled>Send message</button>
       </div>
       <p class="c-note" id="cNote" role="status">Write your message, then press Send message.</p>
-      <p class="c-fine">The message is delivered to our inbox by FormSubmit, a form-to-email service. This site does not store it.</p>
+      <p class="c-fine">The message is delivered to our inbox by FormSubmit, a form-to-email service. This site keeps it only if you ticked the box and we show it below.</p>
     </form>
+    <div class="fb-wrap" id="voices">
+      <h2>What testers told us</h2>
+      <p class="say">Messages from people who tried the test, in their own words. A message appears here only when its sender allowed it and we have read it. Criticism is shown like praise.</p>
+      <div class="voices" id="fbList"><p class="fb-none">No messages are shown yet. Send yours above and tick the box to let us show it.</p></div>
+    </div>
   </section>
 
   <section class="sec" id="numbers">
@@ -610,7 +618,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <script>
 /* Load the scripts in order. */
 (function () {
-  var files = ["deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=26de952f", "solana/config.js?v=dd991cdc", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "home.js?v=d5563c60"];
+  var files = ["deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=26de952f", "solana/config.js?v=dd991cdc", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "feedback.js?v=1b80d6da", "home.js?v=54f3122b"];
   function next(i) {
     if (i >= files.length) return;
     var s = document.createElement("script");

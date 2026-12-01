@@ -818,6 +818,9 @@
     if (!msg) return;
     const topic = $("#cTopic"), email = $("#cEmail"), note = $("#cNote"), send = $("#cSend"), to = L.contactEmail || "";
     const say = (text, cls) => { note.textContent = text; note.className = "c-note" + (cls ? " " + cls : ""); };
+    // "You may show this message on the site": the name to show with it is asked for only then
+    const show = $("#cShow"), name = $("#cName"), nameL = $("#cNameL");
+    if (show && name && nameL) show.addEventListener("change", () => { name.hidden = nameL.hidden = !show.checked; });
     let busy = false;
     function update() {
       const text = msg.value.trim();
@@ -838,14 +841,47 @@
       try {
         const body = { _subject: "Landing Pad contact: " + topic.value, _template: "table", _captcha: "false", topic: topic.value, message: text, page: location.href };
         if (from) { body.email = from; body._replyto = from; }
+        // the sender's own choice, written into the email: without "yes" the message is never shown on the site
+        const may = !!(show && show.checked);
+        body.show_on_site = may ? "yes" : "no";
+        if (may && name && name.value.trim()) body.name_to_show = name.value.trim().slice(0, 40);
         const r = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(L.contactKey || to), { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) });
         const j = await r.json().catch(() => ({}));
-        if (r.ok && String(j.success) === "true") { msg.value = ""; say(from ? tr("Sent. Thank you, we will reply to {to}.", { to: from }) : tr("Sent. Thank you."), "good"); note.dataset.kept = "1"; }
+        if (r.ok && String(j.success) === "true") { msg.value = ""; if (show) { show.checked = false; name.value = ""; name.hidden = nameL.hidden = true; } say(from ? tr("Sent. Thank you, we will reply to {to}.", { to: from }) : tr("Sent. Thank you."), "good"); note.dataset.kept = "1"; }
         else fallback();
       } catch (_) { fallback(); }
       busy = false; update();
     });
     update();
+  }
+  /* What testers told us: the messages in feedback.js, newest first. Each was allowed by its sender and read by
+     the owner before it was put there. The words are set as text, never as markup. */
+  function voices() {
+    const box = $("#fbList"), list = (window.JISR_FEEDBACK || []).filter((f) => f && typeof f.text === "string" && f.text.trim());
+    if (!box || !list.length) return;
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const lang = document.documentElement.lang || "en";
+    const day = (d) => { const t = new Date(String(d) + "T00:00:00Z"); try { return isNaN(t) ? "" : t.toLocaleDateString(lang, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }); } catch (_) { return String(d); } };
+    const TOPIC = { "Bug or problem": tr("Bug or problem"), "Question": tr("Question"), "Idea or feedback": tr("Idea or feedback"), "Partnership": tr("Partnership") };
+    const STATE = { Fixed: tr("Fixed"), Planned: tr("Planned"), Answered: tr("Answered") };
+    const comma = document.documentElement.dir === "rtl" ? "، " : ", ";
+    box.textContent = "";
+    list.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).forEach((f) => {
+      const fig = el("figure", "fb");
+      // the words stay as written, in their own direction whatever the page's language
+      const words = fig.appendChild(el("blockquote", "", f.text.trim()));
+      words.setAttribute("translate", "no"); words.setAttribute("dir", "auto");
+      const about = [TOPIC[f.topic] || "", day(f.date), f.name ? tr("from {name}", { name: String(f.name).slice(0, 40) }) : "", f.translated ? tr("translated") : ""].filter(Boolean);
+      fig.appendChild(el("figcaption", "", about.join(comma)));
+      if (f.reply || STATE[f.status]) {
+        const r = el("div", "fb-reply"), head = el("b", "", tr("Our reply"));
+        if (STATE[f.status]) { head.appendChild(document.createTextNode(comma)); head.appendChild(el("span", "fb-state", STATE[f.status])); }
+        r.appendChild(head);
+        if (f.reply) r.appendChild(el("span", "", String(f.reply))).setAttribute("dir", "auto");
+        fig.appendChild(r);
+      }
+      box.appendChild(fig);
+    });
   }
   /* Tester airdrop entry: a full form (test coin, testing wallet, what was done, structured feedback, payout wallet)
      sent to the project's inbox the same way as the contact form. Nothing is paid from here: every entry is
@@ -932,6 +968,7 @@
   welcome();
   road();
   vote();
+  voices();
   contact();
   airdrop();
 })();

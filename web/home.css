@@ -215,6 +215,9 @@
 .c-alt,.c-fine{margin:4px 0 0;font-size:13.5px;line-height:1.5;color:var(--muted)}
 .c-alt a{color:var(--accent);font-weight:600;text-decoration:underline;cursor:pointer}
 .c-alt a[aria-disabled="true"]{color:var(--muted);pointer-events:none;text-decoration:none}
+.contact .c-check{display:flex;align-items:flex-start;gap:10px;margin-top:10px}
+.contact .c-check input{width:20px;height:20px;flex:none;margin:2px 0 0;padding:0;accent-color:var(--accent)}
+.contact .c-check label{margin:0;font-weight:500;line-height:1.5;color:var(--ink)}
 .c-note.good{color:var(--good)}
 .c-note.bad{color:#F08A76}
 .say a{color:var(--accent)}
@@ -650,3 +653,16 @@ html{scroll-padding-top:120px}@media (max-width:640px){html{scroll-padding-top:1
   .m-chart .tick{font-size:16px}
   .m-buy ul{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
 }
+
+/* what testers told us: messages their senders allowed us to show, each with our answer when there is one */
+.fb-wrap{margin-top:44px}
+.voices{display:grid;gap:14px;max-width:760px}
+.fb-none{margin:0;font-size:15px;line-height:1.6;color:var(--muted)}
+.fb{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.fb blockquote{margin:0;font-size:16.5px;line-height:1.6;color:var(--ink);overflow-wrap:anywhere;white-space:pre-line}
+.fb figcaption{margin:10px 0 0;font-size:13.5px;line-height:1.5;color:var(--muted)}
+.fb-reply{margin:14px 0 0;padding:0 0 0 14px;border-left:2px solid var(--accent);font-size:15px;line-height:1.6;color:var(--ink);overflow-wrap:anywhere}
+.fb-reply span[dir]{display:block}
+.fb-reply b{display:block;font-size:13.5px;font-weight:600;color:var(--muted);margin:0 0 2px}
+.fb-reply .fb-state{color:var(--good)}
+[dir="rtl"] .fb-reply{padding:0 14px 0 0;border-left:0;border-right:2px solid var(--accent)}

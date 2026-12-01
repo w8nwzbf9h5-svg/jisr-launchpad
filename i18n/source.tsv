@@ -250,9 +250,14 @@ ys35l5	One entry per person and per wallet. Every entry is checked on-chain befo
 4tzgib	Partnership
 1o8eyxp	Your message
 1sxge3r	Your email, if you want a reply
+1n8cpgu	You may show this message on the site. We read it first, and never show your email.
+ttt16q	A name to show with it, if you want one
 1ocggf0	Send message
 1uhazdl	Write your message, then press Send message.
-x8oz9x	The message is delivered to our inbox by FormSubmit, a form-to-email service. This site does not store it.
+1rww49o	The message is delivered to our inbox by FormSubmit, a form-to-email service. This site keeps it only if you ticked the box and we show it below.
+1r60wso	What testers told us
+14gni4m	Messages from people who tried the test, in their own words. A message appears here only when its sender allowed it and we have read it. Criticism is shown like praise.
+406gwy	No messages are shown yet. Send yours above and tick the box to let us show it.
 19ys3oz	The test so far
 7nb16z	Reading the networks…
 28r6qc	Refresh
@@ -408,6 +413,12 @@ lf6sqk	Your vote is in. Thank you.
 1nfzawn	That email address does not look right. Fix it, or leave it empty.
 19yndlq	Sent. Thank you, we will reply to {to}.
 v2sgny	Sent. Thank you.
+pkncex	Fixed
+1lkoe2t	Planned
+vwklha	Answered
+1dnhezi	from {name}
+8ot4f7	translated
+1beurfx	Our reply
 56ff02	Add the address of your test coin on {net}.
 u5ft28	Add the wallet you tested with on {net}.
 a4ejvg	Tick what you did in your test.
