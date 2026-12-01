@@ -3,7 +3,8 @@
 // A message is added here by hand, and only when both are true:
 //   - its sender ticked "You may show this message on the site" in the contact form
 //     (the email that arrives then says  show_on_site: yes);
-//   - the owner read it and said to show it.
+//   - it was read and found worth showing. The owner's rule (1 December 2026): show what is about the
+//     project, whether praise or criticism; never spam, tests of the form, or talk about anything else.
 //
 // Rules for an entry:
 //   - the sender's own words. They may be shortened, never reworded, and never invented;
