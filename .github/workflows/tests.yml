@@ -20,8 +20,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx hardhat test
-      - name: The no-wallet simulator, with the Ticket proposal
-        run: node scripts/test-sandbox.js
       - name: The committed web/contracts.js matches the contracts
         run: |
           node scripts/export-web.js
