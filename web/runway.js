@@ -40,7 +40,7 @@
     const spot = wide && document.getElementById("orbSpot");
     if (spot && spot.offsetWidth) {
       const sr = spot.getBoundingClientRect(), cr = cv.getBoundingClientRect();
-      X = sr.left - cr.left + sr.width / 2 + tx * 8; Y = sr.top - cr.top + sr.height / 2 - sr.height * 0.06 + ty * 6; R = Math.min(R, sr.width * 0.22);
+      X = sr.left - cr.left + sr.width / 2 + tx * 8; Y = sr.top - cr.top + sr.height / 2 - sr.height * 0.06 + ty * 6; R = Math.min(R, sr.width * 0.22); if (spot.hasAttribute("data-art")) R = 0.5;
     }
     ctx.clearRect(0, 0, W, H);
 

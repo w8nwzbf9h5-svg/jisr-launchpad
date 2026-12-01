@@ -71,6 +71,7 @@
       (list.querySelector("a.on") || list.querySelector("a")).focus({ preventScroll: true }); }
   }
   btn.addEventListener("click", () => set(drawer.hidden));
+  if (window.matchMedia && matchMedia("(hover:hover)").matches) btn.addEventListener("mouseenter", () => { if (drawer.hidden) set(true); });
   shade.addEventListener("click", () => set(false));
   list.addEventListener("click", (e) => { if (e.target.closest("a")) set(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !drawer.hidden) { set(false); btn.focus(); } });

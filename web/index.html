@@ -19,16 +19,16 @@
 if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html" + location.hash);
 </script>
 <script src="i18n.js?v=bcc7adab"></script>
-<script src="runway.js?v=c30ac39c" defer></script>
+<script src="runway.js?v=fa9b7503" defer></script>
 <script src="robot.js?v=39372c41" defer></script>
 <script src="ticker.js?v=c2519743" defer></script>
-<script src="nav.js?v=31976e8c" defer></script>
+<script src="nav.js?v=c284e81e" defer></script>
 <script src="menu.js?v=a23b9320" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=0f6db57b">
-<link rel="stylesheet" href="home.css?v=653119d5">
+<link rel="stylesheet" href="home.css?v=f6076f50">
 <link rel="canonical" href="https://landingpad.fun/">
 <meta property="og:url" content="https://landingpad.fun/">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "Landing Pad", "url": "https://landingpad.fun/", "logo": "https://landingpad.fun/press/landing-pad-icon-512.png", "sameAs": ["https://x.com/landingpadfun", "https://t.me/landingpadfun", "https://www.youtube.com/@landingpadfun", "https://www.tiktok.com/@landingpadfun", "https://github.com/w8nwzbf9h5-svg/jisr-launchpad"]}, {"@context": "https://schema.org", "@type": "WebSite", "name": "Landing Pad", "url": "https://landingpad.fun/", "description": "Landing Pad sells each coin at one fixed price and keeps the money in a reserve nobody can withdraw. Operate the model yourself and read the proof live from the chain. Public test on Solana devnet and Ethereum Sepolia."}]</script>
@@ -79,11 +79,12 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
             <a class="btn" href="app.html">Open on Ethereum Sepolia</a>
           </div>
         </article>
-        <div class="orb" id="orbSpot" aria-hidden="true"></div>
+        <div class="orb" id="orbSpot" data-art aria-hidden="true"></div>
         <article class="half h-poef" aria-labelledby="hPoef">
           <p class="h-kind">The technology</p>
           <h2 id="hPoef" translate="no"><svg aria-hidden="true" width="26" height="34" viewBox="0 0 150 200" fill="none" stroke="currentColor"><path stroke-width="9" d="M75 5 145 33V110C145 150 105 180 75 195 45 180 5 150 5 110V33Z"/><path stroke-width="7" d="M75 40V145M35 65H115M50 145H100M35 65 20 105H50ZM115 65 100 105H130Z"/></svg>PoEF™</h2>
-          <p class="h-title">Don't trust the market. Check it.</p>
+          <p class="h-pf" translate="no">Proof of Economic Fairness</p>
+    <p class="h-title">Don't trust the market. Check it.</p>
           <p class="h-sum">A research protocol that checks a market against the rules it published and records every result, so anyone can read it.</p>
           <div class="doors">
             <a class="btn primary" href="poef.html">About PoEF™</a>
@@ -91,8 +92,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
           </div>
         </article>
       </div>
-      <p class="h-full" translate="no">PoEF™ · Proof of Economic Fairness</p>
-      <div class="h-stats" aria-label="Live numbers">
+            <div class="h-stats" aria-label="Live numbers">
         <a class="h-stat" href="markets.html"><span class="t-name">Coins launched</span><b data-mirror="rCoins">–</b></a>
         <a class="h-stat" href="#numbers"><span class="t-name">Visits to the site</span><b data-mirror="rVisits">–</b></a>
         <a class="h-stat" href="#contact"><span class="t-name">Tester feedback</span><b data-mirror="nFb">–</b></a>

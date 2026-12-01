@@ -100,6 +100,7 @@ body.lp-drawer-open{overflow:hidden}
   });
   document.addEventListener("click", () => shut(null));
   btn.addEventListener("click", () => set(drawer.hidden));
+  if (window.matchMedia && matchMedia("(hover:hover)").matches) btn.addEventListener("mouseenter", () => { if (drawer.hidden) set(true); });
   shade.addEventListener("click", () => set(false));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !drawer.hidden) { set(false); btn.focus(); } });
 })();
