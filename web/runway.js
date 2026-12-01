@@ -40,7 +40,7 @@
     const spot = wide && document.getElementById("orbSpot");
     if (spot && spot.offsetWidth) {
       const sr = spot.getBoundingClientRect(), cr = cv.getBoundingClientRect();
-      X = sr.left - cr.left + sr.width / 2 + tx * 8; Y = sr.top - cr.top + sr.height / 2 - sr.height * 0.06 + ty * 6; R = Math.min(R, sr.width * 0.22); if (spot.hasAttribute("data-art")) R = 0.5;
+      X = sr.left - cr.left + sr.width / 2 + tx * 8; Y = sr.top - cr.top + sr.height / 2 - sr.height * 0.06 + ty * 6; R = Math.min(R, sr.width * 0.22);
     }
     ctx.clearRect(0, 0, W, H);
 
@@ -106,22 +106,29 @@
       if (front) { ctx.fillStyle = i === 0 ? "#00E1B3" : "#F1D67A"; ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 14; ctx.beginPath(); ctx.arc(rx, ry, i === 2 ? 2 : 3.4, 0, 7); ctx.fill(); ctx.shadowBlur = 0; }
     });
 
-    // a chain of blocks circling the sphere: each block linked to the next, as in a blockchain
+    // a chain of glowing cubes circling the sphere, each cube joined to the next by chain links, as in a blockchain
     {
-      const N = 7, CR = R * 1.95, ct = 0.3, crot = -0.5, bs = Math.max(4, R * 0.15), pts = [];
+      const N = 6, CR = R * 2.05, ct = 0.3, crot = -0.5, cs = Math.max(6, R * 0.27), pts = [];
       for (let k = 0; k < N; k++) {
         const a = spin * 1.4 + (k / N) * Math.PI * 2, px = Math.cos(a) * CR, py = Math.sin(a) * CR * ct;
         pts.push({ x: X + px * Math.cos(crot) - py * Math.sin(crot), y: Y + px * Math.sin(crot) + py * Math.cos(crot), f: Math.sin(a) > 0 });
       }
-      pts.forEach((p, k) => { const q = pts[(k + 1) % N];
-        if (!(p.f || q.f) || Math.hypot(p.x - X, p.y - Y) < R) { if (!p.f && !q.f && Math.hypot((p.x + q.x) / 2 - X, (p.y + q.y) / 2 - Y) < R) return; }
-        ctx.strokeStyle = p.f && q.f ? "rgba(0,225,179,.7)" : "rgba(0,225,179,.28)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); });
+      const hidden = (x, y) => Math.hypot(x - X, y - Y) < R * 0.98;
+      pts.forEach((p, k) => { const q = pts[(k + 1) % N], L = 3;
+        for (let j = 1; j <= L; j++) { const u = j / (L + 1), lx = p.x + (q.x - p.x) * u, ly = p.y + (q.y - p.y) * u, front = p.f || q.f;
+          if (!front && hidden(lx, ly)) continue;
+          const ang = Math.atan2(q.y - p.y, q.x - p.x); ctx.save(); ctx.translate(lx, ly); ctx.rotate(ang);
+          ctx.strokeStyle = front ? "rgba(120,190,255,.95)" : "rgba(120,190,255,.4)"; ctx.lineWidth = 1.4;
+          ctx.beginPath(); if (j % 2) ctx.ellipse(0, 0, cs * 0.55, cs * 0.28, 0, 0, 7); else ctx.ellipse(0, 0, cs * 0.28, cs * 0.12, 0, 0, 7); ctx.stroke(); ctx.restore(); } });
       pts.forEach((p) => {
-        if (!p.f && Math.hypot(p.x - X, p.y - Y) < R + bs) return;
-        const sz = p.f ? bs : bs * 0.75;
-        ctx.fillStyle = p.f ? "rgba(10,18,30,.92)" : "rgba(10,18,30,.6)"; ctx.strokeStyle = p.f ? "#00E1B3" : "rgba(0,225,179,.4)"; ctx.lineWidth = 1.3;
-        ctx.beginPath(); ctx.rect(p.x - sz, p.y - sz, sz * 2, sz * 2); ctx.fill(); ctx.stroke();
-        if (p.f) { ctx.strokeStyle = "rgba(241,214,122,.8)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p.x - sz * 0.5, p.y - sz * 0.2); ctx.lineTo(p.x + sz * 0.5, p.y - sz * 0.2); ctx.moveTo(p.x - sz * 0.5, p.y + sz * 0.3); ctx.lineTo(p.x + sz * 0.1, p.y + sz * 0.3); ctx.stroke(); }
+        if (!p.f && hidden(p.x, p.y)) return;
+        const s = p.f ? cs : cs * 0.78, al = p.f ? 1 : 0.55;
+        ctx.save(); ctx.globalAlpha = al; ctx.shadowColor = "#4C9DFF"; ctx.shadowBlur = p.f ? 14 : 6;
+        const top = [[p.x, p.y - s], [p.x + s, p.y - s * 0.5], [p.x, p.y], [p.x - s, p.y - s * 0.5]];
+        const left = [[p.x - s, p.y - s * 0.5], [p.x, p.y], [p.x, p.y + s], [p.x - s, p.y + s * 0.5]];
+        const right = [[p.x + s, p.y - s * 0.5], [p.x, p.y], [p.x, p.y + s], [p.x + s, p.y + s * 0.5]];
+        [[top, "#7FC4FF"], [left, "#2F6FE0"], [right, "#1A3F9E"]].forEach(([f, c]) => { ctx.fillStyle = c; ctx.beginPath(); f.forEach((pt, i) => (i ? ctx.lineTo(pt[0], pt[1]) : ctx.moveTo(pt[0], pt[1]))); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = "rgba(190,225,255,.8)"; ctx.lineWidth = 1; ctx.stroke(); });
+        ctx.restore();
       });
     }
 
