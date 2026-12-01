@@ -535,10 +535,36 @@
       '<span class="prog"><span class="runway' + (m.graduated ? " done" : "") + '" role="img" aria-label="' + Math.floor(progressPct(m)) + ' percent of the sale sold"><i style="width:' + progressPct(m) + '%"></i></span></span>' +
       '<span class="st">' + pills(m) + "</span></button>").join("");
   }
+  // ---- PoEF: the reserve of this coin market, read from its contract by the PoEF service, independently of this page ----
+  const POEF_API = "https://landingpad.fun/poef-api/v1/", poefSeen = {};
+  const pill = (st) => '<span class="num" style="display:inline-block;min-width:74px;text-align:center;border:1px solid;border-radius:4px;padding:1px 7px;font-size:12px;font-weight:600;color:' + (st === "PASS" ? "#55d6ab" : st === "FAIL" ? "#e08a8a" : "inherit") + '">' + esc(st === "NOT APPLICABLE" ? "N/A" : st) + "</span>";
+  function poefHtml(m) {
+    if (String(S.chainId) !== "11155111") return '<p class="note">PoEF reads coin markets on Ethereum Sepolia only for now. This network is not covered yet, so nothing is shown here.</p>';
+    const r = poefSeen[m.marketAddr.toLowerCase()];
+    if (!r) return '<p class="note">Reading this market through the PoEF service…</p>';
+    if (r.error) return '<p class="note">The PoEF service could not read this market just now. Nothing is shown rather than something made up. <a href="poef.html#fairness">About PoEF</a></p>';
+    const money = (x) => (x == null ? "–" : "$" + (x >= 1 ? x.toLocaleString("en-US", { maximumFractionDigits: 2 }) : Number(x.toPrecision(3))));
+    const pct = (x) => (x == null ? "–" : x > 1 ? "100%+" : (x * 100).toFixed(x < 0.1 ? 2 : 1) + "%");
+    return '<div class="kv"><span>' + pill(r.solvency.reserve_integrity) + " Reserve covers the floor</span><b class=\"num\">" + money(r.floor_reserve) + " of " + money(r.floor_liability) + "</b></div>" +
+      '<div class="kv"><span>' + pill(r.solvency.funded_liabilities) + " Contract holds what it accounts for</span><b class=\"num\">" + (r.accounted_total == null ? "not reported by this market" : money(r.held_by_contract) + " of " + money(r.accounted_total)) + "</b></div>" +
+      '<div class="kv"><span>Reserve floor per coin, F = R ÷ S</span><b class="num">' + money(r.reserve_per_coin) + "</b></div>" +
+      '<div class="kv"><span>Market cap backed by the reserve</span><b class="num">' + pct(r.coverage_of_market_cap) + "</b></div>" +
+      '<p class="note">Read from the market contract by the PoEF service at block ' + Number(r.read_at_block).toLocaleString("en-US") + ", separately from this page. Test network. This is a reading of two conditions, not a certification and not an audit; it says nothing about the price. <a href=\"poef.html#fairness\">How PoEF checks</a></p>";
+  }
+  async function poefLoad(m) {
+    if (String(S.chainId) !== "11155111" || !m || !m.marketAddr) return;
+    const key = m.marketAddr.toLowerCase(), had = poefSeen[key];
+    if (had && Date.now() - had.at < 60000) return;
+    let r; try { const x = await fetch(POEF_API + "markets/sepolia-lp-" + key + "/reserves"); r = x.ok ? await x.json() : { error: true }; if (!r.solvency) r = { error: true }; } catch (e) { r = { error: true }; }
+    r.at = Date.now(); poefSeen[key] = r;
+    const card = document.getElementById("poefCard"); if (card && S.m && S.m.marketAddr.toLowerCase() === key) card.innerHTML = '<span class="label">Independent check, PoEF</span>' + poefHtml(S.m);
+  }
+
   function renderCoin() {
     const m = S.m, el = $("#v-coin");
     if (S.missing === S.cur) { el.innerHTML = '<button class="back" data-act="nav" data-v="board">← All coins</button><div class="empty">This coin was not found on the networks this page lists. Check the link.</div>'; return; }
     if (!m || m.coinAddr !== S.cur) { el.innerHTML = '<button class="back" data-act="nav" data-v="board">← All coins</button><div class="empty">Loading the coin…</div>'; return; }
+    poefLoad(m);
     const cover = m.liability > 0n ? Number(m.floorReserve * 1000n / m.liability) / 10 : null;
     const rise = Number(m.floorPrice * 10000n / m.salePrice) / 100 - 100;
     const left = mulDiv((SALE - m.floorOut) * m.floorPrice / SCALE, BPS, BPS - FEE, true);
@@ -564,6 +590,7 @@
           '<div class="kv"><span>Floor price</span><b class="num">' + fPrice(m.floorPrice) + (rise > 0.005 ? " · up " + rise.toFixed(2) + "%" : "") + "</b></div>" +
           (S.stable.isUsd ? "" : '<div class="flag">Priced in ' + esc(S.stable.symbol) + ", not in dollars. The floor is a number of " + esc(S.stable.symbol) + ", so its dollar value moves with it.</div>") +
           '<p class="note">The contract that holds this reserve has no owner and no withdrawal function. <span class="addr">' + esc(m.marketAddr) + "</span></p></div></div>" +
+        '<div class="card" id="poefCard"><span class="label">Independent check, PoEF</span>' + poefHtml(m) + "</div>" +
         '<div class="card"><span class="label">Fees waiting</span>' +
           '<div class="kv"><span>Creator, 1%</span><b class="num">' + fUsd(m.creatorFees) + "</b></div>" +
           '<div class="kv"><span>Launchpad, 2%</span><b class="num">' + fUsd(m.platformFees) + "</b></div>" +

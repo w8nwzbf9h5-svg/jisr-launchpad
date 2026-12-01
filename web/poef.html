@@ -133,7 +133,7 @@ section[hidden]{display:none!important}
 .pf-coin-n{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:0 0 12px}.pf-coin-n dt{font-size:12.5px;color:#9fb2c8}.pf-coin-n dd{margin:0;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
 .pf-barl{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#c5d2e2;margin-top:8px}.pf-barl b{font-variant-numeric:tabular-nums}
 .pf-bar{height:10px;background:#22364f;border-radius:5px;overflow:hidden;margin-top:4px}.pf-bar i{display:block;height:100%;background:#55d6ab;border-radius:5px}.pf-bar.gold i{background:#d4b570}
-.pf-src{margin-top:10px;font-size:12.5px}
+.pf-src{margin-top:10px;font-size:12.5px}.pf-hist svg{max-width:420px}
 .pf-calcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
 .pf-calc{background:#0d1a2b;border-radius:10px;padding:16px}.pf-calc h4{margin:0 0 4px;font-size:16px;font-weight:600}.pf-f{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:#d4b570;margin:0 0 10px}
 .pf-in{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pf-in label{display:grid;gap:4px;font-size:12.5px;color:#9fb2c8}
@@ -219,7 +219,7 @@ PoEF</a>
 <div class="ov-grid">
 <div class="ov-card"><h3>Mission</h3><p>Turn "trust us, the market is fair" into statements that can be checked: what the rules were, which orders were accepted, what each one received, and whether the money adds up.</p><p>PoEF is the technology. Landing Pad is its first proposed product. PoEF does not depend on any coin's price, and there is no PoEF token.</p></div>
 <div class="ov-card"><h3>The mathematics in one line</h3><div class="ov-math">M(S, O, θ) = S′, A</div><p>A market state S, the accepted orders O and published parameters θ give a new state and an allocation A, with whole numbers and stated rounding.</p><div class="ov-math">M(S, O, θ) = M(S, π(O), θ)</div><p>Shuffling the accepted orders must not change anyone's result. This is tested, not assumed, and it says nothing about orders that were never accepted.</p></div>
-<div class="ov-card"><h3>What exists today</h3><ul><li>A reference settlement engine and an independent replay checker, with their tests.</li><li>A batch market contract on the Sepolia test network that refuses a settlement the rules do not give.</li><li>A service that issues a record for every settled batch and reports Landing Pad test reserves.</li><li>A simulator, a front-runner test and a fairness index, version 0.1.</li></ul></div>
+<div class="ov-card"><h3>What exists today</h3><ul><li>A reference settlement engine and an independent replay checker, with their tests.</li><li>A batch market on the Sepolia test network, and the same rules as a program on Solana devnet: both refuse a settlement the rules do not give.</li><li>A bond that pays when a tradable batch is left to expire, run live on Sepolia.</li><li>A service that stores a record of every final batch and reports Landing Pad test reserves.</li><li>A simulator, a front-runner test and a fairness index, version 0.1.</li></ul></div>
 </div>
 </section>
 
@@ -231,7 +231,7 @@ PoEF</a>
 <tr><td>Splitting one order into several gains exactly nothing</td><td><span class="pf-pill" style="color:#cf6666;border-color:#cf6666">REFUTED</span></td><td>Rounding lets a split gain a little: at most one lot per extra piece. The claim was narrowed to that bound.</td></tr>
 <tr><td>A changed settlement is always caught by the replay</td><td><span class="pf-pill" style="color:#55d6ab;border-color:#55d6ab">TESTED</span></td><td>Twelve deliberate faults in the checker were all caught by the tests; on Sepolia the network rejected every changed settlement that was tried.</td></tr>
 <tr><td>A batch removes the gain from stepping in front of an order</td><td><span class="pf-pill" style="color:#9fb2c8;border-color:#9fb2c8">PARTLY</span></td><td>Inside one batch, yes: a buy and a resale happen at one price. Across batches, and against orders kept out before acceptance, it is not shown.</td></tr>
-<tr><td>A funded bond can compensate proven harm</td><td><span class="pf-pill" style="color:#9fb2c8;border-color:#9fb2c8">UNKNOWN</span></td><td>The arithmetic is written and tested. No bond exists on any network, and a settlement that fails the check never settles, so the case it would pay for has not arisen.</td></tr>
+<tr><td>A funded bond can compensate proven harm</td><td><span class="pf-pill" style="color:#9fb2c8;border-color:#9fb2c8">PARTLY</span></td><td>A settlement that fails the check never settles, so that case cannot arise. What can happen is a tradable batch left to expire: a bond contract on Sepolia pays for that, pro rata when short, and did so in a live run with test dollars. The operator there is the project itself; with an independent operator and real money it is untested.</td></tr>
 <tr><td>Batch rules give ordinary traders better results than a pool</td><td><span class="pf-pill" style="color:#9fb2c8;border-color:#9fb2c8">UNKNOWN</span></td><td>The market laboratory compared 247 rule sets with 1,000,000 simulated traders; none met every target at once. The batch market has not been run in that laboratory yet.</td></tr>
 </tbody></table></div>
 <div class="ov-grid">
@@ -244,46 +244,46 @@ PoEF</a>
 <h2 style="margin: 0; font-size: 34px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em">Security and transparency</h2>
 <div class="ov-grid">
 <div class="ov-card"><h3>What has not been done</h3><ul><li>No independent security audit of any PoEF code.</li><li>No independent review of the mathematics or the experiments.</li><li>No legal review. No patent search with counsel.</li><li>Nothing runs on a live network. Test networks and test tokens only.</li></ul></div>
-<div class="ov-card"><h3>How it is built</h3><ul><li>The batch market contract has no owner, no admin and no upgrade path. Nobody, including its author, can change it or take funds from it.</li><li>The service is read-only: it holds no key and signs nothing.</li><li>The test deployment is paid from a key that is public on purpose and has no power over the contract.</li><li>The page never asks for a seed phrase or a private key. Every transaction is confirmed in your own wallet.</li></ul></div>
-<div class="ov-card"><h3>Limits you should know</h3><ul><li>Orders are visible while a batch is open.</li><li>A batch holds 40 orders and can be crowded out.</li><li>Nothing proves that an order was not kept out.</li><li>A record marked TESTNET or DEMO is not a certification. No record is marked VERIFIED.</li><li>Nothing here is financial advice, and nothing promises a profit.</li></ul></div>
+<div class="ov-card"><h3>How it is built</h3><ul><li>The batch market contract has no owner, no admin and no upgrade path. Nobody, including its author, can change it or take funds from it.</li><li>The service is read-only towards the network: it holds no key and signs nothing. It stores the records of final batches and never overwrites one.</li><li>The test deployment is paid from a key that is public on purpose and has no power over the contract.</li><li>The page never asks for a seed phrase or a private key. Every transaction is confirmed in your own wallet.</li></ul></div>
+<div class="ov-card"><h3>Limits you should know</h3><ul><li>Orders are visible while a batch is open.</li><li>A batch holds 20 buy and 20 sell orders. When a side is full a larger order replaces the smallest, so small orders can lose their place to large ones.</li><li>Nothing proves that an order was not kept out.</li><li>A record marked TESTNET or DEMO is not a certification. No record is marked VERIFIED.</li><li>Nothing here is financial advice, and nothing promises a profit.</li></ul></div>
 </div>
 </section>
 
 <section id="engines" style="padding: 56px 0; border-top: 1px solid #1f3350">
-<h2 style="margin: 0; font-size: 34px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em">Eight proof engines. Two exist as prototypes.</h2>
-<p style="margin: 12px 0 0; color: #9fb2c8; max-width: 62ch">Each engine is a separate claim with its own check. An engine that is not built reports UNKNOWN, and one UNKNOWN blocks any certificate.</p>
+<h2 style="margin: 0; font-size: 34px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em">Eight proof engines. None is audited.</h2>
+<p style="margin: 12px 0 0; color: #9fb2c8; max-width: 62ch">Each engine is a separate claim with its own check. Each reports PASS, FAIL or UNKNOWN for what it actually checked, and says what it does not cover. All of it runs on test networks only.</p>
 <div style="display: flex; flex-wrap: wrap; gap: 16px; margin-top: 32px">
 <div style="flex: 1 1 250px; background: #15263a; border-radius: 10px; padding: 20px">
-<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><h3 style="margin: 0; font-size: 18px; font-weight: 600">Fair Genesis</h3><span style="border: 1px dashed #9fb2c8; color: #9fb2c8; border-radius: 4px; padding: 1px 8px; font-size: 12px; white-space: nowrap">Not built</span></div>
-<p style="margin: 8px 0 0; font-size: 15px; color: #c5d2e2">How the first units were issued, and to whom.</p>
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><h3 style="margin: 0; font-size: 18px; font-weight: 600">Fair Genesis</h3><span style="border: 1px solid #d4b570; color: #d4b570; border-radius: 4px; padding: 1px 8px; font-size: 12px; white-space: nowrap">Testnet, partly</span></div>
+<p style="margin: 8px 0 0; font-size: 15px; color: #c5d2e2">Built for the market contract: it is the published build, with the published parameters, and it started empty. Not built for a coin's first distribution.</p>
 </div>
 <div style="flex: 1 1 250px; background: #15263a; border-radius: 10px; padding: 20px">
-<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><h3 style="margin: 0; font-size: 18px; font-weight: 600">Fair Inclusion</h3><span style="border: 1px dashed #9fb2c8; color: #9fb2c8; border-radius: 4px; padding: 1px 8px; font-size: 12px; white-space: nowrap">Not built</span></div>
-<p style="margin: 8px 0 0; font-size: 15px; color: #c5d2e2">Every order that got a receipt is in the batch or is refunded.</p>
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><h3 style="margin: 0; font-size: 18px; font-weight: 600">Fair Inclusion</h3><span style="border: 1px solid #d4b570; color: #d4b570; border-radius: 4px; padding: 1px 8px; font-size: 12px; white-space: nowrap">Testnet, partly</span></div>
+<p style="margin: 8px 0 0; font-size: 15px; color: #c5d2e2">Every order the contract acknowledged is in the batch, and none arrived outside the window. An order stopped before it reached the contract cannot be shown either way.</p>
 </div>
 <div style="flex: 1 1 250px; background: #15263a; border-radius: 10px; padding: 20px">
 <div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><h3 style="margin: 0; font-size: 18px; font-weight: 600">Fair Execution</h3><span style="border: 1px solid #55d6ab; color: #55d6ab; border-radius: 4px; padding: 1px 8px; font-size: 12px; font-weight: 600; white-space: nowrap">Prototype</span></div>
 <p style="margin: 8px 0 0; font-size: 15px; color: #c5d2e2">Price and fills recomputed from the accepted orders. Now also enforced by a contract on the Sepolia test network.</p>
 </div>
 <div style="flex: 1 1 250px; background: #15263a; border-radius: 10px; padding: 20px">
-<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><h3 style="margin: 0; font-size: 18px; font-weight: 600">Fair Exit</h3><span style="border: 1px dashed #9fb2c8; color: #9fb2c8; border-radius: 4px; padding: 1px 8px; font-size: 12px; white-space: nowrap">Not built</span></div>
-<p style="margin: 8px 0 0; font-size: 15px; color: #c5d2e2">When there is not enough for every seller, each gets the same share.</p>
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><h3 style="margin: 0; font-size: 18px; font-weight: 600">Fair Exit</h3><span style="border: 1px solid #d4b570; color: #d4b570; border-radius: 4px; padding: 1px 8px; font-size: 12px; white-space: nowrap">Testnet, partly</span></div>
+<p style="margin: 8px 0 0; font-size: 15px; color: #c5d2e2">When there is not enough for every seller, each gets the same share: checked by the same replay as execution. A full side now takes the larger order, so dust cannot keep a seller out.</p>
 </div>
 <div style="flex: 1 1 250px; background: #15263a; border-radius: 10px; padding: 20px">
-<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><h3 style="margin: 0; font-size: 18px; font-weight: 600">Solvency</h3><span style="border: 1px dashed #9fb2c8; color: #9fb2c8; border-radius: 4px; padding: 1px 8px; font-size: 12px; white-space: nowrap">Not built</span></div>
-<p style="margin: 8px 0 0; font-size: 15px; color: #c5d2e2">What is owed is covered by what is held.</p>
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><h3 style="margin: 0; font-size: 18px; font-weight: 600">Solvency</h3><span style="border: 1px solid #d4b570; color: #d4b570; border-radius: 4px; padding: 1px 8px; font-size: 12px; white-space: nowrap">Testnet, partly</span></div>
+<p style="margin: 8px 0 0; font-size: 15px; color: #c5d2e2">What is owed is covered by what is held: read for Landing Pad test coin markets, and shown on each coin page.</p>
 </div>
 <div style="flex: 1 1 250px; background: #15263a; border-radius: 10px; padding: 20px">
-<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><h3 style="margin: 0; font-size: 18px; font-weight: 600">Anti-Extraction</h3><span style="border: 1px dashed #9fb2c8; color: #9fb2c8; border-radius: 4px; padding: 1px 8px; font-size: 12px; white-space: nowrap">Not built</span></div>
-<p style="margin: 8px 0 0; font-size: 15px; color: #c5d2e2">Named attacks measured against a named baseline.</p>
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><h3 style="margin: 0; font-size: 18px; font-weight: 600">Anti-Extraction</h3><span style="border: 1px solid #d4b570; color: #d4b570; border-radius: 4px; padding: 1px 8px; font-size: 12px; white-space: nowrap">Simulation only</span></div>
+<p style="margin: 8px 0 0; font-size: 15px; color: #c5d2e2">Named attacks measured against a named baseline, in the simulator and the laboratory. Not measured on a network.</p>
 </div>
 <div style="flex: 1 1 250px; background: #15263a; border-radius: 10px; padding: 20px">
 <div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><h3 style="margin: 0; font-size: 18px; font-weight: 600">Economic Integrity</h3><span style="border: 1px solid #55d6ab; color: #55d6ab; border-radius: 4px; padding: 1px 8px; font-size: 12px; font-weight: 600; white-space: nowrap">Prototype</span></div>
 <p style="margin: 8px 0 0; font-size: 15px; color: #c5d2e2">Every unit in equals every unit out, to the last one. Test data only.</p>
 </div>
 <div style="flex: 1 1 250px; background: #15263a; border-radius: 10px; padding: 20px">
-<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><h3 style="margin: 0; font-size: 18px; font-weight: 600">Accountability</h3><span style="border: 1px dashed #9fb2c8; color: #9fb2c8; border-radius: 4px; padding: 1px 8px; font-size: 12px; white-space: nowrap">Not built</span></div>
-<p style="margin: 8px 0 0; font-size: 15px; color: #c5d2e2">A proven rule breach is repaid from a bond, never from new deposits.</p>
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><h3 style="margin: 0; font-size: 18px; font-weight: 600">Accountability</h3><span style="border: 1px solid #d4b570; color: #d4b570; border-radius: 4px; padding: 1px 8px; font-size: 12px; white-space: nowrap">Testnet</span></div>
+<p style="margin: 8px 0 0; font-size: 15px; color: #c5d2e2">A tradable batch left to expire is proven from the market's own state and paid for from the operator's bond, pro rata if the bond is short. Run live on Sepolia.</p>
 </div>
 </div>
 </section>
@@ -459,6 +459,7 @@ PoEF</a>
 </div>
 <div class="sim-legend"><span><i style="background: #e4edf7"></i>Demand</span><span><i style="background: #55d6ab"></i>Supply</span></div>
 <div id="tnChart"></div>
+<p id="tnReplaced" hidden style="border: 1px solid #d4b570; border-radius: 8px; padding: 10px 14px; font-size: 14.5px; color: #e4edf7"></p>
 <div class="sim-scroll"><table class="sim-t"><thead><tr><th>Owner</th><th>Side</th><th class="num">Coins</th><th class="num">Limit, tUSD</th></tr></thead><tbody id="tnOpenRows"></tbody></table></div>
 <p>Orders are public while the batch is open and cannot be cancelled. The price is not known until the batch closes. <button type="button" class="sim-b quiet" id="tnRefresh" style="padding: 4px 10px; font-size: 13px; margin-left: 6px">Read again</button></p>
 </div>
@@ -502,7 +503,9 @@ PoEF</a>
 <div class="sim-card sim-c12">
 <h3>What is deployed</h3>
 <dl id="tnFacts" class="sim-kv" style="grid-template-columns: auto 1fr"></dl>
-<p>Known limits of this test build: orders are visible while a batch is open; a batch holds 40 orders, so it can be crowded out; nothing proves that an order was not kept out; the contract has not been audited. Test tokens only.</p>
+<p>Known limits of this test build: orders are visible while a batch is open; a batch holds 20 buy and 20 sell orders, and when a side is full an order that locks more takes the place of the one that locks least, so a small order can lose its place to a large one; nothing proves that an order was not stopped before it reached the contract; the contract has not been audited. Test tokens only.</p>
+<h3 style="margin-top: 20px">Also on Solana devnet</h3>
+<div id="tnSolana"><p class="sim-dim">The same rules as a Solana program. Its deployment record is loading…</p></div>
 </div>
 </div>
 </section>
@@ -548,9 +551,31 @@ PoEF</a>
 </div>
 
 <div class="sim-card sim-c12">
-<h3>Settled batches on Sepolia</h3>
-<p style="margin-top: 0">Every settled batch has a record with an independent replay. Records are read from the network when you open them.</p>
-<div id="pfHistory"><p class="sim-dim">Reading the network…</p></div>
+<h3>Fairness over time: the current test market</h3>
+<p style="margin-top: 0">Every batch gets a record with an independent replay. Once a record is final it is stored with the SHA-256 of its text and is never overwritten, so the history below cannot quietly change.</p>
+<div id="pfHistory"><p class="sim-dim">Reading the registry…</p></div>
+</div>
+
+<div class="sim-card sim-c7">
+<h3>Genesis of the market contract</h3>
+<div id="pfGenesis"><p class="sim-dim">Reading the network…</p></div>
+</div>
+<div class="sim-card sim-c5">
+<h3>The accountability bond</h3>
+<div id="pfBond"><p class="sim-dim">Reading the network…</p></div>
+</div>
+
+<div class="sim-card sim-c12">
+<h3>One wallet's history</h3>
+<p style="margin-top: 0">Every order a wallet placed in the recorded batches, across the test markets. Addresses are public on the network; nothing else is known about who is behind one.</p>
+<div class="sim-row" style="margin-top: 0"><input id="pfWallet" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="0x…" aria-label="Wallet address" style="flex: 1 1 320px; max-width: 520px"><button type="button" class="sim-b" id="pfWalletGo">Show this wallet's orders</button></div>
+<div id="pfWalletOut" style="margin-top: 12px" aria-live="polite"></div>
+</div>
+
+<div class="sim-card sim-c12">
+<h3>The first deployment</h3>
+<p style="margin-top: 0">The first test market held 40 orders a batch and had no rule for a full batch. It stays readable; its records are stored the same way.</p>
+<div id="pfHistoryOld"><p class="sim-dim">Reading the registry…</p></div>
 </div>
 
 <div class="sim-card sim-c12">
@@ -573,7 +598,7 @@ PoEF</a>
 <div class="pf-calc"><h4>Harm from a proven rule violation</h4><p class="pf-f">H = max(0, q × (paid − reference))</p>
 <div class="pf-in"><label>Coins bought q<input id="pfQ" type="number" min="0" step="any" value="100000"></label><label>Price paid, $<input id="pfPa" type="number" min="0" step="any" value="0.014"></label><label>Reference price, $<input id="pfPr" type="number" min="0" step="any" value="0.010"></label><label>Bond available, $<input id="pfBond" type="number" min="0" step="any" value="300"></label><label>Other proven claims, $<input id="pfOther" type="number" min="0" step="any" value="0"></label></div>
 <p class="pf-out" id="pfHarmOut" aria-live="polite"></p>
-<p class="pf-note">A price difference alone is not a violation: a claim needs a proven broken rule, causation and measurable harm. Ordinary market losses are never compensated. No bond is deployed on any network yet.</p></div>
+<p class="pf-note">A price difference alone is not a violation: a claim needs a proven broken rule, causation and measurable harm. Ordinary market losses are never compensated. The bond on the Sepolia test market covers a different failure: a batch that could have traded and was left to expire.</p></div>
 </div>
 </div>
 </div>
@@ -659,9 +684,10 @@ PoEF</a>
 <p style="margin: 16px 0 0; color: #c5d2e2; max-width: 52ch">The service is public and read-only. It reads the Sepolia test network, replays settled batches on its own, and reports what it could not read as UNKNOWN. It holds no key and stores nothing.</p>
 <ul style="margin: 16px 0 0; padding-left: 20px; color: #c5d2e2">
 <li>The reference market is written three times. The JavaScript version reproduces every published case of the Python reference exactly; the Solidity contract agrees on price and volume in every case, and on each order's share up to its own tie-break.</li>
-<li>24 service and laboratory tests, 15 contract tests, 12 of 12 planted faults caught.</li>
+<li>24 service and laboratory tests, 26 contract and service tests on a local chain, 8 Solana tests, 12 of 12 planted faults caught.</li>
 <li>No key is needed. Limit: 90 requests a minute per address.</li>
-<li>Not built yet: registering a market, storing records, an SDK, Solana.</li>
+<li>Batch records are stored once they are final, each with the SHA-256 of its text.</li>
+<li>Not built yet: registering a market from outside, an SDK, reading the Solana devnet market through this service.</li>
 </ul>
 <p style="margin: 16px 0 0"><a href="https://landingpad.fun/poef-api/v1/openapi.json" style="color: #d4b570">OpenAPI description of every route</a> &nbsp; <a href="https://landingpad.fun/poef-api/v1" style="color: #d4b570">Route list</a></p>
 </div>
@@ -672,6 +698,10 @@ GET  /v1/markets/{id}/state
 GET  /v1/markets/{id}/reserves
 GET  /v1/markets/{id}/fairness
 GET  /v1/markets/{id}/history
+GET  /v1/markets/{id}/genesis
+GET  /v1/markets/{id}/accountability
+GET  /v1/markets/{id}/reserves/history
+GET  /v1/wallets/{address}
 GET  /v1/certificates/{id}
 GET  /v1/proofs/{id}
 GET  /v1/reserves
@@ -727,11 +757,11 @@ never issued here: VERIFIED</pre>
   show(true);
 })();
 </script>
-<script src="poef-fair.js?v=7acd7da6"></script>
+<script src="poef-fair.js?v=e3fcc71a"></script>
 <script src="poef-lab.js?v=ae2d529a"></script>
 <script src="poef-sim.js?v=ec20c96a"></script>
 <script defer src="vendor/ethers.umd.min.js?v=53295051"></script>
-<script defer src="poef-testnet.js?v=6b618c00"></script>
+<script defer src="poef-testnet.js?v=9bc1e0d1"></script>
 <p id="rights-notice" style="margin:0;padding:14px 20px;font:13px/1.5 system-ui,sans-serif;color:#9fb2c8;background:#08111e;border-top:1px solid #1f3350;text-align:center">© 2026 Landing Pad. All rights reserved. This site and the PoEF study (its text, method descriptions, figures, data and results) are proprietary, protected works. No licence is granted. Copying, republishing, reusing or building on any part of them without prior written permission is prohibited, and whoever does so bears legal responsibility.</p>
 </body>
 </html>

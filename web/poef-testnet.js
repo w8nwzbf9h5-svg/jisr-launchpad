@@ -7,11 +7,12 @@
   if (!root || !window.ethers) return;
   var E = window.ethers;
   var CFG = window.POEF_TESTNET || { chainId: 11155111, name: "Sepolia", rpc: "https://ethereum-sepolia-rpc.publicnode.com", explorer: "https://sepolia.etherscan.io",
-    market: "0x8600ed2Cc57EE7a8631DF961Ba9c5E09344b39a3", coin: "0xd5b57B9810507cDd2b68227D7470EF203BC8bFC8", usd: "0xbF83fF72c634Ecd60F71339726Db61B3B7aE568F", deployBlock: 12250502 };
-  var ORDER = "tuple(address owner, uint8 side, bool claimed, uint32 limitTick, uint64 lots, uint64 filled, bytes32 id)";
+    market: "0xC3fDE2dE316849cD1Acf5F07bbCC978f5589Cd8b", coin: "0xd5b57B9810507cDd2b68227D7470EF203BC8bFC8", usd: "0xbF83fF72c634Ecd60F71339726Db61B3B7aE568F", deployBlock: 12251178,
+    bond: "0x0506E05Bf4ded9cF30d5E701bBf7D3F967077f9E", certPrefix: "sepolia-poef-2-" }; // test deployment 2: rules 0.2
+  var ORDER = "tuple(address owner, uint8 side, bool claimed, uint32 limitTick, uint64 lots, uint64 filled, bytes32 id, bool replaced)";
   var ABI = ["function currentEpoch() view returns (uint256)", "function closesAt(uint256) view returns (uint256)", "function stateOf(uint256) view returns (uint8)", "function window() view returns (uint32)", "function settleGrace() view returns (uint32)",
-    "function maxOrders() view returns (uint16)", "function feeBps() view returns (uint16)", "function referenceTick() view returns (uint32)", "function RULES() view returns (string)", "function RULE_HASH() view returns (bytes32)",
-    "function ordersOf(uint256) view returns (" + ORDER + "[])", "function batches(uint256) view returns (bool settled, bool expired, uint32 tick, uint64 volume, bytes32 acceptedHash, bytes32 allocationHash)",
+    "function sideCap() view returns (uint16)", "function admission(uint8 side, uint64 lots, uint32 limitTick) view returns (bool admitted, uint256 replaces)", "function feeBps() view returns (uint16)", "function referenceTick() view returns (uint32)", "function RULES() view returns (string)", "function RULE_HASH() view returns (bytes32)",
+    "function ordersOf(uint256) view returns (" + ORDER + "[])", "function batches(uint256) view returns (bool settled, bool expired, uint32 tick, uint64 volume, bytes32 acceptedHash, bytes32 allocationHash, uint16 buys, uint16 sells, uint16 replaced)",
     "function escrowFor(uint8, uint64, uint32) view returns (uint256)", "function preview(uint256) view returns (uint32 tick, uint64 volume, uint64[] fills)",
     "function check(uint256, uint32, uint64, uint64[]) view returns (bool ok, uint8 code, uint256 index, uint256 expected)",
     "function placeOrder(uint8 side, uint64 lots, uint32 limitTick) returns (uint256, uint256, bytes32)", "function settle(uint256 epoch, uint32 tick, uint64 volume, uint64[] fills)", "function expire(uint256 epoch)", "function claim(uint256 epoch, uint256 index) returns (uint256, uint256)",
@@ -37,19 +38,19 @@
     return (e && (e.shortMessage || e.message) || "unknown error").slice(0, 160);
   }
   var REASON = { WrongPrice: "the price is not the one the rules give", WrongVolume: "the lots traded are not what the rules give", WrongFill: "an order was given a different number of lots than the rules give", WrongLength: "the settlement does not cover exactly the accepted orders",
-    NotClosed: "the batch is still open", AlreadyFinal: "the batch is already final", TooLate: "the time to settle this batch has passed", NothingToSettle: "the batch has no orders", BatchFull: "this batch already holds its 40 orders", BadOrder: "the order is outside the allowed sizes or prices" };
+    NotClosed: "the batch is still open", AlreadyFinal: "the batch is already final", TooLate: "the time to settle this batch has passed", NothingToSettle: "the batch has no orders", BatchFull: "this side of the batch is full, and an order gets in only if it locks more than the smallest one there", BadOrder: "the order is outside the allowed sizes or prices" };
 
   // ---------- reading the chain ----------
   async function loadConsts() {
     if (consts) return consts;
-    var r = await Promise.all([market.window(), market.settleGrace(), market.maxOrders(), market.feeBps(), market.referenceTick(), market.RULE_HASH(), read.getBlock("latest")]);
+    var r = await Promise.all([market.window(), market.settleGrace(), market.sideCap(), market.feeBps(), market.referenceTick(), market.RULE_HASH(), read.getBlock("latest")]);
     skew = Number(r[6].timestamp) - Math.floor(Date.now() / 1000);
-    consts = { window: Number(r[0]), grace: Number(r[1]), max: Number(r[2]), fee: Number(r[3]), ref: Number(r[4]), ruleHash: r[5] };
+    consts = { window: Number(r[0]), grace: Number(r[1]), side: Number(r[2]), max: 2 * Number(r[2]), fee: Number(r[3]), ref: Number(r[4]), ruleHash: r[5] };
     $("tnFacts").innerHTML = "<div><dt>Market contract</dt><dd>" + link("address", CFG.market, short(CFG.market)) + "</dd></div><div><dt>Test coin, tCOIN</dt><dd>" + link("address", CFG.coin, short(CFG.coin)) + "</dd></div><div><dt>Test dollar, tUSD</dt><dd>" + link("address", CFG.usd, short(CFG.usd)) +
-      "</dd></div><div><dt>Batch length</dt><dd>" + Math.round(consts.window / 60) + " minutes, up to " + consts.max + " orders</dd></div><div><dt>Fee</dt><dd>" + (consts.fee / 100).toFixed(2) + "% a side</dd></div><div><dt>Rule set</dt><dd class=\"sim-mono\" title=\"" + consts.ruleHash + "\">" + consts.ruleHash.slice(0, 18) + "…</dd></div>";
+      "</dd></div><div><dt>Batch length</dt><dd>" + Math.round(consts.window / 60) + " minutes, up to " + consts.side + " buy and " + consts.side + " sell orders</dd></div><div><dt>Fee</dt><dd>" + (consts.fee / 100).toFixed(2) + "% a side</dd></div><div><dt>Rule set</dt><dd class=\"sim-mono\" title=\"" + consts.ruleHash + "\">" + consts.ruleHash.slice(0, 18) + "…</dd></div>";
     return consts;
   }
-  var view = function (o, i) { return { index: i, owner: o.owner, side: Number(o.side), limit: Number(o.limitTick), lots: Number(o.lots), filled: Number(o.filled), claimed: o.claimed }; };
+  var view = function (o, i) { return { index: i, owner: o.owner, side: Number(o.side), limit: Number(o.limitTick), lots: Number(o.lots), filled: Number(o.filled), claimed: o.claimed, replaced: !!o.replaced }; };
 
   async function loadOpen() {
     await loadConsts();
@@ -71,13 +72,17 @@
   }
   function rowsOf(orders, withFill) {
     return orders.map(function (o) { var mine = me && o.owner.toLowerCase() === me.toLowerCase();
-      return "<tr" + (mine ? ' class="sim-diff"' : "") + "><td>" + (mine ? "<b>You</b>" : link("address", o.owner, short(o.owner))) + "</td><td>" + (o.side === 0 ? "Buy" : "Sell") + '</td><td class="num">' + fmt(o.lots) + '</td><td class="num">' + price(o.limit) + "</td>" + (withFill ? '<td class="num">' + fmt(o.filled) + "</td>" : "") + "</tr>"; }).join("");
+      return "<tr" + (mine ? ' class="sim-diff"' : "") + "><td>" + (mine ? "<b>You</b>" : link("address", o.owner, short(o.owner))) + "</td><td>" + (o.side === 0 ? "Buy" : "Sell") + (o.replaced ? ' <span class="sim-dim">replaced, out of the batch</span>' : "") + '</td><td class="num">' + fmt(o.lots) + '</td><td class="num">' + price(o.limit) + "</td>" + (withFill ? '<td class="num">' + fmt(o.filled) + "</td>" : "") + "</tr>"; }).join("");
   }
   function drawOpen() {
     if (!open) return;
     $("tnEpoch").textContent = "Batch " + open.epoch;
-    $("tnCount").textContent = open.orders.length + " of " + consts.max + " orders";
-    $("tnChart").innerHTML = ds(open.orders);
+    var liveO = open.orders.filter(function (o) { return !o.replaced; }), nb = liveO.filter(function (o) { return o.side === 0; }).length;
+    $("tnCount").textContent = nb + " of " + consts.side + " buy orders, " + (liveO.length - nb) + " of " + consts.side + " sell orders";
+    // an order of mine that was replaced can take its escrow back now
+    var gone = me ? open.orders.filter(function (o) { return o.replaced && !o.claimed && o.owner.toLowerCase() === me.toLowerCase(); }) : [], box = $("tnReplaced");
+    if (box) { box.hidden = !gone.length; if (gone.length) box.innerHTML = "<b>" + gone.length + (gone.length === 1 ? " of your orders was" : " of your orders were") + ' replaced by a larger one</b> and left this batch. The whole escrow is yours to take back now. <button type="button" class="sim-b" id="tnTakeBack">Take the escrow back</button>'; }
+    $("tnChart").innerHTML = ds(open.orders.filter(function (o) { return !o.replaced; }));
     $("tnOpenRows").innerHTML = rowsOf(open.orders) || '<tr><td colspan="4" class="sim-dim">No orders yet.</td></tr>';
     $("tnPlace").textContent = "Place the order in batch " + open.epoch;
     tick();
@@ -171,7 +176,7 @@
     var put = function (html, bad) { outs[epoch] = [html, bad]; var out = $("tnOut" + epoch); if (out) { out.innerHTML = html; out.style.color = bad ? "#e9b3b3" : "#c5d2e2"; } };
     if (kind === "cert") { var box = $("tnCertBox"); box.hidden = false; window.PoEFFair.certificate($("tnCert"), (CFG.certPrefix || "sepolia-poef-1-") + epoch); box.scrollIntoView({ block: "start" }); return; }
     try {
-      if (kind === "claim") { var b = (await market.ordersOf(epoch)).map(view).filter(function (o) { return me && o.owner.toLowerCase() === me.toLowerCase() && !o.claimed; });
+      if (kind === "claim" || kind === "takeback") { var b = (await market.ordersOf(epoch)).map(view).filter(function (o) { return me && o.owner.toLowerCase() === me.toLowerCase() && !o.claimed && (kind === "claim" || o.replaced); });
         for (var i = 0; i < b.length; i++) await send("Claim order " + (i + 1) + " of " + b.length, (function (ix) { return function () { return market.connect(signer).claim(epoch, ix); }; })(b[i].index)); return; }
       var p = await market.preview(epoch), fills = p.fills.map(function (x) { return x; });
       if (kind === "settle") return send("Settle batch " + epoch, function () { return market.connect(signer).settle(epoch, p.tick, p.volume, fills); });
@@ -187,7 +192,17 @@
   }
 
   // ---------- controls ----------
+  // the Solana devnet deployment: a static record written by the deployment job, shown as it is
+  (function () { var box = $("tnSolana"); if (!box) return;
+    fetch("poef-solana.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+      var ex = function (kind, v, t) { return '<a href="https://explorer.solana.com/' + kind + "/" + v + '?cluster=devnet" target="_blank" rel="noopener">' + esc(t) + "</a>"; }, L = d.liveRun, sh = function (a) { return a.slice(0, 4) + "…" + a.slice(-4); };
+      box.innerHTML = '<dl class="sim-kv" style="grid-template-columns: auto 1fr"><div><dt>Program</dt><dd>' + ex("address", d.program, sh(d.program)) + ", deployed as final: nobody can change it</dd></div><div><dt>Market account</dt><dd>" + ex("address", d.market, sh(d.market)) + "</dd></div><div><dt>Rules</dt><dd>the same as on Sepolia, with " + d.params.sideCap + " buy and " + d.params.sideCap + ' sell orders a batch</dd></div><div><dt>Rule set</dt><dd class="sim-mono" title="' + esc(d.ruleHash) + '">' + esc(d.ruleHash.slice(0, 16)) + "…</dd></div></dl>" +
+        "<p>Live run on devnet, " + esc(String(d.deployedAt || "").slice(0, 10)) + ": batch " + L.batch + " settled at " + (L.priceTick / 100).toFixed(2) + " for " + L.volume + " coins (" + ex("tx", L.settle, "transaction") + ", " + Number(L.settleComputeUnits).toLocaleString("en-US") + " compute units). Three changed settlements were refused by the program: one coin moved to another order, a higher price, more volume. Every balance came out exact. In a second batch, " + L.fullSide.dustOrders + " one-coin sell orders filled the side: one more of the same size was refused, a larger one took the place of the latest, and the replaced order took its coin back at once (" + ex("tx", L.fullSide.settle, "settlement") + ").</p>" +
+        '<p class="sim-dim" style="font-size:13.5px">Test network, test tokens with no value, not audited. This page does not connect a Solana wallet yet: the program can be used directly, and the service does not read it yet.</p>';
+    }).catch(function () { box.innerHTML = '<p class="sim-dim">The Solana program is written and tested; its devnet deployment record is not published yet.</p>'; });
+  })();
   $("tnConnect").addEventListener("click", connect);
+  root.addEventListener("click", function (ev) { if (ev.target && ev.target.id === "tnTakeBack" && open) act("takeback", open.epoch); });
   $("tnFaucetCoin").addEventListener("click", function () { send("Get 10,000 tCOIN", function () { return coin.connect(signer).faucet(); }); });
   $("tnFaucetUsd").addEventListener("click", function () { send("Get 10,000 tUSD", function () { return usd.connect(signer).faucet(); }); });
   $("tnApprove").addEventListener("click", async function () {
@@ -197,7 +212,12 @@
   $("tnPlace").addEventListener("click", function () {
     var o = order(); if (!o.ok) { say("Check the order: coins 1 to 1,000,000, price 0.01 to 1,000.00.", "bad"); return; }
     if (wallet && !(o.side === 0 ? wallet.okUsd : wallet.okCoin)) { say("First allow the market to take the escrow: use the button in your wallet card.", "bad"); return; }
-    send((o.side === 0 ? "Buy " : "Sell ") + fmt(o.lots) + " at " + price(o.tick), function () { return market.connect(signer).placeOrder(o.side, o.lots, o.tick); });
+    // a full side takes only an order that locks more than its smallest one: ask the contract before sending
+    market.admission(o.side, o.lots, o.tick).then(function (a) {
+      if (!a.admitted) { say("This side of the batch is full (" + consts.side + " orders). An order gets in only if it locks more than the smallest one there: raise the coins" + (o.side === 0 ? " or the price" : "") + ", or wait for the next batch.", "bad"); return; }
+      var note = a.replaces !== E.MaxUint256 ? " (it will take the place of the smallest order on that side, which gets its escrow back)" : "";
+      send((o.side === 0 ? "Buy " : "Sell ") + fmt(o.lots) + " at " + price(o.tick) + note, function () { return market.connect(signer).placeOrder(o.side, o.lots, o.tick); });
+    }).catch(function () { send((o.side === 0 ? "Buy " : "Sell ") + fmt(o.lots) + " at " + price(o.tick), function () { return market.connect(signer).placeOrder(o.side, o.lots, o.tick); }); });
   });
   ["tnSide", "tnLots", "tnPrice"].forEach(function (id) { $(id).addEventListener("input", quote); });
   $("tnClosed").addEventListener("click", function (ev) { var b = ev.target.closest && ev.target.closest("[data-act]"); if (b) act(b.getAttribute("data-act"), Number(b.getAttribute("data-e"))); });

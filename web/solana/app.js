@@ -225,6 +225,7 @@
           '<div class="kv"><span>Needed to buy back every coin</span><b class="num">' + fUsd(liability) + "</b></div>" +
           '<div class="kv"><span>Cover</span><b class="num">' + (cover === null ? "No coins sold yet" : Math.floor(cover * 10) / 10 + "%") + "</b></div>" +
           '<div class="kv"><span>Floor price</span><b class="num">' + fPrice(m.floorPrice) + (rise > 0.005 ? " · up " + rise.toFixed(2) + "%" : "") + "</b></div></div></div>" +
+        '<div class="card"><span class="label">Independent check, PoEF</span><p class="note">PoEF reads coin markets on Ethereum Sepolia only for now. Solana devnet coin markets are not covered yet, so nothing is shown here rather than something made up. The PoEF batch market itself runs on devnet. <a href="poef.html#fairness">About PoEF</a></p></div>' +
         '<div class="card"><span class="label">Fees waiting</span><div class="wallbox">' +
           '<div class="kv"><span>For the creator</span><b class="num">' + fUsd(m.creatorFees) + (m.creatorFees > 0n ? ' <button class="chip sm" data-act="payCreator">Pay the creator</button>' : "") + "</b></div>" +
           '<div class="kv"><span>For the launchpad</span><b class="num">' + fUsd(m.platformFees) + (m.platformFees > 0n ? ' <button class="chip sm" data-act="payPlatform">Pay the launchpad</button>' : "") + "</b></div>" +

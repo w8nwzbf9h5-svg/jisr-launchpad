@@ -430,6 +430,6 @@ vwklha Répondu
 1dnhezi de {name}
 8ot4f7 traduit
 1beurfx Notre réponse
-1brq5uq	Technologie de vérification par <1>PoEF</1>, en développement. Rien sur Landing Pad n'est encore vérifié par PoEF.
 1bxig3n	L'avenir des marchés. Vérifiable par conception.
 9pk2ja	© 2026 Landing Pad. Tous droits réservés. Ce site et l'étude PoEF (ses textes, la description de sa méthode, ses figures, ses données et ses résultats) sont des œuvres propriétaires et protégées. Aucune licence n'est accordée. Il est interdit d'en copier, republier, réutiliser ou prolonger une partie quelconque sans autorisation écrite préalable, et quiconque le fait en porte la responsabilité juridique.
+1q43jjs	Technologie de vérification par <1>PoEF</1>, en cours de développement. Sur Ethereum Sepolia, la page de chaque jeton affiche sa réserve telle que la lit le service PoEF : une lecture du contrat sur un réseau de test, pas une certification.
