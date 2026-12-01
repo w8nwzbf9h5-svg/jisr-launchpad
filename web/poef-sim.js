@@ -201,6 +201,7 @@
     $("simCompareNote").textContent = note + (d.fcfs.trades.length ? " A batch does not make coins cheaper. It takes away the luck, good or bad, of arriving first." : "");
     $("simTradesKey").hidden = true;
     $("simShuffle").disabled = sent.orders.length < 2; $("simMany").disabled = sent.orders.length < 2; $("simBotGo").disabled = sent.orders.length < 2;
+    if (window.PoEFFair && d.fairness) window.PoEFFair.report($("simFair"), d.fairness.mandatory, [{ name: "PoEF batch", color: GOLD, index: d.fairness.batch }, { name: "First-come book", color: INK, index: d.fairness.book }], d.fairness.note);
     // check
     var ok = d.check.valid, v = "";
     $("simVerdict").innerHTML = ok ? pill("PASS") + " The replay found nothing wrong with this settlement." : pill("FAIL") + " The replay refused this settlement" + (t ? ", which was changed on purpose." : ".");

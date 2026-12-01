@@ -114,6 +114,7 @@
       var acts = "";
       if (!final) acts += '<button type="button" class="sim-b fill" data-act="settle" data-e="' + b.epoch + '">Settle this batch</button>';
       acts += '<button type="button" class="sim-b quiet" data-act="cheat-fill" data-e="' + b.epoch + '">Try to move one coin to another order</button><button type="button" class="sim-b quiet" data-act="cheat-price" data-e="' + b.epoch + '">Try to raise the price</button>';
+      if (window.PoEFFair) acts += '<button type="button" class="sim-b" data-act="cert" data-e="' + b.epoch + '">Open the batch record</button>';
       if (final && mine.length) acts += '<button type="button" class="sim-b" data-act="claim" data-e="' + b.epoch + '">Claim my ' + mine.length + (mine.length === 1 ? " order" : " orders") + "</button>";
       return '<div class="tn-batch"><div class="tn-batch-h"><span class="tn-num">Batch ' + b.epoch + "</span><span>" + status + '</span></div><div class="sim-scroll"><table class="sim-t"><thead><tr><th>Owner</th><th>Side</th><th class="num">Coins</th><th class="num">Limit</th><th class="num">Filled</th></tr></thead><tbody>' + rowsOf(b.orders, true) + '</tbody></table></div><div class="sim-row">' + acts + '</div><p class="tn-out" id="tnOut' + b.epoch + '" aria-live="polite"' + (outs[b.epoch] ? ' style="color:' + (outs[b.epoch][1] ? "#e9b3b3" : "#c5d2e2") + '"' : "") + ">" + (outs[b.epoch] ? outs[b.epoch][0] : "") + "</p></div>";
     }).join("");
@@ -168,6 +169,7 @@
   // ---------- settlement and cheating ----------
   async function act(kind, epoch) {
     var put = function (html, bad) { outs[epoch] = [html, bad]; var out = $("tnOut" + epoch); if (out) { out.innerHTML = html; out.style.color = bad ? "#e9b3b3" : "#c5d2e2"; } };
+    if (kind === "cert") { var box = $("tnCertBox"); box.hidden = false; window.PoEFFair.certificate($("tnCert"), (CFG.certPrefix || "sepolia-poef-1-") + epoch); box.scrollIntoView({ block: "start" }); return; }
     try {
       if (kind === "claim") { var b = (await market.ordersOf(epoch)).map(view).filter(function (o) { return me && o.owner.toLowerCase() === me.toLowerCase() && !o.claimed; });
         for (var i = 0; i < b.length; i++) await send("Claim order " + (i + 1) + " of " + b.length, (function (ix) { return function () { return market.connect(signer).claim(epoch, ix); }; })(b[i].index)); return; }
