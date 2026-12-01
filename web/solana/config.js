@@ -10,12 +10,13 @@
 // rpcUrl is the endpoint the page reads from and sends through. The public endpoints are rate-limited;
 // for the real network use your own provider's address.
 //
-// readCache: true makes the charts page read through the site's cache (rpc-cache/worker.mjs) first. Leave it
-// out until the cache has a network address of its own: the public endpoints refuse requests from Cloudflare.
+// readCache: true makes the charts page read through the site's cache (rpc-cache/worker.mjs) first. The cache
+// needs a network address of its own (the public endpoints refuse requests from Cloudflare): it is kept as a
+// secret on Cloudflare, SOLANA_DEVNET_RPC. Without it the page reads from rpcUrl directly, as before.
 (function () {
   const networks = {
     devnet: {
-      name: "Solana devnet", rpcUrl: "https://api.devnet.solana.com", explorer: "https://explorer.solana.com", clusterParam: "?cluster=devnet",
+      name: "Solana devnet", rpcUrl: "https://api.devnet.solana.com", readCache: true, explorer: "https://explorer.solana.com", clusterParam: "?cluster=devnet",
       programId: "GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W", test: true, protection: true,
       // Where wallets fetch a coin's picture and description: files published with this site, made from the
       // chain each time the site is published (scripts/build-metadata.js). The link is written into a coin for good.
@@ -27,7 +28,7 @@
     // the plan 3 test: the same devnet, a second program with the two-phase curve (fast to about $100M, then
     // slow, up to about $100B). Deployment 7.
     devnet3: {
-      name: "Solana devnet · plan 3", rpcUrl: "https://api.devnet.solana.com", explorer: "https://explorer.solana.com", clusterParam: "?cluster=devnet",
+      name: "Solana devnet · plan 3", rpcUrl: "https://api.devnet.solana.com", readCache: true, explorer: "https://explorer.solana.com", clusterParam: "?cluster=devnet",
       programId: "DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ", test: true, protection: true, curveVersion: 3,
       metadataBase: "https://landingpad.fun/meta",
       feeHelperSeed: "064291e20f163c014a27b8e346d730d9d73d4d8c55365839b7b563c6f602c19f"
