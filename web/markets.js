@@ -18,7 +18,7 @@
   const LIST_SIZE = 40;                                  // coins listed per launchpad, newest first
   const UP = "#35C29A", DOWN = "#E0654F", FLOOR = "#F5A524", VOL = "#33415E";
 
-  const S = { coins: [], cur: null, tf: 300, tab: "trades", sort: "new", q: "", cache: {}, chart: null, candles: null, vol: null, floorLine: null, notes: [], seq: 0 };
+  const S = { coins: [], cur: null, tf: 300, tab: "trades", sort: "new", q: "", cache: {}, chart: null, candles: null, vol: null, floorLine: null, notes: [], seq: 0, waiting: "" };
 
   /* ---------- formatting ---------- */
   const trim = (s) => s.indexOf(".") < 0 ? s : s.replace(/0+$/, "").replace(/\.$/, "");
@@ -379,8 +379,9 @@
       '<span class="n">' + esc(money(c.price, c)) + '</span><span class="n">' + esc(money(c.price * SUPPLY, c)) + "</span>" +
       '<span class="bar" title="' + esc(num(c.sold)) + ' of 800M sold"><i style="width:' + Math.min(100, c.sold / SALE * 100).toFixed(1) + '%"></i></span></button>').join("")
       : '<p class="mk-note">' + (S.coins.length ? "No coin matches that search." : "No coins have been launched yet. Launch the first one from the Solana or Ethereum page.") + "</p>";
-    const note = $("#listNote");
-    note.hidden = !S.notes.length; note.textContent = S.notes.join(" ");
+    // while one network is still being read, say so: the list is not complete yet
+    const note = $("#listNote"), said = (S.waiting ? ["Still reading " + S.waiting + "…"] : []).concat(S.notes);
+    note.hidden = !said.length; note.textContent = said.join(" ");
   }
   const stat = (k, v, small, cls) => "<div><dt>" + esc(k) + "</dt><dd" + (cls ? ' class="' + cls + '"' : "") + ">" + esc(v) + (small ? "<small>" + esc(small) + "</small>" : "") + "</dd></div>";
   function renderDetail() {
@@ -444,13 +445,28 @@
   }
 
   /* ---------- loading ---------- */
-  async function loadList() {
-    S.notes = [];
-    const parts = await Promise.all([loadSolana().catch(() => { S.notes.push((SOL && SOL.name || "Solana") + " did not answer."); return []; }), loadEvm().catch(() => [])]);
-    const coins = parts[0].concat(parts[1]);
+  /* The two kinds of network are read side by side. With onPart (the first reading, when the page opens), the
+     coins of the one that answers first are listed at once and onPart is called, so a coin can be opened without
+     waiting for the slower network. A later reading swaps the whole list in one go, so it never shrinks on screen. */
+  function setCoins(coins) {
     for (const c of coins) { const old = S.coins.find((o) => o.id === c.id), d = S.cache[c.id]; c.created = (d && d.created) || (old && old.created) || null; }
     S.coins = coins; S.loaded = true;
     if (S.cur) S.cur = coins.find((c) => c.id === S.cur.id) || S.cur;
+  }
+  async function loadList(onPart) {
+    S.notes = [];
+    const got = [null, null], names = ["Solana", "the Ethereum test networks"];      // the order of the list: Solana, then the EVM networks
+    const take = (i) => (coins) => {
+      got[i] = coins;
+      if (onPart && !got[1 - i] && coins.length) { S.waiting = names[1 - i]; setCoins(coins.slice()); onPart(); }
+      return coins;
+    };
+    try {
+      await Promise.all([
+        loadSolana().catch(() => { S.notes.push((SOL && SOL.name || "Solana") + " did not answer."); return []; }).then(take(0)),
+        loadEvm().catch(() => []).then(take(1))]);
+    } finally { S.waiting = ""; }
+    setCoins((got[0] || []).concat(got[1] || []));
   }
   /* What changes when a coin is traded. The trades are read again only when this has moved. */
   const stamp = (c) => c.sold + ":" + c.reserve;
@@ -480,14 +496,26 @@
     document.querySelectorAll(".mk-sort button").forEach((b) => b.addEventListener("click", () => { S.sort = b.dataset.sort; renderList(); }));
     document.querySelectorAll(".mk-tf button").forEach((b) => b.addEventListener("click", () => { S.tf = Number(b.dataset.tf); draw(); }));
     document.querySelectorAll(".mk-tabs button").forEach((b) => b.addEventListener("click", () => { S.tab = b.dataset.tab; renderDetail(); }));
-    $("#rows").addEventListener("click", (e) => { const r = e.target.closest(".mk-row"); if (r) pick(r.dataset.id, true); });
-    $("#back").addEventListener("click", () => pick(null, true));
+    // once the visitor has chosen a coin (or gone back to the list), the page stops choosing for them
+    let chosen = false;
+    $("#rows").addEventListener("click", (e) => { const r = e.target.closest(".mk-row"); if (r) { chosen = true; pick(r.dataset.id, true); } });
+    $("#back").addEventListener("click", () => { chosen = true; pick(null, true); });
     $("#dRefresh").addEventListener("click", () => refresh(true));
-    window.addEventListener("hashchange", () => pick(decodeURIComponent(location.hash.slice(1)), false));
-    await loadList();
+    window.addEventListener("hashchange", () => { chosen = true; pick(decodeURIComponent(location.hash.slice(1)), false); });
+    // Which coin to open: the one in the link, else (on a wide screen) the first in the list. It is opened as
+    // soon as the network it is on has answered; `all` says the other network is in too.
     const want = decodeURIComponent(location.hash.slice(1)), wide = window.matchMedia("(min-width: 980px)").matches;
-    const first = S.coins.find((c) => c.id === want) || (wide ? shown()[0] : null);
-    pick(first ? first.id : null, false);
+    const open = (all) => {
+      if (chosen) { renderList(); return; }
+      const linked = want ? S.coins.find((c) => c.id === want) : null;
+      if (linked) { if (S.cur && S.cur.id === linked.id) renderList(); else pick(linked.id, false); return; }
+      if (want && !all) { renderList(); return; }                  // the coin in the link may be on the network still being read
+      if (S.cur) { renderList(); return; }
+      const first = wide ? shown()[0] : null;
+      if (first || all) pick(first ? first.id : null, false); else renderList();
+    };
+    await loadList(() => open(false));
+    open(true);
     // keep the numbers current while the page is open and in view
     setInterval(() => {
       if (document.hidden) return;
