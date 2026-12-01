@@ -150,7 +150,10 @@
   async function send(label, make) {
     if (busy) return; if (!signer) { say("Connect a wallet first.", "bad"); return; }
     busy = true; root.setAttribute("aria-busy", "true"); say(esc(label) + ": confirm it in your wallet…");
-    try { var tx = await make(); say(esc(label) + ": sent, waiting for the network. " + link("tx", tx.hash, "View the transaction")); await tx.wait(); say(esc(label) + ": done. " + link("tx", tx.hash, "View the transaction"), "good"); }
+    try { var tx = await make(); say(esc(label) + ": sent, waiting for the network. " + link("tx", tx.hash, "View the transaction")); await tx.wait();
+      // the node this page reads from can be a block behind the wallet's node: wait until it has the transaction too
+      try { await read.waitForTransaction(tx.hash, 1, 30000); } catch (_) {}
+      say(esc(label) + ": done. " + link("tx", tx.hash, "View the transaction"), "good"); }
     catch (e) { var name = e && e.revert && e.revert.name; say(esc(label) + " did not go through: " + esc(name && REASON[name] ? REASON[name] + " (" + why(e) + ")" : why(e)), "bad"); }
     busy = false; root.removeAttribute("aria-busy"); await refresh();
   }
