@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PoEF: Proof of Economic Fairness</title>
-<meta name="description" content="PoEF is a research protocol for checking that a market followed its published rules. Research build: nothing is live, nothing is audited, no promise of profit.">
+<meta name="description" content="PoEF is a research protocol for checking that a market followed its published rules. Research build: it runs on a test network only, nothing is audited, no promise of profit.">
 <link rel="canonical" href="https://landingpad.fun/poef">
 <link rel="icon" href="poef-mark.svg" type="image/svg+xml">
 <meta property="og:title" content="PoEF: Proof of Economic Fairness">
-<meta property="og:description" content="Don't just verify transactions. Verify the fairness of the market. Research build, nothing live.">
+<meta property="og:description" content="Don't just verify transactions. Verify the fairness of the market. Research build, test network only.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://landingpad.fun/poef">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -99,6 +99,18 @@ section[hidden]{display:none!important}
 .sim-legend i.dot{width:10px;height:10px;border-radius:50%}.sim-legend i.dia{width:9px;height:9px;border-radius:1px;transform:rotate(45deg)}
 .sim-t tr.sim-diff td{background:rgba(212,181,112,.07)}
 #simShufOut .sim-plot{max-width:820px}
+#testnet input,#testnet select{background:#0d1a2b;border:1px solid #2c4566;color:#e4edf7;border-radius:6px;padding:9px 10px;font:inherit;font-size:15px;width:100%;min-width:0;box-sizing:border-box}
+#testnet input:focus-visible,#testnet select:focus-visible,#testnet button:focus-visible{outline:2px solid #d4b570;outline-offset:2px}
+#testnet a{color:#d4b570}
+.tn-clock{font-size:46px;font-weight:600;color:#d4b570;line-height:1.05;font-variant-numeric:tabular-nums}
+.tn-form{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:8px}.tn-form label{display:grid;gap:5px;font-size:13px;color:#9fb2c8}
+@media (max-width:520px){.tn-form{grid-template-columns:1fr}}
+.tn-batch{background:#0d1a2b;border-radius:8px;padding:16px;margin-top:14px}
+.tn-batch-h{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin-bottom:8px;font-size:15px;color:#c5d2e2}.tn-num{font-size:17px;font-weight:600;color:#e4edf7}
+.tn-out{margin:10px 0 0!important;font-size:14.5px!important;line-height:1.5}
+.tn-steps{margin:14px 0 0;padding:0;list-style:none;counter-reset:tn;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tn-steps li{counter-increment:tn;background:#15263a;border-radius:10px;padding:14px 16px;font-size:14.5px;color:#c5d2e2}.tn-steps li::before{content:counter(tn);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#d4b570;color:#091321;font-weight:600;font-size:13px;margin-bottom:8px}.tn-steps b{color:#e4edf7}
+#testnet[aria-busy=true] button{opacity:.6}
 .sim-vic{margin:10px 0 0;padding-left:20px;font-size:14px;color:#c5d2e2}.sim-vic b{color:#e4edf7}
 #simBotOut p{font-size:14.5px;color:#c5d2e2}
 .sim-read{margin:0;padding:0;list-style:none;display:grid;gap:12px;font-size:14.5px;color:#c5d2e2}.sim-read b{color:#e4edf7}.sim-read i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:8px}
@@ -126,14 +138,15 @@ body[data-page]:not([data-page=home]) footer{margin-top:40px}
 PoEF</a>
 <nav aria-label="Sections" style="display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 15px; flex: 1 1 420px">
 <a href="#engines" style="color: #e4edf7; text-decoration: none; padding: 10px 0">Proof engines</a>
-<a href="#firewall" style="color: #e4edf7; text-decoration: none; padding: 10px 0">How a batch is checked</a>
+<a href="#firewall" style="color: #e4edf7; text-decoration: none; padding: 10px 0">How it works</a>
 <a href="#sim" style="color: #e4edf7; text-decoration: none; padding: 10px 0">Simulation</a>
+<a href="#testnet" style="color: #e4edf7; text-decoration: none; padding: 10px 0">Testnet</a>
 <a href="#lab" style="color: #e4edf7; text-decoration: none; padding: 10px 0">Quant Lab</a>
 <a href="#verify" style="color: #e4edf7; text-decoration: none; padding: 10px 0">Verify</a>
 <a href="#build" style="color: #e4edf7; text-decoration: none; padding: 10px 0">Developers</a>
 <a href="#landingpad" style="color: #e4edf7; text-decoration: none; padding: 10px 0">Landing Pad</a>
 </nav>
-<span style="border: 1px solid #9fb2c8; color: #9fb2c8; border-radius: 4px; padding: 4px 10px; font-size: 13px">Research build. Nothing is live.</span>
+<span style="border: 1px solid #9fb2c8; color: #9fb2c8; border-radius: 4px; padding: 4px 10px; font-size: 13px">Research build. Test network only.</span>
 </header>
 
 <section id="top" style="display: flex; flex-wrap: wrap; gap: 56px 72px; align-items: center; justify-content: center; padding: 80px 0 72px">
@@ -145,7 +158,7 @@ PoEF</a>
 <div style="flex: 1 1 520px; min-width: 0">
 <h1 style="margin: 0; font-size: clamp(38px, 5vw, 66px); line-height: 1.04; font-weight: 600; letter-spacing: -0.02em">The Future of Economic Integrity.</h1>
 <p style="margin: 24px 0 0; font-size: 24px; line-height: 1.35; color: #d4b570; max-width: 30ch">Don't just verify transactions. Verify the fairness of the market.</p>
-<p style="margin: 24px 0 0; color: #9fb2c8; max-width: 56ch">PoEF is a research protocol for checking that a market followed the rules it published: one price for everyone in a batch, every unit accounted for, nobody served out of turn. It does not promise profit, and it is not running on any network yet.</p>
+<p style="margin: 24px 0 0; color: #9fb2c8; max-width: 56ch">PoEF is a research protocol for checking that a market followed the rules it published: one price for everyone in a batch, every unit accounted for, nobody served out of turn. It does not promise profit. It runs on the Sepolia test network only, with test tokens that have no value.</p>
 <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px">
 <a href="#sim" style="background: #d4b570; color: #091321; text-decoration: none; font-weight: 600; padding: 13px 22px; border-radius: 6px">Watch a batch settle</a>
 <a href="#engines" style="border: 1px solid #d4b570; color: #d4b570; text-decoration: none; font-weight: 500; padding: 12px 22px; border-radius: 6px">What is built so far</a>
@@ -176,7 +189,7 @@ PoEF</a>
 </div>
 <div style="flex: 1 1 250px; background: #15263a; border-radius: 10px; padding: 20px">
 <div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><h3 style="margin: 0; font-size: 18px; font-weight: 600">Fair Execution</h3><span style="border: 1px solid #55d6ab; color: #55d6ab; border-radius: 4px; padding: 1px 8px; font-size: 12px; font-weight: 600; white-space: nowrap">Prototype</span></div>
-<p style="margin: 8px 0 0; font-size: 15px; color: #c5d2e2">Price and fills recomputed from the accepted orders. Test data only.</p>
+<p style="margin: 8px 0 0; font-size: 15px; color: #c5d2e2">Price and fills recomputed from the accepted orders. Now also enforced by a contract on the Sepolia test network.</p>
 </div>
 <div style="flex: 1 1 250px; background: #15263a; border-radius: 10px; padding: 20px">
 <div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><h3 style="margin: 0; font-size: 18px; font-weight: 600">Fair Exit</h3><span style="border: 1px dashed #9fb2c8; color: #9fb2c8; border-radius: 4px; padding: 1px 8px; font-size: 12px; white-space: nowrap">Not built</span></div>
@@ -343,6 +356,72 @@ PoEF</a>
 </div>
 </section>
 
+<section id="testnet" style="padding: 56px 0; border-top: 1px solid #1f3350">
+<div style="display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: baseline; justify-content: space-between">
+<h2 style="margin: 0; font-size: 34px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em">The same rules, enforced by a contract</h2>
+<span style="border: 1px solid #d4b570; color: #d4b570; border-radius: 4px; padding: 4px 10px; font-size: 13px; font-weight: 600">Sepolia test network. Test tokens, no value. Not audited.</span>
+</div>
+<p style="margin: 16px 0 0; color: #c5d2e2; max-width: 74ch">A batch market contract is running on Ethereum's Sepolia test network. Orders are collected for five minutes with their escrow. When the batch closes, anyone may submit the settlement, and the contract works it out again from the orders and rejects anything that differs. It has no owner and nobody can change it.</p>
+<noscript><p style="color: #e9b3b3">This page needs JavaScript to read the network.</p></noscript>
+<ol class="tn-steps">
+<li><b>Connect a wallet</b> on Sepolia. You need a little free Sepolia ETH for gas.</li>
+<li><b>Take test tokens</b> from the two faucets and allow the market to hold your escrow.</li>
+<li><b>Place orders</b> in the open batch, then wait for it to close.</li>
+<li><b>Settle it, or try to cheat.</b> Then claim what your orders got.</li>
+</ol>
+<p id="tnErr" style="color: #e9b3b3; margin: 14px 0 0" hidden></p>
+
+<div class="sim-grid">
+<div class="sim-card sim-c7">
+<div style="display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: flex-end; justify-content: space-between">
+<div><h3 style="margin-bottom: 4px">The batch that is open now</h3><div class="sim-dim"><span id="tnEpoch">Batch</span>, <span id="tnCount">reading the network…</span></div></div>
+<div style="text-align: right"><div class="sim-dim">closes in</div><div id="tnClock" class="tn-clock" role="timer" aria-live="off">–:––</div></div>
+</div>
+<div class="sim-legend"><span><i style="background: #e4edf7"></i>Demand</span><span><i style="background: #55d6ab"></i>Supply</span></div>
+<div id="tnChart"></div>
+<div class="sim-scroll"><table class="sim-t"><thead><tr><th>Owner</th><th>Side</th><th class="num">Coins</th><th class="num">Limit, tUSD</th></tr></thead><tbody id="tnOpenRows"></tbody></table></div>
+<p>Orders are public while the batch is open and cannot be cancelled. The price is not known until the batch closes. <button type="button" class="sim-b quiet" id="tnRefresh" style="padding: 4px 10px; font-size: 13px; margin-left: 6px">Read again</button></p>
+</div>
+
+<div class="sim-card sim-c5">
+<h3>Your wallet</h3>
+<button type="button" class="sim-b fill" id="tnConnect">Connect a wallet</button>
+<p id="tnNoWallet" hidden>No wallet was found in this browser. You can still watch the batches and try the cheating buttons below.</p>
+<div id="tnWallet" hidden>
+<div class="sim-dim">Connected as <span id="tnMe"></span></div>
+<dl id="tnBal" class="sim-dl"></dl>
+<p id="tnGas" hidden style="color: #e9b3b3">This wallet has no Sepolia ETH, so it cannot pay gas. It is free from the <a href="https://cloud.google.com/application/web3/faucet/ethereum/sepolia" target="_blank" rel="noopener">Google Cloud faucet</a>.</p>
+<div class="sim-row">
+<button type="button" class="sim-b" id="tnFaucetCoin">Get 10,000 tCOIN</button>
+<button type="button" class="sim-b" id="tnFaucetUsd">Get 10,000 tUSD</button>
+<button type="button" class="sim-b" id="tnApprove" hidden>Allow the market to hold my escrow</button>
+</div>
+<h3 style="margin-top: 22px">Place an order</h3>
+<div class="tn-form">
+<label>Side<select id="tnSide"><option value="buy">Buy tCOIN</option><option value="sell">Sell tCOIN</option></select></label>
+<label>Coins<input id="tnLots" type="number" inputmode="numeric" min="1" max="1000000" step="1" value="100"></label>
+<label>Limit price, tUSD<input id="tnPrice" type="number" inputmode="decimal" min="0.01" max="1000" step="0.01" value="1.00"></label>
+</div>
+<p id="tnEscrow"></p>
+<div class="sim-row"><button type="button" class="sim-b fill" id="tnPlace">Place the order</button></div>
+</div>
+<p id="tnLog" aria-live="polite" style="font-size: 14.5px; color: #c5d2e2; overflow-wrap: anywhere"></p>
+</div>
+
+<div class="sim-card sim-c12">
+<h3>Closed batches</h3>
+<p style="margin-top: 0">Anyone can settle a closed batch: the page asks the contract what the rules give and sends exactly that. The two cheating buttons show the contract a changed settlement instead. They cost nothing and need no wallet.</p>
+<div id="tnClosed"><p class="sim-dim">Reading the network…</p></div>
+</div>
+
+<div class="sim-card sim-c12">
+<h3>What is deployed</h3>
+<dl id="tnFacts" class="sim-kv" style="grid-template-columns: auto 1fr"></dl>
+<p>Known limits of this test build: orders are visible while a batch is open; a batch holds 40 orders, so it can be crowded out; nothing proves that an order was not kept out; the contract has not been audited. Test tokens only.</p>
+</div>
+</div>
+</section>
+
 <section id="lab" style="display: flex; flex-wrap: wrap; gap: 40px; padding: 56px 0; border-top: 1px solid #1f3350">
 <div style="flex: 1 1 420px; min-width: 0">
 <h2 style="margin: 0; font-size: 34px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em">Quant Lab: rules are tested before they are built</h2>
@@ -449,5 +528,7 @@ GET  /v1/proofs/{id}</pre>
 })();
 </script>
 <script src="poef-sim.js?v=3c783414"></script>
+<script defer src="vendor/ethers.umd.min.js?v=53295051"></script>
+<script defer src="poef-testnet.js?v=be739c45"></script>
 </body>
 </html>
