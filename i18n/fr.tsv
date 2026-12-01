@@ -11,7 +11,6 @@ mlh3jc Principal
 w3fq2r Contact
 1xpeqv8 Livre blanc
 1jrbxl2 <1>Test public.</1> Réseaux de test uniquement : les jetons et l'argent ici n'ont aucune valeur. Les contrats n'ont pas fait l'objet d'un audit indépendant. <2>Comment aider à tester</2>
-bjllzs Landing Pad vend chaque jeton à un prix fixe unique et garde l'argent dans une réserve que personne ne contrôle. Tout détenteur peut revendre à cette réserve au prix plancher, à tout moment. Déplacez le curseur sur le graphique et regardez la réserve suivre.
 h950dk Ouvrir sur Solana devnet
 1ebp8h6 Ouvrir sur Ethereum Sepolia
 dbuqfm Il n'y a pas de premier tour à bas prix et le créateur ne reçoit aucun jeton. Un portefeuille peut détenir au plus 2.5 % d'un jeton. Toute la méthode est dans le <1>livre blanc</1>, en dix langues.
@@ -382,7 +381,6 @@ uwpu3o Vous vendez tout d'un coup. Vendre une grosse position fait baisser le pr
 14muew3 <1/>Plan 1
 14wu0l2 <1/>Plan 2
 igl765 <1/>Plan 2 : protégé <2/>
-1iv50ol Essayez sans portefeuille
 pnvqfk Test sans portefeuille
 bvyv70 Trois plans, côte à côte
 1403nqw Le plan 1 est Landing Pad tel qu'il fonctionne aujourd'hui. Le plan 2 ajoute la protection : une part de chaque achat au-dessus du seuil de 100 000 $ est gardée à votre nom et revient quand vous vendez. Le plan 3 ajoute une courbe en deux phases : rapide jusqu'à environ 100 M$, puis lente, jusqu'à environ 100 Md$. Les plans 2 et 3 tournent sur les réseaux de test et sont soumis au vote.
@@ -444,8 +442,6 @@ dwd4kb Labo quantitatif
 ydykze Développeurs
 u0gyy3 Le produit
 2rabr2 La technologie
-1k33ph7 PoEF™ est un protocole de recherche qui vérifie qu'un marché a respecté les règles qu'il a publiées : qui est entré, à quel prix, quels frais ont été payés, et si la réserve couvre les pièces. Chaque vérification est un moteur distinct, et chaque résultat est un enregistrement que chacun peut lire.
-1a77510 Ne vérifiez pas seulement les transactions. Vérifiez l'équité du marché.
 14pbwyi À propos de PoEF™
 1f2kqfd Voir les moteurs tourner
 lf6ahl Version de recherche. Réseau de test uniquement, rien n'est audité, aucune promesse de gain. PoEF™ ne fait pas encore partie du launchpad : cette intégration est en développement.
@@ -474,3 +470,6 @@ pgabnb Partiellement construit
 131y10l Aucune pièce ne porte de marque « vérifiée ». Chaque certificat est une démonstration ou un enregistrement du réseau de test, et la vérification indépendante vient avant qu'un certificat signifie davantage.
 1488djk Ouvrir la page des moteurs
 12n6yq2 Propriété intellectuelle et recherche
+696199 Un prix fixe pour tous, et une réserve que personne ne peut retirer. Tout détenteur peut lui revendre au prix plancher, à tout moment.
+187j1cz Ne faites pas confiance au marché. Vérifiez-le.
+10gzixq Un protocole de recherche qui vérifie un marché au regard des règles qu'il a publiées et enregistre chaque résultat, pour que chacun puisse le lire.

@@ -11,7 +11,6 @@ mlh3jc Principal
 w3fq2r Contacto
 1xpeqv8 Libro blanco
 1jrbxl2 <1>Prueba pública.</1> Solo redes de prueba: las monedas y el dinero aquí no tienen valor. Los contratos no han pasado una auditoría independiente. <2>Cómo ayudar a probar</2>
-bjllzs Landing Pad vende cada moneda a un único precio fijo y guarda el dinero en una reserva que ninguna persona controla. Cualquier titular puede vender de vuelta a esa reserva al precio mínimo, en cualquier momento. Mueve el control del gráfico y mira cómo la reserva lo acompaña.
 h950dk Abrir en Solana devnet
 1ebp8h6 Abrir en Ethereum Sepolia
 dbuqfm No hay ronda temprana barata y el creador no recibe monedas. Una billetera puede tener como máximo el 2.5% de una moneda. Todo el método está en el <1>libro blanco</1>, en diez idiomas.
@@ -382,7 +381,6 @@ uwpu3o Vendes todo de una vez. Vender una posición grande baja el precio, y las
 14muew3 <1/>Plan 1
 14wu0l2 <1/>Plan 2
 igl765 <1/>Plan 2: protegido <2/>
-1iv50ol Pruébalo sin billetera
 pnvqfk Prueba sin billetera
 bvyv70 Tres planes, uno al lado del otro
 1403nqw El plan 1 es Landing Pad tal como funciona hoy. El plan 2 añade protección: parte de cada compra por encima del umbral de 100.000 $ se guarda a tu nombre y vuelve cuando vendes. El plan 3 añade una curva en dos fases: rápida hasta unos 100 millones $, después lenta, hasta unos 100.000 millones $. Los planes 2 y 3 funcionan en las redes de prueba y están a votación.
@@ -444,8 +442,6 @@ dwd4kb Laboratorio cuantitativo
 ydykze Desarrolladores
 u0gyy3 El producto
 2rabr2 La tecnología
-1k33ph7 PoEF™ es un protocolo de investigación que comprueba si un mercado cumplió las reglas que publicó: quién entró, a qué precio, qué comisiones se pagaron y si la reserva cubre las monedas. Cada comprobación es un motor independiente y cada resultado es un registro que cualquiera puede leer.
-1a77510 No verifiques solo las transacciones. Verifica la equidad del mercado.
 14pbwyi Sobre PoEF™
 1f2kqfd Ver los motores en marcha
 lf6ahl Versión de investigación. Solo red de pruebas, sin auditar, sin promesa de beneficio. PoEF™ todavía no forma parte del launchpad: esa integración está en desarrollo.
@@ -474,3 +470,6 @@ pgabnb Parcialmente construido
 131y10l Ninguna moneda lleva una marca de verificada. Cada certificado es una demostración o un registro de la red de pruebas, y la verificación independiente llega antes de que un certificado signifique algo más.
 1488djk Abrir la página de motores
 12n6yq2 Propiedad intelectual e investigación
+696199 Un precio fijo para todos y una reserva que nadie puede retirar. Cualquier titular puede venderle a ella al precio mínimo, en cualquier momento.
+187j1cz No confíes en el mercado. Compruébalo.
+10gzixq Un protocolo de investigación que comprueba un mercado frente a las reglas que publicó y registra cada resultado para que cualquiera lo lea.

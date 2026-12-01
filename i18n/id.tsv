@@ -11,7 +11,6 @@ mlh3jc Utama
 w3fq2r Kontak
 1xpeqv8 Buku putih
 1jrbxl2 <1>Uji publik.</1> Hanya jaringan uji: koin dan uang di sini tidak bernilai. Kontrak belum diaudit secara independen. <2>Cara membantu menguji</2>
-bjllzs Landing Pad menjual setiap koin dengan satu harga tetap dan menyimpan uangnya dalam cadangan yang tidak dikendalikan siapa pun. Setiap pemegang dapat menjual kembali ke cadangan itu pada harga dasar, kapan saja. Geser tuas pada grafik dan lihat cadangan terus mengimbangi.
 h950dk Buka di Solana devnet
 1ebp8h6 Buka di Ethereum Sepolia
 dbuqfm Tidak ada putaran awal yang murah dan pembuat tidak menerima koin. Satu dompet paling banyak memegang 2.5% dari sebuah koin. Seluruh metodenya ada di <1>buku putih</1>, dalam sepuluh bahasa.
@@ -382,7 +381,6 @@ uwpu3o Anda menjual semuanya sekaligus. Menjual posisi besar menurunkan harga, d
 14muew3 <1/>Rencana 1
 14wu0l2 <1/>Rencana 2
 igl765 <1/>Rencana 2: dilindungi <2/>
-1iv50ol Coba tanpa dompet
 pnvqfk Uji tanpa dompet
 bvyv70 Tiga rencana, berdampingan
 1403nqw Rencana 1 adalah Landing Pad seperti yang berjalan hari ini. Rencana 2 menambah perlindungan: sebagian dari setiap pembelian di atas ambang 100 ribu $ disimpan atas nama Anda dan kembali saat Anda menjual. Rencana 3 menambah kurva dua fase: cepat sampai sekitar 100 juta $, lalu pelan, sampai sekitar 100 miliar $. Rencana 2 dan 3 berjalan di jaringan uji dan sedang divoting.
@@ -444,8 +442,6 @@ dwd4kb Lab Kuantitatif
 ydykze Pengembang
 u0gyy3 Produk
 2rabr2 Teknologi
-1k33ph7 PoEF™ adalah protokol riset yang memeriksa apakah sebuah pasar mengikuti aturan yang diterbitkannya: siapa yang masuk, dengan harga berapa, biaya apa yang dibayar, dan apakah cadangan menutupi koin. Setiap pemeriksaan adalah mesin tersendiri, dan setiap hasil adalah catatan yang bisa dibaca siapa saja.
-1a77510 Jangan hanya memverifikasi transaksi. Verifikasi keadilan pasar.
 14pbwyi Tentang PoEF™
 1f2kqfd Lihat mesin berjalan
 lf6ahl Versi riset. Hanya jaringan uji, belum diaudit, tanpa janji keuntungan. PoEF™ belum menjadi bagian dari launchpad: integrasinya sedang dikembangkan.
@@ -474,3 +470,6 @@ pgabnb Sebagian dibuat
 131y10l Tidak ada koin yang bertanda terverifikasi. Setiap sertifikat hanyalah demo atau catatan jaringan uji, dan verifikasi independen datang sebelum sertifikat berarti lebih dari itu.
 1488djk Buka halaman mesin
 12n6yq2 Kekayaan intelektual dan riset
+696199 Satu harga tetap untuk semua, dan cadangan yang tidak bisa ditarik siapa pun. Pemegang mana pun bisa menjual kembali ke cadangan itu dengan harga dasar kapan saja.
+187j1cz Jangan percaya begitu saja pada pasar. Periksa.
+10gzixq Protokol riset yang memeriksa pasar terhadap aturan yang diterbitkannya dan mencatat setiap hasil, sehingga siapa saja bisa membacanya.

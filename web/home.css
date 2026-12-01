@@ -746,7 +746,7 @@ html{scroll-padding-top:120px}@media (max-width:640px){html{scroll-padding-top:1
 body[data-page=machine] .glance{display:none}
 /* the sphere keeps its own band above the two halves on wide screens */
 .half .doors{margin:0 0 16px}
-@media (min-width:980px){#runway{height:660px;top:-10px}.halves{margin-top:235px}}
+
 /* the headline and the line under it sit in the middle, over the sphere */
 .open>.hero h1,.open>.hero .sub{text-align:center;margin-inline:auto}
 .half{text-align:start}
@@ -756,3 +756,34 @@ body[data-page=machine] .glance{display:none}
 .eco-top span{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 /* the model, the plans, the road and the rest now live under the LPAD coin menu */
 body[data-page=home] .open>.machine{display:none}
+
+/* ---------- Home hero, second pass: two interlocking halves with the sphere between them ---------- */
+.open h1{background:none;-webkit-text-fill-color:currentColor;color:#F4F6FA;text-shadow:none;letter-spacing:-.035em;line-height:1.12;padding-bottom:.08em;font-weight:700;margin-bottom:18px}
+.halves{position:relative;margin:0 0 14px;gap:14px}
+.half{display:flex;flex-direction:column;justify-content:center}
+.half .h-title{margin:2px 0 10px;font:600 clamp(17px,1.5vw,21px)/1.3 var(--display);color:var(--gold-2)}
+.half .h-sum{margin:0 0 18px;font-size:15px;line-height:1.55;color:#B6BEC9}
+.half .doors{margin:0}
+.half h2{margin:0}
+.h-kind{margin-bottom:6px}
+.orb{display:none}
+.h-full{margin:0 0 12px;text-align:center;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.hero .h-stats{position:static;width:auto;max-width:760px;margin:0 auto 14px;grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:560px){.hero .h-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.h-note{margin:0 auto 14px;max-width:70ch;text-align:center}
+.truth{justify-content:center;max-width:none}
+.open .fine{text-align:center;margin:0 auto}
+@media (min-width:980px){
+  .halves{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;margin-top:0}
+  .half{min-height:300px;border-radius:22px;background:linear-gradient(180deg,rgba(15,24,38,.72),rgba(8,11,16,.78))}
+  .h-lp{-webkit-mask-image:radial-gradient(circle 142px at 100% 50%,transparent 141px,#000 142px);mask-image:radial-gradient(circle 142px at 100% 50%,transparent 141px,#000 142px);padding-inline-end:158px;border-end-end-radius:22px;margin-inline-end:0}
+  .h-poef{-webkit-mask-image:radial-gradient(circle 142px at 0 50%,transparent 141px,#000 142px);mask-image:radial-gradient(circle 142px at 0 50%,transparent 141px,#000 142px);padding-inline-start:158px}
+  [dir=rtl] .h-lp{-webkit-mask-image:radial-gradient(circle 142px at 0 50%,transparent 141px,#000 142px);mask-image:radial-gradient(circle 142px at 0 50%,transparent 141px,#000 142px)}
+  [dir=rtl] .h-poef{-webkit-mask-image:radial-gradient(circle 142px at 100% 50%,transparent 141px,#000 142px);mask-image:radial-gradient(circle 142px at 100% 50%,transparent 141px,#000 142px)}
+  /* the sphere is drawn here: a round window between the two halves, with a thin gold edge */
+  .orb{display:block;position:absolute;left:50%;top:50%;width:284px;height:284px;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(212,175,55,.42);pointer-events:none}
+  .open>.hero{padding-top:4px;padding-bottom:6px}
+  #runway{height:calc(100% + 110px);top:-20px}
+  .halves{margin-top:0}
+}
+@media (min-width:980px){.open h1{font-size:clamp(30px,3.9vw,56px);max-width:none;white-space:nowrap}}

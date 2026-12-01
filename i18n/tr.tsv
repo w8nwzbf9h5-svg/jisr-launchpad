@@ -11,7 +11,6 @@ mlh3jc Ana menü
 w3fq2r İletişim
 1xpeqv8 White paper
 1jrbxl2 <1>Herkese açık test.</1> Yalnızca test ağları: buradaki coinlerin ve paranın değeri yoktur. Sözleşmeler bağımsız bir denetimden geçmedi. <2>Teste nasıl yardım edilir</2>
-bjllzs Landing Pad her coini tek bir sabit fiyattan satar ve parayı hiç kimsenin kontrol etmediği bir rezervde tutar. Her sahip, coinlerini istediği zaman taban fiyattan bu rezerve geri satabilir. Grafikteki kolu oynatın ve rezervin nasıl ayak uydurduğunu izleyin.
 h950dk Solana devnet'te aç
 1ebp8h6 Ethereum Sepolia'da aç
 dbuqfm Ucuz bir erken tur yoktur ve oluşturan hiç coin almaz. Bir cüzdan bir coinin en fazla %2.5'ini tutabilir. Yöntemin tamamı on dilde <1>white paper</1> içinde.
@@ -382,7 +381,6 @@ uwpu3o Hepsini tek seferde satarsınız. Büyük bir pozisyonu satmak fiyatı d�
 14muew3 <1/>Plan 1
 14wu0l2 <1/>Plan 2
 igl765 <1/>Plan 2: korumalı <2/>
-1iv50ol Cüzdansız deneyin
 pnvqfk Cüzdansız test
 bvyv70 Üç plan, yan yana
 1403nqw Plan 1, bugün çalıştığı haliyle Landing Pad'dir. Plan 2 koruma ekler: 100 bin $ eşiğinin üzerindeki her alımın bir kısmı sizin adınıza tutulur ve sattığınızda geri gelir. Plan 3 iki aşamalı bir eğri ekler: yaklaşık 100 milyon $'a kadar hızlı, sonra yavaş, yaklaşık 100 milyar $'a kadar. Plan 2 ve 3 test ağlarında çalışır ve oylamadadır.
@@ -444,8 +442,6 @@ dwd4kb Kantitatif Laboratuvar
 ydykze Geliştiriciler
 u0gyy3 Ürün
 2rabr2 Teknoloji
-1k33ph7 PoEF™, bir pazarın yayımladığı kurallara uyup uymadığını denetleyen bir araştırma protokolüdür: kimin girdiği, hangi fiyattan girdiği, hangi ücretlerin ödendiği ve rezervin coinleri karşılayıp karşılamadığı. Her denetim ayrı bir motordur ve her sonuç herkesin okuyabileceği bir kayıttır.
-1a77510 Yalnızca işlemleri doğrulamayın. Pazarın adaletini doğrulayın.
 14pbwyi PoEF™ hakkında
 1f2kqfd Motorların çalışmasını gör
 lf6ahl Araştırma sürümü. Yalnızca test ağı, denetlenmedi, kâr vaadi yok. PoEF™ henüz launchpad'in parçası değil: bu entegrasyon geliştirme aşamasında.
@@ -474,3 +470,6 @@ pgabnb Kısmen tamamlandı
 131y10l Hiçbir coin “doğrulandı” işareti taşımaz. Her sertifika bir demo veya test ağı kaydıdır; sertifikanın bundan fazlasını ifade etmesinden önce bağımsız doğrulama gelir.
 1488djk Motorlar sayfasını aç
 12n6yq2 Fikri mülkiyet ve araştırma
+696199 Herkes için tek sabit fiyat ve kimsenin çekemeyeceği bir rezerv. Her sahip, istediği zaman taban fiyattan o rezerve geri satabilir.
+187j1cz Pazara körü körüne güvenmeyin. Denetleyin.
+10gzixq Bir pazarı yayımladığı kurallara göre denetleyen ve her sonucu kaydeden, böylece herkesin okuyabildiği bir araştırma protokolü.

@@ -34,8 +34,14 @@
     const t = now - t0;
     tx += (mx - tx) * 0.05; ty += (my - ty) * 0.05;
     const wide = W > 980, S = Math.min(W, H * 1.25);
-    const R = wide ? Math.min(S * 0.09, 112) : Math.min(W * 0.16, 64);
-    const X = W * 0.5 + tx * 22, Y = (wide ? H * 0.37 : 128 + R * 1.45) + ty * 14;
+    let R = wide ? Math.min(S * 0.09, 112) : Math.min(W * 0.16, 64);
+    let X = W * 0.5 + tx * 22, Y = (wide ? H * 0.37 : 128 + R * 1.45) + ty * 14;
+    // on a wide screen the sphere sits in the round window between the two halves of the home page
+    const spot = wide && document.getElementById("orbSpot");
+    if (spot && spot.offsetWidth) {
+      const sr = spot.getBoundingClientRect(), cr = cv.getBoundingClientRect();
+      X = sr.left - cr.left + sr.width / 2 + tx * 8; Y = sr.top - cr.top + sr.height / 2 - sr.height * 0.06 + ty * 6; R = Math.min(R, sr.width * 0.2);
+    }
     ctx.clearRect(0, 0, W, H);
 
     let g = ctx.createRadialGradient(X, Y, 0, X, Y, S * 0.95);

@@ -11,7 +11,6 @@ mlh3jc Principal
 w3fq2r Contato
 1xpeqv8 White paper
 1jrbxl2 <1>Teste público.</1> Apenas redes de teste: as moedas e o dinheiro aqui não têm valor. Os contratos não passaram por uma auditoria independente. <2>Como ajudar a testar</2>
-bjllzs O Landing Pad vende cada moeda a um único preço fixo e guarda o dinheiro numa reserva que nenhuma pessoa controla. Qualquer detentor pode vender de volta a essa reserva pelo preço do piso, a qualquer momento. Mova o controle no gráfico e veja a reserva acompanhar.
 h950dk Abrir na Solana devnet
 1ebp8h6 Abrir na Ethereum Sepolia
 dbuqfm Não há rodada inicial barata e o criador não recebe moedas. Uma carteira pode ter no máximo 2.5% de uma moeda. Todo o método está no <1>white paper</1>, em dez idiomas.
@@ -382,7 +381,6 @@ uwpu3o Você vende tudo de uma vez. Vender uma posição grande derruba o preço
 14muew3 <1/>Plano 1
 14wu0l2 <1/>Plano 2
 igl765 <1/>Plano 2: protegido <2/>
-1iv50ol Experimente sem carteira
 pnvqfk Teste sem carteira
 bvyv70 Três planos, lado a lado
 1403nqw O plano 1 é o Landing Pad como funciona hoje. O plano 2 acrescenta proteção: parte de cada compra acima do limiar de 100 mil $ fica guardada em seu nome e volta quando você vende. O plano 3 acrescenta uma curva em duas fases: rápida até cerca de 100 milhões $, depois lenta, até cerca de 100 mil milhões $. Os planos 2 e 3 funcionam nas redes de teste e estão em votação.
@@ -444,8 +442,6 @@ dwd4kb Laboratório quantitativo
 ydykze Desenvolvedores
 u0gyy3 O produto
 2rabr2 A tecnologia
-1k33ph7 O PoEF™ é um protocolo de pesquisa que verifica se um mercado seguiu as regras que publicou: quem entrou, a que preço, que taxas foram pagas e se a reserva cobre as moedas. Cada verificação é um motor separado e cada resultado é um registo que qualquer pessoa pode ler.
-1a77510 Não verifique apenas as transações. Verifique a justiça do mercado.
 14pbwyi Sobre o PoEF™
 1f2kqfd Ver os motores a funcionar
 lf6ahl Versão de pesquisa. Apenas rede de teste, nada auditado, nenhuma promessa de lucro. O PoEF™ ainda não faz parte do launchpad: essa integração está em desenvolvimento.
@@ -474,3 +470,6 @@ pgabnb Parcialmente construído
 131y10l Nenhuma moeda tem selo de verificada. Cada certificado é uma demonstração ou um registo da rede de teste, e a verificação independente vem antes de um certificado significar mais do que isso.
 1488djk Abrir a página dos motores
 12n6yq2 Propriedade intelectual e pesquisa
+696199 Um preço fixo para todos e uma reserva que ninguém pode retirar. Qualquer detentor pode vender a ela ao preço mínimo, a qualquer momento.
+187j1cz Não confie no mercado. Verifique-o.
+10gzixq Um protocolo de pesquisa que verifica um mercado contra as regras que publicou e regista cada resultado, para que qualquer pessoa o possa ler.
