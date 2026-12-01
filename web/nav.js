@@ -7,8 +7,8 @@
   if (!main) return;
   const sections = [...main.children].filter((el) => el.tagName === "SECTION");
   const open = main.querySelector("section.open"), hero = open && open.querySelector(".hero");
-  const PAGES = new Set(["plans", "vote", "stress", "proof", "try", "contact", "econ", "promo", "airdrop"]);
-  const HOME = (s) => !s.id || ["road", "numbers", "plans"].includes(s.id) || s === open;
+  const PAGES = new Set(["plans", "vote", "stress", "proof", "try", "contact", "econ", "promo", "airdrop", "road", "lifecycle", "today"]);
+  const HOME = (s) => !s.id || ["numbers"].includes(s.id) || s === open;
 
   function pageOf(id) {
     if (!id) return null;

@@ -10,9 +10,9 @@
   const groups = [
     ["Home", ""],
     ["Launch and trade", [["solana.html", "Open on Solana devnet"], ["app.html", "Open on Ethereum Sepolia"], ["sandbox.html", "No-wallet test"], ["#try", "Try it"], ["markets.html", "Charts"]]],
-    ["How it works", [["#machine", "The model"], ["#plans", "Two plans"], ["#stress", "Stress test"], ["#proof", "Live checks"], ["whitepaper.html", "White paper"], ["videos.html", "Videos"], ["learn/", "Learn"]]],
+    ["How it works", [["#stress", "Stress test"], ["#proof", "Live checks"], ["whitepaper.html", "White paper"], ["videos.html", "Videos"], ["learn/", "Learn"]]],
     ["PoEF", [["poef.html", "Overview"], ["poef.html#engines", "Engines"], ["poef.html#sim", "Simulation"], ["poef.html#testnet", "Testnet"], ["poef.html#fairness", "Fairness"], ["poef.html#lab", "Quant Lab"], ["poef.html#build", "Developers"]]],
-    ["Community", [["#promo", "LPAD coin"], ["#airdrop", "Airdrop"], ["#vote", "Vote"], ["governance.html", "Governance"], ["#econ", "Calendar"], ["#contact", "Contact"]]]
+    ["LPAD coin", [["#promo", "LPAD coin"], ["#machine", "The model"], ["#plans", "Two plans"], ["#road", "The road to mainnet"], ["#lifecycle", "How a coin lives"], ["#today", "What exists today"], ["#airdrop", "Airdrop"], ["#vote", "Vote"], ["governance.html", "Governance"], ["#econ", "Calendar"], ["#contact", "Contact"]]]
   ];
   const url = (h) => (h.startsWith("#") ? base + h : new URL(h, base).href);
   const current = (h) => h && !h.startsWith("#") && !h.includes("#") && here.startsWith(url(h)) && (h !== "learn/" || here.includes("/learn/"));

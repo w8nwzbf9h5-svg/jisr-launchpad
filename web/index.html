@@ -18,17 +18,17 @@
 /* Addresses of the launchpad that used to live here (#board, #coin-0x…, #launch) now belong to app.html. */
 if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html" + location.hash);
 </script>
-<script src="i18n.js?v=3fb8d3f4"></script>
+<script src="i18n.js?v=7060ee69"></script>
 <script src="runway.js?v=6cacb461" defer></script>
 <script src="robot.js?v=39372c41" defer></script>
 <script src="ticker.js?v=c2519743" defer></script>
-<script src="nav.js?v=ac253956" defer></script>
+<script src="nav.js?v=62b82a09" defer></script>
 <script src="menu.js?v=a23b9320" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=0f6db57b">
-<link rel="stylesheet" href="home.css?v=2c7df5ef">
+<link rel="stylesheet" href="home.css?v=75535d92">
 <link rel="canonical" href="https://landingpad.fun/">
 <meta property="og:url" content="https://landingpad.fun/">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "Landing Pad", "url": "https://landingpad.fun/", "logo": "https://landingpad.fun/press/landing-pad-icon-512.png", "sameAs": ["https://x.com/landingpadfun", "https://t.me/landingpadfun", "https://www.youtube.com/@landingpadfun", "https://www.tiktok.com/@landingpadfun", "https://github.com/w8nwzbf9h5-svg/jisr-launchpad"]}, {"@context": "https://schema.org", "@type": "WebSite", "name": "Landing Pad", "url": "https://landingpad.fun/", "description": "Landing Pad sells each coin at one fixed price and keeps the money in a reserve nobody can withdraw. Operate the model yourself and read the proof live from the chain. Public test on Solana devnet and Ethereum Sepolia."}]</script>
@@ -50,8 +50,6 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
         <a href="markets.html">Charts</a>
       </div></div>
       <div class="mg"><button type="button" class="mg-b" aria-expanded="false" aria-haspopup="true">How it works</button><div class="mg-m">
-        <a href="#machine">The model</a>
-        <a href="#plans">Two plans</a>
         <a href="#stress">Stress test</a>
         <a href="#proof">Live checks</a>
         <a href="whitepaper.html">White paper</a>
@@ -67,8 +65,13 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
         <a href="poef.html#lab">Quant Lab</a>
         <a href="poef.html#build">Developers</a>
       </div></div>
-      <div class="mg"><button type="button" class="mg-b" aria-expanded="false" aria-haspopup="true">Community</button><div class="mg-m">
+      <div class="mg"><button type="button" class="mg-b" aria-expanded="false" aria-haspopup="true">LPAD coin</button><div class="mg-m">
         <a href="#promo">LPAD coin</a>
+        <a href="#machine">The model</a>
+        <a href="#plans">Two plans</a>
+        <a href="#road">The road to mainnet</a>
+        <a href="#lifecycle">How a coin lives</a>
+        <a href="#today">What exists today</a>
         <a href="#airdrop">Airdrop</a>
         <a href="#vote">Vote</a>
         <a href="governance.html">Governance</a>
@@ -416,7 +419,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
     </div>
   </section>
 
-  <section class="sec">
+  <section class="sec" id="lifecycle">
     <h2>How a coin lives</h2>
     <p class="say">The same four stages for every coin, on every network.</p>
     <ol class="steps">
@@ -427,7 +430,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
     </ol>
   </section>
 
-  <section class="sec">
+  <section class="sec" id="today">
     <h2>What exists today</h2>
     <p class="say">A plain account, including what is not done.</p>
     <dl class="facts">

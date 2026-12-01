@@ -754,3 +754,5 @@ body[data-page=machine] .glance{display:none}
 .eco-top{display:flex;flex-direction:column;align-items:center;gap:2px}
 .eco-top b{font:700 22px var(--display);color:var(--gold-2)}
 .eco-top span{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+/* the model, the plans, the road and the rest now live under the LPAD coin menu */
+body[data-page=home] .open>.machine{display:none}
