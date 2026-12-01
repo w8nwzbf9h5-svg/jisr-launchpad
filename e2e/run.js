@@ -119,7 +119,7 @@ function waitFor(child, text, ms) {
         "the welcome window offers both launchpads, the way to give feedback and the tester airdrop: " + invites.join(" "));
       await page.keyboard.press("Escape");
       assert.equal(await page.$eval("#welcome", (d) => d.open), false, "the welcome window closes");
-      await page.waitForFunction(() => localStorage.getItem("jisr.welcomed.airdrop") === "1", { timeout: 5000 });   // and is not shown to the same visitor again
+      await page.waitForFunction(() => localStorage.getItem("jisr.welcomed.v3") === "1", { timeout: 5000 });   // and is not shown to the same visitor again
       await page.click("#wOpen");
       assert.equal(await page.$eval("#welcome", (d) => d.open), true, "it opens again from the test notice");
       await page.keyboard.press("Escape");
