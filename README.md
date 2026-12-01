@@ -46,8 +46,13 @@ Worked example: $1,000 buys 9,500,000 coins; selling them straight back returns 
 | 2 | Optional protection: before a buy above the sale, keep 0%, 30%, 50% or 70% of the money in your own name. It buys no coins, does not move the price and comes back with no fee when you sell. A protected buy has no 2.5% wallet limit. | Sepolia and Solana devnet (the default test pages). |
 | 3 | A two-phase curve: fast for the first 100M curve coins, to about $100M; then a constant-product pool about $10M deep on the last 100M coins, so the price moves slowly, up to about $112B. | The "to $100B" option on the Sepolia page, and [Solana devnet, plan 3](https://landingpad.fun/solana.html?net=devnet3). |
 
-The [no-wallet simulator](https://landingpad.fun/sandbox.html) runs plans 2 and 3 in the browser, and
+The [no-wallet simulator](https://landingpad.fun/sandbox) runs plans 2 and 3 in the browser, and
 [`scripts/attack-sim.js`](scripts/attack-sim.js) runs pump-and-dump scenarios against the contracts.
+
+The simulator also carries a newer proposal that is in no contract and on no network: the Ticket, a buy on
+which the floor part of the price is left unpaid and the coins stay locked until the ticket is closed or paid
+off. [`scripts/test-sandbox.js`](scripts/test-sandbox.js) checks its prices and that it never leaves the
+reserve short.
 
 ## Where it runs today
 
