@@ -40,7 +40,7 @@
     const spot = wide && document.getElementById("orbSpot");
     if (spot && spot.offsetWidth) {
       const sr = spot.getBoundingClientRect(), cr = cv.getBoundingClientRect();
-      X = sr.left - cr.left + sr.width / 2 + tx * 8; Y = sr.top - cr.top + sr.height / 2 - sr.height * 0.06 + ty * 6; R = Math.min(R, sr.width * 0.22);
+      X = sr.left - cr.left + sr.width / 2 + tx * 8; Y = sr.top - cr.top + sr.height / 2 - sr.height * 0.06 + ty * 6; R = Math.min(R, sr.width * 0.17);
     }
     ctx.clearRect(0, 0, W, H);
 
@@ -60,7 +60,7 @@
     // launch platform: concentric discs under the sphere, and a light pulse travelling outward
     const PY = Y + R * 1.55;
     for (let i = 4; i >= 0; i--) {
-      const rr = R * (1.2 + i * 0.32), yy = PY + i * R * 0.035;
+      const rr = R * (1.1 + i * 0.22), yy = PY + i * R * 0.03;
       ctx.save(); ctx.shadowColor = "rgba(255,201,74,.55)"; ctx.shadowBlur = 16 - i * 2;
       ring(X, yy, rr, 0.22, 0, "rgba(255,201,74," + (0.75 - i * 0.12).toFixed(2) + ")", i === 1 ? 5 : 2);
       ctx.restore();
@@ -73,7 +73,7 @@
       }
     }
     const pulse = still ? 0.4 : (t * 0.00025) % 1;
-    ring(X, PY, R * (1.05 + pulse * 2.1), 0.2, 0, "rgba(0,225,179," + (0.55 * (1 - pulse)) + ")", 1.5);
+    ring(X, PY, R * (1.05 + pulse * 1.0), 0.2, 0, "rgba(0,225,179," + (0.55 * (1 - pulse)) + ")", 1.5);
     const bg = ctx.createLinearGradient(0, Y, 0, PY);
     bg.addColorStop(0, "rgba(241,214,122,0)"); bg.addColorStop(1, "rgba(241,214,122,.2)");
     ctx.fillStyle = bg; ctx.beginPath(); ctx.moveTo(X - R * 0.55, Y); ctx.lineTo(X + R * 0.55, Y); ctx.lineTo(X + R * 1.05, PY); ctx.lineTo(X - R * 1.05, PY); ctx.closePath(); ctx.fill();
@@ -133,7 +133,7 @@
     }
 
     if (!still) {
-      const sa = t * 0.00012, sxp = X + Math.cos(sa) * R * 3.1, syp = Y - R * 0.9 + Math.sin(sa) * R * 0.5, dir = -Math.sin(sa) >= 0 ? 1 : -1;
+      const sa = t * 0.00012, sxp = X + Math.cos(sa) * R * 2.4, syp = Y - R * 0.9 + Math.sin(sa) * R * 0.5, dir = -Math.sin(sa) >= 0 ? 1 : -1;
       ctx.save(); ctx.translate(sxp, syp); ctx.scale(dir, 1);
       ctx.fillStyle = "#C9CED6"; ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(-6, -3.5); ctx.lineTo(-3, 0); ctx.lineTo(-6, 3.5); ctx.closePath(); ctx.fill();
       const fl = ctx.createLinearGradient(-6, 0, -22, 0); fl.addColorStop(0, "rgba(0,225,179,.9)"); fl.addColorStop(1, "rgba(0,225,179,0)");
