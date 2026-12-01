@@ -108,26 +108,34 @@
      premium above the floor, and the 5% that selling at the floor would cost. The coins are locked in the buyer's
      name. The unpaid part is exactly what selling those coins at the floor would pay, and the floor never goes
      down, so the locked coins always cover it: no margin call and no liquidation. The most a ticket can lose is
-     its price. At most 200M coins of one coin sit in tickets at one time, and they count toward the wallet limit. */
+     its price. At most 200M coins of one coin sit in tickets at one time, and they count toward the wallet limit.
+     Above the threshold a ticket can carry plan 2 protection as well: the kept money is paid now, in full, and
+     comes back with no fee when the ticket is closed, so the buyer pays the premium, the kept money and the fee,
+     and leaves only the floor part unpaid. */
   const TICKET_CAP = 200000000n * COIN;
   const unpaidFor = (m, coins) => floorValue(m, coins, false) * (BPS - FEE_BPS) / BPS;
-  function quoteTicket(m, coinsOut) {
+  function quoteTicket(m, coinsOut, bps) {
     if (m.locked + coinsOut > TICKET_CAP) throw new Error("All the tickets for this coin are taken.");
-    const q = quoteBuy(m, coinsOut, 0), unpaid = unpaidFor(m, coinsOut);
+    const q = quoteBuy(m, coinsOut, bps), unpaid = unpaidFor(m, coinsOut);
     q.unpaid = unpaid; q.pay = q.total - unpaid;
     return q;
   }
-  function coinsForTicket(m, budget, held) {
-    let hi = MAX_WALLET - held;
+  function coinsForTicket(m, budget, held, bps) {
     const left = SALE_SUPPLY - m.floorOut + maxOf(m) - m.curveOut, free = TICKET_CAP - m.locked;
-    if (left < hi) hi = left;
-    if (free < hi) hi = free;
-    if (hi <= 0n || budget <= 0n) return 0n;
-    const fits = (c) => quoteTicket(m, c).pay <= budget;
-    if (fits(hi)) return hi;
-    let lo = 0n;
-    while (hi - lo > 1n) { const mid = (lo + hi) / 2n; if (fits(mid)) lo = mid; else hi = mid; }
-    return lo;
+    const upTo = (limit) => {
+      let hi = limit;
+      if (left < hi) hi = left;
+      if (free < hi) hi = free;
+      if (hi <= 0n || budget <= 0n) return 0n;
+      const fits = (c) => quoteTicket(m, c, bps).pay <= budget;
+      if (fits(hi)) return hi;
+      let lo = 0n;
+      while (hi - lo > 1n) { const mid = (lo + hi) / 2n; if (fits(mid)) lo = mid; else hi = mid; }
+      return lo;
+    };
+    // as with any protected buy (plan 2), one that sets money aside is outside the 2.5% wallet limit
+    if (bps) { const c = upTo(free); if (c > 0n && quoteTicket(m, c, bps).kept > 0n) return c; }
+    return upTo(MAX_WALLET - held);
   }
   // closing: the locked coins are sold, the unpaid part is settled out of the sale, the holder takes the rest
   function quoteClose(m, coinsIn, locked, debt) {
@@ -139,8 +147,8 @@
     return q;
   }
   function applyTicket(m, q, coins) { applyBuy(m, q); m.loans += q.unpaid; m.locked += coins; }
-  function applyClose(m, q, coins) {
-    applySell(m, q, 0n);
+  function applyClose(m, q, coins, back) {
+    applySell(m, q, back);
     m.loans -= q.repay + q.crumb; m.locked -= coins;
     if (q.crumb > 0n) m.floorReserve -= q.crumb; // less than a millionth of a dollar, out of the fee kept on this sale
   }
@@ -194,11 +202,11 @@
   function buy(c, who, budget, bps, isYou, ticket) {
     const h = holder(c, who);
     if (ticket) {
-      const coins = coinsForTicket(c.m, budget, h.coins + h.locked);
+      const coins = coinsForTicket(c.m, budget, h.coins + h.locked, bps);
       if (coins <= 0n) return null;
-      const q = quoteTicket(c.m, coins);
+      const q = quoteTicket(c.m, coins, bps);
       applyTicket(c.m, q, coins);
-      h.locked += coins; h.debt += q.unpaid; h.paid += q.pay;
+      h.locked += coins; h.debt += q.unpaid; h.kept += q.kept; h.paid += q.pay;
       if (isYou) S.cash -= q.pay;
       S.cash += q.creatorFee;
       point(c);
@@ -216,7 +224,7 @@
   }
   function sell(c, who, coins, isYou) {
     const h = c.holders[who]; if (!h || coins <= 0n || coins > h.coins) return null;
-    const q = quoteSell(c.m, coins), back = protectionBack(h.kept, coins, h.coins);
+    const q = quoteSell(c.m, coins), back = protectionBack(h.kept, coins, h.coins + h.locked);
     applySell(c.m, q, back);
     h.coins -= coins; h.kept -= back; h.got += q.net + back;
     if (isYou) S.cash += q.net + back;
@@ -226,13 +234,13 @@
   }
   function closeTicket(c, who, coins, isYou) {
     const h = c.holders[who]; if (!h || coins <= 0n || coins > h.locked) return null;
-    const q = quoteClose(c.m, coins, h.locked, h.debt);
-    applyClose(c.m, q, coins);
-    h.locked -= coins; h.debt -= q.repay + q.crumb; h.got += q.out;
-    if (isYou) S.cash += q.out;
+    const q = quoteClose(c.m, coins, h.locked, h.debt), back = protectionBack(h.kept, coins, h.coins + h.locked);
+    applyClose(c.m, q, coins, back);
+    h.locked -= coins; h.debt -= q.repay + q.crumb; h.kept -= back; h.got += q.out + back;
+    if (isYou) S.cash += q.out + back;
     S.cash += q.creatorFee;
     point(c);
-    return { q };
+    return { q, back };
   }
   // pay what the ticket left unpaid: the locked coins become ordinary coins
   function payRest(c, who, isYou) {
@@ -252,7 +260,7 @@
       const who = "w" + (++c.bots), budget = BigInt(Math.round(Math.exp(rnd(Math.log(80), Math.log(4000))))) * USD;
       const bps = LEVELS[Math.floor(Math.random() * 4)];
       // about one buyer in four takes a ticket while tickets are left; the rest pay in full
-      const r = (Math.random() < 0.25 && buy(c, who, budget / 10n, 0, false, true)) || buy(c, who, budget, bps, false); // a ticket holds the same size for a tenth of the money
+      const r = (Math.random() < 0.25 && buy(c, who, budget / 10n, bps, false, true)) || buy(c, who, budget, bps, false); // a ticket holds the same size for a tenth of the money
       if (r) { done++; spent += r.ticket ? r.q.pay : r.q.total; if (r.ticket) tickets++; }
     }
     if (done) tx(done + " other wallets bought " + c.symbol + " for " + usd(spent, 0) + " in total" + (tickets ? ", " + tickets + " of them with a ticket" : "") + ". Price now " + px(currentPrice(c.m)) + ".", "crowd");
@@ -263,7 +271,7 @@
     for (const [who, h] of Object.entries(c.holders)) {
       if (who === "you" || who === "big" || (h.coins === 0n && h.locked === 0n) || Math.random() > share) continue;
       const r = h.coins > 0n ? sell(c, who, h.coins, false) : null, t = h.locked > 0n ? closeTicket(c, who, h.locked, false) : null;
-      if (r || t) { done++; paid += (r ? r.q.net + r.back : 0n) + (t ? t.q.out : 0n); }
+      if (r || t) { done++; paid += (r ? r.q.net + r.back : 0n) + (t ? t.q.out + t.back : 0n); }
     }
     if (done) tx(done + " other wallets sold everything for " + usd(paid, 0) + ". Price now " + px(currentPrice(c.m)) + ".", "crash");
     return done;
@@ -275,7 +283,8 @@
       if (Math.random() < 0.58 || !others.length) {
         const who = Math.random() < 0.5 && others.length ? others[Math.floor(Math.random() * others.length)][0] : "w" + (++c.bots);
         const budget = BigInt(Math.round(Math.exp(rnd(Math.log(50), Math.log(2500))))) * USD;
-        if ((Math.random() < 0.25 && buy(c, who, budget / 10n, 0, false, true)) || buy(c, who, budget, LEVELS[Math.floor(Math.random() * 4)], false)) b++;
+        const bps = LEVELS[Math.floor(Math.random() * 4)];
+        if ((Math.random() < 0.25 && buy(c, who, budget / 10n, bps, false, true)) || buy(c, who, budget, bps, false)) b++;
       } else {
         const [who, h] = others[Math.floor(Math.random() * others.length)];
         const all = Math.random() < 0.4, tenths = BigInt(1 + Math.floor(Math.random() * 9)), cut = (v) => all ? v : v * tenths / 10n;
@@ -369,7 +378,7 @@
     if (mine.locked === 0n) UI.src = "own"; else if (mine.coins === 0n) UI.src = "ticket";
     [...document.querySelectorAll("#how button")].forEach((b) => b.setAttribute("aria-pressed", (b.dataset.v === "1") === UI.ticket));
     [...document.querySelectorAll("#src button")].forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === UI.src));
-    $("#protBox").hidden = UI.ticket; $("#ticketNote").hidden = !UI.ticket;
+    $("#ticketNote").hidden = !UI.ticket;
     $("#srcBox").hidden = mine.locked === 0n || mine.coins === 0n;
     const rest = $("#payRest"); rest.hidden = !(UI.tab === "sell" && UI.src === "ticket");
     if (!rest.hidden) { rest.textContent = "Pay " + usd(mine.debt, 2) + " and own the coins"; rest.disabled = mine.debt > S.cash; }
@@ -382,17 +391,21 @@
         if (budget > S.cash) { out.append(el("p", "warn", "Your test wallet holds " + usd(S.cash, 2) + ".")); return; }
         const held = mine.coins + mine.locked;
         if (UI.ticket) {
-          const tc = coinsForTicket(c.m, budget, held);
+          const tc = coinsForTicket(c.m, budget, held, UI.bps);
           if (tc <= 0n) { out.append(el("p", "warn", c.m.locked >= TICKET_CAP ? "All the tickets for this coin are taken: " + coinsTxt(TICKET_CAP) + " coins are locked in tickets. Pay in full, or wait until a ticket closes." : held >= MAX_WALLET ? "You already hold 2.5% of this coin, the most one wallet may hold." : "That is too little to buy a coin.")); return; }
-          const t = quoteTicket(c.m, tc);
+          const t = quoteTicket(c.m, tc, UI.bps);
           row("You pay now, the ticket", usd(t.pay, 2));
           row("Locked in your name", coinsTxt(tc) + " " + c.symbol, "big");
           row("Size of the buy", usd(t.total, 2));
           row("Left unpaid, covered by the floor price", usd(t.unpaid, 2), "prot");
           if (t.premiumPart > 0n) row("Premium above the floor, paid now (can be lost)", usd(t.premiumPart, 2));
+          if (t.kept > 0n) row("Kept in your name (plan 2), paid now, back when you close", usd(t.kept, 2), "prot");
+          if (UI.bps && t.kept === 0n) out.append(el("p", "hint", "This buy is still inside the sale, at the floor price: there is nothing above the floor to protect."));
           row("Fee 5% on the size of the buy", usd(t.creatorFee + t.platformFee + t.communityFee, 2));
-          out.append(el("p", "hint", "The most this ticket can lose is the " + usd(t.pay, 2) + " you pay now. No margin call and no liquidation: the floor price never goes down."));
-          if (t.pay < budget - budget / 200n) out.append(el("p", "hint", "Trimmed by the 2.5% wallet limit, the tickets left for this coin, or the coins left."));
+          out.append(el("p", "hint", t.kept > 0n
+            ? "The most this ticket can lose is " + usd(t.pay - t.kept, 2) + ": the " + usd(t.pay, 2) + " you pay now, less the " + usd(t.kept, 2) + " kept in your name. No margin call and no liquidation: the floor price never goes down."
+            : "The most this ticket can lose is the " + usd(t.pay, 2) + " you pay now. No margin call and no liquidation: the floor price never goes down."));
+          if (t.pay < budget - budget / 200n) out.append(el("p", "hint", t.kept > 0n ? "Trimmed by the tickets left for this coin, or the coins left." : "Trimmed by the 2.5% wallet limit, the tickets left for this coin, or the coins left."));
           go.textContent = "Buy a ticket for " + c.symbol; go.disabled = false; go.className = "btn primary";
           return;
         }
@@ -414,16 +427,17 @@
         if (UI.src === "ticket") {
           const tc = UI.sellPct === 100 ? h.locked : h.locked * BigInt(UI.sellPct) / 100n;
           if (tc <= 0n) { out.append(el("p", "warn", "That is too little to close.")); return; }
-          const t = quoteClose(c.m, tc, h.locked, h.debt);
+          const t = quoteClose(c.m, tc, h.locked, h.debt), back = protectionBack(h.kept, tc, h.coins + h.locked);
           row("You close", coinsTxt(tc) + " " + c.symbol);
           row("From the market, after the 5% fee", usd(t.net, 2));
-          row("Settles the unpaid part", "-" + usd(t.repay, 2), "prot");
-          row("You receive", usd(t.out, 2), "big");
+          row("Settles the unpaid part", "-" + usd(t.repay, 2));
+          if (back > 0n) row("Your protected money, with no fee", usd(back, 2), "prot");
+          row("You receive", usd(t.out + back, 2), "big");
           go.textContent = "Close the ticket"; go.disabled = false; go.className = "btn sell";
           return;
         }
         const coins = UI.sellPct === 100 ? h.coins : h.coins * BigInt(UI.sellPct) / 100n;
-        const q = quoteSell(c.m, coins), back = protectionBack(h.kept, coins, h.coins);
+        const q = quoteSell(c.m, coins), back = protectionBack(h.kept, coins, h.coins + h.locked);
         row("You sell", coinsTxt(coins) + " " + c.symbol);
         row("From the market, after the 5% fee", usd(q.net, 2));
         if (back > 0n) row("Your protected money, with no fee", usd(back, 2), "prot");
@@ -468,14 +482,14 @@
       const c = coin(); if (!c) return;
       try {
         if (UI.tab === "buy") {
-          const r = buy(c, "you", parseUsd(UI.amt), UI.ticket ? 0 : UI.bps, true, UI.ticket);
-          if (r && r.ticket) tx("You bought a ticket: " + coinsTxt(r.coins) + " " + c.symbol + " locked in your name for " + usd(r.q.pay, 2) + ", with " + usd(r.q.unpaid, 2) + " left unpaid.", "you");
+          const r = buy(c, "you", parseUsd(UI.amt), UI.bps, true, UI.ticket);
+          if (r && r.ticket) tx("You bought a ticket: " + coinsTxt(r.coins) + " " + c.symbol + " locked in your name for " + usd(r.q.pay, 2) + ", with " + usd(r.q.unpaid, 2) + " left unpaid" + (r.q.kept > 0n ? " and " + usd(r.q.kept, 2) + " kept in your name" : "") + ".", "you");
           else if (r) tx("You bought " + coinsTxt(r.coins) + " " + c.symbol + " for " + usd(r.q.total, 2) + (r.q.kept > 0n ? ", with " + usd(r.q.kept, 2) + " kept in your name" : "") + ".", "you");
         } else {
           const h = me(c), pick = (v) => UI.sellPct === 100 ? v : v * BigInt(UI.sellPct) / 100n;
           if (UI.src === "ticket") {
             const coins = pick(h.locked), t = closeTicket(c, "you", coins, true);
-            if (t) tx("You closed a ticket: " + coinsTxt(coins) + " " + c.symbol + " sold, " + usd(t.q.repay, 2) + " settled the unpaid part, and you received " + usd(t.q.out, 2) + ".", "you");
+            if (t) tx("You closed a ticket: " + coinsTxt(coins) + " " + c.symbol + " sold, " + usd(t.q.repay, 2) + " settled the unpaid part, and you received " + usd(t.q.out + t.back, 2) + (t.back > 0n ? ", of which " + usd(t.back, 2) + " was your protected money" : "") + ".", "you");
             save(); render(); return;
           }
           const coins = pick(h.coins), r = sell(c, "you", coins, true);

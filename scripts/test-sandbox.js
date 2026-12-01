@@ -104,6 +104,41 @@ test("above the threshold the premium is paid in full, so a ticket costs more as
   }
 });
 
+test("a ticket with protection: the same result as the protected full buy, for less money down", () => {
+  for (const bps of [3000, 5000, 7000]) for (const target of [200000n, 1000000n]) for (const after of ["falls", "rises"]) {
+    const run = (ticket, budget) => {
+      const c = fresh(3);
+      sim.bigBuy(c, 100000n * USD + 1n, 0);
+      sim.bigBuy(c, target * USD, 3000);
+      const m = c.m, full = sim.quoteBuy(m, sim.coinsForBudget(m, 1000n * USD, 0n, bps), bps);
+      const coins = full.fromFloor + full.fromCurve, t = sim.quoteTicket(m, coins, bps);
+      const r = sim.buy(c, "you", ticket ? t.pay : 1000n * USD, bps, false, ticket);
+      assert(r && r.q.kept > 0n, "nothing was kept");
+      check(c, "after the buy");
+      if (after === "falls") sim.bigSell(c); else sim.bigBuy(c, target * 10n * USD, 3000);
+      const h = c.holders.you;
+      if (ticket) sim.closeTicket(c, "you", h.locked, false); else sim.sell(c, "you", h.coins, false);
+      check(c, "after the exit");
+      assert.strictEqual(h.kept, 0n);
+      return { result: h.got - h.paid, paid: h.paid, kept: r.q.kept, unpaid: r.q.unpaid || 0n };
+    };
+    const t = run(true), f = run(false), where = bps / 100 + "% at $" + target + ", price " + after;
+    const gap = t.result > f.result ? t.result - f.result : f.result - t.result, size = f.result < 0n ? -f.result : f.result;
+    assert(gap <= CRUMB + size / 1000000n, "ticket and full buy differ, " + where + ": " + t.result + " against " + f.result);
+    near(t.paid + t.unpaid, f.paid, "money down plus the unpaid part, " + where);
+    near(t.kept, f.kept, "kept money, " + where);
+    assert(t.result >= -(t.paid - t.kept), "a protected ticket lost more than its price less the kept money, " + where);
+  }
+});
+
+test("inside the sale there is nothing to protect, with a ticket or without", () => {
+  const c = fresh(3);
+  const r = sim.buy(c, "you", 97500000n, 5000, false, true);
+  assert(r && r.ticket && r.q.kept === 0n);
+  assert.strictEqual(usd(r.q.unpaid), "902.50");
+  check(c, "after the ticket");
+});
+
 test("a ticket never loses more than its price, whatever the market does", () => {
   let tried = 0;
   for (let run = 0; run < 40; run++) {
