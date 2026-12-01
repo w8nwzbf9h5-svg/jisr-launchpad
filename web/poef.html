@@ -57,10 +57,54 @@ section[hidden]{display:none!important}
 @media (max-width:520px){.sim-two{grid-template-columns:1fr}}
 .sim-mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
 .sim-legend{display:flex;gap:18px;font-size:13px;color:#c5d2e2;margin:14px 0 6px}.sim-legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
-.sim-tip{position:absolute;transform:translate(-50%,-100%);background:#091321;border:1px solid #2c4566;border-radius:6px;padding:6px 10px;font-size:13px;line-height:1.45;pointer-events:none;white-space:nowrap;z-index:2}
+.sim-tip{position:absolute;transform:translate(-50%,-100%);background:#091321;border:1px solid #2c4566;border-radius:6px;padding:6px 10px;font-size:13px;line-height:1.45;pointer-events:none;white-space:nowrap;z-index:2;color:#e4edf7}
 .sim-hit:hover,.sim-hit:focus{fill:rgba(228,237,247,.07)}
 #simBad{margin:10px 0 0;padding-left:20px;font-size:14px;color:#e9b3b3}#simLimits{margin:8px 0 0;padding-left:20px;font-size:13px;color:#9fb2c8}
-#sim[aria-busy=true] #simOut{opacity:.6}
+#sim[aria-busy=true] #simOut{opacity:.75}
+.sim-scs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:24px}
+@media (max-width:980px){.sim-scs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sim-sc{display:flex;flex-direction:column;gap:4px;text-align:left;background:#15263a;border:1px solid #2c4566;border-radius:10px;padding:14px 16px;color:#e4edf7;font:inherit;cursor:pointer}
+.sim-sc b{font-size:16px;font-weight:600}.sim-sc span{font-size:13px;color:#9fb2c8;line-height:1.4}
+.sim-sc:hover{border-color:#d4b570}.sim-sc[aria-pressed=true]{border-color:#d4b570;background:#1b3048}.sim-sc[aria-pressed=true] b{color:#d4b570}
+.sim-stage{display:flex;flex-wrap:wrap;gap:24px 36px}.sim-stage-l{flex:1 1 520px;min-width:0}.sim-stage-r{flex:1 1 300px;min-width:0}
+.sim-chips{display:flex;flex-wrap:wrap;gap:8px;min-height:34px}
+.sim-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid #2c4566;border-radius:999px;padding:4px 11px;font-size:13px;color:#e4edf7;opacity:.22;transition:opacity .3s,transform .3s,border-color .3s}
+.sim-chip i{width:8px;height:8px;border-radius:50%}.sim-chip.on{opacity:1}.sim-chip.new{border-color:#d4b570;transform:translateY(-2px)}.sim-chip b{color:#d4b570;font-weight:600}
+.sim-plot{position:relative}
+#simChart.sim-locked::after{content:"Window closed";position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);background:#091321;border:1px solid #d4b570;color:#d4b570;font-weight:600;font-size:15px;padding:8px 16px;border-radius:6px;animation:simIn .35s ease-out}
+.sim-pop{animation:simIn .5s ease-out}
+@keyframes simIn{from{opacity:0}to{opacity:1}}
+#simSteps{list-style:none;counter-reset:st;margin:0;padding:0;display:grid;gap:4px}
+#simSteps li{counter-increment:st;display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:8px;font-size:15px;color:#9fb2c8;cursor:pointer}
+#simSteps li::before{content:counter(st);flex:none;width:26px;height:26px;border-radius:50%;border:1px solid #2c4566;display:grid;place-items:center;font-size:13px;font-weight:600}
+#simSteps li:hover{background:#1b3048}#simSteps li:focus-visible{outline:2px solid #d4b570;outline-offset:1px}
+#simSteps li.done{color:#c5d2e2}#simSteps li.done::before{border-color:#55d6ab;color:#55d6ab}
+#simSteps li.on{background:#1b3048;color:#e4edf7;font-weight:600}#simSteps li.on::before{background:#d4b570;border-color:#d4b570;color:#091321}
+#simCaption{margin:14px 0 0;font-size:15.5px;line-height:1.55;color:#e4edf7;min-height:7.8em}
+.sim-b.fill{background:#d4b570;color:#091321;font-weight:600}.sim-b.fill:hover{background:#ecd7a4}
+.sim-stamp{display:inline-flex;align-items:center;gap:10px;margin-top:14px;border:1.5px solid;border-radius:8px;padding:8px 14px;font-weight:600;font-size:15px;animation:simIn .4s ease-out}
+.sim-stamp.ok{color:#55d6ab}.sim-stamp.no{color:#cf6666}.sim-stamp.no .sim-tick{display:none}
+.sim-tick{stroke-dasharray:110;stroke-dashoffset:110;animation:draw .6s ease-out .2s forwards}
+#simBars{display:grid;gap:8px;margin-top:6px;transition:opacity .4s}
+.sim-bar{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr) minmax(150px,300px);gap:6px 16px;align-items:center;font-size:14px}
+.sim-bar-t{height:14px;background:#22364f;border-radius:4px;overflow:hidden}.sim-bar-t i{display:block;height:100%;width:0;border-radius:4px;transition:width 1s cubic-bezier(.2,.7,.2,1)}
+.sim-bar-v b{font-weight:600}
+@media (max-width:760px){.sim-bar{grid-template-columns:1fr;gap:3px}.sim-bar-v{margin-bottom:6px}}
+.sim-cols{display:flex;flex-wrap:wrap;gap:20px 32px;margin-top:14px}.sim-cols>div{flex:1 1 380px;min-width:0}
+.sim-card h4{margin:0 0 8px;font-size:16px;font-weight:600}
+.sim-sub{margin-top:22px;padding-top:20px;border-top:1px solid #2c4566}
+.sim-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:6px 0 14px}
+.sim-tiles>div{background:#0d1a2b;border-radius:8px;padding:14px 16px}.sim-tiles b{display:block;font-size:30px;font-weight:600;line-height:1.15;color:#e4edf7}.sim-tiles span{font-size:13px;color:#9fb2c8;line-height:1.4;display:block;margin-top:2px}
+.sim-tiles .gold b{color:#d4b570}.sim-tiles .risk b{color:#cf6666}
+.sim-legend i.dot{width:10px;height:10px;border-radius:50%}.sim-legend i.dia{width:9px;height:9px;border-radius:1px;transform:rotate(45deg)}
+.sim-t tr.sim-diff td{background:rgba(212,181,112,.07)}
+#simShufOut .sim-plot{max-width:820px}
+.sim-vic{margin:10px 0 0;padding-left:20px;font-size:14px;color:#c5d2e2}.sim-vic b{color:#e4edf7}
+#simBotOut p{font-size:14.5px;color:#c5d2e2}
+.sim-read{margin:0;padding:0;list-style:none;display:grid;gap:12px;font-size:14.5px;color:#c5d2e2}.sim-read b{color:#e4edf7}.sim-read i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:8px}
+#sim details summary{cursor:pointer;font-size:15px;font-weight:600;color:#d4b570}
+@media (prefers-reduced-motion:reduce){.sim-chip,.sim-bar-t i,#simBars{transition:none}.sim-pop,.sim-stamp,#simChart.sim-locked::after{animation:none}.sim-tick{animation:none;stroke-dashoffset:0}}
+
 
 body[data-page]:not([data-page=home]) section{border-top:0!important;align-items:flex-start}
 body[data-page]:not([data-page=home]) footer{margin-top:40px}
@@ -103,7 +147,7 @@ PoEF</a>
 <p style="margin: 24px 0 0; font-size: 24px; line-height: 1.35; color: #d4b570; max-width: 30ch">Don't just verify transactions. Verify the fairness of the market.</p>
 <p style="margin: 24px 0 0; color: #9fb2c8; max-width: 56ch">PoEF is a research protocol for checking that a market followed the rules it published: one price for everyone in a batch, every unit accounted for, nobody served out of turn. It does not promise profit, and it is not running on any network yet.</p>
 <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px">
-<a href="#sim" style="background: #d4b570; color: #091321; text-decoration: none; font-weight: 600; padding: 13px 22px; border-radius: 6px">Run a batch yourself</a>
+<a href="#sim" style="background: #d4b570; color: #091321; text-decoration: none; font-weight: 600; padding: 13px 22px; border-radius: 6px">Watch a batch settle</a>
 <a href="#engines" style="border: 1px solid #d4b570; color: #d4b570; text-decoration: none; font-weight: 500; padding: 12px 22px; border-radius: 6px">What is built so far</a>
 </div>
 </div>
@@ -187,68 +231,114 @@ PoEF</a>
 
 <section id="sim" style="padding: 56px 0; border-top: 1px solid #1f3350">
 <div style="display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: baseline; justify-content: space-between">
-<h2 style="margin: 0; font-size: 34px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em">Run a batch yourself</h2>
+<h2 style="margin: 0; font-size: 34px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em">Watch a batch settle, then try to break it</h2>
 <span style="border: 1px solid #d4b570; color: #d4b570; border-radius: 4px; padding: 4px 10px; font-size: 13px; font-weight: 600">Simulation on test data, not a certificate</span>
 </div>
-<p style="margin: 16px 0 0; color: #c5d2e2; max-width: 68ch">Write buy and sell orders the way traders would during one batch window. The PoEF reference service settles them at one price, and an independent check replays the result. No wallet, no money, and nothing you type is stored.</p>
+<p style="margin: 16px 0 0; color: #c5d2e2; max-width: 72ch">Pick a scenario or write your own orders. The PoEF reference service settles them at one price and an independent check replays the result. Then run the same orders through an ordinary first-come market, shuffle who arrives first, and send in a bot. No wallet, no money, and nothing you type is stored. <span id="simState" class="sim-dim" aria-live="polite"></span></p>
 <noscript><p style="color: #e9b3b3">The simulation needs JavaScript.</p></noscript>
 
+<div class="sim-scs" role="group" aria-label="Scenarios">
+<button type="button" class="sim-sc" data-preset="worked" aria-pressed="false"><b>Worked example</b><span>Five orders that cross at 10</span></button>
+<button type="button" class="sim-sc" data-preset="crowded" aria-pressed="false"><b>Crowded launch</b><span>1,000 lots on sale, 4,000 wanted</span></button>
+<button type="button" class="sim-sc" data-preset="frontrun" aria-pressed="false"><b>Front-runner</b><span>A bot steps in front of a buyer</span></button>
+<button type="button" class="sim-sc" data-preset="nosellers" aria-pressed="false"><b>No sellers</b><span>Buyers only, so nothing trades</span></button>
+<button type="button" class="sim-sc" data-preset="random" aria-pressed="false"><b>Random crowd</b><span>Twelve traders, new each time</span></button>
+</div>
+
 <div class="sim-grid">
+<div class="sim-card sim-c12">
+<div id="simErr" hidden><p id="simErrText" style="color: #e9b3b3; font-size: 15px; margin: 0"></p><div class="sim-row"><button type="button" class="sim-b" id="simRetry">Try again</button></div></div>
+<div id="simOut" hidden>
+<div class="sim-stage">
+<div class="sim-stage-l">
+<div id="simChips" class="sim-chips"></div>
+<div class="sim-legend"><span><i style="background: #e4edf7"></i>Demand</span><span><i style="background: #55d6ab"></i>Supply</span><span><i style="background: #d4b570"></i>Settlement price</span></div>
+<div class="sim-plot"><div id="simChart"></div><div class="sim-tip" hidden></div></div>
+</div>
+<div class="sim-stage-r">
+<h3>One batch, step by step</h3>
+<ol id="simSteps"></ol>
+<p id="simCaption" aria-live="polite"></p>
+<div class="sim-row" style="margin-top: 8px"><button type="button" class="sim-b fill" id="simPlay">Play</button></div>
+<div id="simPrice" style="margin-top: 16px"></div>
+<dl id="simStats" class="sim-dl"></dl>
+<div id="simStamp" class="sim-stamp" hidden></div>
+</div>
+</div>
+<h3 style="margin-top: 26px">Who got what</h3>
+<div id="simBars"></div>
+</div>
+</div>
+
 <div class="sim-card sim-c7">
-<h3>Orders in this batch</h3>
+<h3>Change the orders</h3>
 <div class="sim-scroll"><table class="sim-t sim-in"><thead><tr><th>#</th><th>Owner</th><th>Side</th><th>Lots</th><th>Limit price</th><th><span style="position: absolute; left: -9999px">Remove</span></th></tr></thead><tbody id="simRows"></tbody></table></div>
 <div class="sim-row">
 <button type="button" class="sim-b" id="simAddBuy">Add a buy order</button>
 <button type="button" class="sim-b" id="simAddSell">Add a sell order</button>
-<select id="simPreset" aria-label="Load an example batch" style="width: auto; flex: 1 1 180px"><option value="">Load an example…</option><option value="worked">Worked example: crosses at 10</option><option value="prorata">Shared pro rata: 5,000 lots among five sellers</option><option value="nosellers">Buyers and no sellers</option><option value="random">Random orders</option></select>
 </div>
 <div class="sim-row">
 <label>Reference price <input id="simRef" type="number" inputmode="numeric" min="1" max="200" step="1" value="10"></label>
 <label>Fee, in hundredths of a percent <input id="simFee" type="number" inputmode="numeric" min="0" max="500" step="1" value="0"></label>
 </div>
-<p>A buyer's limit is the most they will pay per lot; a seller's is the least they will take. The reference price only breaks a tie between two prices that trade the same amount.</p>
+<p>The picture above follows every change. The reference price only breaks a tie between two prices that trade the same amount.</p>
 <p id="simLeft" style="color: #e9b3b3"></p>
 </div>
 
-<div class="sim-card sim-c5" aria-live="polite">
-<h3>Settlement <span id="simState" class="sim-dim" style="font-weight: 400"></span></h3>
-<div id="simErr" hidden><p id="simErrText" style="color: #e9b3b3; font-size: 15px; margin: 0"></p><div class="sim-row"><button type="button" class="sim-b" id="simRetry">Try again</button></div></div>
-<div id="simOut" hidden>
-<div id="simPrice"></div>
-<dl id="simStats" class="sim-dl"></dl>
-<div class="sim-legend"><span><i style="background: #e4edf7"></i>Demand</span><span><i style="background: #55d6ab"></i>Supply</span><span><i style="background: #d4b570"></i>Settlement price</span></div>
-<div style="position: relative"><div id="simChart"></div><div id="simTip" class="sim-tip" hidden></div></div>
-<p>Lots wanted and offered at each price. Point at a price to read both.</p>
-</div>
+<div class="sim-card sim-c5">
+<h3>How to read the picture</h3>
+<ul class="sim-read">
+<li><i style="background: #e4edf7"></i><b>Demand.</b> At each price, the lots buyers would take at that price or a higher one. It falls as the price rises.</li>
+<li><i style="background: #55d6ab"></i><b>Supply.</b> At each price, the lots sellers would give at that price or a lower one. It rises with the price.</li>
+<li><i style="background: #d4b570"></i><b>Settlement price.</b> The price where the two lines let the most lots change hands. Every order in the batch trades at it.</li>
+<li><b>Lot.</b> One unit of the coin. <b>Limit price.</b> The most a buyer will pay, or the least a seller will take, per lot.</li>
+<li><b>Escrow.</b> What an order locks up before the batch: money for a buy, coins for a sell. What is not used comes back.</li>
+</ul>
 </div>
 
 <div class="sim-card sim-c12">
-<h3>What each order got</h3>
-<div class="sim-scroll"><table class="sim-t"><thead><tr><th>Owner</th><th>Side</th><th class="num">Limit</th><th class="num">Wanted</th><th class="num">Filled</th><th class="num">Money</th><th class="num">Fee</th><th class="num">Escrow returned</th></tr></thead><tbody id="simFills"></tbody></table></div>
-<p>Every filled order trades at the same price. Whatever part of an order's escrow was not used comes back to it.</p>
+<h3>The same orders in a first-come market</h3>
+<p style="margin-top: 0; font-size: 15px; color: #c5d2e2; max-width: 80ch">Most markets work this way: an order trades the moment it arrives, against whatever is already waiting, at the waiting order's price. Who gets the cheap coins depends on who got there first. Below, the same orders are run that way, in this arrival order:</p>
+<div id="simOrder" class="sim-chips" style="margin-top: 12px; align-items: center"></div>
+<div class="sim-cols">
+<div><div class="sim-legend" style="margin-top: 0"><span><i class="dot" style="background: #e4edf7"></i>Trade on the first-come book</span><span><i style="background: #d4b570"></i>Batch price</span><span id="simTradesKey" hidden><i class="dot" style="background: #cf6666"></i>Bot's trades</span></div><div class="sim-plot"><div id="simTrades"></div><div class="sim-tip" hidden></div></div></div>
+<div><div class="sim-scroll"><table class="sim-t sim-wrap"><thead><tr><th class="num">Arrival</th><th>Trader</th><th class="num">Book: lots</th><th class="num">Book: price per lot</th><th class="num">Batch: lots</th><th class="num">Batch: price</th></tr></thead><tbody id="simCompare"></tbody></table></div></div>
 </div>
-
-<div class="sim-card sim-c5">
-<h3>Does it matter who arrives first?</h3>
-<div class="sim-scroll"><table class="sim-t sim-wrap"><thead><tr><th class="num">Arrival</th><th>Buyer</th><th class="num">Lots on a pool</th><th class="num">Lots in the batch</th></tr></thead><tbody id="simArrival"></tbody></table></div>
-<div class="sim-row"><button type="button" class="sim-b" id="simShuffle">Shuffle the arrival order</button><span id="simSeen" class="sim-dim"></span></div>
-<p>The pool column gives the same buyers the same budgets, one after another, on an ordinary constant-product pool. It is there for comparison and is not part of PoEF.</p>
+<p id="simCompareNote" style="font-size: 15px; color: #c5d2e2"></p>
+<div class="sim-row">
+<button type="button" class="sim-b" id="simShuffle">Shuffle the arrival order</button>
+<button type="button" class="sim-b" id="simMany">Try 300 arrival orders</button>
+<button type="button" class="sim-b" id="simBotGo">Send in a front-running bot</button>
+</div>
+<div id="simShuf" class="sim-sub" hidden><h4>300 random arrival orders <span id="simShufState" class="sim-dim" style="font-weight: 400" aria-live="polite"></span></h4><div id="simShufOut"></div></div>
+<div id="simBot" class="sim-sub" hidden><h4>A bot that steps in front</h4><div id="simBotOut" aria-live="polite"></div></div>
 </div>
 
 <div class="sim-card sim-c7">
-<h3>Independent check</h3>
-<div id="simVerdict" style="font-size: 16px"></div>
-<ul id="simBad"></ul>
-<p id="simNote"></p>
+<h3>Try to cheat the settlement</h3>
+<p style="margin-top: 0">Change the result the way a dishonest operator might, and see whether the independent check lets it through.</p>
 <div class="sim-row">
-<button type="button" class="sim-b quiet" data-tamper="move_unit">Tamper: move one lot to another order</button>
-<button type="button" class="sim-b quiet" data-tamper="raise_price">Tamper: raise the price one step</button>
-<button type="button" class="sim-b quiet" data-tamper="skim_fee">Tamper: add 1 to the fees</button>
+<button type="button" class="sim-b quiet" data-tamper="move_unit">Move one lot to another order</button>
+<button type="button" class="sim-b quiet" data-tamper="raise_price">Raise the price one step</button>
+<button type="button" class="sim-b quiet" data-tamper="skim_fee">Add 1 to the fees</button>
 <button type="button" class="sim-b" id="simRestore" data-tamper="" hidden>Restore the correct settlement</button>
 </div>
+<div id="simVerdict" style="font-size: 16px; margin-top: 16px" aria-live="polite"></div>
+<ul id="simBad"></ul>
+<p id="simNote"></p>
+</div>
+
+<div class="sim-card sim-c5">
+<h3>What a certificate would bind</h3>
 <dl id="simHashes" class="sim-kv"></dl>
 <dl id="simEngines" class="sim-two"></dl>
 <ul id="simLimits"></ul>
+</div>
+
+<div class="sim-card sim-c12">
+<details><summary>Every order, in full</summary>
+<div class="sim-scroll" style="margin-top: 12px"><table class="sim-t"><thead><tr><th>Owner</th><th>Side</th><th class="num">Limit</th><th class="num">Wanted</th><th class="num">Filled</th><th class="num">Money</th><th class="num">Fee</th><th class="num">Escrow returned</th></tr></thead><tbody id="simFills"></tbody></table></div>
+</details>
 </div>
 </div>
 </section>
@@ -358,6 +448,6 @@ GET  /v1/proofs/{id}</pre>
   show(true);
 })();
 </script>
-<script src="poef-sim.js?v=b4ec96c0"></script>
+<script src="poef-sim.js?v=3c783414"></script>
 </body>
 </html>
