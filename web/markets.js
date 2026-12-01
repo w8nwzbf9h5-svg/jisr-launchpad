@@ -197,6 +197,16 @@
     "event Transfer(address indexed from, address indexed to, uint256 value)"];
   const TOKEN = ["function symbol() view returns (string)", "function decimals() view returns (uint8)"];
   const evm = {};       // chain id -> { p, times: {block: seconds} }
+  /* A public endpoint is several machines, and one of them may be a block behind the one that named the newest
+     block: it then refuses a range that reaches that block ("block range extends beyond current head block").
+     Asked again a moment later it has caught up, so that refusal is waited out instead of failing the chart. */
+  const behindHead = (e) => /beyond current head/i.test(String((e && e.message) || e));
+  async function getLogs(p, query) {
+    for (let tries = 0; ; tries++) {
+      try { return await p.getLogs(query); }
+      catch (e) { if (tries >= 3 || !behindHead(e)) throw e; await new Promise((r) => setTimeout(r, 1200)); }
+    }
+  }
   /* Logs from block `from` to the newest block. Public endpoints refuse wide ranges, so the range is asked
      for in pieces, and a piece that is refused is halved. */
   async function logs(p, filter, from) {
@@ -204,7 +214,7 @@
     let step = LOG_STEP;
     while (from <= head) {
       const to = Math.min(head, from + step - 1);
-      try { out.push(...await p.getLogs(Object.assign({}, filter, { fromBlock: from, toBlock: to }))); from = to + 1; }
+      try { out.push(...await getLogs(p, Object.assign({}, filter, { fromBlock: from, toBlock: to }))); from = to + 1; }
       catch (e) { if (step <= 500) throw e; step = Math.floor(step / 2); }
     }
     return out;
@@ -221,7 +231,7 @@
     while (to >= 0 && head - to < LOOKBACK) {
       const from = Math.max(0, to - step + 1);
       let found;
-      try { found = await p.getLogs(Object.assign({}, filter, { fromBlock: from, toBlock: to })); }
+      try { found = await getLogs(p, Object.assign({}, filter, { fromBlock: from, toBlock: to })); }
       catch (e) { if (step <= 500) throw e; step = Math.floor(step / 2); continue; }
       if (found.length) { const v = { block: found[0].blockNumber }; try { localStorage.setItem(key, JSON.stringify(v)); } catch (_) {} return v; }
       if (from === 0) break;
