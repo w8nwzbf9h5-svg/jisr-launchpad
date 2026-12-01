@@ -18,7 +18,7 @@
 /* Addresses of the launchpad that used to live here (#board, #coin-0x…, #launch) now belong to app.html. */
 if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html" + location.hash);
 </script>
-<script src="i18n.js?v=fa2592e6"></script>
+<script src="i18n.js?v=32c995ad"></script>
 <script src="runway.js?v=c2b18b8e" defer></script>
 <script src="robot.js?v=39372c41" defer></script>
 <script src="ticker.js?v=c2519743" defer></script>
@@ -28,7 +28,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=0f6db57b">
-<link rel="stylesheet" href="home.css?v=26ac0108">
+<link rel="stylesheet" href="home.css?v=81a588a3">
 <link rel="canonical" href="https://landingpad.fun/">
 <meta property="og:url" content="https://landingpad.fun/">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "Landing Pad", "url": "https://landingpad.fun/", "logo": "https://landingpad.fun/press/landing-pad-icon-512.png", "sameAs": ["https://x.com/landingpadfun", "https://t.me/landingpadfun", "https://www.youtube.com/@landingpadfun", "https://www.tiktok.com/@landingpadfun", "https://github.com/w8nwzbf9h5-svg/jisr-launchpad"]}, {"@context": "https://schema.org", "@type": "WebSite", "name": "Landing Pad", "url": "https://landingpad.fun/", "description": "Landing Pad sells each coin at one fixed price and keeps the money in a reserve nobody can withdraw. Operate the model yourself and read the proof live from the chain. Public test on Solana devnet and Ethereum Sepolia."}]</script>
@@ -98,21 +98,77 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
       <canvas id="runway" aria-hidden="true"></canvas>
       <h1>The Future of Markets. Verifiable by Design.</h1>
       <p class="sub">A new token economy. Built on transparent reserves.</p>
-      <p class="lede">Landing Pad sells every coin at one fixed price and keeps the money in a reserve that no person controls. Any holder can sell back to that reserve at the floor price, at any time. Move the handle on the chart and watch the reserve keep up.</p>
-      <div class="doors">
+      <div class="halves">
+        <article class="half h-lp" aria-labelledby="hLp">
+          <p class="h-kind">The product</p>
+          <h2 id="hLp" translate="no">Landing Pad</h2>
+          <p class="lede">Landing Pad sells every coin at one fixed price and keeps the money in a reserve that no person controls. Any holder can sell back to that reserve at the floor price, at any time. Move the handle on the chart and watch the reserve keep up.</p>
+          <div class="doors">
         <a class="btn primary" href="solana.html">Open on Solana devnet</a>
         <a class="btn" href="app.html">Open on Ethereum Sepolia</a>
         <a class="btn" href="sandbox.html">Try it with no wallet</a>
       </div>
-      <button type="button" class="sound-btn" id="runwaySound" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="mute" d="M16 9l5 6M21 9l-5 6"/></svg><span>Runway sound</span></button>
-      <div class="h-stats" aria-label="Live numbers">
+          <button type="button" class="sound-btn" id="runwaySound" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="mute" d="M16 9l5 6M21 9l-5 6"/></svg><span>Runway sound</span></button>
+          <div class="h-stats" aria-label="Live numbers">
         <a class="h-stat" href="markets.html"><span class="t-name">Coins launched</span><b data-mirror="rCoins">–</b></a>
         <a class="h-stat" href="#numbers"><span class="t-name">Visits to the site</span><b data-mirror="rVisits">–</b></a>
         <a class="h-stat" href="#contact"><span class="t-name">Tester feedback</span><b data-mirror="nFb">–</b></a>
         <a class="h-stat" href="#lpad"><span class="t-name">LPAD market cap</span><b data-mirror="nCap">–</b></a>
       </div>
+        </article>
+        <article class="half h-poef" aria-labelledby="hPoef">
+          <p class="h-kind">The technology</p>
+          <h2 id="hPoef" translate="no"><svg aria-hidden="true" width="26" height="34" viewBox="0 0 150 200" fill="none" stroke="currentColor"><path stroke-width="9" d="M75 5 145 33V110C145 150 105 180 75 195 45 180 5 150 5 110V33Z"/><path stroke-width="7" d="M75 40V145M35 65H115M50 145H100M35 65 20 105H50ZM115 65 100 105H130Z"/></svg>PoEF</h2>
+          <p class="h-full" translate="no">Proof of Economic Fairness</p>
+          <p class="lede">PoEF is a research protocol that checks whether a market followed the rules it published: who got in, at what price, what fees were paid, and whether the reserve covers the coins. Every check is a separate engine, and every result is a record anyone can read.</p>
+          <p class="h-tag">Don't just verify transactions. Verify the fairness of the market.</p>
+          <div class="doors">
+            <a class="btn primary" href="poef.html">About PoEF</a>
+            <a class="btn" href="poef.html#engines">See the engines run</a>
+          </div>
+          <p class="h-note">Research build. Test network only, nothing audited, no promise of profit. PoEF is not yet part of the launchpad: that integration is in development.</p>
+        </article>
+      </div>
       <div class="truth"><span class="chip ok"><i></i>Testnet only, test money</span><a class="chip ok" href="https://github.com/w8nwzbf9h5-svg/jisr-launchpad/blob/main/SECURITY-REVIEW.md" target="_blank" rel="noopener"><i></i>Internal security review: done</a><span class="chip wait"><i></i>Independent audit: not yet</span><span class="chip wait"><i></i>Mainnet: not open</span></div>
       <p class="fine">There is no cheap early round and the creator receives no coins. A wallet may hold 2.5% of a coin at most. The whole method is in the <a href="whitepaper.html">white paper</a>, in ten languages.</p>
+    </div>
+
+    <div class="glance" id="glance">
+      <h2>One technology, one product</h2>
+      <p class="sub">PoEF is the technology. Landing Pad is the first product built to use it.</p>
+      <div class="eco" role="group" aria-label="How PoEF and Landing Pad fit together">
+        <div class="eco-top" translate="no">PoEF</div>
+        <div class="eco-row">
+          <a href="poef.html"><b translate="no">PoEF Core</b><span>The rules of a fair market</span></a>
+          <a href="poef.html#fairness"><b translate="no">PoEF Verify</b><span>Checking a market against its rules</span></a>
+          <a href="poef.html#lab"><b translate="no">Quant Lab</b><span>Simulations and research</span></a>
+          <a href="poef.html#build"><b translate="no">PoEF API and SDK</b><span>For other markets to use. In development.</span></a>
+        </div>
+        <div class="eco-base"><b translate="no">Landing Pad</b><span>The first product. PoEF integration in development.</span></div>
+      </div>
+      <div class="gtiles">
+        <a href="solana.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-5 4-9 9-12l5-2-2 5c-3 5-7 9-12 9z"/><path d="M9 15l-3 3M14 10a1 1 0 1 0 0 .01"/></svg><b>Fair Launch</b><span>Launch a coin under published rules</span></a>
+        <a href="markets.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16h15M9 15V9M9 7V6M14 17v-6M14 9V8M18 14v-4"/></svg><b>Fair Markets</b><span>Explore the test markets</span></a>
+        <a href="poef.html#lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6L5 19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1l-5-10V3"/></svg><b>Quant Lab</b><span>Run economic simulations</span></a>
+        <a href="poef.html#testnet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><b>PoEF Verify</b><span>Read the checks on a test market</span></a>
+        <a href="poef.html#build"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 6l-3 12"/></svg><b>Developers</b><span>Rules, routes and the SDK plan</span></a>
+        <a href="whitepaper.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5zM14 4v5h5M8 13h8M8 17h6"/></svg><b>Research</b><span>The study and the white paper</span></a>
+      </div>
+      <div class="eng">
+        <h3>The eight engines, as they stand today</h3>
+        <ul class="eng-list">
+          <li class="ok"><b translate="no">Fair Execution</b><em>Built</em></li>
+          <li class="ok"><b translate="no">Economic Integrity</b><em>Built</em></li>
+          <li class="ok"><b translate="no">Accountability</b><em>Built</em></li>
+          <li class="mid"><b translate="no">Fair Genesis</b><em>Partly built</em></li>
+          <li class="mid"><b translate="no">Fair Inclusion</b><em>Partly built</em></li>
+          <li class="mid"><b translate="no">Fair Exit</b><em>Partly built</em></li>
+          <li class="mid"><b translate="no">Solvency</b><em>Partly built</em></li>
+          <li class="sim"><b translate="no">Anti-Extraction</b><em>Simulation only</em></li>
+        </ul>
+        <p class="eng-note">No coin carries a verified mark. Every certificate is a demo or a test-network record, and independent verification comes before a certificate means more than that.</p>
+        <a class="btn primary" href="poef.html#engines">Open the engines page</a>
+      </div>
     </div>
 
     <div class="machine" id="machine">
