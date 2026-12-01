@@ -776,12 +776,12 @@ body[data-page=home] .open>.machine{display:none}
 @media (min-width:980px){
   .halves{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;margin-top:0}
   .half{min-height:300px;border-radius:22px;background:linear-gradient(180deg,rgba(15,24,38,.72),rgba(8,11,16,.78))}
-  .h-lp{-webkit-mask-image:radial-gradient(circle 142px at 100% 50%,transparent 141px,#000 142px);mask-image:radial-gradient(circle 142px at 100% 50%,transparent 141px,#000 142px);padding-inline-end:158px;border-end-end-radius:22px;margin-inline-end:0}
-  .h-poef{-webkit-mask-image:radial-gradient(circle 142px at 0 50%,transparent 141px,#000 142px);mask-image:radial-gradient(circle 142px at 0 50%,transparent 141px,#000 142px);padding-inline-start:158px}
-  [dir=rtl] .h-lp{-webkit-mask-image:radial-gradient(circle 142px at 0 50%,transparent 141px,#000 142px);mask-image:radial-gradient(circle 142px at 0 50%,transparent 141px,#000 142px)}
-  [dir=rtl] .h-poef{-webkit-mask-image:radial-gradient(circle 142px at 100% 50%,transparent 141px,#000 142px);mask-image:radial-gradient(circle 142px at 100% 50%,transparent 141px,#000 142px)}
+  .h-lp{-webkit-mask-image:radial-gradient(circle 160px at 100% 50%,transparent 159px,#000 160px);mask-image:radial-gradient(circle 160px at 100% 50%,transparent 159px,#000 160px);padding-inline-end:178px;border-end-end-radius:22px;margin-inline-end:0}
+  .h-poef{-webkit-mask-image:radial-gradient(circle 160px at 0 50%,transparent 159px,#000 160px);mask-image:radial-gradient(circle 160px at 0 50%,transparent 159px,#000 160px);padding-inline-start:178px}
+  [dir=rtl] .h-lp{-webkit-mask-image:radial-gradient(circle 160px at 0 50%,transparent 159px,#000 160px);mask-image:radial-gradient(circle 160px at 0 50%,transparent 159px,#000 160px)}
+  [dir=rtl] .h-poef{-webkit-mask-image:radial-gradient(circle 160px at 100% 50%,transparent 159px,#000 160px);mask-image:radial-gradient(circle 160px at 100% 50%,transparent 159px,#000 160px)}
   /* the sphere is drawn here: a round window between the two halves, with a thin gold edge */
-  .orb{display:block;position:absolute;left:50%;top:50%;width:284px;height:284px;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(212,175,55,.42);pointer-events:none}
+  .orb{display:block;position:absolute;left:50%;top:50%;width:320px;height:320px;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(212,175,55,.42);pointer-events:none}
   .open>.hero{padding-top:4px;padding-bottom:6px}
   #runway{height:calc(100% + 110px);top:-20px}
   .halves{margin-top:0}
