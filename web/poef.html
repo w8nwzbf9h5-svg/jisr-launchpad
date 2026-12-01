@@ -658,7 +658,7 @@ PoEF</a>
 <h2 style="margin: 0; font-size: 34px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em">For developers</h2>
 <p style="margin: 16px 0 0; color: #c5d2e2; max-width: 52ch">The service is public and read-only. It reads the Sepolia test network, replays settled batches on its own, and reports what it could not read as UNKNOWN. It holds no key and stores nothing.</p>
 <ul style="margin: 16px 0 0; padding-left: 20px; color: #c5d2e2">
-<li>The reference market is written three times, in Python, JavaScript and Solidity, and all three must agree on every published case.</li>
+<li>The reference market is written three times. The JavaScript version reproduces every published case of the Python reference exactly; the Solidity contract agrees on price and volume in every case, and on each order's share up to its own tie-break.</li>
 <li>24 service and laboratory tests, 15 contract tests, 12 of 12 planted faults caught.</li>
 <li>No key is needed. Limit: 90 requests a minute per address.</li>
 <li>Not built yet: registering a market, storing records, an SDK, Solana.</li>
