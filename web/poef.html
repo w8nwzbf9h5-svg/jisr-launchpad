@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoEF: Proof of Economic Fairness</title>
+<meta name="description" content="PoEF is a research protocol for checking that a market followed its published rules. Research build: nothing is live, nothing is audited, no promise of profit.">
+<link rel="canonical" href="https://landingpad.fun/poef">
+<link rel="icon" href="poef-mark.svg" type="image/svg+xml">
+<meta property="og:title" content="PoEF: Proof of Economic Fairness">
+<meta property="og:description" content="Don't just verify transactions. Verify the fairness of the market. Research build, nothing live.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://landingpad.fun/poef">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+html{scroll-behavior:smooth}
+body{margin:0;background:#091321}
+a{color:#d4b570}a:hover{color:#ecd7a4}
+a:focus-visible{outline:2px solid #d4b570;outline-offset:3px;border-radius:4px}
+section[id]{scroll-margin-top:16px}
+.draw path{stroke-dasharray:900;stroke-dashoffset:900;animation:draw 1.6s ease-out .15s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.draw path{animation:none;stroke-dashoffset:0}}
+@media (max-width:640px){main>div>div{padding:0 20px!important}}
+</style>
+</head>
+<body>
+<main>
+<div style="background: #091321; color: #e4edf7; font-family: Inter, system-ui, sans-serif; font-size: 17px; line-height: 1.6; font-variant-numeric: tabular-nums">
+<div style="max-width: 1200px; margin: 0 auto; padding: 0 32px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; padding: 24px 0; border-bottom: 1px solid #1f3350">
+<a href="#top" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #d4b570; font-weight: 700; font-size: 24px; letter-spacing: 0.01em">
+<svg aria-hidden="true" width="30" height="40" viewBox="0 0 150 200" fill="none" stroke="#d4b570"><path stroke-width="7" d="M75 5 145 33V110C145 150 105 180 75 195 45 180 5 150 5 110V33Z"/><path stroke-width="6" d="M75 40V145M35 65H115M50 145H100M35 65 20 105H50ZM115 65 100 105H130Z"/></svg>
+PoEF</a>
+<nav aria-label="Sections" style="display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 15px; flex: 1 1 420px">
+<a href="#engines" style="color: #e4edf7; text-decoration: none; padding: 10px 0">Proof engines</a>
+<a href="#firewall" style="color: #e4edf7; text-decoration: none; padding: 10px 0">How a batch is checked</a>
+<a href="#lab" style="color: #e4edf7; text-decoration: none; padding: 10px 0">Quant Lab</a>
+<a href="#verify" style="color: #e4edf7; text-decoration: none; padding: 10px 0">Verify</a>
+<a href="#build" style="color: #e4edf7; text-decoration: none; padding: 10px 0">Developers</a>
+<a href="#landingpad" style="color: #e4edf7; text-decoration: none; padding: 10px 0">Landing Pad</a>
+</nav>
+<span style="border: 1px solid #9fb2c8; color: #9fb2c8; border-radius: 4px; padding: 4px 10px; font-size: 13px">Research build. Nothing is live.</span>
+</header>
+
+<section id="top" style="display: flex; flex-wrap: wrap; gap: 56px 72px; align-items: center; justify-content: center; padding: 80px 0 72px">
+<div style="flex: 0 1 340px; min-width: 240px; display: flex; flex-direction: column; align-items: center; text-align: center">
+<svg class="draw" aria-hidden="true" width="180" height="240" viewBox="0 0 150 200" fill="none" stroke="#d4b570"><path stroke-width="3" d="M75 5 145 33V110C145 150 105 180 75 195 45 180 5 150 5 110V33Z"/><path stroke-width="2" d="M75 40V145M35 65H115M50 145H100M35 65 20 105H50ZM115 65 100 105H130Z"/></svg>
+<div style="margin-top: 6px; font-size: 84px; line-height: 1; font-weight: 700; color: #d4b570; letter-spacing: 0.01em">PoEF</div>
+<div style="margin-top: 14px; font-size: 16px; font-weight: 700; letter-spacing: 0.05em; color: #e4edf7">PROOF OF ECONOMIC FAIRNESS</div>
+</div>
+<div style="flex: 1 1 520px; min-width: 0">
+<h1 style="margin: 0; font-size: clamp(38px, 5vw, 66px); line-height: 1.04; font-weight: 600; letter-spacing: -0.02em">The Future of Economic Integrity.</h1>
+<p style="margin: 24px 0 0; font-size: 24px; line-height: 1.35; color: #d4b570; max-width: 30ch">Don't just verify transactions. Verify the fairness of the market.</p>
+<p style="margin: 24px 0 0; color: #9fb2c8; max-width: 56ch">PoEF is a research protocol for checking that a market followed the rules it published: one price for everyone in a batch, every unit accounted for, nobody served out of turn. It does not promise profit, and it is not running on any network yet.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px">
+<a href="#verify" style="background: #d4b570; color: #091321; text-decoration: none; font-weight: 600; padding: 13px 22px; border-radius: 6px">See a batch being checked</a>
+<a href="#engines" style="border: 1px solid #d4b570; color: #d4b570; text-decoration: none; font-weight: 500; padding: 12px 22px; border-radius: 6px">What is built so far</a>
+</div>
+</div>
+</section>
+
+<section style="padding: 56px 0; border-top: 1px solid #1f3350">
+<h2 style="margin: 0; font-size: 34px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; max-width: 24ch">A market can be honest about every transaction and still be unfair.</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; margin-top: 32px">
+<div style="flex: 1 1 300px; background: #15263a; border-radius: 10px; padding: 24px"><h3 style="margin: 0 0 8px; font-size: 19px; font-weight: 600; color: #d4b570">Who arrives first</h3><p style="margin: 0; color: #c5d2e2">We ran the same six buyers through a liquidity pool in all 720 possible orders of arrival. They got 720 different results. In one batch they got one.</p></div>
+<div style="flex: 1 1 300px; background: #15263a; border-radius: 10px; padding: 24px"><h3 style="margin: 0 0 8px; font-size: 19px; font-weight: 600; color: #d4b570">Rules nobody can check</h3><p style="margin: 0; color: #c5d2e2">A chain proves that a transfer happened. It does not prove the price was the one the rules required, or that an order was not quietly left out.</p></div>
+<div style="flex: 1 1 300px; background: #15263a; border-radius: 10px; padding: 24px"><h3 style="margin: 0 0 8px; font-size: 19px; font-weight: 600; color: #d4b570">Price on screen, cash in the vault</h3><p style="margin: 0; color: #c5d2e2">Market value is not money that can be withdrawn. PoEF reports the two separately, and never shows one as the other.</p></div>
+</div>
+</section>
+
+<section id="engines" style="padding: 56px 0; border-top: 1px solid #1f3350">
+<h2 style="margin: 0; font-size: 34px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em">Eight proof engines. Two exist as prototypes.</h2>
+<p style="margin: 12px 0 0; color: #9fb2c8; max-width: 62ch">Each engine is a separate claim with its own check. An engine that is not built reports UNKNOWN, and one UNKNOWN blocks any certificate.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; margin-top: 32px">
+<div style="flex: 1 1 250px; background: #15263a; border-radius: 10px; padding: 20px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><h3 style="margin: 0; font-size: 18px; font-weight: 600">Fair Genesis</h3><span style="border: 1px dashed #9fb2c8; color: #9fb2c8; border-radius: 4px; padding: 1px 8px; font-size: 12px; white-space: nowrap">Not built</span></div>
+<p style="margin: 8px 0 0; font-size: 15px; color: #c5d2e2">How the first units were issued, and to whom.</p>
+</div>
+<div style="flex: 1 1 250px; background: #15263a; border-radius: 10px; padding: 20px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><h3 style="margin: 0; font-size: 18px; font-weight: 600">Fair Inclusion</h3><span style="border: 1px dashed #9fb2c8; color: #9fb2c8; border-radius: 4px; padding: 1px 8px; font-size: 12px; white-space: nowrap">Not built</span></div>
+<p style="margin: 8px 0 0; font-size: 15px; color: #c5d2e2">Every order that got a receipt is in the batch or is refunded.</p>
+</div>
+<div style="flex: 1 1 250px; background: #15263a; border-radius: 10px; padding: 20px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><h3 style="margin: 0; font-size: 18px; font-weight: 600">Fair Execution</h3><span style="border: 1px solid #55d6ab; color: #55d6ab; border-radius: 4px; padding: 1px 8px; font-size: 12px; font-weight: 600; white-space: nowrap">Prototype</span></div>
+<p style="margin: 8px 0 0; font-size: 15px; color: #c5d2e2">Price and fills recomputed from the accepted orders. Test data only.</p>
+</div>
+<div style="flex: 1 1 250px; background: #15263a; border-radius: 10px; padding: 20px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><h3 style="margin: 0; font-size: 18px; font-weight: 600">Fair Exit</h3><span style="border: 1px dashed #9fb2c8; color: #9fb2c8; border-radius: 4px; padding: 1px 8px; font-size: 12px; white-space: nowrap">Not built</span></div>
+<p style="margin: 8px 0 0; font-size: 15px; color: #c5d2e2">When there is not enough for every seller, each gets the same share.</p>
+</div>
+<div style="flex: 1 1 250px; background: #15263a; border-radius: 10px; padding: 20px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><h3 style="margin: 0; font-size: 18px; font-weight: 600">Solvency</h3><span style="border: 1px dashed #9fb2c8; color: #9fb2c8; border-radius: 4px; padding: 1px 8px; font-size: 12px; white-space: nowrap">Not built</span></div>
+<p style="margin: 8px 0 0; font-size: 15px; color: #c5d2e2">What is owed is covered by what is held.</p>
+</div>
+<div style="flex: 1 1 250px; background: #15263a; border-radius: 10px; padding: 20px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><h3 style="margin: 0; font-size: 18px; font-weight: 600">Anti-Extraction</h3><span style="border: 1px dashed #9fb2c8; color: #9fb2c8; border-radius: 4px; padding: 1px 8px; font-size: 12px; white-space: nowrap">Not built</span></div>
+<p style="margin: 8px 0 0; font-size: 15px; color: #c5d2e2">Named attacks measured against a named baseline.</p>
+</div>
+<div style="flex: 1 1 250px; background: #15263a; border-radius: 10px; padding: 20px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><h3 style="margin: 0; font-size: 18px; font-weight: 600">Economic Integrity</h3><span style="border: 1px solid #55d6ab; color: #55d6ab; border-radius: 4px; padding: 1px 8px; font-size: 12px; font-weight: 600; white-space: nowrap">Prototype</span></div>
+<p style="margin: 8px 0 0; font-size: 15px; color: #c5d2e2">Every unit in equals every unit out, to the last one. Test data only.</p>
+</div>
+<div style="flex: 1 1 250px; background: #15263a; border-radius: 10px; padding: 20px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><h3 style="margin: 0; font-size: 18px; font-weight: 600">Accountability</h3><span style="border: 1px dashed #9fb2c8; color: #9fb2c8; border-radius: 4px; padding: 1px 8px; font-size: 12px; white-space: nowrap">Not built</span></div>
+<p style="margin: 8px 0 0; font-size: 15px; color: #c5d2e2">A proven rule breach is repaid from a bond, never from new deposits.</p>
+</div>
+</div>
+</section>
+
+<section id="firewall" style="padding: 56px 0; border-top: 1px solid #1f3350">
+<h2 style="margin: 0; font-size: 34px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em">How a batch is checked before it settles</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 40px; margin-top: 32px">
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; flex: 1 1 420px; min-width: 0">
+<li style="border-top: 1px solid #2c4566; padding-top: 14px"><strong style="font-weight: 600">1. Order and escrow</strong><br><span style="color: #c5d2e2; font-size: 15px">The trader locks what the order could cost and gets a receipt.</span></li>
+<li style="border-top: 1px solid #2c4566; padding-top: 14px"><strong style="font-weight: 600">2. The batch closes</strong><br><span style="color: #c5d2e2; font-size: 15px">The accepted set is frozen. Nothing can be slipped in afterwards.</span></li>
+<li style="border-top: 1px solid #2c4566; padding-top: 14px"><strong style="font-weight: 600">3. Replay</strong><br><span style="color: #c5d2e2; font-size: 15px">An independent checker recomputes the price and every fill from the orders alone.</span></li>
+<li style="border-top: 1px solid #2c4566; padding-top: 14px"><strong style="font-weight: 600">4. Settle or refund</strong><br><span style="color: #c5d2e2; font-size: 15px">A settlement that fails the check never executes. After a deadline, all escrow goes back.</span></li>
+<li style="border-top: 1px solid #2c4566; padding-top: 14px"><strong style="font-weight: 600">5. Evidence</strong><br><span style="color: #c5d2e2; font-size: 15px">The record says what was checked and, just as plainly, what was not.</span></li>
+</ol>
+<figure style="flex: 1 1 420px; min-width: 0; margin: 0; align-self: flex-start; background: #15263a; border-radius: 10px; padding: 24px">
+<figcaption style="display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: #9fb2c8"><span style="color: #e4edf7; font-weight: 500">One batch, one price</span><span>Worked example, synthetic</span></figcaption>
+<svg role="img" aria-label="Demand falls and supply rises as the price goes from 8 to 12. They cross at price 10, where 60 lots trade." viewBox="0 0 400 230" style="width: 100%; height: auto; margin-top: 12px">
+<path d="M40 190H380M40 20V190" stroke="#2c4566" stroke-width="1"/>
+<path d="M40 20H244V122H312V190H380" fill="none" stroke="#e4edf7" stroke-width="2"/>
+<path d="M40 190H108V139H176V88H244V20H380" fill="none" stroke="#55d6ab" stroke-width="2"/>
+<path d="M210 20V190" stroke="#d4b570" stroke-width="1.5" stroke-dasharray="5 4"/>
+<circle cx="210" cy="88" r="5" fill="#d4b570"/>
+<text x="48" y="36" fill="#e4edf7" font-size="13" font-family="Inter, sans-serif">Demand 100</text>
+<text x="372" y="36" fill="#55d6ab" font-size="13" font-family="Inter, sans-serif" text-anchor="end">Supply 100</text>
+<text x="220" y="82" fill="#d4b570" font-size="13" font-family="Inter, sans-serif">60 lots clear at 10</text>
+<g fill="#9fb2c8" font-size="12" font-family="Inter, sans-serif" text-anchor="middle"><text x="74" y="210">8</text><text x="142" y="210">9</text><text x="210" y="210">10</text><text x="278" y="210">11</text><text x="346" y="210">12</text></g>
+</svg>
+<p style="margin: 8px 0 0; font-size: 14px; color: #9fb2c8">Buyers at 11 are filled first; the rest of the 60 lots is shared among buyers at 10. Everyone pays 10.</p>
+</figure>
+</div>
+</section>
+
+<section id="lab" style="display: flex; flex-wrap: wrap; gap: 40px; padding: 56px 0; border-top: 1px solid #1f3350">
+<div style="flex: 1 1 420px; min-width: 0">
+<h2 style="margin: 0; font-size: 34px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em">Quant Lab: rules are tested before they are built</h2>
+<p style="margin: 16px 0 0; color: #c5d2e2; max-width: 56ch">Every candidate market design meets the same simulated crowd, the same money and the same dishonest insiders, who are free to pick their best attack against each design.</p>
+<p style="margin: 16px 0 0; color: #c5d2e2; max-width: 56ch">The first round ended without a winner: no design met every target at once. We publish results like that one too.</p>
+</div>
+<dl style="flex: 1 1 360px; min-width: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 16px">
+<div style="flex: 1 1 160px; background: #15263a; border-radius: 10px; padding: 20px"><dd style="margin: 0; font-size: 34px; font-weight: 600; color: #d4b570">1,000,000</dd><dt style="color: #9fb2c8; font-size: 15px">simulated traders</dt></div>
+<div style="flex: 1 1 160px; background: #15263a; border-radius: 10px; padding: 20px"><dd style="margin: 0; font-size: 34px; font-weight: 600; color: #d4b570">10,000</dd><dt style="color: #9fb2c8; font-size: 15px">simulated coins</dt></div>
+<div style="flex: 1 1 160px; background: #15263a; border-radius: 10px; padding: 20px"><dd style="margin: 0; font-size: 34px; font-weight: 600; color: #d4b570">247</dd><dt style="color: #9fb2c8; font-size: 15px">rule sets compared</dt></div>
+<div style="flex: 1 1 160px; background: #15263a; border-radius: 10px; padding: 20px"><dd style="margin: 0; font-size: 34px; font-weight: 600; color: #d4b570">0</dd><dt style="color: #9fb2c8; font-size: 15px">met every target</dt></div>
+</dl>
+</section>
+
+<section id="verify" style="display: flex; flex-wrap: wrap; gap: 40px; padding: 56px 0; border-top: 1px solid #1f3350">
+<div style="flex: 1 1 380px; min-width: 0">
+<h2 style="margin: 0; font-size: 34px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em">PoEF Verify</h2>
+<p style="margin: 16px 0 0; color: #c5d2e2; max-width: 52ch">Give the checker a batch of accepted orders and a proposed settlement. It answers with the conditions that failed, or with none.</p>
+<p style="margin: 16px 0 0; color: #c5d2e2; max-width: 52ch">This record is from the reference build, on test data. Move one unit between two orders and it turns to FAILED.</p>
+<p style="margin: 16px 0 0; color: #9fb2c8; font-size: 15px; max-width: 52ch">A passed check covers the accepted orders only. It says nothing about an order that was refused, about who owns a wallet, or about prices outside the batch.</p>
+</div>
+<div style="flex: 1 1 460px; min-width: 0; background: #15263a; border: 1px solid #d4b570; border-radius: 10px; padding: 24px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline"><h3 style="margin: 0; font-size: 19px; font-weight: 600">Batch record, MEME / USDC, epoch 1</h3><span style="border: 1px solid #d4b570; color: #d4b570; border-radius: 4px; padding: 2px 10px; font-size: 13px; font-weight: 600">DEMO, not a certificate</span></div>
+<dl style="margin: 16px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; font-size: 14px">
+<dt style="color: #9fb2c8">Rule set</dt><dd style="margin: 0; font-family: ui-monospace, Menlo, monospace; overflow-wrap: anywhere">f26bd73bb3a39281…cced40a1</dd>
+<dt style="color: #9fb2c8">Accepted orders</dt><dd style="margin: 0; font-family: ui-monospace, Menlo, monospace; overflow-wrap: anywhere">85260732c5acfff1…55bcd53a</dd>
+<dt style="color: #9fb2c8">Allocation</dt><dd style="margin: 0; font-family: ui-monospace, Menlo, monospace; overflow-wrap: anywhere">66659268f218b20e…99833574</dd>
+<dt style="color: #9fb2c8">Method</dt><dd style="margin: 0">Deterministic replay</dd>
+<dt style="color: #9fb2c8">Finality</dt><dd style="margin: 0">Not applicable, no chain</dd>
+</dl>
+<ul style="list-style: none; margin: 16px 0 0; padding: 16px 0 0; border-top: 1px solid #2c4566; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; font-size: 14px">
+<li style="display: flex; justify-content: space-between; gap: 8px"><span>Execution</span><strong style="color: #55d6ab; font-weight: 600">PASS</strong></li>
+<li style="display: flex; justify-content: space-between; gap: 8px"><span>Economic integrity</span><strong style="color: #55d6ab; font-weight: 600">PASS</strong></li>
+<li style="display: flex; justify-content: space-between; gap: 8px"><span>Genesis</span><span style="color: #9fb2c8">UNKNOWN</span></li>
+<li style="display: flex; justify-content: space-between; gap: 8px"><span>Inclusion</span><span style="color: #9fb2c8">UNKNOWN</span></li>
+<li style="display: flex; justify-content: space-between; gap: 8px"><span>Exit</span><span style="color: #9fb2c8">UNKNOWN</span></li>
+<li style="display: flex; justify-content: space-between; gap: 8px"><span>Solvency</span><span style="color: #9fb2c8">UNKNOWN</span></li>
+<li style="display: flex; justify-content: space-between; gap: 8px"><span>Anti-extraction</span><span style="color: #9fb2c8">UNKNOWN</span></li>
+<li style="display: flex; justify-content: space-between; gap: 8px"><span>Accountability</span><span style="color: #9fb2c8">UNKNOWN</span></li>
+</ul>
+</div>
+</section>
+
+<section id="build" style="display: flex; flex-wrap: wrap; gap: 40px; padding: 56px 0; border-top: 1px solid #1f3350">
+<div style="flex: 1 1 380px; min-width: 0">
+<h2 style="margin: 0; font-size: 34px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em">For developers</h2>
+<p style="margin: 16px 0 0; color: #c5d2e2; max-width: 52ch">The reference market is written twice, in two languages, and the two must agree on every published case. The interface below runs locally today; it is not a public service.</p>
+<ul style="margin: 16px 0 0; padding-left: 20px; color: #c5d2e2">
+<li>21 tests pass on the reference market and reserve accounting</li>
+<li>15 reference cases reproduced exactly by the second implementation</li>
+<li>12 of 12 faults planted on purpose were caught by the tests</li>
+</ul>
+</div>
+<pre style="flex: 1 1 460px; min-width: 0; margin: 0; background: #0b1422; border: 1px solid #1f3350; border-radius: 10px; padding: 24px; font-family: ui-monospace, Menlo, monospace; font-size: 14px; line-height: 1.8; color: #c5d2e2; overflow-x: auto">POST /v1/verify
+GET  /v1/markets
+GET  /v1/markets/{id}/state
+GET  /v1/markets/{id}/reserves     UNKNOWN until an adapter exists
+GET  /v1/markets/{id}/fairness     index not implemented
+GET  /v1/certificates/{id}
+GET  /v1/proofs/{id}</pre>
+</section>
+
+<section id="landingpad" style="padding: 56px 0; border-top: 1px solid #1f3350">
+<h2 style="margin: 0; font-size: 34px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em">PoEF is the technology. Landing Pad is the product.</h2>
+<p style="margin: 16px 0 0; color: #c5d2e2; max-width: 64ch">Landing Pad is the first application proposed for PoEF. The integration is in development: nothing on Landing Pad is verified by PoEF today. Landing Pad itself runs on test networks only and has had no independent audit.</p>
+<a href="./" style="display: inline-block; margin-top: 20px; border: 1px solid #d4b570; color: #d4b570; text-decoration: none; font-weight: 500; padding: 12px 22px; border-radius: 6px">Visit Landing Pad</a>
+</section>
+
+<footer style="padding: 32px 0 56px; border-top: 1px solid #1f3350; color: #9fb2c8; font-size: 14px; display: flex; flex-wrap: wrap; gap: 8px 32px; justify-content: space-between">
+<span>PoEF, Proof of Economic Fairness. Research draft.</span>
+<span>Not audited. No token. No promise of profit. Synthetic data unless marked otherwise.</span>
+</footer>
+
+</div>
+</div>
+</main>
+</body>
+</html>
