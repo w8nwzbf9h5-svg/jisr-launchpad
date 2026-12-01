@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoEF: Proof of Economic Fairness</title>
+<meta name="description" content="PoEF, Proof of Economic Fairness. The technology behind Landing Pad's verification, in development.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="poef-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<noscript><meta http-equiv="refresh" content="5;url=./"></noscript>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#091321;color:#e4edf7;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;align-items:center;justify-content:center;text-align:center}
+main{padding:32px 24px;max-width:560px}
+.mark{width:min(200px,46vw);height:auto}
+.mark path{stroke-dasharray:900;stroke-dashoffset:900;animation:draw 1.5s ease-out .1s forwards}
+.name{margin:8px 0 0;font-size:clamp(64px,17vw,104px);line-height:1;font-weight:700;color:#d4b570;letter-spacing:.01em;opacity:0;animation:rise .7s ease-out 1s forwards}
+.full{margin:16px 0 0;font-size:clamp(14px,3.6vw,18px);font-weight:700;letter-spacing:.05em;opacity:0;animation:rise .7s ease-out 1.3s forwards}
+.line{margin:28px 0 0;color:#9fb2c8;font-size:16px;line-height:1.6;opacity:0;animation:rise .7s ease-out 1.7s forwards}
+.bar{margin:28px auto 0;width:min(260px,70%);height:3px;background:#1f3350;border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:#d4b570;transform-origin:left;transform:scaleX(0);animation:fill 4.5s linear .3s forwards}
+.go{margin:22px 0 0;font-size:15px}
+.go a{color:#d4b570;text-decoration:none;font-weight:500;padding:10px 6px;display:inline-block}
+.go a:hover{color:#ecd7a4}.go a:focus-visible{outline:2px solid #d4b570;outline-offset:2px;border-radius:4px}
+.go span{color:#2c4566;padding:0 6px}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes fill{to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.mark path{animation:none;stroke-dashoffset:0}.name,.full,.line{animation:none;opacity:1}.bar i{animation:none;transform:scaleX(1)}}
+</style>
+</head>
+<body>
+<main>
+  <svg class="mark" role="img" aria-label="PoEF emblem: a shield holding a balance" viewBox="0 0 150 200" fill="none" stroke="#d4b570"><path stroke-width="3" d="M75 5 145 33V110C145 150 105 180 75 195 45 180 5 150 5 110V33Z"/><path stroke-width="2" d="M75 40V145M35 65H115M50 145H100M35 65 20 105H50ZM115 65 100 105H130Z"/></svg>
+  <h1 class="name">PoEF</h1>
+  <p class="full">PROOF OF ECONOMIC FAIRNESS</p>
+  <p class="line">PoEF is the technology. Landing Pad is the product.<br>Taking you to Landing Pad.</p>
+  <div class="bar" aria-hidden="true"><i></i></div>
+  <p class="go"><a id="now" href="./">Go to Landing Pad now</a><span aria-hidden="true">|</span><a id="about" href="poef.html">About PoEF</a></p>
+</main>
+<script>
+(function () {
+  // After the emblem has drawn, move on to Landing Pad. Following either link, or focusing one, cancels the timer.
+  var timer = setTimeout(function () { location.replace("./"); }, 4800);
+  var stop = function () { clearTimeout(timer); };
+  document.getElementById("about").addEventListener("click", stop);
+  document.getElementById("now").addEventListener("click", stop);
+  document.getElementById("about").addEventListener("focus", stop);
+})();
+</script>
+</body>
+</html>
