@@ -9,10 +9,10 @@
   // the same five entries as the home page: Home, then four groups
   const groups = [
     ["Home", ""],
-    ["Launch and trade", [["solana.html", "Open on Solana devnet"], ["app.html", "Open on Ethereum Sepolia"], ["sandbox.html", "No-wallet test"], ["#try", "Try it"], ["markets.html", "Charts"]]],
-    ["How it works", [["#stress", "Stress test"], ["#proof", "Live checks"], ["whitepaper.html", "White paper"], ["videos.html", "Videos"], ["learn/", "Learn"]]],
-    ["PoEF", [["poef.html", "Overview"], ["poef.html#engines", "Engines"], ["poef.html#sim", "Simulation"], ["poef.html#testnet", "Testnet"], ["poef.html#fairness", "Fairness"], ["poef.html#lab", "Quant Lab"], ["poef.html#build", "Developers"]]],
-    ["LPAD coin", [["#promo", "LPAD coin"], ["#machine", "The model"], ["#plans", "Two plans"], ["#road", "The road to mainnet"], ["#lifecycle", "How a coin lives"], ["#today", "What exists today"], ["#airdrop", "Airdrop"], ["#vote", "Vote"], ["governance.html", "Governance"], ["#econ", "Calendar"], ["#contact", "Contact"]]]
+    ["Launch and trade", "#g-launch"],
+    ["How it works", "#g-how"],
+    ["PoEF", "poef.html"],
+    ["LPAD coin", "#g-lpad"]
   ];
   const url = (h) => (h.startsWith("#") ? base + h : new URL(h, base).href);
   const current = (h) => h && !h.startsWith("#") && !h.includes("#") && here.startsWith(url(h)) && (h !== "learn/" || here.includes("/learn/"));
@@ -64,7 +64,7 @@ body.lp-drawer-open{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.lp-burger i{transition:none}}`;
   const style = document.createElement("style"); style.textContent = css; document.head.appendChild(style);
 
-  const link = ([h, t]) => `<a href="${url(h)}"${current(h) ? ' class="on" aria-current="page"' : ""}>${t}</a>`;
+  const link = ([h, t]) => `<a href="${url(h)}"${t === "PoEF" ? ' translate="no"' : ""}${current(h) ? ' class="on" aria-current="page"' : ""}>${t}</a>`;
   const links = groups.map(([t, g]) => typeof g === "string" ? link([g, t])
     : `<div class="lp-g"${t === "PoEF" ? ' translate="no"' : ""}><button type="button" class="lp-gb${g.some(([h]) => current(h)) ? " on" : ""}" aria-expanded="false" aria-haspopup="true">${t}</button><div class="lp-gm">${g.map(link).join("")}</div></div>`).join("");
   const header = document.createElement("header");
