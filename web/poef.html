@@ -656,20 +656,31 @@ PoEF</a>
 <section id="build" style="display: flex; flex-wrap: wrap; gap: 40px; padding: 56px 0; border-top: 1px solid #1f3350">
 <div style="flex: 1 1 380px; min-width: 0">
 <h2 style="margin: 0; font-size: 34px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em">For developers</h2>
-<p style="margin: 16px 0 0; color: #c5d2e2; max-width: 52ch">The reference market is written twice, in two languages, and the two must agree on every published case. The interface below runs locally today; it is not a public service.</p>
+<p style="margin: 16px 0 0; color: #c5d2e2; max-width: 52ch">The service is public and read-only. It reads the Sepolia test network, replays settled batches on its own, and reports what it could not read as UNKNOWN. It holds no key and stores nothing.</p>
 <ul style="margin: 16px 0 0; padding-left: 20px; color: #c5d2e2">
-<li>21 tests pass on the reference market and reserve accounting</li>
-<li>15 reference cases reproduced exactly by the second implementation</li>
-<li>12 of 12 faults planted on purpose were caught by the tests</li>
+<li>The reference market is written three times, in Python, JavaScript and Solidity, and all three must agree on every published case.</li>
+<li>24 service and laboratory tests, 15 contract tests, 12 of 12 planted faults caught.</li>
+<li>No key is needed. Limit: 90 requests a minute per address.</li>
+<li>Not built yet: registering a market, storing records, an SDK, Solana.</li>
 </ul>
+<p style="margin: 16px 0 0"><a href="https://landingpad.fun/poef-api/v1/openapi.json" style="color: #d4b570">OpenAPI description of every route</a> &nbsp; <a href="https://landingpad.fun/poef-api/v1" style="color: #d4b570">Route list</a></p>
 </div>
-<pre style="flex: 1 1 460px; min-width: 0; margin: 0; background: #0b1422; border: 1px solid #1f3350; border-radius: 10px; padding: 24px; font-family: ui-monospace, Menlo, monospace; font-size: 14px; line-height: 1.8; color: #c5d2e2; overflow-x: auto">POST /v1/verify
+<pre style="flex: 1 1 460px; min-width: 0; margin: 0; background: #0b1422; border: 1px solid #1f3350; border-radius: 10px; padding: 24px; font-family: ui-monospace, Menlo, monospace; font-size: 14px; line-height: 1.8; color: #c5d2e2; overflow-x: auto">https://landingpad.fun/poef-api
+
 GET  /v1/markets
 GET  /v1/markets/{id}/state
-GET  /v1/markets/{id}/reserves     UNKNOWN until an adapter exists
-GET  /v1/markets/{id}/fairness     index not implemented
+GET  /v1/markets/{id}/reserves
+GET  /v1/markets/{id}/fairness
+GET  /v1/markets/{id}/history
 GET  /v1/certificates/{id}
-GET  /v1/proofs/{id}</pre>
+GET  /v1/proofs/{id}
+GET  /v1/reserves
+POST /v1/verify
+POST /v1/simulations
+GET  /v1/openapi.json
+
+states: DEMO  TESTNET  FAILED  UNKNOWN  EXPIRED
+never issued here: VERIFIED</pre>
 </section>
 
 <section id="landingpad" style="padding: 56px 0; border-top: 1px solid #1f3350">
