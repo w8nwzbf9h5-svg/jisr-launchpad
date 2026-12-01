@@ -746,5 +746,11 @@ html{scroll-padding-top:120px}@media (max-width:640px){html{scroll-padding-top:1
 body[data-page=machine] .glance{display:none}
 /* the sphere keeps its own band above the two halves on wide screens */
 .half .doors{margin:0 0 16px}
-@media (min-width:980px){#runway{height:660px;top:-10px}.halves{margin-top:150px}}
+@media (min-width:980px){#runway{height:660px;top:-10px}.halves{margin-top:235px}}
+/* the headline and the line under it sit in the middle, over the sphere */
+.open>.hero h1,.open>.hero .sub{text-align:center;margin-inline:auto}
+.half{text-align:start}
 @media (min-width:900px){.gtiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.eco-top{display:flex;flex-direction:column;align-items:center;gap:2px}
+.eco-top b{font:700 22px var(--display);color:var(--gold-2)}
+.eco-top span{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}

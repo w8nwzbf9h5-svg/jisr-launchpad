@@ -18,8 +18,8 @@
 /* Addresses of the launchpad that used to live here (#board, #coin-0x…, #launch) now belong to app.html. */
 if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html" + location.hash);
 </script>
-<script src="i18n.js?v=32c995ad"></script>
-<script src="runway.js?v=c2b18b8e" defer></script>
+<script src="i18n.js?v=3fb8d3f4"></script>
+<script src="runway.js?v=6cacb461" defer></script>
 <script src="robot.js?v=39372c41" defer></script>
 <script src="ticker.js?v=c2519743" defer></script>
 <script src="nav.js?v=ac253956" defer></script>
@@ -28,7 +28,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=0f6db57b">
-<link rel="stylesheet" href="home.css?v=81a588a3">
+<link rel="stylesheet" href="home.css?v=2c7df5ef">
 <link rel="canonical" href="https://landingpad.fun/">
 <meta property="og:url" content="https://landingpad.fun/">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "Landing Pad", "url": "https://landingpad.fun/", "logo": "https://landingpad.fun/press/landing-pad-icon-512.png", "sameAs": ["https://x.com/landingpadfun", "https://t.me/landingpadfun", "https://www.youtube.com/@landingpadfun", "https://www.tiktok.com/@landingpadfun", "https://github.com/w8nwzbf9h5-svg/jisr-launchpad"]}, {"@context": "https://schema.org", "@type": "WebSite", "name": "Landing Pad", "url": "https://landingpad.fun/", "description": "Landing Pad sells each coin at one fixed price and keeps the money in a reserve nobody can withdraw. Operate the model yourself and read the proof live from the chain. Public test on Solana devnet and Ethereum Sepolia."}]</script>
@@ -39,7 +39,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
   <div class="wrap">
     <button type="button" class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="drawer"><i></i><i></i><i></i></button>
     <a class="brand" href="./" aria-label="Landing Pad, home"><b translate="no">LANDING</b><i></i><span translate="no">pad</span></a>
-    <a class="poef-tag" href="poef.html" translate="no" aria-label="PoEF integration in development. About PoEF" title="PoEF integration in development"><svg aria-hidden="true" width="17" height="22" viewBox="0 0 150 200" fill="none" stroke="currentColor"><path stroke-width="10" d="M75 5 145 33V110C145 150 105 180 75 195 45 180 5 150 5 110V33Z"/><path stroke-width="8" d="M75 40V145M35 65H115M50 145H100M35 65 20 105H50ZM115 65 100 105H130Z"/></svg><span>PoEF integration in development</span></a>
+    <a class="poef-tag" href="poef.html" translate="no" aria-label="PoEF integration in development. About PoEF™" title="PoEF integration in development"><svg aria-hidden="true" width="17" height="22" viewBox="0 0 150 200" fill="none" stroke="currentColor"><path stroke-width="10" d="M75 5 145 33V110C145 150 105 180 75 195 45 180 5 150 5 110V33Z"/><path stroke-width="8" d="M75 40V145M35 65H115M50 145H100M35 65 20 105H50ZM115 65 100 105H130Z"/></svg><span>PoEF™ integration in development</span></a>
     <nav aria-label="Main">
       <a href="./" data-home>Home</a>
       <div class="mg"><button type="button" class="mg-b" aria-expanded="false" aria-haspopup="true">Launch and trade</button><div class="mg-m">
@@ -118,15 +118,15 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
         </article>
         <article class="half h-poef" aria-labelledby="hPoef">
           <p class="h-kind">The technology</p>
-          <h2 id="hPoef" translate="no"><svg aria-hidden="true" width="26" height="34" viewBox="0 0 150 200" fill="none" stroke="currentColor"><path stroke-width="9" d="M75 5 145 33V110C145 150 105 180 75 195 45 180 5 150 5 110V33Z"/><path stroke-width="7" d="M75 40V145M35 65H115M50 145H100M35 65 20 105H50ZM115 65 100 105H130Z"/></svg>PoEF</h2>
+          <h2 id="hPoef" translate="no"><svg aria-hidden="true" width="26" height="34" viewBox="0 0 150 200" fill="none" stroke="currentColor"><path stroke-width="9" d="M75 5 145 33V110C145 150 105 180 75 195 45 180 5 150 5 110V33Z"/><path stroke-width="7" d="M75 40V145M35 65H115M50 145H100M35 65 20 105H50ZM115 65 100 105H130Z"/></svg>PoEF™</h2>
           <p class="h-full" translate="no">Proof of Economic Fairness</p>
-          <p class="lede">PoEF is a research protocol that checks whether a market followed the rules it published: who got in, at what price, what fees were paid, and whether the reserve covers the coins. Every check is a separate engine, and every result is a record anyone can read.</p>
+          <p class="lede">PoEF™ is a research protocol that checks whether a market followed the rules it published: who got in, at what price, what fees were paid, and whether the reserve covers the coins. Every check is a separate engine, and every result is a record anyone can read.</p>
           <p class="h-tag">Don't just verify transactions. Verify the fairness of the market.</p>
           <div class="doors">
-            <a class="btn primary" href="poef.html">About PoEF</a>
+            <a class="btn primary" href="poef.html">About PoEF™</a>
             <a class="btn" href="poef.html#engines">See the engines run</a>
           </div>
-          <p class="h-note">Research build. Test network only, nothing audited, no promise of profit. PoEF is not yet part of the launchpad: that integration is in development.</p>
+          <p class="h-note">Research build. Test network only, nothing audited, no promise of profit. PoEF™ is not yet part of the launchpad: that integration is in development.</p>
         </article>
       </div>
       <div class="truth"><span class="chip ok"><i></i>Testnet only, test money</span><a class="chip ok" href="https://github.com/w8nwzbf9h5-svg/jisr-launchpad/blob/main/SECURITY-REVIEW.md" target="_blank" rel="noopener"><i></i>Internal security review: done</a><span class="chip wait"><i></i>Independent audit: not yet</span><span class="chip wait"><i></i>Mainnet: not open</span></div>
@@ -135,22 +135,22 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 
     <div class="glance" id="glance">
       <h2>One technology, one product</h2>
-      <p class="sub">PoEF is the technology. Landing Pad is the first product built to use it.</p>
-      <div class="eco" role="group" aria-label="How PoEF and Landing Pad fit together">
-        <div class="eco-top" translate="no">PoEF</div>
+      <p class="sub">PoEF™ is the technology. Landing Pad is the first product built to use it.</p>
+      <div class="eco" role="group" aria-label="How PoEF™ and Landing Pad fit together">
+        <div class="eco-top"><b translate="no">PoEF™</b><span>Intellectual property and research</span></div>
         <div class="eco-row">
-          <a href="poef.html"><b translate="no">PoEF Core</b><span>The rules of a fair market</span></a>
-          <a href="poef.html#fairness"><b translate="no">PoEF Verify</b><span>Checking a market against its rules</span></a>
+          <a href="poef.html"><b translate="no">PoEF™ Core</b><span>The rules of a fair market</span></a>
+          <a href="poef.html#fairness"><b translate="no">PoEF™ Verify</b><span>Checking a market against its rules</span></a>
           <a href="poef.html#lab"><b translate="no">Quant Lab</b><span>Simulations and research</span></a>
-          <a href="poef.html#build"><b translate="no">PoEF API and SDK</b><span>For other markets to use. In development.</span></a>
+          <a href="poef.html#build"><b translate="no">PoEF™ API and SDK</b><span>For other markets to use. In development.</span></a>
         </div>
-        <div class="eco-base"><b translate="no">Landing Pad</b><span>The first product. PoEF integration in development.</span></div>
+        <div class="eco-base"><b translate="no">Landing Pad</b><span>The first product. PoEF™ integration in development.</span></div>
       </div>
       <div class="gtiles">
         <a href="solana.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-5 4-9 9-12l5-2-2 5c-3 5-7 9-12 9z"/><path d="M9 15l-3 3M14 10a1 1 0 1 0 0 .01"/></svg><b>Fair Launch</b><span>Launch a coin under published rules</span></a>
         <a href="markets.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16h15M9 15V9M9 7V6M14 17v-6M14 9V8M18 14v-4"/></svg><b>Fair Markets</b><span>Explore the test markets</span></a>
         <a href="poef.html#lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6L5 19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1l-5-10V3"/></svg><b>Quant Lab</b><span>Run economic simulations</span></a>
-        <a href="poef.html#testnet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><b>PoEF Verify</b><span>Read the checks on a test market</span></a>
+        <a href="poef.html#testnet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><b>PoEF™ Verify</b><span>Read the checks on a test market</span></a>
         <a href="poef.html#build"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 6l-3 12"/></svg><b>Developers</b><span>Rules, routes and the SDK plan</span></a>
         <a href="whitepaper.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5zM14 4v5h5M8 13h8M8 17h6"/></svg><b>Research</b><span>The study and the white paper</span></a>
       </div>
