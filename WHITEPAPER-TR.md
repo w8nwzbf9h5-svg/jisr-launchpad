@@ -111,9 +111,9 @@ Bu tasarımın bedeli: çıkıştan sonra bir hata bulunursa, kimse çalışan b
 ## 4. Oluşturanlar için
 
 - Coin çıkarmak bir ağ işlemine mal olur. Listeleme ücreti yoktur.
-- Oluşturan kişi coin almaz. Coini tutmak isterse herkes gibi satış fiyatından, aynı %2.5 sınırı içinde satın alır.
+- Oluşturan kişi coin almaz. Coini tutmak isterse herkes gibi satış fiyatından, aynı %2.5 sınırı içinde satın alır; korumalı alımlarla (plan 2) oluşturanın cüzdanı %5'te durur.
 - Oluşturan kişi coinindeki her işlemin %1'ini kazanır; bu tutar coin işlem gördükçe cüzdanına otomatik olarak ödenir.
-- Oluşturanın satın aldığı hiçbir şey kilitlenmez veya kademeli serbest bırakılmaz, çünkü diğer bütün alıcılarla aynı fiyatı ödemiştir.
+- Oluşturanın kendi cüzdanı için sözleşmelerin uyguladığı çıkış kuralları: çıkıştan sonraki 90 gün hiçbir şey satmaz; 90. günden itibaren satın aldığı coinler eşit şekilde serbest kalır, hepsi 365. günde; ve 365. günden önce başka bir cüzdana coin gönderemez. Kurallar tek bir cüzdanı bağlar. Başka cüzdanlardan alan bir oluşturanı durdurmazlar; her coin sayfasındaki ilk 100 alıcı raporu oluşturana bağlı cüzdanları gösterir.
 
 ## 5. Ağlar ve rezerv para birimleri
 
