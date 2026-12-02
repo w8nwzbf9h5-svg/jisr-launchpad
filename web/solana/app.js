@@ -7,6 +7,9 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const short = (k) => { const s = String(k); return s.slice(0, 4) + "…" + s.slice(-4); };
   const SLIP_BPS = 100n; // 1%
+  /* A buy that moves the price a lot is worth sandwiching: a bot buys just before it and sells right after. The bot's
+     gain grows with the price change the buyer allows, so such a buy allows only 0.2% (see poef experiments, R-20). */
+  const BIG_MOVE = 0.08, TIGHT_SLIP_BPS = 20n;
   /* On a test network the page offers test dollars, free SOL for fees and the one-time setup. On the real
      network (test: false in config.js) none of that exists: the reserve currency is real and setup is done at deployment. */
   const TEST = C.test !== false, CUR = TEST ? "test $" : C.stableName || "USDC";
@@ -260,13 +263,15 @@
         const coins = J.coinsForBudget(m, budget, S.held, bps);
         if (coins === 0n) return { html: '<div class="warn">That amount is too small to buy a coin, or the coin is sold out.</div>' };
         const q = bps ? J.quoteBuyProtected(m, coins, bps) : J.quoteBuy(m, coins), capped = coins === J.MAX_WALLET - S.held && q.total < budget - unit() / 100n;
-        return { ok: true, kind: "buy", coins, q, bps, html:
+        const move = J.buyImpact(m, coins), big = move > BIG_MOVE, parts = big ? J.safeParts(m, coins, BIG_MOVE) : 1;
+        return { ok: true, kind: "buy", coins, q, bps, slip: big ? TIGHT_SLIP_BPS : SLIP_BPS, html:
           '<div class="kv"><span>Coins you receive</span><b>' + fTok(coins) + " $" + esc(m.symbol) + "</b></div>" +
           (q.kept > 0n ? '<div class="kv"><span>Kept in your name, back when you sell</span><b>' + fUsd(q.kept) + "</b></div>" : "") +
           (bps && !q.kept ? '<div class="sub">This buy is still inside the sale, at the floor price, so there is nothing above the floor to protect.</div>' : "") +
           '<div class="kv"><span>Fee (5%)</span><b>' + fUsd(q.fee) + "</b></div>" +
           '<div class="kv big"><span>You pay</span><b>' + fUsd(q.total) + "</b></div>" +
           (capped ? '<div class="sub">Limited to the 2.5% a wallet may hold.</div>' : "") +
+          (big ? '<div class="warn">This buy moves the price by ' + Math.round(move * 100) + '%. A trading bot could buy just before you and sell right after, taking part of that move. To limit that, this buy goes through only if the price is within 0.2% of this quote. Smaller buys are safer: about ' + parts + ' buys of ' + fUsd(q.total / BigInt(parts)) + ' each would each move the price by less than 8%.</div>' : "") +
           (S.wallet && q.total > S.stable ? '<div class="warn">You have ' + fUsd(S.stable) + (TEST ? ". Get test dollars from the bar at the top." : " in " + esc(CUR) + ".") + "</div>" : "") };
       }
       const coins = parseAmount(S.sellAmt, J.COIN_DECIMALS);
@@ -297,7 +302,7 @@
   async function doBuy() {
     await run("Confirm the purchase in your wallet…", async () => {
       await refresh(); const p = plan(); if (!p.ok || p.kind !== "buy") return;
-      const maxIn = p.q.total + p.q.total * SLIP_BPS / 10000n;
+      const maxIn = p.q.total + p.q.total * (p.slip || SLIP_BPS) / 10000n;
       await send((p.bps ? J.buyProtectedIxs(S.programId, S.wallet, S.cfg.stableMint, mk(), p.coins, p.bps, maxIn) : J.buyIxs(S.programId, S.wallet, S.cfg.stableMint, mk(), p.coins, maxIn)).concat(await payouts(p.q)));
       S.buyAmt = ""; toast("Bought " + fTok(p.coins) + " $" + S.m.symbol + ".");
     });

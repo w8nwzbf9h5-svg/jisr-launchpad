@@ -93,6 +93,28 @@
     const creatorFee = total * CREATOR_BPS / BPS, platformFee = total * PLATFORM_BPS / BPS;
     return Object.assign(q, { kept, total, creatorFee, platformFee, communityFee: total - base - kept - creatorFee - platformFee, fee: total - base - kept });
   }
+  /* How far a buy of `coins` moves the price of the next coin, as a fraction (0.08 = 8%). */
+  function buyImpact(m, coins) {
+    const q = quoteBuy(m, coins), before = currentPrice(m);
+    const after = currentPrice(Object.assign({}, m, { curveOut: m.curveOut + q.fromCurve, floorOut: m.floorOut + q.fromFloor }));
+    return before > 0n ? Number((after - before) * 1000000n / before) / 1e6 : 0;
+  }
+  /* A trading bot can buy just before a large buy and sell right after it. Its two trades cost it about 10% in
+     fees, so it gains only when the buy moves the price by more than that. The number of equal parts that keeps
+     each part's move under `maxImpact` (default 8%), bought one after another; 1 when the buy is small enough. */
+  function safeParts(m, coins, maxImpact) {
+    const lim = maxImpact || 0.08;
+    let n = 1, mm = Object.assign({}, m);
+    for (; n <= 64; n++) {
+      let ok = true, left = coins; mm = Object.assign({}, m);
+      for (let i = n; i > 0; i--) {
+        const part = left / BigInt(i); if (buyImpact(mm, part) > lim) { ok = false; break; }
+        const q = quoteBuy(mm, part); mm = Object.assign({}, mm, { curveOut: mm.curveOut + q.fromCurve, floorOut: mm.floorOut + q.fromFloor }); left -= part;
+      }
+      if (ok) return n;
+    }
+    return n;
+  }
   /* What a holder gets back from `kept` on selling `coinsIn` of the `held` coins they hold: the same share. */
   const protectionReturn = (kept, coinsIn, held) => kept === 0n || held === 0n ? 0n : coinsIn >= held ? kept : kept * coinsIn / held;
   /* The most coins a budget buys, and the most a wallet holding `held` may still take. Whole base units. */
@@ -457,7 +479,7 @@
 
   return {
     TOKEN_PROGRAM, TOKEN_2022, ATA_PROGRAM, METADATA_PROGRAM, setHookProgram, hookProgram, coinTokenProgram, coinAta, extraMetasAddress, ensureCoinAtaIx, coinTransferIx, decodeTokenMetadata, getCoinMetadata, MAX_METADATA_URI, COIN, COIN_DECIMALS, TOTAL_SUPPLY, SALE_SUPPLY, CURVE_SUPPLY, CURVE_MAX, MAX_WALLET, PRICE_SCALE, MAX_URI_BYTES: 400,
-    quoteBuy, quoteBuyProtected, protectionReturn, quoteSell, coinsForBudget, currentPrice, marketCap, outstanding,
+    quoteBuy, quoteBuyProtected, protectionReturn, buyImpact, safeParts, quoteSell, coinsForBudget, currentPrice, marketCap, outstanding,
     configAddress, coinMintAddress, marketAddress, protectionAddress, getProtection, decodeProtection, metadataAddress, metadataUri, ata,
     decodeConfig, decodeMarket, decodeMint, decodeMetadata, tokenAmount, getConfig, getMarkets, getMarket, getBalances,
     ensureAtaIx, initializeIx, setPlatformWalletIx, proposeAdminIx, acceptAdminIx, createCoinIxs, buyIxs, sellIxs, buyProtectedIxs, sellProtectedIxs, reclaimProtectionIxs, claimCreatorFeesIxs, sweepPlatformFeesIxs, readyPayoutIxs, reinforceIx,
