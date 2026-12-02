@@ -111,9 +111,9 @@ El coste de este diseño: si se encuentra un error después del lanzamiento, nad
 ## 4. Para creadores
 
 - Lanzar cuesta una transacción de red. No hay comisión de listado.
-- El creador no recibe monedas. Para tener la moneda, compra al precio de venta como todos, dentro del mismo límite del 2.5%.
+- El creador no recibe monedas. Para tener la moneda, compra al precio de venta como todos, dentro del mismo límite del 2.5%; con compras protegidas (plan 2) la billetera del creador se detiene en el 5%.
 - El creador gana el 1% de cada operación con su moneda, y se le paga automáticamente en su billetera a medida que la moneda se negocia.
-- Nada de lo que compra el creador queda bloqueado ni se libera por etapas, porque pagó el mismo precio que cualquier otro comprador.
+- Reglas de lanzamiento para la billetera del propio creador, impuestas por los contratos: no vende nada durante 90 días tras el lanzamiento; desde el día 90 las monedas que compró se liberan de forma pareja, todas el día 365; y no puede mover monedas a otra billetera hasta el día 365. Las reglas atan a una billetera. Un creador que compra con otras billeteras no queda frenado por ellas; el informe de los primeros 100 compradores en la página de cada moneda muestra las billeteras vinculadas al creador.
 
 ## 5. Redes y monedas de reserva
 

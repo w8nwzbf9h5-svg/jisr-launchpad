@@ -54,11 +54,16 @@
     6000: "Enter an amount greater than zero.", 6001: "The price moved past the limit. Check the new quote and try again.",
     6002: "The coins above the floor are sold out.", 6003: "More coins offered than are held by buyers.",
     6004: "One wallet can hold 2.5% of the supply at most.", 6005: "The name must be 2 to 32 letters, the ticker 2 to 10, and the details short.",
-    6006: "Only the admin can do this.", 6007: "This stablecoin is not supported.", 6008: "The amount is too large."
+    6006: "Only the admin can do this.", 6007: "This stablecoin is not supported.", 6008: "The amount is too large.",
+    6011: "The creator's wallet can hold 5% of the supply at most.",
+    6012: "The creator's coins are locked: nothing can be sold for 90 days after launch, then they unlock evenly until day 365."
   };
   function explain(e) {
     const t = String((e && (e.message || e)) || "");
     if ((e && e.code === 4001) || /user rejected|rejected the request|cancell?ed/i.test(t)) return "You cancelled the request in your wallet.";
+    // the transfer check is a second program whose error numbers overlap this one's: read its name first
+    if (/CreatorLocked|cannot move coins to another wallet until 365/i.test(t)) return "The creator's coins are locked: they cannot be sent to another wallet until 365 days after launch.";
+    if (/CreatorCap/.test(t)) return PROGRAM_ERRORS[6011];
     const custom = /"Custom":\s*(\d+)/.exec(t) || /custom program error: 0x([0-9a-f]+)/i.exec(t);
     if (custom) { const code = /0x/i.test(custom[0]) ? parseInt(custom[1], 16) : Number(custom[1]); if (PROGRAM_ERRORS[code]) return PROGRAM_ERRORS[code]; if (code === 1) return "Not enough balance for this trade."; }
     if (/may not be used to pay transaction fees|InvalidAccountForFee|no record of a prior credit|insufficient lamports|insufficient funds for (fee|rent)|InsufficientFundsForFee|AccountNotFound/i.test(t))
@@ -228,6 +233,7 @@
           '<div class="kv"><span>Needed to buy back every coin</span><b class="num">' + fUsd(liability) + "</b></div>" +
           '<div class="kv"><span>Cover</span><b class="num">' + (cover === null ? "No coins sold yet" : Math.floor(cover * 10) / 10 + "%") + "</b></div>" +
           '<div class="kv"><span>Floor price</span><b class="num">' + fPrice(m.floorPrice) + (rise > 0.005 ? " · up " + rise.toFixed(2) + "%" : "") + "</b></div></div></div>" +
+        creatorRules(m) +
         '<div class="card" id="launchRep"><span class="label">First 100 buyers</span><p class="note">Reading the launch report…</p></div>' +
         '<div class="card"><span class="label">Independent check, PoEF</span><p class="note">PoEF reads coin markets on Ethereum Sepolia only for now. Solana devnet coin markets are not covered yet, so nothing is shown here rather than something made up. The PoEF batch market itself runs on devnet. <a href="poef.html#fairness">About PoEF</a></p></div>' +
         '<div class="card"><span class="label">Fees waiting</span><div class="wallbox">' +
@@ -321,6 +327,25 @@
 
   /* ---------- actions ---------- */
   const mk = () => S.m.coinMint;
+  /* Launch rules for the creator's own wallet (programs from deployment 11 on): 5% at most, nothing sold
+     for 90 days, then what it bought unlocks evenly until day 365; no transfers to other wallets until then. */
+  function creatorRules(m) {
+    if (m.launchedAt === null || m.launchedAt === undefined) return "";
+    const day = 86400, at = Number(m.launchedAt), now = Date.now() / 1000, el = now - at;
+    const date = (t) => new Date(t * 1000).toISOString().slice(0, 10);
+    const left = m.creatorBought - m.creatorSold;
+    let open;
+    if (el < 90 * day) open = "nothing until " + date(at + 90 * day);
+    else if (el < 365 * day) open = Math.floor(((el - 90 * day) / (275 * day)) * 100) + "% of what it bought";
+    else open = "everything";
+    return '<div class="card"><span class="label">Creator\'s wallet</span><div class="wallbox">' +
+      '<div class="kv"><span>Bought here</span><b class="num">' + fTok(m.creatorBought) + "</b></div>" +
+      '<div class="kv"><span>Not yet sold</span><b class="num">' + fTok(left > 0n ? left : 0n) + "</b></div>" +
+      '<div class="kv"><span>May sell now</span><b class="num">' + open + "</b></div>" +
+      '<div class="kv"><span>May send to other wallets</span><b class="num">' + (el < 365 * day ? "from " + date(at + 365 * day) : "yes") + "</b></div>" +
+      '<p class="hint">Launch rules the program enforces on the creator\'s own wallet: 5% of supply at most, nothing sold for 90 days, then an even unlock until day 365. They bind one wallet; the report below shows wallets linked to the creator.</p></div></div>';
+  }
+
   /* Every trade made here also pays out the fees: the creator's and the launchpad's go to their wallets in
      the same transaction, so nobody has to press Pay. A payout is added only when it is certain to go
      through (see readyPayoutIxs); otherwise the trade goes alone and the fee waits in the coin's market. */

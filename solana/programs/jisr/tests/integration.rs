@@ -35,6 +35,7 @@ fn hook_entry<'a, 'b, 'c, 'd>(program_id: &'a Pubkey, accounts: &'b [AccountInfo
 fn coin_transfer(coin: &Coin, from: &Pubkey, to: &Pubkey, owner: &Pubkey, amount: u64) -> Instruction {
     let mut ix = spl_token_2022::instruction::transfer_checked(&spl_token_2022::id(), from, &coin.mint, to, owner, &[], amount, jisr_math::COIN_DECIMALS).unwrap();
     ix.accounts.push(solana_sdk::instruction::AccountMeta::new_readonly(coin.coin_vault, false));
+    ix.accounts.push(solana_sdk::instruction::AccountMeta::new_readonly(coin.market, false));
     ix.accounts.push(solana_sdk::instruction::AccountMeta::new_readonly(jisr_hook::ID, false));
     ix.accounts.push(solana_sdk::instruction::AccountMeta::new_readonly(extra_metas(&coin.mint), false));
     ix
@@ -47,6 +48,7 @@ fn entry<'a, 'b, 'c, 'd>(program_id: &'a Pubkey, accounts: &'b [AccountInfo<'c>]
 }
 
 struct Env {
+    ctx: ProgramTestContext,
     banks: BanksClient,
     payer: Keypair,
     stable_mint: Pubkey,
@@ -85,10 +87,11 @@ impl Env {
         let mut pt = ProgramTest::new("jisr", jisr::ID, processor!(entry));
         pt.prefer_bpf(false);
         pt.add_program("jisr_hook", jisr_hook::ID, processor!(hook_entry));
-        let (banks, payer, _) = pt.start().await;
+        let ctx = pt.start_with_context().await;
+        let (banks, payer) = (ctx.banks_client.clone(), ctx.payer.insecure_clone());
         let stable = Keypair::new();
         let config = Pubkey::find_program_address(&[jisr::CONFIG_SEED], &jisr::ID).0;
-        let mut env = Env { banks, payer, stable_mint: stable.pubkey(), config, nonce: 0 };
+        let mut env = Env { ctx, banks, payer, stable_mint: stable.pubkey(), config, nonce: 0 };
         let rent = env.banks.get_rent().await.unwrap().minimum_balance(spl_token::state::Mint::LEN);
         let payer_pk = env.payer.pubkey();
         let ixs = vec![
@@ -190,6 +193,13 @@ impl Env {
     async fn sell(&mut self, coin: &Coin, seller: &Keypair, coins_in: u64) -> std::result::Result<(), BanksClientError> {
         let to = get_associated_token_address(&seller.pubkey(), &self.stable_mint);
         self.sell_to(coin, seller, coins_in, 0, to).await
+    }
+
+    /// Move the bank's clock forward.
+    async fn warp_secs(&mut self, secs: i64) {
+        let mut clock: Clock = self.banks.get_sysvar().await.unwrap();
+        clock.unix_timestamp += secs;
+        self.ctx.set_sysvar(&clock);
     }
 
     async fn load<T: AccountDeserialize>(&mut self, key: Pubkey) -> T {
@@ -639,4 +649,68 @@ async fn transfers_between_wallets_keep_the_wallet_limit() {
     env.sell(&coin, &b, MAX_WALLET).await.unwrap();
     let m = env.check(&coin).await;
     assert_eq!(m.math().outstanding(), 0);
+}
+
+/// Launch rules for the creator's own wallet: 5% of supply at most (protected buys included), nothing sold
+/// or moved for 90 days, then what it bought unlocks evenly until day 365; moving coins to another wallet
+/// stays blocked until day 365.
+#[tokio::test]
+async fn creator_wallet_is_capped_locked_and_unlocked_evenly() {
+    let mut env = Env::new().await;
+    let admin = env.user(0).await;
+    let platform = Keypair::new();
+    env.initialize(&admin, platform.pubkey()).await;
+    let creator = env.user(1_000_000).await;
+    let coin = env.create_coin(&creator, "Rule Coin", "RULE").await.unwrap();
+    let m: jisr::Market = env.load(coin.market).await;
+    let raw = env.banks.get_account(coin.market).await.unwrap().unwrap().data;
+    assert_eq!(jisr_hook::creator_of(&raw).unwrap(), (creator.pubkey(), m.launched_at), "the hook reads the market's own layout");
+
+    // the creator buys 2.5%, everyone else fills the sale
+    env.buy(&coin, &creator, MAX_WALLET, u64::MAX).await.unwrap();
+    for _ in 0..31 {
+        let u = env.user(100_000).await;
+        env.buy(&coin, &u, MAX_WALLET, u64::MAX).await.unwrap();
+    }
+    // above the sale, a protected buy may pass 2.5% but the creator stops at 5%
+    let creator_coin = coin_ata(&creator.pubkey(), &coin.mint);
+    let protection = protection_address(&coin, &creator.pubkey());
+    let (config, stable_mint) = (env.config, env.stable_mint);
+    let protected = |coins_out: u64| Instruction {
+        program_id: jisr::ID,
+        accounts: jisr::accounts::BuyProtected {
+            buyer: creator.pubkey(), config, market: coin.market, protection, coin_vault: coin.coin_vault, stable_vault: coin.stable_vault,
+            buyer_stable: get_associated_token_address(&creator.pubkey(), &stable_mint), buyer_coin: creator_coin, token_program: spl_token::id(), system_program: solana_sdk::system_program::id(), coin_token_program: spl_token_2022::id(), coin_mint: coin.mint, hook_program: jisr_hook::ID, extra_metas: extra_metas(&coin.mint),
+        }.to_account_metas(None),
+        data: jisr::instruction::BuyProtected { coins_out, protect_bps: 3_000, max_stable_in: u64::MAX }.data(),
+    };
+    assert!(env.send(vec![protected(MAX_WALLET + COIN)], &[&creator]).await.is_err(), "past 5% is refused");
+    env.send(vec![protected(MAX_WALLET)], &[&creator]).await.unwrap();
+    let cap = jisr_math::CREATOR_MAX;
+    assert_eq!(env.tokens(creator_coin).await, cap);
+    let m: jisr::Market = env.load(coin.market).await;
+    assert_eq!(m.creator_bought, cap);
+
+    // anyone else trades and moves coins as before; the creator neither sells nor moves
+    let other = env.user(10_000).await;
+    env.buy(&coin, &other, M, u64::MAX).await.unwrap();
+    let other_coin = coin_ata(&other.pubkey(), &coin.mint);
+    assert!(env.sell(&coin, &creator, COIN).await.is_err(), "no sale in the first 90 days");
+    assert!(env.send(vec![coin_transfer(&coin, &creator_coin, &other_coin, &creator.pubkey(), COIN)], &[&creator]).await.is_err(), "no transfer in the first 90 days");
+
+    // halfway from day 90 to day 365: half of what was bought may be sold, not one coin more
+    let day = 86_400;
+    env.warp_secs(90 * day + 275 * day / 2).await;
+    env.sell(&coin, &creator, cap / 2).await.unwrap();
+    assert!(env.sell(&coin, &creator, COIN).await.is_err(), "nothing past the unlocked share");
+    assert!(env.send(vec![coin_transfer(&coin, &creator_coin, &other_coin, &creator.pubkey(), COIN)], &[&creator]).await.is_err(), "still no transfer before day 365");
+    env.buy(&coin, &other, M, u64::MAX).await.unwrap();
+    env.sell(&coin, &other, M).await.unwrap();
+
+    // day 365: free
+    env.warp_secs(275 * day / 2).await;
+    env.send(vec![coin_transfer(&coin, &creator_coin, &other_coin, &creator.pubkey(), COIN)], &[&creator]).await.unwrap();
+    let rest = env.tokens(creator_coin).await;
+    env.sell(&coin, &creator, rest).await.unwrap();
+    env.check(&coin).await;
 }

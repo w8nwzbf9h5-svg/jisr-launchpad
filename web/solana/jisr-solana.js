@@ -180,6 +180,7 @@
       key: () => { const k = new PublicKey(u8.slice(o, o + 32)); o += 32; return k; },
       u8: () => u8[o++],
       u64: () => { const v = view.getBigUint64(o, true); o += 8; return v; },
+      i64: () => { const v = view.getBigInt64(o, true); o += 8; return v; },
       u128: () => { const lo = view.getBigUint64(o, true), hi = view.getBigUint64(o + 8, true); o += 16; return (hi << 64n) | lo; },
       left: () => u8.length - o,
       str: () => { const n = view.getUint32(o, true); o += 4; if (o + n > u8.length) throw new Error("Bad text length"); const s = dec.decode(u8.slice(o, o + n)); o += n; return s; }
@@ -197,7 +198,9 @@
       floorReserve: r.u64(), premiumReserve: r.u64(), creatorFees: r.u64(), platformFees: r.u64(), graduated: r.u8() !== 0, bump: r.u8(),
       name: r.str(), symbol: r.str(), uri: r.str(),
       // added with protection (plan 2); markets of older program builds end before it
-      protectedTotal: r.left() >= 8 ? r.u64() : 0n
+      protectedTotal: r.left() >= 8 ? r.u64() : 0n,
+      // launch rules for the creator's wallet (programs from deployment 11 on): launch time, coins bought, sold
+      launchedAt: r.left() >= 8 ? r.i64() : null, creatorBought: r.left() >= 8 ? r.u64() : 0n, creatorSold: r.left() >= 8 ? r.u64() : 0n
     };
   }
   function decodeProtection(data) {
@@ -390,7 +393,7 @@
   function coinTransferIx(programId, coinMint, fromOwner, toOwner, amount) {
     const d = new Uint8Array(10); d[0] = 12; new DataView(d.buffer).setBigUint64(1, BigInt(amount), true); d[9] = COIN_DECIMALS;
     const keys = [meta(coinAta(fromOwner, coinMint), true), meta(coinMint), meta(coinAta(toOwner, coinMint), true), meta(fromOwner, false, true)];
-    if (HOOK) keys.push(meta(coinAta(marketAddress(programId, coinMint), coinMint)), meta(HOOK), meta(extraMetasAddress(coinMint)));
+    if (HOOK) keys.push(meta(coinAta(marketAddress(programId, coinMint), coinMint)), meta(marketAddress(programId, coinMint)), meta(HOOK), meta(extraMetasAddress(coinMint)));
     return new TransactionInstruction({ programId: coinTokenProgram(), keys, data: d });
   }
   /* Pay the creator's fees to the creator, or the launchpad's fees to the platform wallet. Anyone may send these. */

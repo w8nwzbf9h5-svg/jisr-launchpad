@@ -63,7 +63,7 @@ asgae1	Tester feedback
 1jfvule	<1/>Internal security review: done
 xf6nxp	<1/>Independent audit: not yet
 14gq6mc	<1/>Mainnet: not open
-dbuqfm	There is no cheap early round and the creator receives no coins. A wallet may hold 2.5% of a coin at most. The whole method is in the <1>white paper</1>, in ten languages.
+mg4rrq	There is no cheap early round and the creator receives no coins. A wallet may hold 2.5% of a coin at most. If the creator buys, their wallet stops at 5%, sells nothing for 90 days, then unlocks evenly until day 365. The whole method is in the <1>white paper</1>, in ten languages.
 eovch6	One technology, one product
 ksd3i5	PoEF™ is the technology. Landing Pad is the first product built to use it.
 1c2gr2x	How PoEF™ and Landing Pad fit together
@@ -362,51 +362,103 @@ by5p6w	150 wallets sent 4,678 transactions on Solana devnet. The market was chec
 g04n07	An independent audit, the real network, and time with real users. Until then this is a test product.
 n6hn1l	Open
 5ctgdg	How PoEF was imagined
-pzy874	44 concept designs made while planning PoEF and Landing Pad. They show ideas. The scores, badges and figures in them are illustrations, not results.
-1c9zqa	A fair batch auction instead of first-come trading
-s5w18x	Wallet-graph view of a likely rug pull
-a2rwew	Rules a developer accepts to launch
-cpfx6y	A live rug-risk score
-k75bhl	A market fairness index
-dnnzhm	Legitimate profit versus unfair extraction
-1ez6mxi	A protected meme market screen
-13vi7yh	A proof-of-fairness card for each coin
-dod1vo	The PoEF manifesto
-10jxi66	The proposed PoEF identity
-12e8ibq	An economic fairness score
-doxil4	A PoEF certified badge
-jqpfwg	A quant lab dashboard
-11yr7qe	An economic fairness verification layer
-nwnz5i	PoEF as a standard across chains
-3rzkhf	Fairness index by category
-12w5pxc	Who wins and loses in different markets
-1idawpd	PoEF: prove the fairness of the market
-1pylps8	The PoEF research laboratory
-y3x7xu	The eight proof engines
-ptw3bz	An economic firewall before settlement
-1c9dlwe	A live certificate for one batch
-1tv3x7q	Order independence: the order of orders must not change the result
-1okofdt	A market evolution engine
-khxmok	A fairness certificate, prototype
-1ft7e5k	The continuous development cycle
-46r0vn	Two platforms, one technology
-1waasta	PoEF.io and its parts
-4pw8yd	Landing Pad with PoEF, mobile
-38wd46	Landing Pad menu with PoEF
-1ui4l7a	Genetic economic engineering
-ji36q9	Selecting candidate market designs
-ziys7w	The PoEF.io ecosystem
-m358si	PoEF: verify the fairness of the market
-178ujgh	Beyond the launchpad
-f5m1i2	Landing Pad home, mobile concept
-1kc39xe	The business and technology structure
-1ucm4bg	Landing Pad home, second concept
-9r8hqm	Powered by PoEF
-1ct2k7a	PoEF.io website concept
-1c08k82	The unified master prompt, version 4
-1pmd68g	PoEF version 5: autonomous discovery
-1jrki02	Foundational architecture: EFIT, SAN, CEV, EFW, DEPC
+1wmnnx6	44 concept designs made while planning PoEF and Landing Pad, redrawn in English and put in order. Each one is marked against what exists today: 6 built (on test networks), 17 partly built, 21 concept only. The scores, badges and figures inside the designs are illustrations, not results.
+j1auvj	The idea
 16pwf6f	Prove economic fairness
+1lfwlk0	<1>Concept only</1> Prove economic fairness<2>The founding idea of PoEF.</2>
+dod1vo	The PoEF manifesto
+1a4sk67	<1>Built</1> The PoEF manifesto<2>Published in full on the PoEF page.</2>
+dnnzhm	Legitimate profit versus unfair extraction
+1myyp7j	<1>Concept only</1> Legitimate profit versus unfair extraction<2>The principle behind the rules; not a feature on its own.</2>
+fvg314	Who wins and who loses in different markets
+1kz6q3p	<1>Concept only</1> Who wins and who loses in different markets<2>Research targets, not market statistics or simulation results.</2>
+1rxpq3c	The PoEF identity
+10jxi66	The proposed PoEF identity
+1opgbk5	<1>Partly built</1> The proposed PoEF identity<2>The PoEF name and mark are used on the PoEF page; the tagline is a proposal.</2>
+1idawpd	PoEF: prove the fairness of the market
+ds2arj	<1>Concept only</1> PoEF: prove the fairness of the market<2>A tagline variant.</2>
+xdbm5g	PoEF.io: the genesis of a new economic standard
+94rb1	<1>Concept only</1> PoEF.io: the genesis of a new economic standard<2>PoEF.io has not been launched.</2>
+w9i2s6	Landing Pad, powered by PoEF
+1u8usiq	<1>Partly built</1> Landing Pad, powered by PoEF<2>Landing Pad links to PoEF today; the slogan is a proposal.</2>
+1qm272e	How a fair market works
+1c9zqa	A fair batch auction instead of first-come trading
+1bhwx5i	<1>Built</1> A fair batch auction instead of first-come trading<2>The PoEF batch market runs on Sepolia and Solana devnet (test networks).</2>
+1tv3x7q	Order independence: the order of orders must not change the result
+1k3b88a	<1>Built</1> Order independence: the order of orders must not change the result<2>Tested in the settlement engine and the replay checker; it says nothing about orders that were never accepted.</2>
+a2rwew	Rules a developer accepts to launch
+pomifr	<1>Partly built</1> Rules a developer accepts to launch<2>Enforced on both chains from today: 5% at most, no sale for 90 days, even unlock to day 365, no transfers until then, and no mint, freeze, rule-change or reserve-withdrawal powers. The financial guarantee is not built yet.</2>
+1ez6mxi	A protected meme market screen
+7d2ehw	<1>Partly built</1> A protected meme market screen<2>Landing Pad coins have a paid-for floor and can always be sold back to it; the creator lock now applies. There is no burn-and-redeem button and no risk score.</2>
+s5w18x	Wallet-graph view of a likely rug pull
+782vfw	<1>Partly built</1> Wallet-graph view of a likely rug pull<2>Each coin page groups its first 100 buyers by shared funding and shows links to the creator. There is no probability engine and no AI.</2>
+cpfx6y	A live rug-risk score
+18iaay1	<1>Concept only</1> A live rug-risk score<2>Coin pages give a level (none, low, medium, high) from the first 100 buyers, not a score.</2>
+1lpoed	Measuring fairness
+k75bhl	A market fairness index
+1yo2kal	<1>Partly built</1> A market fairness index<2>A fairness index, version 0.1, runs on the PoEF page. These numbers are illustrations.</2>
+12e8ibq	An economic fairness score
+tdgec2	<1>Concept only</1> An economic fairness score<2>A proposed set of sub-scores.</2>
+1jbjwjm	A fairness index by category
+8q09st	<1>Concept only</1> A fairness index by category<2>A variant of the score above.</2>
+11yr7qe	An economic fairness verification layer
+1c28ao0	<1>Partly built</1> An economic fairness verification layer<2>These six proofs grew into the eight proof engines (next design).</2>
+y3x7xu	The eight proof engines
+1j5owbq	<1>Built</1> The eight proof engines<2>All eight run on a real test batch on the PoEF page.</2>
+kkqh60	Proof and certificates
+ptw3bz	An economic firewall before settlement
+1k76ds2	<1>Built</1> An economic firewall before settlement<2>On the test networks the batch contract refuses any settlement the rules do not give.</2>
+1c9dlwe	A live certificate for one batch
+et77pz	<1>Partly built</1> A live certificate for one batch<2>The PoEF service keeps a record of every final test batch, marked TESTNET. It is a record, not a certificate.</2>
+13vi7yh	A proof-of-fairness card for each coin
+cfn6zg	<1>Partly built</1> A proof-of-fairness card for each coin<2>Coin pages read the supply, the removed powers, the floor cover and the creator lock from the chain. There is no certificate.</2>
+doxil4	A PoEF certified badge
+19zmzgo	<1>Concept only</1> A PoEF certified badge<2>No coin is certified. Test records are marked TESTNET, never VERIFIED.</2>
+khxmok	A fairness certificate, prototype
+so2xez	<1>Concept only</1> A fairness certificate, prototype<2>A prototype layout.</2>
+iyvu1m	The research lab
+1pylps8	The PoEF research laboratory
+18xc9qg	<1>Partly built</1> The PoEF research laboratory<2>Simulations with up to 100,000 wallets and over 60 markets have run. The 1M-trader lab and the optimisation stage are not built.</2>
+jqpfwg	A quant lab dashboard
+f7f3m6	<1>Partly built</1> A quant lab dashboard<2>Parts exist: the large simulation, attack bots and invariant checks. The evolution engine does not.</2>
+1ft7e5k	The continuous development cycle
+1cww61a	<1>Partly built</1> The continuous development cycle<2>Pre-registered tests, attack bots and planted-mistake tests follow this cycle; there is no formal proof yet.</2>
+1okofdt	A market evolution engine
+6c3hni	<1>Concept only</1> A market evolution engine<2>Not built.</2>
+1ui4l7a	Genetic economic engineering
+91n1c5	<1>Concept only</1> Genetic economic engineering<2>Not built.</2>
+ji36q9	Selecting candidate market designs
+1j5c300	<1>Concept only</1> Selecting candidate market designs<2>Not built.</2>
+1jrki02	Foundational architecture: EFIT, SAN, CEV, EFW, DEPC
+1fqdezw	<1>Concept only</1> Foundational architecture: EFIT, SAN, CEV, EFW, DEPC<2>Names for research areas; the firewall (EFW) idea is the part that runs today.</2>
+1c08k82	The unified master prompt, version 4
+z3y6ro	<1>Built</1> The unified master prompt, version 4<2>The document exists and is kept private while intellectual-property review is pending.</2>
+1pmd68g	PoEF version 5: autonomous discovery
+tv5hbx	<1>Partly built</1> PoEF version 5: autonomous discovery<2>The version 5 constitution is written; the autonomous engine is not built.</2>
+1p6vdge	The platform and its parts
+46r0vn	Two platforms, one technology
+9ljalz	<1>Partly built</1> Two platforms, one technology<2>Landing Pad and the PoEF page run on landingpad.fun; PoEF.io is not launched.</2>
+178ujgh	Beyond the launchpad
+1slt2ti	<1>Concept only</1> Beyond the launchpad<2>A direction, not a product.</2>
+1waasta	PoEF.io and its parts
+a31eax	<1>Partly built</1> PoEF.io and its parts<2>Landing Pad, the PoEF core rules and the PoEF verification page exist on test networks; the Quant Lab is partial.</2>
+ziys7w	The PoEF.io ecosystem
+wqkf3u	<1>Partly built</1> The PoEF.io ecosystem<2>A read-only PoEF service answers at landingpad.fun/poef-api/v1; there is no public SDK release.</2>
+1kc39xe	The business and technology structure
+fc854o	<1>Concept only</1> The business and technology structure<2>A proposed structure.</2>
+nwnz5i	PoEF as a standard across chains
+1yb50sw	<1>Partly built</1> PoEF as a standard across chains<2>The PoEF rules run on Sepolia and Solana devnet; no outside launchpad, exchange or wallet uses them.</2>
+hycy92	Screen designs
+1qj36io	Landing Pad home, desktop concept
+us3mrr	<1>Concept only</1> Landing Pad home, desktop concept<2>The live home page is laid out differently.</2>
+4pw8yd	Landing Pad with PoEF, mobile
+18eezoa	<1>Concept only</1> Landing Pad with PoEF, mobile<2>The live mobile pages differ.</2>
+38wd46	Landing Pad menu with PoEF
+1ky1pv3	<1>Concept only</1> Landing Pad menu with PoEF<2>The live menu differs.</2>
+f5m1i2	Landing Pad home, mobile concept
+y7t269	<1>Concept only</1> Landing Pad home, mobile concept<2>The live home page differs, and shows no fairness score.</2>
+1ct2k7a	PoEF.io website concept
+frn8ws	<1>Concept only</1> PoEF.io website concept<2>PoEF.io is not launched; PoEF lives on the PoEF page of landingpad.fun.</2>
 hyz21m	Economic calendar
 1xwq8lm	This week's scheduled economic releases, with the forecast, the previous figure and the actual figure once it is out. The calendar and the market prices in the bar above are provided by TradingView, not by Landing Pad.
 j2r06s	Loading the calendar…

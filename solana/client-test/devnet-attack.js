@@ -175,7 +175,7 @@ async function sellAll(w, coin, protectedSell) {
     // TransferChecked (12), with the accounts the transfer check needs when the coin has one
     const checked = (from, to, amount) => { const d = Buffer.alloc(10); d[0] = 12; d.writeBigUInt64LE(amount, 1); d[9] = 6;
       const keys = [{ pubkey: from, isSigner: false, isWritable: true }, { pubkey: coin, isSigner: false, isWritable: false }, { pubkey: to, isSigner: false, isWritable: true }, { pubkey: limitBot.publicKey, isSigner: true, isWritable: false }];
-      if (J.hookProgram()) keys.push({ pubkey: J.coinAta(J.marketAddress(programId, coin), coin), isSigner: false, isWritable: false }, { pubkey: J.hookProgram(), isSigner: false, isWritable: false }, { pubkey: J.extraMetasAddress(coin), isSigner: false, isWritable: false });
+      if (J.hookProgram()) keys.push({ pubkey: J.coinAta(J.marketAddress(programId, coin), coin), isSigner: false, isWritable: false }, { pubkey: J.marketAddress(programId, coin), isSigner: false, isWritable: false }, { pubkey: J.hookProgram(), isSigner: false, isWritable: false }, { pubkey: J.extraMetasAddress(coin), isSigner: false, isWritable: false });
       return new TransactionInstruction({ programId: tp, keys, data: d }); };
     const move = checked(J.coinAta(limitBot.publicKey, coin), second.publicKey, J.MAX_WALLET);
     const moved = await send([SystemProgram.createAccount({ fromPubkey: limitBot.publicKey, newAccountPubkey: second.publicKey, lamports: rent, space: size, programId: tp }), init3, move], limitBot, [second]);

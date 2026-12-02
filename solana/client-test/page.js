@@ -152,14 +152,14 @@ const types = { ".html": "text/html", ".css": "text/css", ".js": "application/ja
     assert.equal(await page.$("[data-act=payCreator]"), null, "nothing is left waiting, so there is nothing to press");
     step("buy from the page: $1,000 buys 9.5M coins, and the fees are paid out in the same transaction");
 
-    // 5. sell everything back: $902.50
+    // 5. this wallet launched the coin, so the launch rules hold its coins: no sale in the first 90 days
     await click("[data-act=tab][data-v=sell]"); await click("[data-act=sellMax]");
     await has("#quote", "$902.50");
-    await click("#goBtn"); await toast("Sold 9.50M $CAMEL"); await idle();
-    await has("#walletTxt", "$9,961.00"); // $902.50 for the coins, and this trade's fees: $9.50 and $19
+    await click("#goBtn"); await toast("The creator's coins are locked"); await idle();
+    await has("#v-coin", "Creator's wallet");
     paid = await J.getMarket(conn, programId, m0.coinMint);
-    assert.deepEqual([paid.floorOut, paid.curveOut, paid.creatorFees, paid.platformFees, paid.floorReserve].map(String), ["0", "0", "0", "0", "39000000"], "all coins are back, every fee is paid out, and the reserve kept its 2% of both trades");
-    step("sell from the page: the 9.5M coins return $902.50, and the fees are paid out in the same transaction");
+    assert.deepEqual([paid.creatorBought, paid.creatorSold].map(String), [String(9500000n * J.COIN), "0"], "the market counts what the creator bought, and nothing was sold");
+    step("launch rules from the page: the creator's own sale is refused in the first 90 days, with a plain message and a card that says when coins unlock");
 
     // 6. fees from a trade made somewhere else wait in the market, and the Pay buttons pay them
     const trader = web3.Keypair.generate();
@@ -174,7 +174,7 @@ const types = { ".html": "text/html", ".css": "text/css", ".js": "application/ja
     await click("[data-act=payPlatform]"); await toast("The launchpad was paid"); await idle();
     const m1 = await J.getMarket(conn, programId, m0.coinMint);
     assert.deepEqual([m1.creatorFees, m1.platformFees].map(String), ["0", "0"]);
-    assert.equal((await J.getBalances(conn, wallet.publicKey, cfg.stableMint, null)).stable, 9961000000n + 1052631n + 2105263n, "both payouts reached the wallet, to the last unit");
+    assert.equal((await J.getBalances(conn, wallet.publicKey, cfg.stableMint, null)).stable, 9030000000n + 1052631n + 2105263n, "both payouts reached the wallet, to the last unit");
     // the helper leaves a payout out when its wallet has no account to receive it, so a trade never fails or costs more because of a fee wallet
     const nobody = web3.Keypair.generate().publicKey;
     assert.equal((await J.readyPayoutIxs(conn, programId, cfg.stableMint, m0.coinMint, nobody, nobody, true, true)).length, 0);
@@ -187,7 +187,7 @@ const types = { ".html": "text/html", ".css": "text/css", ".js": "application/ja
     await click("[data-act=tab][data-v=buy]");
     await fill("#buyAmt", "5000");
     await has("#quote", "Limited to the 2.5%");
-    assert((await text("#quote")).includes("25.00M"));
+    assert((await text("#quote")).includes("15.50M"), "the creator still holds 9.5M, so 15.5M more reach the 2.5%: " + (await text("#quote")));
     await click("nav [data-v=board]");
     await has("#rows", "Camel Cash");
     assert.equal(await page.$$eval("#rows .row", (r) => r.length), 1);

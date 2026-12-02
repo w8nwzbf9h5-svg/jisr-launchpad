@@ -97,6 +97,17 @@ contract CoinMarket is Initializable, ReentrancyGuard {
     /// protects part of every buy may hold any number of coins. Selling or moving coins away lowers it.
     mapping(address => uint256) public uncappedOf;
 
+    // ---- launch rules for the creator's own wallet ----
+    // The creator's wallet holds 5% of supply at most, protected buys included. It sells nothing for the
+    // first 90 days; from then on the coins it bought here unlock evenly, all of them on day 365. Moving
+    // coins to another wallet stays blocked until day 365 (the coin enforces that, and the 5%).
+    uint256 public constant CREATOR_MAX = 50_000_000e18; // 5% of supply
+    uint256 public constant CREATOR_LOCK = 90 days;
+    uint256 public constant CREATOR_VEST = 365 days;
+    uint256 public launchedAt; // when the coin was launched
+    uint256 public creatorBought; // coins the creator's wallet bought here
+    uint256 public creatorSold; // and how many of them it has sold back
+
     struct BuyQuote {
         uint256 fromFloor;
         uint256 fromCurve;
@@ -141,6 +152,7 @@ contract CoinMarket is Initializable, ReentrancyGuard {
     error NativeNotSupported();
     error BadProtection();
     error OnlyCoin();
+    error CreatorLocked();
 
     constructor() {
         _disableInitializers();
@@ -162,6 +174,7 @@ contract CoinMarket is Initializable, ReentrancyGuard {
         factory = msg.sender;
         salePrice = salePrice_;
         floorPrice = salePrice_;
+        launchedAt = block.timestamp;
     }
 
     // ------------------------------------------------------------------ buying
@@ -185,6 +198,7 @@ contract CoinMarket is Initializable, ReentrancyGuard {
 
         _applyBuy(q, received - total);
         coin.safeTransfer(msg.sender, coinsOut);
+        if (msg.sender == creator) creatorBought += coinsOut;
         emit Bought(msg.sender, coinsOut, total, false);
         _payFees();
     }
@@ -222,6 +236,7 @@ contract CoinMarket is Initializable, ReentrancyGuard {
         }
         _applyBuy(q, received - total);
         coin.safeTransfer(msg.sender, coinsOut);
+        if (msg.sender == creator) creatorBought += coinsOut;
         emit Bought(msg.sender, coinsOut, total, false);
         _payFees();
     }
@@ -251,6 +266,7 @@ contract CoinMarket is Initializable, ReentrancyGuard {
 
         _applyBuy(q, received - total);
         coin.safeTransfer(msg.sender, coinsOut);
+        if (msg.sender == creator) creatorBought += coinsOut;
 
         uint256 refund = address(this).balance - nativeBefore;
         nativeSpent = msg.value - refund;
@@ -272,6 +288,7 @@ contract CoinMarket is Initializable, ReentrancyGuard {
     {
         if (block.timestamp > deadline) revert Expired();
         SellQuote memory q = _quoteSell(coinsIn);
+        _creatorSells(coinsIn);
         net = q.net;
 
         uint256 back = _releaseProtection(msg.sender, coinsIn, to);
@@ -292,6 +309,7 @@ contract CoinMarket is Initializable, ReentrancyGuard {
     {
         if (address(router) == address(0)) revert NativeNotSupported();
         SellQuote memory q = _quoteSell(coinsIn);
+        _creatorSells(coinsIn);
         uint256 out = q.net + _releaseProtection(msg.sender, coinsIn, to);
 
         coin.safeTransferFrom(msg.sender, address(this), coinsIn);
@@ -428,6 +446,26 @@ contract CoinMarket is Initializable, ReentrancyGuard {
         uint256 base = q.floorPart + q.premiumPart;
         kept = Math.mulDiv(base, bps, BPS - bps);
         total = Math.mulDiv(base + kept, BPS, BPS - FEE_BPS, Math.Rounding.Ceil);
+    }
+
+    /// @notice How many of the coins the creator bought may have been sold by now: none before day 90,
+    ///         then evenly more until day 365, and no limit from then on.
+    function creatorUnlocked() public view returns (uint256) {
+        uint256 elapsed = block.timestamp - launchedAt;
+        if (elapsed < CREATOR_LOCK) return 0;
+        if (elapsed >= CREATOR_VEST) return type(uint256).max;
+        return Math.mulDiv(creatorBought, elapsed - CREATOR_LOCK, CREATOR_VEST - CREATOR_LOCK);
+    }
+
+    /// @notice When the creator's wallet may move coins to another wallet (day 365).
+    function creatorFreeAt() external view returns (uint256) {
+        return launchedAt + CREATOR_VEST;
+    }
+
+    function _creatorSells(uint256 coinsIn) private {
+        if (msg.sender != creator) return;
+        if (block.timestamp - launchedAt < CREATOR_VEST && creatorSold + coinsIn > creatorUnlocked()) revert CreatorLocked();
+        creatorSold += coinsIn;
     }
 
     /// Hand back the seller's share of the money set aside in their name: the same share as the

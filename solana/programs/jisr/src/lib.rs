@@ -5,6 +5,9 @@
 //!   * the vault can always buy back every outstanding coin at the floor price;
 //!   * after the sale sells out, the fee that stays in the vault lifts the floor, which never falls;
 //!   * 5% fee on every trade: 1% creator, 2% launchpad, 2% stays in the vault.
+//!   * launch rules for the creator's own wallet: it holds 5% of supply at most, sells and moves nothing
+//!     for 90 days, then what it bought unlocks evenly until day 365 (moving coins to another wallet stays
+//!     blocked until day 365; the transfer hook enforces that part).
 //!
 //! Who controls what:
 //!   * A coin's vaults are owned by its `Market` account, a program-derived address with no private key.
@@ -32,7 +35,7 @@ use anchor_spl::token::{self, Mint, Token, TokenAccount, Transfer};
 use anchor_spl::token_2022::Token2022;
 use anchor_spl::token_interface::{self, Mint as CoinMint, MintTo, SetAuthority, TokenAccount as CoinAccount};
 use jisr_hook::EXTRA_METAS_SEED;
-use jisr_math::{MathError, COIN_DECIMALS, MAX_WALLET, TOTAL_SUPPLY};
+use jisr_math::{MathError, COIN_DECIMALS, CREATOR_MAX, CREATOR_VEST_SECS, MAX_WALLET, TOTAL_SUPPLY};
 
 declare_id!("5cbX2QdxMq948ySWxF6yHruKFtpp5Kf8WGA1wb3BaKC8");
 
@@ -131,6 +134,11 @@ pub mod jisr {
         market.name = name.clone();
         market.symbol = symbol.clone();
         market.uri = uri;
+        // launch rules for the creator's own wallet: 5% at most, nothing sold or moved for 90 days, then
+        // what they bought unlocks evenly until day 365 (see `creator_bought`, `creator_sold` and the hook)
+        market.launched_at = Clock::get()?.unix_timestamp;
+        market.creator_bought = 0;
+        market.creator_sold = 0;
 
         let bump = [market.bump];
         let seeds: &[&[u8]] = &[MARKET_SEED, coin_mint.as_ref(), &bump];
@@ -225,6 +233,7 @@ pub mod jisr {
         require!(q.total <= max_stable_in, JisrError::Slippage);
         let held_after = ctx.accounts.buyer_coin.amount.checked_add(coins_out).ok_or(JisrError::Overflow)?;
         require!(held_after <= MAX_WALLET, JisrError::WalletLimit);
+        creator_bought(&mut ctx.accounts.market, &ctx.accounts.buyer.key(), held_after, coins_out)?;
 
         token::transfer(
             CpiContext::new(
@@ -247,7 +256,7 @@ pub mod jisr {
             ctx.accounts.coin_mint.to_account_info(),
             ctx.accounts.buyer_coin.to_account_info(),
             ctx.accounts.market.to_account_info(),
-            &[ctx.accounts.hook_program.to_account_info(), ctx.accounts.extra_metas.to_account_info(), ctx.accounts.coin_vault.to_account_info()],
+            &[ctx.accounts.hook_program.to_account_info(), ctx.accounts.extra_metas.to_account_info(), ctx.accounts.coin_vault.to_account_info(), ctx.accounts.market.to_account_info()],
             coins_out,
             &[seeds],
         )?;
@@ -267,6 +276,7 @@ pub mod jisr {
         let mut m = ctx.accounts.market.math();
         let q = m.quote_sell(coins_in).map_err(JisrError::from)?;
         require!(q.net >= min_stable_out, JisrError::Slippage);
+        creator_sells(&mut ctx.accounts.market, &ctx.accounts.seller.key(), coins_in)?;
 
         move_coins(
             &ctx.accounts.coin_token_program,
@@ -274,7 +284,7 @@ pub mod jisr {
             ctx.accounts.coin_mint.to_account_info(),
             ctx.accounts.coin_vault.to_account_info(),
             ctx.accounts.seller.to_account_info(),
-            &[ctx.accounts.hook_program.to_account_info(), ctx.accounts.extra_metas.to_account_info(), ctx.accounts.coin_vault.to_account_info()],
+            &[ctx.accounts.hook_program.to_account_info(), ctx.accounts.extra_metas.to_account_info(), ctx.accounts.coin_vault.to_account_info(), ctx.accounts.market.to_account_info()],
             coins_in,
             &[],
         )?;
@@ -312,6 +322,7 @@ pub mod jisr {
         // a buy that sets money aside is outside the 2.5% wallet limit; one that sets nothing aside is not
         let held_after = ctx.accounts.buyer_coin.amount.checked_add(coins_out).ok_or(JisrError::Overflow)?;
         require!(kept > 0 || held_after <= MAX_WALLET, JisrError::WalletLimit);
+        creator_bought(&mut ctx.accounts.market, &ctx.accounts.buyer.key(), held_after, coins_out)?;
 
         token::transfer(
             CpiContext::new(
@@ -339,7 +350,7 @@ pub mod jisr {
             ctx.accounts.coin_mint.to_account_info(),
             ctx.accounts.buyer_coin.to_account_info(),
             ctx.accounts.market.to_account_info(),
-            &[ctx.accounts.hook_program.to_account_info(), ctx.accounts.extra_metas.to_account_info(), ctx.accounts.coin_vault.to_account_info()],
+            &[ctx.accounts.hook_program.to_account_info(), ctx.accounts.extra_metas.to_account_info(), ctx.accounts.coin_vault.to_account_info(), ctx.accounts.market.to_account_info()],
             coins_out,
             &[seeds],
         )?;
@@ -365,6 +376,7 @@ pub mod jisr {
         let back = jisr_math::protection_return(ctx.accounts.protection.amount, coins_in, ctx.accounts.seller_coin.amount).map_err(JisrError::from)?;
         let out = q.net.checked_add(back).ok_or(JisrError::Overflow)?;
         require!(out >= min_stable_out, JisrError::Slippage);
+        creator_sells(&mut ctx.accounts.market, &ctx.accounts.seller.key(), coins_in)?;
 
         move_coins(
             &ctx.accounts.coin_token_program,
@@ -372,7 +384,7 @@ pub mod jisr {
             ctx.accounts.coin_mint.to_account_info(),
             ctx.accounts.coin_vault.to_account_info(),
             ctx.accounts.seller.to_account_info(),
-            &[ctx.accounts.hook_program.to_account_info(), ctx.accounts.extra_metas.to_account_info(), ctx.accounts.coin_vault.to_account_info()],
+            &[ctx.accounts.hook_program.to_account_info(), ctx.accounts.extra_metas.to_account_info(), ctx.accounts.coin_vault.to_account_info(), ctx.accounts.market.to_account_info()],
             coins_in,
             &[],
         )?;
@@ -460,6 +472,32 @@ pub mod jisr {
 
 /// Move coins with Token-2022, passing the accounts its transfer check needs.
 #[allow(clippy::too_many_arguments)]
+/// The creator's wallet holds 5% of supply at most, protected buys included; what it buys is counted.
+fn creator_bought(market: &mut Account<Market>, buyer: &Pubkey, held_after: u64, coins_out: u64) -> Result<()> {
+    if *buyer != market.creator {
+        return Ok(());
+    }
+    require!(held_after <= CREATOR_MAX, JisrError::CreatorCap);
+    market.creator_bought = market.creator_bought.checked_add(coins_out).ok_or(JisrError::Overflow)?;
+    Ok(())
+}
+
+/// The creator sells nothing in the first 90 days, then what they bought unlocks evenly until day 365.
+fn creator_sells(market: &mut Account<Market>, seller: &Pubkey, coins_in: u64) -> Result<()> {
+    if *seller != market.creator {
+        return Ok(());
+    }
+    let elapsed = Clock::get()?.unix_timestamp.saturating_sub(market.launched_at);
+    if elapsed < CREATOR_VEST_SECS {
+        require!(
+            jisr_math::creator_may_sell(market.creator_bought, market.creator_sold, coins_in, elapsed),
+            JisrError::CreatorLocked
+        );
+    }
+    market.creator_sold = market.creator_sold.saturating_add(coins_in);
+    Ok(())
+}
+
 fn move_coins<'info>(
     coin_token_program: &Program<'info, Token2022>,
     from: AccountInfo<'info>,
@@ -540,6 +578,11 @@ pub struct Market {
     pub uri: String,
     /// Money set aside by buyers who chose protection (draft proposal), held in the vault in their names.
     pub protected_total: u64,
+    /// When the coin was launched (unix seconds). The creator's 90-day lock and 365-day unlock count from here.
+    pub launched_at: i64,
+    /// Coins the creator's wallet bought here, and how many of them it has sold back.
+    pub creator_bought: u64,
+    pub creator_sold: u64,
 }
 
 /// Money one buyer set aside on one coin (draft proposal). Comes back, with no fee, as they sell.
@@ -905,6 +948,10 @@ pub enum JisrError {
     BadProtection,
     #[msg("Sell or move every coin first")]
     StillHolding,
+    #[msg("The creator's wallet can hold 5% of supply at most")]
+    CreatorCap,
+    #[msg("The creator's coins are locked: nothing for 90 days, then they unlock evenly until day 365")]
+    CreatorLocked,
 }
 
 impl From<MathError> for JisrError {
