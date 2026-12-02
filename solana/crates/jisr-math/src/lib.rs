@@ -234,8 +234,12 @@ impl Market {
 
     /// Record a protected buy: the trade itself, plus the money set aside.
     pub fn apply_buy_protected(&mut self, q: &BuyQuote, kept: u64) -> Result<bool, MathError> {
-        self.protected_total = self.protected_total.checked_add(kept).ok_or(MathError::Overflow)?;
-        self.apply_buy(q)
+        let mut next = *self;
+        next.protected_total = next.protected_total.checked_add(kept).ok_or(MathError::Overflow)?;
+        let r = next.apply_buy_inner(q)?;
+        next.accounted()?; // everything the vault holds must fit in one u64 (R-18)
+        *self = next;
+        Ok(r)
     }
 
     /// Hand back set-aside money that leaves the vault.
@@ -292,6 +296,14 @@ impl Market {
 
     /// Record a buy. Returns true if this buy sold out the sale (graduation).
     pub fn apply_buy(&mut self, q: &BuyQuote) -> Result<bool, MathError> {
+        let mut next = *self;
+        let r = next.apply_buy_inner(q)?;
+        next.accounted()?; // everything the vault holds must fit in one u64 (R-18)
+        *self = next;
+        Ok(r)
+    }
+
+    fn apply_buy_inner(&mut self, q: &BuyQuote) -> Result<bool, MathError> {
         let add = |a: u64, b: u64| a.checked_add(b).ok_or(MathError::Overflow);
         self.floor_out = add(self.floor_out, q.from_floor)?;
         self.curve_out = add(self.curve_out, q.from_curve)?;
@@ -310,6 +322,13 @@ impl Market {
 
     /// Record a sell.
     pub fn apply_sell(&mut self, q: &SellQuote) -> Result<(), MathError> {
+        let mut next = *self;
+        next.apply_sell_inner(q)?;
+        *self = next;
+        Ok(())
+    }
+
+    fn apply_sell_inner(&mut self, q: &SellQuote) -> Result<(), MathError> {
         let sub = |a: u64, b: u64| a.checked_sub(b).ok_or(MathError::Overflow);
         let add = |a: u64, b: u64| a.checked_add(b).ok_or(MathError::Overflow);
         self.curve_out = sub(self.curve_out, q.from_curve)?;
@@ -323,8 +342,12 @@ impl Market {
 
     /// Add stablecoins that reached the market outside a trade to the floor reserve.
     pub fn reinforce(&mut self, amount: u64) -> Result<(), MathError> {
-        self.floor_reserve = self.floor_reserve.checked_add(amount).ok_or(MathError::Overflow)?;
-        self.raise_floor()
+        let mut next = *self;
+        next.floor_reserve = next.floor_reserve.checked_add(amount).ok_or(MathError::Overflow)?;
+        next.raise_floor()?;
+        next.accounted()?;
+        *self = next;
+        Ok(())
     }
 
     /// Raise the floor price to what the floor reserve can pay for every outstanding coin.
@@ -419,6 +442,39 @@ mod tests {
                 self.buy(w, 20 * M);
             }
         }
+    }
+
+    #[test]
+    fn vault_total_must_fit_in_u64() {
+        // each reserve fits, their sum does not: the buy must be refused and change nothing
+        let mut m = Market::new(sale_price(6).unwrap());
+        m.premium_reserve = u64::MAX - 10;
+        let before = m;
+        let q = m.quote_buy(1_000 * COIN).unwrap();
+        assert!(m.apply_buy(&q).is_err());
+        assert_eq!(m, before);
+    }
+
+    #[test]
+    fn overflowing_trade_changes_nothing() {
+        // R-18: a reserve at the top of the u64 range must make a buy fail without half-applying it
+        let mut m = Market::new(sale_price(6).unwrap());
+        m.floor_out = SALE_SUPPLY;
+        m.graduated = true;
+        m.floor_reserve = u64::MAX - 10;
+        m.floor_price = mul_div(m.floor_reserve as u128, PRICE_SCALE, SALE_SUPPLY as u128, false).unwrap();
+        let before = m;
+        let q = m.quote_buy(1_000 * COIN);
+        if let Ok(q) = q {
+            assert!(m.apply_buy(&q).is_err(), "the buy must be refused");
+            assert_eq!(m, before, "a refused buy must leave the market untouched");
+            assert!(m.apply_buy_protected(&q, 5).is_err());
+            assert_eq!(m, before, "a refused protected buy must leave the market untouched");
+        } else {
+            assert_eq!(m, before); // the quote itself refused it: also fine
+        }
+        assert!(m.reinforce(100).is_err());
+        assert_eq!(m, before, "a refused reinforce must leave the market untouched");
     }
 
     #[test]
