@@ -34,10 +34,11 @@
       feeHelperSeed: "064291e20f163c014a27b8e346d730d9d73d4d8c55365839b7b563c6f602c19f"
     },
     // the newest build: plan 3 curve, Token-2022 coins whose every transfer between wallets is checked by a
-    // second program (one account per wallet, 2.5% at most); emptied protection accounts are closed. Deployment 10.
+    // second program (one account per wallet, 2.5% at most); emptied protection accounts are closed; launch rules
+    // for the creator's wallet (5% at most, 30-day lock, then 3% a day, free on day 64). Deployment 11.
     devnet4: {
       name: "Solana devnet · newest build", rpcUrl: "https://api.devnet.solana.com", readCache: true, explorer: "https://explorer.solana.com", clusterParam: "?cluster=devnet",
-      programId: "2TaBNSozbAdpiVDEskAfuGqi9xBNaqrS4WFudEHeRP6N", hookProgramId: "8GY63WFWYzXLWcWtCUQFecmiNqByJLHGvfN2akhZMNv", test: true, protection: true, curveVersion: 3,
+      programId: "5mwpLr3QWLMD3yqUj8ZU8oVMX4GjJiC5boTNnQtNRKAW", hookProgramId: "4J8N88Ha14xmm8uRMyqgLHS57u8mpsRa3Pc2gkzv8CKz", test: true, protection: true, curveVersion: 3,
       metadataBase: "https://landingpad.fun/meta",
       feeHelperSeed: "064291e20f163c014a27b8e346d730d9d73d4d8c55365839b7b563c6f602c19f"
     },
