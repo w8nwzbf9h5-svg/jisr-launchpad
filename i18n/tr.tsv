@@ -445,7 +445,6 @@ ksd3i5 PoEF™ teknolojidir. Landing Pad, onu kullanmak için yapılmış ilk ü
 ynh1l9 Adil bir pazarın kuralları
 wq1w5s Bir pazarı kurallarına göre denetlemek
 1g3614n Simülasyonlar ve araştırma
-ih46gr Diğer pazarların kullanması için. Geliştiriliyor.
 1ig5p7v İlk ürün. PoEF™ entegrasyonu geliştiriliyor.
 1v0mste Adil lansman
 sbuf05 Yayımlanmış kurallarla bir coin başlatın
@@ -454,7 +453,6 @@ wm0ve0 Test pazarlarını keşfedin
 7lthcj Ekonomik simülasyonlar çalıştırın
 1m9ok14 PoEF™ Verify
 1eom32v Bir test pazarındaki denetimleri okuyun
-12wxf5j Kurallar, rotalar ve SDK planı
 pps2r0 Araştırma
 hvrw4s Çalışma ve beyaz bülten
 zt3enj Sekiz motor, bugünkü durumlarıyla
@@ -638,3 +636,5 @@ n0tq0g <1>Kısmen kuruldu</1> PoEF.io ve parçaları<2>PoEF sitesinde Protokol, 
 qecbo1 <1>Kuruldu</1> PoEF ile Landing Pad menüsü<2>Telefon menüsü bu altı kapıyla, ardından tam sayfa listesiyle açılır.</2>
 ssrbw <1>Kısmen kuruldu</1> PoEF.io ekosistemi<2>Salt okunur bir PoEF hizmeti landingpad.fun/poef-api/v1 adresinde yanıt veriyor; indirilebilir açık bir istemci (poef.js 0.1.0) var. npm'de değil.</2>
 ybfyxg <1>Kısmen kuruldu</1> Bir quant lab paneli<2>Büyük simülasyon, saldırı botları, değişmez kontrolleri, genetik arama ve haftalık keşif döngüsü çalışıyor; sonuçları tek bir panel değil, dosyalar ve raporlar.</2>
+13t7wbr Diğer piyasaların kullanması için salt okunur açık bir hizmet ve poef.js istemcisi.
+r5l8ve Kurallar, rotalar ve poef.js istemcisi

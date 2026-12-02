@@ -445,7 +445,6 @@ ksd3i5 PoEF™ 是技术，Landing Pad 是第一个使用它的产品。
 ynh1l9 公平市场的规则
 wq1w5s 对照规则检查市场
 1g3614n 模拟与研究
-ih46gr 供其他市场使用。开发中。
 1ig5p7v 第一个产品。PoEF™ 集成开发中。
 1v0mste 公平发行
 sbuf05 在公开规则下发行代币
@@ -454,7 +453,6 @@ wm0ve0 浏览测试市场
 7lthcj 运行经济模拟
 1m9ok14 PoEF™ Verify
 1eom32v 查看测试市场上的检查
-12wxf5j 规则、接口与 SDK 计划
 pps2r0 研究
 hvrw4s 研究报告与白皮书
 zt3enj 八个引擎的当前状态
@@ -638,3 +636,5 @@ n0tq0g <1>部分完成</1> PoEF.io 及其组成<2>PoEF 网站包含协议、验�
 qecbo1 <1>已完成</1> 带 PoEF 的 Landing Pad 菜单<2>手机菜单先显示这六个入口，然后是完整的页面列表。</2>
 ssrbw <1>部分完成</1> PoEF.io 生态<2>只读的 PoEF 服务在 landingpad.fun/poef-api/v1 提供，附带可下载的公开客户端（poef.js 0.1.0）。未发布到 npm。</2>
 ybfyxg <1>部分完成</1> 量化实验室仪表盘<2>大型模拟、攻击机器人、不变量检查、遗传搜索和每周发现循环都在运行；结果是文件和报告，而不是一个仪表盘。</2>
+13t7wbr 公开的只读服务和 poef.js 客户端，供其他市场使用。
+r5l8ve 规则、接口和 poef.js 客户端

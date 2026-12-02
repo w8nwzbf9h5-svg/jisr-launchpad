@@ -445,7 +445,6 @@ ksd3i5 PoEF™ es la tecnología. Landing Pad es el primer producto creado para 
 ynh1l9 Las reglas de un mercado justo
 wq1w5s Comprobar un mercado frente a sus reglas
 1g3614n Simulaciones e investigación
-ih46gr Para que lo usen otros mercados. En desarrollo.
 1ig5p7v El primer producto. Integración de PoEF™ en desarrollo.
 1v0mste Lanzamiento justo
 sbuf05 Lanza una moneda con reglas publicadas
@@ -454,7 +453,6 @@ wm0ve0 Explora los mercados de prueba
 7lthcj Ejecuta simulaciones económicas
 1m9ok14 PoEF™ Verify
 1eom32v Lee las comprobaciones de un mercado de prueba
-12wxf5j Reglas, rutas y el plan del SDK
 pps2r0 Investigación
 hvrw4s El estudio y el libro blanco
 zt3enj Los ocho motores, tal como están hoy
@@ -638,3 +636,5 @@ n0tq0g <1>Construido en parte</1> PoEF.io y sus partes<2>El sitio de PoEF tiene 
 qecbo1 <1>Construido</1> Menú de Landing Pad con PoEF<2>El menú del teléfono se abre con estas seis puertas y después la lista completa de páginas.</2>
 ssrbw <1>Construido en parte</1> El ecosistema PoEF.io<2>Un servicio PoEF de solo lectura responde en landingpad.fun/poef-api/v1, con un cliente público (poef.js 0.1.0) para descargar. No está en npm.</2>
 ybfyxg <1>Construido en parte</1> Un panel del quant lab<2>La gran simulación, los bots de ataque, las comprobaciones de invariantes, la búsqueda genética y el ciclo semanal de descubrimiento funcionan; sus resultados son archivos e informes, no un solo panel.</2>
+13t7wbr Un servicio público de solo lectura y el cliente poef.js, para que lo usen otros mercados.
+r5l8ve Reglas, rutas y el cliente poef.js

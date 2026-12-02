@@ -771,7 +771,7 @@ PoEF</a>
 <li>24 service and laboratory tests, 26 contract and service tests on a local chain, 8 Solana tests, 12 of 12 planted faults caught.</li>
 <li>No key is needed. Limit: 90 requests a minute per address.</li>
 <li>Batch records are stored once they are final, each with the SHA-256 of its text.</li>
-<li>Not built yet: registering a market from outside, an SDK, reading the Solana devnet market through this service.</li>
+<li>Also live: the Solana devnet batch market (solana-poef-1: state, settled batches, replayed records) and a public read-only client, <a href="poef-io/sdk/poef.js" style="color: #d4b570">poef.js 0.1.0</a>. Not built yet: registering a market from outside.</li>
 </ul>
 <p style="margin: 16px 0 0"><a href="https://landingpad.fun/poef-api/v1/openapi.json" style="color: #d4b570">OpenAPI description of every route</a> &nbsp; <a href="https://landingpad.fun/poef-api/v1" style="color: #d4b570">Route list</a></p>
 </div>
@@ -788,6 +788,7 @@ GET  /v1/markets/{id}/reserves/history
 GET  /v1/wallets/{address}
 GET  /v1/certificates/{id}
 GET  /v1/proofs/{id}
+GET  /v1/markets/solana-poef-1/history
 GET  /v1/reserves
 POST /v1/verify
 POST /v1/simulations
