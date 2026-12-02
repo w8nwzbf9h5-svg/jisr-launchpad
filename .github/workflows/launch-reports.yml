@@ -1,0 +1,39 @@
+# Every six hours: the first-100-buyers report of each recent Solana coin (scripts/build-launch-reports.js),
+# committed to web/launch/ so the site, rebuilt on every push, serves it to the coin pages.
+# Reads the public chain only. Uses the SOLANA_DEVNET_RPC secret when set.
+name: Launch reports
+
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: launch-reports
+  cancel-in-progress: false
+
+jobs:
+  reports:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the reports from the chain
+        env:
+          SOLANA_DEVNET_RPC: ${{ secrets.SOLANA_DEVNET_RPC }}
+          BUDGET_MIN: "30"
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund @solana/web3.js@1
+          node scripts/build-launch-reports.js
+      - name: Commit what changed
+        run: |
+          git add web/launch
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git -c user.name="landing-pad-reports" -c user.email="reports@landingpad.fun" commit -m "Launch reports from the chain"
+          git push

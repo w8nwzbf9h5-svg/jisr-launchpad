@@ -1,7 +1,7 @@
 // Writes the launch report of each recent Solana coin: web/launch/<coin address>.json (scripts/first-wallets.js).
-// Run by the site's publishing workflow (also every six hours), so the coin page can show who the first
-// 100 buyers were and how they were funded, without asking the network hundreds of questions itself.
-// The files are made from the chain each time and are not kept in the repository.
+// Run every six hours by .github/workflows/launch-reports.yml, which commits the files; the site is rebuilt from
+// the repository on every push. The coin page then shows who the first 100 buyers were and how they were funded,
+// without asking the network hundreds of questions itself. A file is rewritten only when something in it changed.
 //
 // A coin whose report cannot be read is skipped and keeps no file; the page then says the report is not ready.
 // The whole run stops after BUDGET_MIN minutes (default 20) so the site is never held up for long.
@@ -45,7 +45,10 @@ function settings(net) {
       try {
         const r = await report(conn, programId, m.coinMint, { n: 100, known });
         r.network = net;
-        fs.writeFileSync(path.join(outDir, m.coinMint.toBase58() + ".json"), JSON.stringify(r));
+        const file = path.join(outDir, m.coinMint.toBase58() + ".json");
+        let same = false;
+        try { const old = JSON.parse(fs.readFileSync(file, "utf8")); same = JSON.stringify(Object.assign({}, old, { generated: 0 })) === JSON.stringify(Object.assign({}, r, { generated: 0 })); } catch (_) {}
+        if (!same) fs.writeFileSync(file, JSON.stringify(r));
         done++; console.log(net + " " + m.symbol + ": " + r.level + ", " + r.first_wallets + " first wallets");
       } catch (e) { skipped++; console.log(net + " " + m.symbol + ": skipped (" + String(e.message).slice(0, 80) + ")"); }
     }

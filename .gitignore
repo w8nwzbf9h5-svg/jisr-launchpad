@@ -14,4 +14,3 @@ web/meta/
 
 # written by a local run of the Cloudflare tools
 .wrangler/
-web/launch/
