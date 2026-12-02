@@ -60,9 +60,16 @@ async function send(ixs, payer, extra) {
       tx.recentBlockhash = bh.blockhash;
       tx.sign(payer, ...(extra || []));
       const s = await conn.sendRawTransaction(tx.serialize(), { skipPreflight: true });
-      const res = await conn.confirmTransaction({ signature: s, blockhash: bh.blockhash, lastValidBlockHeight: bh.lastValidBlockHeight }, "confirmed");
-      if (res.value.err) { const e = new Error("program error " + JSON.stringify(res.value.err)); e.onchain = true; e.sig = s; throw e; }
-      return s;
+      // confirmed by polling (the public websocket endpoint refuses shared machines with 429)
+      for (let k = 0; k < 60; k++) {
+        await sleep(2000);
+        const st = (await conn.getSignatureStatuses([s])).value[0];
+        if (st && (st.confirmationStatus === "confirmed" || st.confirmationStatus === "finalized")) {
+          if (st.err) { const e = new Error("program error " + JSON.stringify(st.err)); e.onchain = true; e.sig = s; throw e; }
+          return s;
+        }
+      }
+      throw new Error("timed out waiting for confirmation");
     });
     stats.ok++; stats.latencies.push(Date.now() - t0);
     return sig;
@@ -116,9 +123,14 @@ async function check(coin, wallets, label, prev) {
   console.log("  coin " + coin.toBase58() + ", market " + made.market.toBase58());
 
   // wallets: SOL for fees and token accounts, test dollars from the public faucet key
-  const wallets = Array.from({ length: NW }, () => Keypair.generate());
-  for (let i = 0; i < NW; i += 8) {
-    const batch = wallets.slice(i, i + 8);
+  // the same wallets on every run (test keys made from a public phrase), so a rerun does not pay for them again
+  const crypto = require("crypto");
+  const wallets = Array.from({ length: NW }, (_, i) => Keypair.fromSeed(crypto.createHash("sha256").update("landing pad devnet load wallet " + i).digest()));
+  const sols = [];
+  for (let i = 0; i < NW; i += 100) { const infos = await conn.getMultipleAccountsInfo(wallets.slice(i, i + 100).map((w) => w.publicKey)); for (const a of infos) sols.push(a ? a.lamports : 0); }
+  const needy = wallets.filter((w, i) => sols[i] < 0.02 * LAMPORTS_PER_SOL);
+  for (let i = 0; i < needy.length; i += 8) {
+    const batch = needy.slice(i, i + 8);
     assert(await send(batch.map((w) => SystemProgram.transfer({ fromPubkey: deployer.publicKey, toPubkey: w.publicKey, lamports: 0.03 * LAMPORTS_PER_SOL })), deployer), "funding");
   }
   await pool(wallets.map((w) => () => send(J.testDollarFaucetIxs(w.publicKey, w.publicKey, 60000n * 1000000n), w, [J.TEST_DOLLAR.faucetKey()])), CONC);
