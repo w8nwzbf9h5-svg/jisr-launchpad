@@ -23,6 +23,7 @@
   /* in: { cover: % or null, floorOut, curveOut (numbers, coins), creatorBoughtBps: number or null, risk: LaunchRisk.score result or null } */
   function score(f) {
     const out = (f.floorOut || 0) + (f.curveOut || 0);
+    if (!out) return null; // nothing bought yet: nothing to score
     const val = {
       cover: f.cover === null || f.cover === undefined || !out ? null : clamp(f.cover),
       price: out ? clamp((100 * (f.floorOut || 0)) / out) : null,

@@ -8,6 +8,7 @@ describe("coin fairness score", () => {
   });
   it("is null before anyone buys", () => {
     expect(F.score({ cover: null, floorOut: 0, curveOut: 0, creatorBoughtBps: null, risk: null })).to.equal(null);
+    expect(F.score({ cover: null, floorOut: 0, curveOut: 0, creatorBoughtBps: 0, risk: null })).to.equal(null);
   });
   it("full cover, all at the sale price, clean launch, creator bought nothing: 100", () => {
     const s = F.score({ cover: 100, floorOut: 1000, curveOut: 0, creatorBoughtBps: 0, risk: { score: 0 } });
