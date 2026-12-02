@@ -1,0 +1,45 @@
+# Load test on Solana devnet: many wallets trade one fresh coin at the same time on the real public
+# test network, and the market is checked from the chain after every round. Test money only.
+# Paid by the public devnet deployer (scripts/devnet-deployer.js).
+name: Devnet load test
+
+on:
+  workflow_dispatch:
+    inputs:
+      program_id:
+        description: "Deployed program address on devnet"
+        required: true
+      wallets:
+        description: "Number of trading wallets"
+        default: "48"
+      rounds:
+        description: "Rounds of trading"
+        default: "40"
+
+permissions:
+  contents: read
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Run the load test
+        env:
+          PROGRAM_ID: ${{ inputs.program_id }}
+          WALLETS: ${{ inputs.wallets }}
+          ROUNDS: ${{ inputs.rounds }}
+          OUT: devnet-load.json
+        run: |
+          node scripts/devnet-deployer.js /tmp/deployer.json
+          DEPLOYER_KEY=/tmp/deployer.json node solana/client-test/devnet-load.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: devnet-load
+          path: devnet-load.json
