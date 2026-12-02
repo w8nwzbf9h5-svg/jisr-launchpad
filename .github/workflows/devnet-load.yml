@@ -35,7 +35,11 @@ jobs:
           WALLETS: ${{ inputs.wallets }}
           ROUNDS: ${{ inputs.rounds }}
           OUT: devnet-load.json
+          RPC_URL: ${{ secrets.SOLANA_DEVNET_RPC }}
+          GAP_MS: ${{ secrets.SOLANA_DEVNET_RPC != '' && '40' || '250' }}
+          CONCURRENCY: ${{ secrets.SOLANA_DEVNET_RPC != '' && '12' || '4' }}
         run: |
+          [ -n "$RPC_URL" ] || unset RPC_URL
           node scripts/devnet-deployer.js /tmp/deployer.json
           DEPLOYER_KEY=/tmp/deployer.json node solana/client-test/devnet-load.js
       - uses: actions/upload-artifact@v4

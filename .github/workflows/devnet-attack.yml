@@ -25,6 +25,7 @@ jobs:
     env:
       PROGRAM_ID: ${{ inputs.program_id }}
       RPC_URL: ${{ secrets.SOLANA_DEVNET_RPC }}
+      GAP_MS: ${{ secrets.SOLANA_DEVNET_RPC != '' && '40' || '250' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
