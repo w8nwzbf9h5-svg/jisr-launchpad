@@ -63,6 +63,8 @@ jobs:
           test "$(grep -oP 'declare_id!\("\K[^"]+' programs/jisr/src/lib.rs)" = "$PROGRAM_ID"
           test "$(grep -oP 'declare_id!\("\K[^"]+' programs/jisr-hook/src/lib.rs)" = "$HOOK_ID"
       - name: Check the deployer has enough devnet SOL
+        env:
+          PRIVATE_RPC: ${{ secrets.SOLANA_DEVNET_RPC }}
         run: |
           # about 2.44 SOL of rent stays with the program for good; the same again is held during the upload and returned
           # the program's rent twice (once for good, once held during the upload and returned) plus 0.02 SOL for fees
@@ -76,6 +78,8 @@ jobs:
           if [ "${bal:-0}" -lt "$need" ]; then
             # the public faucet usually refuses requests from shared machines, but it costs nothing to ask once
             solana airdrop 2 "$DEPLOYER" -u devnet || true
+            # the project's own devnet endpoint (a secret) may still give where the public one refuses
+            if [ -n "$PRIVATE_RPC" ]; then for i in 1 2 3; do solana airdrop 1 "$DEPLOYER" -u "$PRIVATE_RPC" 2>&1 | grep -v -i "http" || true; sleep 8; done; fi
             sleep 20
             bal=$(solana balance "$DEPLOYER" -u devnet --lamports | awk '{print $1}')
           fi
