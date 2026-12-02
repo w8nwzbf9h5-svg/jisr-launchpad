@@ -41,4 +41,5 @@ function decode(d) { const at = 8, b = { volume: Number(d.readBigUInt64LE(at + 4
     for (const o of mine) await send([new w3.TransactionInstruction({ programId: P, data: Buffer.concat([disc("claim"), u64(e), u16(o.index)]), keys: [meta(u.publicKey, false, true), meta(M), meta(batchKey(e), true), meta(ata(u.publicKey, base), true), meta(ata(u.publicKey, quote), true), meta(new w3.PublicKey(DEP.baseVault), true), meta(new w3.PublicKey(DEP.quoteVault), true), meta(TOKEN)] })], [u]); }
   console.log("ok  both owners claimed");
   console.log(JSON.stringify({ batch: e, tick: after.tick, volume: after.volume }));
+  process.exit(0); // the connection keeps a socket open
 })().catch((e) => { console.error(e); process.exit(1); });
