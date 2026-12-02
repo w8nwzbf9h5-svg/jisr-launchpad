@@ -1,0 +1,59 @@
+{
+ "note": "Hashes of stored PoEF batch records (SHA-256 of each record's text as stored). Append-only: an entry is never changed. Test networks only; no record is VERIFIED.",
+ "records": [
+  {
+   "id": "sepolia-poef-1-2",
+   "market": "sepolia-poef-1",
+   "batch": 2,
+   "state": "TESTNET",
+   "sha256": "0xb83ba01b2cbf3cf332802fb54c770db39c96de8b17b2407eaebba3eb293a7f33",
+   "stored_at": "2026-12-01T16:09:11.421Z",
+   "anchored_at": "2026-12-02T17:26:41.533Z"
+  },
+  {
+   "id": "sepolia-poef-1-5",
+   "market": "sepolia-poef-1",
+   "batch": 5,
+   "state": "TESTNET",
+   "sha256": "0x320b57eb019099e7ad0b1a4c0d0015eb30ee7ac26388507f7ee10050b21b8ffe",
+   "stored_at": "2026-12-01T15:54:23.813Z",
+   "anchored_at": "2026-12-02T17:26:41.533Z"
+  },
+  {
+   "id": "sepolia-poef-2-3",
+   "market": "sepolia-poef-2",
+   "batch": 3,
+   "state": "TESTNET",
+   "sha256": "0xdbb877ecf49b2e8b65c5f32453698db219b6410b00f3e6d1797bed301e78f86b",
+   "stored_at": "2026-12-01T16:45:06.009Z",
+   "anchored_at": "2026-12-02T17:26:41.533Z"
+  },
+  {
+   "id": "sepolia-poef-2-6",
+   "market": "sepolia-poef-2",
+   "batch": 6,
+   "state": "TESTNET",
+   "sha256": "0x59e5ea1d127938d5ffdbde93a90944db9c19078c577ab1f0eddb952094816bb6",
+   "stored_at": "2026-12-01T16:51:53.855Z",
+   "anchored_at": "2026-12-02T17:26:41.533Z"
+  },
+  {
+   "id": "sepolia-poef-2-8",
+   "market": "sepolia-poef-2",
+   "batch": 8,
+   "state": "TESTNET",
+   "sha256": "0x1abb28b43bea30591406cc29425356c1f5d7a8cbaf3223f2360e2c76f1154ca3",
+   "stored_at": "2026-12-01T17:02:36.569Z",
+   "anchored_at": "2026-12-02T17:26:41.533Z"
+  },
+  {
+   "id": "sepolia-poef-2-demo-15",
+   "market": "sepolia-poef-2-demo",
+   "batch": 15,
+   "state": "EXPIRED",
+   "sha256": "0x152fa9ab824e1b5d30e4118b88333f93d50a06b454b7182c6ac14f141d383cdd",
+   "stored_at": "2026-12-01T16:41:40.525Z",
+   "anchored_at": "2026-12-02T17:26:41.533Z"
+  }
+ ]
+}

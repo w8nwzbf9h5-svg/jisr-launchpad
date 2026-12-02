@@ -64,6 +64,38 @@
     return h;
   }
 
+  /* ---- the record checked in the visitor's own browser ----
+     1. The SHA-256 of the record's text is worked out here, not taken from the service.
+     2. That hash is looked up in poef/anchors.json, a file in the public repository that a scheduled job appends to
+        and never edits: its git history shows when each hash was first published.
+     3. The badge follows from published rules. It never says VERIFIED: that needs an audit and a live network. */
+  var ANCHORS = null;
+  function anchors() { if (!ANCHORS) ANCHORS = fetch("poef/anchors.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : { records: [] }; }).catch(function () { return { records: [] }; }); return ANCHORS; }
+  function sha256Hex(text) { return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function (d) { return "0x" + Array.prototype.map.call(new Uint8Array(d), function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); }); }
+  function badgeOf(c, hashOk, anchored) {
+    if (!c.registry || !c.registry.stored) return ["NOT FINAL", DIM, "The record is not stored yet, so it can still change. No badge until it is final."];
+    if (!hashOk) return ["DOES NOT MATCH", RISK, "The text served now does not give the hash stored with it. Treat this record as unreliable."];
+    if (c.state === "FAILED") return ["TESTNET · FAILED", RISK, "The record is intact and it shows a failure of this batch."];
+    if (c.state !== "TESTNET") return ["TESTNET · " + c.state, DIM, "The record is intact; its state is " + c.state + "."];
+    if (!anchored) return ["TESTNET · NOT ANCHORED YET", DIM, "The record is intact. Its hash is not in the public list yet; the list is updated every six hours."];
+    if (!c.mandatory || !c.mandatory.all_pass) return ["TESTNET RECORD · CONDITIONS OPEN", GOLD, "Intact and published. Not every mandatory condition is PASS: " + ((c.mandatory && c.mandatory.blocking) || []).join(", ") + ". These wait for an audit of the contract."];
+    return ["TESTNET RECORD", GOLD, "Intact, published, and every mandatory condition is PASS or NOT APPLICABLE. Still a test network record: never VERIFIED until an audit and a live network."];
+  }
+  function checkRecord(el, c) {
+    if (!el) return;
+    var copy = {}; Object.keys(c).forEach(function (k) { if (k !== "registry") copy[k] = c[k]; });
+    Promise.all([sha256Hex(JSON.stringify(copy)), anchors()]).then(function (a) {
+      var mine = a[0], stored = c.registry && c.registry.sha256, hashOk = !!stored && mine === stored;
+      var an = (a[1].records || []).filter(function (r) { return r.id === c.id; })[0], anchored = !!an && an.sha256 === mine;
+      var b = badgeOf(c, hashOk, anchored);
+      el.innerHTML = '<div class="pf-badge" style="border:1px solid ' + b[1] + ";color:" + b[1] + ';display:inline-block;padding:6px 12px;border-radius:8px;font-weight:600;letter-spacing:.02em">' + esc(b[0]) + '</div><p class="pf-mean" style="margin-top:8px">' + esc(b[2]) + "</p>" +
+        '<dl class="sim-kv pf-kv">' + "<div><dt>Hash worked out in your browser</dt><dd><span class=\"sim-mono\">" + esc(mine) + "</span></dd></div>" +
+        "<div><dt>Hash stored with the record</dt><dd>" + (stored ? '<span class="sim-mono">' + esc(stored) + "</span> " + pill(hashOk ? "PASS" : "FAIL") : "none") + "</dd></div>" +
+        "<div><dt>Published in the public list</dt><dd>" + (an ? "since " + esc(String(an.anchored_at).slice(0, 16).replace("T", " ")) + " UTC " + pill(an.sha256 === mine ? "PASS" : "FAIL") + ' <a href="https://github.com/w8nwzbf9h5-svg/jisr-launchpad/commits/main/web/poef/anchors.json" target="_blank" rel="noopener">history</a>' : "not yet") + "</dd></div></dl>" +
+        '<details><summary>Badge rules</summary><ul class="pf-limits"><li>NOT FINAL: the record is not stored yet.</li><li>DOES NOT MATCH: the hash worked out here differs from the stored one.</li><li>TESTNET · FAILED or another state: the record is intact and shows that state.</li><li>NOT ANCHORED YET: intact, but its hash is not in the public list yet.</li><li>TESTNET RECORD · CONDITIONS OPEN: intact and published, with mandatory conditions still UNKNOWN.</li><li>TESTNET RECORD: intact, published, every mandatory condition PASS or NOT APPLICABLE.</li><li>VERIFIED is never shown on a test network.</li></ul></details>';
+    }).catch(function () { el.innerHTML = '<p class="sim-dim">This browser could not work out the hash (it needs a secure page and Web Crypto).</p>'; });
+  }
+
   // ---- certificate of one batch on the test network ----
   function certificate(el, id) {
     el.innerHTML = '<p class="sim-dim">Reading the network and replaying the batch…</p>';
@@ -77,9 +109,11 @@
       if (c.replay) { h += '<h4 style="margin-top:18px">Independent replay, order by order</h4><div class="sim-scroll"><table class="sim-t"><thead><tr><th>Owner</th><th>Side</th><th class="num">Coins</th><th class="num">Limit</th><th class="num">Contract filled</th><th class="num">Replay gives</th><th>Match</th></tr></thead><tbody>';
         c.replay.orders.forEach(function (o) { h += "<tr><td>" + link("address", o.owner, short(o.owner)) + "</td><td>" + (o.side === "buy" ? "Buy" : "Sell") + (o.replaced ? ' <span class="sim-dim">(replaced, left the batch)</span>' : "") + '</td><td class="num">' + fmt(o.lots, 0) + '</td><td class="num">' + (o.limit_tick / 100).toFixed(2) + '</td><td class="num">' + fmt(o.contract_filled, 0) + '</td><td class="num">' + fmt(o.replay_filled, 0) + "</td><td>" + pill(o.match ? "PASS" : "FAIL") + "</td></tr>"; }); h += "</tbody></table></div>"; }
       var names = [["genesis", "Genesis"], ["inclusion", "Inclusion"], ["execution", "Execution"], ["exit", "Exit"], ["solvency", "Solvency"], ["anti_extraction", "Anti-extraction"], ["economic_integrity", "Economic integrity"], ["accountability", "Accountability"]];
+      h += '<div id="pfCertCheck" class="pf-check" style="margin-top:14px"><p class="sim-dim">Checking this record in your browser…</p></div>';
       h += '<h4 style="margin-top:18px">The eight proof engines for this batch</h4><ul class="pf-man pf-eng">' + names.map(function (p) { return "<li>" + pill(c.engines[p[0]]) + "<span><b>" + p[1] + "</b>" + (c.engine_notes[p[0]] ? '<span class="pf-what">' + esc(c.engine_notes[p[0]]) + "</span>" : "") + "</span></li>"; }).join("") + "</ul>" + details(c) + '<div id="pfCertFair" style="margin-top:18px"></div><h4 style="margin-top:18px">What this record does not cover</h4><ul class="pf-limits">' + c.known_limitations.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul><p class="sim-dim" style="margin-top:10px">Record ' + esc(c.id) + ". The same record as data: <a href=\"" + API + "certificates/" + encodeURIComponent(c.id) + '" target="_blank" rel="noopener">open the JSON</a>.</p></div>';
       el.innerHTML = h;
       report(el.querySelector("#pfCertFair"), c.mandatory, [{ name: "This batch", color: GOLD, index: c.fairness_index }], c.fairness_index.note);
+      checkRecord(el.querySelector("#pfCertCheck"), c);
       return c;
     }).catch(function () { el.innerHTML = '<p style="color:#e9b3b3">The record could not be read just now: the service or the test network did not answer. Nothing is shown rather than something made up.</p>'; });
   }

@@ -1,0 +1,35 @@
+# Every six hours: the hash of each stored PoEF batch record is appended to web/poef/anchors.json
+# (scripts/poef-anchor.js). The file is append-only, so its git history shows when each hash was first public.
+# The PoEF page checks records against it in the visitor's own browser.
+name: PoEF record anchors
+
+on:
+  schedule:
+    - cron: "41 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: poef-anchor
+  cancel-in-progress: false
+
+jobs:
+  anchor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read the stored records and append new hashes
+        run: node scripts/poef-anchor.js
+      - name: Commit what changed
+        run: |
+          git add web/poef/anchors.json
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git -c user.name="landing-pad-reports" -c user.email="reports@landingpad.fun" commit -m "PoEF record anchors"
+          git pull --rebase
+          git push
