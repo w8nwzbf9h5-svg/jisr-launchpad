@@ -1,0 +1,4 @@
+/poef/anchors.json
+  Access-Control-Allow-Origin: *
+/poef-io/sdk/*
+  Access-Control-Allow-Origin: *
