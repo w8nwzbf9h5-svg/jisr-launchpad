@@ -376,7 +376,7 @@ by5p6w	150 wallets sent 4,678 transactions on Solana devnet. The market was chec
 g04n07	An independent audit, the real network, and time with real users. Until then this is a test product.
 n6hn1l	Open
 5ctgdg	How PoEF was imagined
-1wmnnx6	44 concept designs made while planning PoEF and Landing Pad, redrawn in English and put in order. Each one is marked against what exists today: 6 built (on test networks), 17 partly built, 21 concept only. The scores, badges and figures inside the designs are illustrations, not results.
+1hm17rg	44 concept designs made while planning PoEF and Landing Pad, redrawn in English and put in order. Each one is marked against what exists today: 7 built (on test networks), 25 partly built, 12 concept only. The scores, badges and figures inside the designs are illustrations, not results.
 j1auvj	The idea
 16pwf6f	Prove economic fairness
 1lfwlk0	<1>Concept only</1> Prove economic fairness<2>The founding idea of PoEF.</2>
@@ -403,16 +403,16 @@ w9i2s6	Landing Pad, powered by PoEF
 a2rwew	Rules a developer accepts to launch
 1n54v7i	<1>Partly built</1> Rules a developer accepts to launch<2>Written into the contracts of both chains: 5% at most, no sale for 30 days, then 3% of the bought coins unlocks each day (all of it by day 64), no transfers until then, and no mint, freeze, rule-change or reserve-withdrawal powers. Live on the Solana test network; the Ethereum test network gets it at its next deployment. No financial guarantee is asked of the developer.</2>
 1ez6mxi	A protected meme market screen
-7d2ehw	<1>Partly built</1> A protected meme market screen<2>Landing Pad coins have a paid-for floor and can always be sold back to it; the creator lock now applies. There is no burn-and-redeem button and no risk score.</2>
+3bqlwm	<1>Partly built</1> A protected meme market screen<2>Landing Pad coins have a paid-for floor and can always be sold back to it; the creator lock applies, and each coin page shows a launch risk score and an economic fairness score. There is no burn-and-redeem button.</2>
 s5w18x	Wallet-graph view of a likely rug pull
 782vfw	<1>Partly built</1> Wallet-graph view of a likely rug pull<2>Each coin page groups its first 100 buyers by shared funding and shows links to the creator. There is no probability engine and no AI.</2>
 cpfx6y	A live rug-risk score
-18iaay1	<1>Concept only</1> A live rug-risk score<2>Coin pages give a level (none, low, medium, high) from the first 100 buyers, not a score.</2>
+4hshne	<1>Partly built</1> A live rug-risk score<2>Each coin page gives a launch risk score from 0 to 100 from its first 100 buyers, in six published parts. Worked out every six hours, not live, and needs 10 buyers.</2>
 1lpoed	Measuring fairness
 k75bhl	A market fairness index
 1yo2kal	<1>Partly built</1> A market fairness index<2>A fairness index, version 0.1, runs on the PoEF page. These numbers are illustrations.</2>
 12e8ibq	An economic fairness score
-tdgec2	<1>Concept only</1> An economic fairness score<2>A proposed set of sub-scores.</2>
+11bzspy	<1>Partly built</1> An economic fairness score<2>Coin pages and the home page show it: four published categories (floor cover, same price, fair launch, creator restraint), worked out from the chain. Arithmetic, not a certificate.</2>
 1jbjwjm	A fairness index by category
 8q09st	<1>Concept only</1> A fairness index by category<2>A variant of the score above.</2>
 11yr7qe	An economic fairness verification layer
@@ -432,32 +432,32 @@ khxmok	A fairness certificate, prototype
 so2xez	<1>Concept only</1> A fairness certificate, prototype<2>A prototype layout.</2>
 iyvu1m	The research lab
 1pylps8	The PoEF research laboratory
-18xc9qg	<1>Partly built</1> The PoEF research laboratory<2>Simulations with up to 100,000 wallets and over 60 markets have run. The 1M-trader lab and the optimisation stage are not built.</2>
+7jpeec	<1>Partly built</1> The PoEF research laboratory<2>A lab with 1,000,000 simulated traders and 10,000 coins has run 247 rule sets, and a genetic search runs on the economic twin. Synthetic data, not calibrated against a real market.</2>
 jqpfwg	A quant lab dashboard
-f7f3m6	<1>Partly built</1> A quant lab dashboard<2>Parts exist: the large simulation, attack bots and invariant checks. The evolution engine does not.</2>
+ybfyxg	<1>Partly built</1> A quant lab dashboard<2>The large simulation, attack bots, invariant checks, the genetic search and the weekly discovery loop all run; their results are files and reports, not one dashboard.</2>
 1ft7e5k	The continuous development cycle
 1cww61a	<1>Partly built</1> The continuous development cycle<2>Pre-registered tests, attack bots and planted-mistake tests follow this cycle; there is no formal proof yet.</2>
 1okofdt	A market evolution engine
-6c3hni	<1>Concept only</1> A market evolution engine<2>Not built.</2>
+7ojt07	<1>Partly built</1> A market evolution engine<2>The genetic search (gee/0.1) evolves market designs on synthetic worlds and re-measures survivors on unseen ones. It proposes designs for study; it never changes a rule.</2>
 1ui4l7a	Genetic economic engineering
-91n1c5	<1>Concept only</1> Genetic economic engineering<2>Not built.</2>
+1a1m3jk	<1>Partly built</1> Genetic economic engineering<2>Genomes of settlement, curve, fee, batch length and allocation, with mutation, recombination and constraints first. Synthetic worlds only.</2>
 ji36q9	Selecting candidate market designs
-1j5c300	<1>Concept only</1> Selecting candidate market designs<2>Not built.</2>
+1xhn92c	<1>Partly built</1> Selecting candidate market designs<2>Non-dominated selection with a stated tolerance; a design enters the archive only if nothing beats it on fresh worlds. Synthetic, not calibrated.</2>
 1jrki02	Foundational architecture: EFIT, SAN, CEV, EFW, DEPC
 1fqdezw	<1>Concept only</1> Foundational architecture: EFIT, SAN, CEV, EFW, DEPC<2>Names for research areas; the firewall (EFW) idea is the part that runs today.</2>
 1c08k82	The unified master prompt, version 4
 z3y6ro	<1>Built</1> The unified master prompt, version 4<2>The document exists and is kept private while intellectual-property review is pending.</2>
 1pmd68g	PoEF version 5: autonomous discovery
-tv5hbx	<1>Partly built</1> PoEF version 5: autonomous discovery<2>The version 5 constitution is written; the autonomous engine is not built.</2>
+6e7liq	<1>Partly built</1> PoEF version 5: autonomous discovery<2>The autonomous loop runs weekly: each cycle is pre-registered and hashed before it runs, tested on fresh worlds, and recorded even when it finds nothing. It never changes a rule.</2>
 1p6vdge	The platform and its parts
 46r0vn	Two platforms, one technology
-9ljalz	<1>Partly built</1> Two platforms, one technology<2>Landing Pad and the PoEF page run on landingpad.fun; PoEF.io is not launched.</2>
+hvsir4	<1>Partly built</1> Two platforms, one technology<2>Landing Pad runs on landingpad.fun and the PoEF site at landingpad.fun/poef-io; poef.io opens a PoEF page that links to it.</2>
 178ujgh	Beyond the launchpad
 1slt2ti	<1>Concept only</1> Beyond the launchpad<2>A direction, not a product.</2>
 1waasta	PoEF.io and its parts
-a31eax	<1>Partly built</1> PoEF.io and its parts<2>Landing Pad, the PoEF core rules and the PoEF verification page exist on test networks; the Quant Lab is partial.</2>
+n0tq0g	<1>Partly built</1> PoEF.io and its parts<2>The PoEF site has Protocol, Verify, Quant Lab, Developers and Research; everything runs on test networks.</2>
 ziys7w	The PoEF.io ecosystem
-wqkf3u	<1>Partly built</1> The PoEF.io ecosystem<2>A read-only PoEF service answers at landingpad.fun/poef-api/v1; there is no public SDK release.</2>
+ssrbw	<1>Partly built</1> The PoEF.io ecosystem<2>A read-only PoEF service answers at landingpad.fun/poef-api/v1, with a public client (poef.js 0.1.0) to download. Not on npm.</2>
 1kc39xe	The business and technology structure
 fc854o	<1>Concept only</1> The business and technology structure<2>A proposed structure.</2>
 nwnz5i	PoEF as a standard across chains
@@ -466,13 +466,13 @@ hycy92	Screen designs
 1qj36io	Landing Pad home, desktop concept
 us3mrr	<1>Concept only</1> Landing Pad home, desktop concept<2>The live home page is laid out differently.</2>
 4pw8yd	Landing Pad with PoEF, mobile
-18eezoa	<1>Concept only</1> Landing Pad with PoEF, mobile<2>The live mobile pages differ.</2>
+g2iyt6	<1>Partly built</1> Landing Pad with PoEF, mobile<2>The home page has a trust panel with live checks from the test networks, laid out for phones. The figures in this design are invented; the live ones are not.</2>
 38wd46	Landing Pad menu with PoEF
-1ky1pv3	<1>Concept only</1> Landing Pad menu with PoEF<2>The live menu differs.</2>
+qecbo1	<1>Built</1> Landing Pad menu with PoEF<2>The phone menu opens with these six doors, then the full page list.</2>
 f5m1i2	Landing Pad home, mobile concept
-y7t269	<1>Concept only</1> Landing Pad home, mobile concept<2>The live home page differs, and shows no fairness score.</2>
+1q305d1	<1>Partly built</1> Landing Pad home, mobile concept<2>The home page now shows floor cover, an economic fairness score, programs that can still be changed, and PoEF records that match, worked out live in your browser.</2>
 1ct2k7a	PoEF.io website concept
-frn8ws	<1>Concept only</1> PoEF.io website concept<2>PoEF.io is not launched; PoEF lives on the PoEF page of landingpad.fun.</2>
+1ifs7gt	<1>Partly built</1> PoEF.io website concept<2>Live at landingpad.fun/poef-io with a record ledger checked in your browser; poef.io itself still opens the PoEF welcome page.</2>
 hyz21m	Economic calendar
 1xwq8lm	This week's scheduled economic releases, with the forecast, the previous figure and the actual figure once it is out. The calendar and the market prices in the bar above are provided by TradingView, not by Landing Pad.
 j2r06s	Loading the calendar…

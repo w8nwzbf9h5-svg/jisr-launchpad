@@ -6,7 +6,7 @@ const FILE = path.join(__dirname, "../../web/index.html");
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const LABEL = { built: "Built", partly: "Partly built", concept: "Concept only" };
 const count = (k) => CARDS.filter((c) => c.status === k).length;
-let html = `    <h3 class="ts-h">How PoEF was imagined</h3>
+let html = `    <h3 class="ts-h" id="concepts">How PoEF was imagined</h3>
     <p class="say">44 concept designs made while planning PoEF and Landing Pad, redrawn in English and put in order. Each one is marked against what exists today: ${count("built")} built (on test networks), ${count("partly")} partly built, ${count("concept")} concept only. The scores, badges and figures inside the designs are illustrations, not results.</p>
 `;
 let sec = null, n = 0;
@@ -22,7 +22,7 @@ for (const c of CARDS) {
 }
 html += `    </div>\n`;
 let s = fs.readFileSync(FILE, "utf8");
-const a = s.indexOf('    <h3 class="ts-h">How PoEF was imagined</h3>'), b = s.indexOf("  </section>", a);
+const a = s.indexOf('    <h3 class="ts-h" id="concepts">How PoEF was imagined</h3>'), b = s.indexOf("  </section>", a);
 if (a < 0 || b < 0) throw new Error("gallery markers not found");
 s = s.slice(0, a) + html + s.slice(b);
 fs.writeFileSync(FILE, s);
