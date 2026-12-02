@@ -63,7 +63,7 @@ asgae1	Tester feedback
 1jfvule	<1/>Internal security review: done
 xf6nxp	<1/>Independent audit: not yet
 14gq6mc	<1/>Mainnet: not open
-mg4rrq	There is no cheap early round and the creator receives no coins. A wallet may hold 2.5% of a coin at most. If the creator buys, their wallet stops at 5%, sells nothing for 90 days, then unlocks evenly until day 365. The whole method is in the <1>white paper</1>, in ten languages.
+1umbsyn	There is no cheap early round and the creator receives no coins. A wallet may hold 2.5% of a coin at most. If the creator buys, their wallet stops at 5%, sells nothing for 30 days, then unlocks 3% of what it bought each day, all of it by day 64. The whole method is in the <1>white paper</1>, in ten languages.
 eovch6	One technology, one product
 ksd3i5	PoEF™ is the technology. Landing Pad is the first product built to use it.
 1c2gr2x	How PoEF™ and Landing Pad fit together
@@ -387,7 +387,7 @@ w9i2s6	Landing Pad, powered by PoEF
 1tv3x7q	Order independence: the order of orders must not change the result
 1k3b88a	<1>Built</1> Order independence: the order of orders must not change the result<2>Tested in the settlement engine and the replay checker; it says nothing about orders that were never accepted.</2>
 a2rwew	Rules a developer accepts to launch
-pomifr	<1>Partly built</1> Rules a developer accepts to launch<2>Enforced on both chains from today: 5% at most, no sale for 90 days, even unlock to day 365, no transfers until then, and no mint, freeze, rule-change or reserve-withdrawal powers. The financial guarantee is not built yet.</2>
+ssgdld	<1>Partly built</1> Rules a developer accepts to launch<2>Written into the contracts of both chains: 5% at most, no sale for 30 days, then 3% of the bought coins unlocks each day (all of it by day 64), no transfers until then, and no mint, freeze, rule-change or reserve-withdrawal powers. The financial guarantee is not built yet.</2>
 1ez6mxi	A protected meme market screen
 7d2ehw	<1>Partly built</1> A protected meme market screen<2>Landing Pad coins have a paid-for floor and can always be sold back to it; the creator lock now applies. There is no burn-and-redeem button and no risk score.</2>
 s5w18x	Wallet-graph view of a likely rug pull

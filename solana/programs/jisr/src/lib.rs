@@ -6,8 +6,8 @@
 //!   * after the sale sells out, the fee that stays in the vault lifts the floor, which never falls;
 //!   * 5% fee on every trade: 1% creator, 2% launchpad, 2% stays in the vault.
 //!   * launch rules for the creator's own wallet: it holds 5% of supply at most, sells and moves nothing
-//!     for 90 days, then what it bought unlocks evenly until day 365 (moving coins to another wallet stays
-//!     blocked until day 365; the transfer hook enforces that part).
+//!     for 30 days, then 3% of what it bought unlocks each day, all of it on day 64 (moving coins to another
+//!     wallet stays blocked until day 64; the transfer hook enforces that part).
 //!
 //! Who controls what:
 //!   * A coin's vaults are owned by its `Market` account, a program-derived address with no private key.
@@ -134,8 +134,8 @@ pub mod jisr {
         market.name = name.clone();
         market.symbol = symbol.clone();
         market.uri = uri;
-        // launch rules for the creator's own wallet: 5% at most, nothing sold or moved for 90 days, then
-        // what they bought unlocks evenly until day 365 (see `creator_bought`, `creator_sold` and the hook)
+        // launch rules for the creator's own wallet: 5% at most, nothing sold or moved for 30 days, then 3%
+        // of what they bought unlocks each day, all of it on day 64 (see `creator_bought`, `creator_sold`, the hook)
         market.launched_at = Clock::get()?.unix_timestamp;
         market.creator_bought = 0;
         market.creator_sold = 0;
@@ -482,7 +482,7 @@ fn creator_bought(market: &mut Account<Market>, buyer: &Pubkey, held_after: u64,
     Ok(())
 }
 
-/// The creator sells nothing in the first 90 days, then what they bought unlocks evenly until day 365.
+/// The creator sells nothing in the first 30 days, then 3% of what they bought unlocks each day, all on day 64.
 fn creator_sells(market: &mut Account<Market>, seller: &Pubkey, coins_in: u64) -> Result<()> {
     if *seller != market.creator {
         return Ok(());
@@ -578,7 +578,7 @@ pub struct Market {
     pub uri: String,
     /// Money set aside by buyers who chose protection (draft proposal), held in the vault in their names.
     pub protected_total: u64,
-    /// When the coin was launched (unix seconds). The creator's 90-day lock and 365-day unlock count from here.
+    /// When the coin was launched (unix seconds). The creator's 30-day lock and daily 3% unlock count from here.
     pub launched_at: i64,
     /// Coins the creator's wallet bought here, and how many of them it has sold back.
     pub creator_bought: u64,
@@ -950,7 +950,7 @@ pub enum JisrError {
     StillHolding,
     #[msg("The creator's wallet can hold 5% of supply at most")]
     CreatorCap,
-    #[msg("The creator's coins are locked: nothing for 90 days, then they unlock evenly until day 365")]
+    #[msg("The creator's coins are locked: nothing for 30 days, then 3% of what was bought unlocks each day")]
     CreatorLocked,
 }
 

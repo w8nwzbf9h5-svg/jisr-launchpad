@@ -103,7 +103,7 @@ function deploy(env) {
   step("hand-over: the admin wallet accepts, and the deployer key can no longer change anything");
 
   // 4. the deployed program works: launch, buy $1,000, sell back for $902.50, pay the platform wallet
-  // launched by the admin wallet: the creator's own wallet may not sell for 90 days (launch rules), so another wallet trades
+  // launched by the admin wallet: the creator's own wallet may not sell for 30 days (launch rules), so another wallet trades
   const made = J.createCoinIxs(programId, admin.publicKey, stableMint, 0n, "Rehearsal Coin", "REH", "", "");
   await send(made.ixs, admin);
   await send(J.testDollarFaucetIxs(buyer.publicKey, buyer.publicKey, 5000n * U), buyer, [J.TEST_DOLLAR.faucetKey()]);

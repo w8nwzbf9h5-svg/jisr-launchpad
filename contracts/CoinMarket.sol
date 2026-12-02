@@ -99,11 +99,12 @@ contract CoinMarket is Initializable, ReentrancyGuard {
 
     // ---- launch rules for the creator's own wallet ----
     // The creator's wallet holds 5% of supply at most, protected buys included. It sells nothing for the
-    // first 90 days; from then on the coins it bought here unlock evenly, all of them on day 365. Moving
-    // coins to another wallet stays blocked until day 365 (the coin enforces that, and the 5%).
+    // first 30 days; from then on 3% of the coins it bought here unlocks with each full day, all of them on
+    // day 64. Moving coins to another wallet stays blocked until day 64 (the coin enforces that, and the 5%).
     uint256 public constant CREATOR_MAX = 50_000_000e18; // 5% of supply
-    uint256 public constant CREATOR_LOCK = 90 days;
-    uint256 public constant CREATOR_VEST = 365 days;
+    uint256 public constant CREATOR_LOCK = 30 days;
+    uint256 public constant CREATOR_DAILY_BPS = 300; // 3% a day after the lock
+    uint256 public constant CREATOR_VEST = CREATOR_LOCK + 34 days; // 33 days reach 99%, the 34th the rest
     uint256 public launchedAt; // when the coin was launched
     uint256 public creatorBought; // coins the creator's wallet bought here
     uint256 public creatorSold; // and how many of them it has sold back
@@ -448,16 +449,17 @@ contract CoinMarket is Initializable, ReentrancyGuard {
         total = Math.mulDiv(base + kept, BPS, BPS - FEE_BPS, Math.Rounding.Ceil);
     }
 
-    /// @notice How many of the coins the creator bought may have been sold by now: none before day 90,
-    ///         then evenly more until day 365, and no limit from then on.
+    /// @notice How many of the coins the creator bought may have been sold by now:
+    ///         none in the first 30 days, then 3% more with each full day, and no limit from day 64 on.
     function creatorUnlocked() public view returns (uint256) {
         uint256 elapsed = block.timestamp - launchedAt;
         if (elapsed < CREATOR_LOCK) return 0;
         if (elapsed >= CREATOR_VEST) return type(uint256).max;
-        return Math.mulDiv(creatorBought, elapsed - CREATOR_LOCK, CREATOR_VEST - CREATOR_LOCK);
+        uint256 bps = ((elapsed - CREATOR_LOCK) / 1 days) * CREATOR_DAILY_BPS;
+        return Math.mulDiv(creatorBought, bps > BPS ? BPS : bps, BPS);
     }
 
-    /// @notice When the creator's wallet may move coins to another wallet (day 365).
+    /// @notice When the creator's wallet may move coins to another wallet (day 64).
     function creatorFreeAt() external view returns (uint256) {
         return launchedAt + CREATOR_VEST;
     }

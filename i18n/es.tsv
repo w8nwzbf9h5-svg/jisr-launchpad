@@ -13,7 +13,7 @@ w3fq2r Contacto
 1jrbxl2 <1>Prueba pública.</1> Solo redes de prueba: las monedas y el dinero aquí no tienen valor. Los contratos no han pasado una auditoría independiente. <2>Cómo ayudar a probar</2>
 h950dk Abrir en Solana devnet
 1ebp8h6 Abrir en Ethereum Sepolia
-mg4rrq No hay ronda temprana barata y el creador no recibe monedas. Una billetera puede tener como máximo el 2.5% de una moneda. Si el creador compra, su billetera se detiene en el 5%, no vende nada durante 90 días y luego se libera de forma pareja hasta el día 365. Todo el método está en el <1>libro blanco</1>, en diez idiomas.
+1umbsyn No hay ronda temprana barata y el creador no recibe monedas. Una billetera puede tener como máximo el 2.5% de una moneda. Si el creador compra, su billetera se detiene en el 5%, no vende nada durante 30 días y luego libera cada día el 3% de lo que compró, todo para el día 64. Todo el método está en el <1>libro blanco</1>, en diez idiomas.
 13lecv0 El modelo, en marcha
 1no0do1 Arrastra sobre el gráfico. Cada número de abajo se calcula con la misma aritmética que ejecutan los contratos.
 1xt5umv Venta: un solo precio para todos
@@ -613,7 +613,7 @@ hycy92 Diseños de pantallas
 iyvu1m El laboratorio de investigación
 j1auvj La idea
 kkqh60 Prueba y certificados
-pomifr <1>Construido en parte</1> Reglas que acepta un desarrollador para lanzar<2>Aplicadas en las dos cadenas desde hoy: 5% como máximo, ninguna venta durante 90 días, liberación pareja hasta el día 365, ninguna transferencia antes, y ningún poder de emitir, congelar, cambiar reglas o retirar la reserva. La garantía financiera aún no está construida.</2>
+ssgdld <1>Construido en parte</1> Reglas que acepta un desarrollador para lanzar<2>Escritas en los contratos de las dos cadenas: 5% como máximo, ninguna venta durante 30 días, luego se libera cada día el 3% de las monedas compradas (todas para el día 64), ninguna transferencia antes, y ningún poder de emitir, congelar, cambiar reglas o retirar la reserva. La garantía financiera aún no está construida.</2>
 so2xez <1>Solo concepto</1> Un certificado de equidad, prototipo<2>Un diseño de prototipo.</2>
 tdgec2 <1>Solo concepto</1> Una puntuación de equidad económica<2>Un conjunto propuesto de subpuntuaciones.</2>
 tv5hbx <1>Construido en parte</1> PoEF versión 5: descubrimiento autónomo<2>La constitución de la versión 5 está escrita; el motor autónomo no está construido.</2>

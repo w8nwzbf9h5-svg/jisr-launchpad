@@ -113,7 +113,7 @@ O custo desse desenho: se um erro for encontrado depois do lançamento, ninguém
 - Lançar custa uma transação de rede. Não há taxa de listagem.
 - O criador não recebe moedas. Para ter a moeda, ele compra pelo preço de venda como todo mundo, dentro do mesmo limite de 2.5%; com compras protegidas (plano 2) a carteira do criador para em 5%.
 - O criador ganha 1% de cada negociação da sua moeda, pago automaticamente na sua carteira à medida que a moeda é negociada.
-- Regras de lançamento para a carteira do próprio criador, impostas pelos contratos: não vende nada nos 90 dias após o lançamento; a partir do dia 90 as moedas que comprou são liberadas de forma igual, todas no dia 365; e não pode mover moedas para outra carteira antes do dia 365. As regras valem para uma carteira. Um criador que compra por outras carteiras não é impedido por elas; o relatório dos primeiros 100 compradores, na página de cada moeda, mostra as carteiras ligadas ao criador.
+- Regras de lançamento para a carteira do próprio criador, impostas pelos contratos: não vende nada nos 30 dias após o lançamento; depois disso, 3% das moedas que comprou são liberadas a cada dia (99% no dia 63, todas no dia 64); e não pode mover moedas para outra carteira antes do dia 64. As regras valem para uma carteira. Um criador que compra por outras carteiras não é impedido por elas; o relatório dos primeiros 100 compradores, na página de cada moeda, mostra as carteiras ligadas ao criador.
 
 ## 5. Redes e moedas de reserva
 

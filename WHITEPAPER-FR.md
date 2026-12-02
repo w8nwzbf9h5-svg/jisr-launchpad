@@ -113,7 +113,7 @@ Le coût de cette conception : si un bug est découvert après le lancement, per
 - Lancer un jeton coûte une transaction réseau. Il n'y a pas de frais de listing.
 - Le créateur ne reçoit aucun jeton. Pour en détenir, il achète au prix de vente comme tout le monde, dans la même limite de 2.5 % ; avec les achats protégés (plan 2), le portefeuille du créateur s'arrête à 5 %.
 - Le créateur gagne 1 % de chaque transaction sur son jeton, versé automatiquement dans son portefeuille au fil des transactions.
-- Règles de lancement pour le portefeuille du créateur lui-même, imposées par les contrats : il ne vend rien pendant 90 jours après le lancement ; à partir du jour 90, les jetons qu'il a achetés se libèrent de façon régulière, tous au jour 365 ; et il ne peut pas envoyer de jetons vers un autre portefeuille avant le jour 365. Ces règles lient un seul portefeuille. Un créateur qui achète par d'autres portefeuilles n'est pas arrêté par elles ; le rapport des 100 premiers acheteurs, sur la page de chaque jeton, montre les portefeuilles liés au créateur.
+- Règles de lancement pour le portefeuille du créateur lui-même, imposées par les contrats : il ne vend rien pendant 30 jours après le lancement ; ensuite, 3 % des jetons qu'il a achetés se libèrent chaque jour (99 % au jour 63, tous au jour 64) ; et il ne peut pas envoyer de jetons vers un autre portefeuille avant le jour 64. Ces règles lient un seul portefeuille. Un créateur qui achète par d'autres portefeuilles n'est pas arrêté par elles ; le rapport des 100 premiers acheteurs, sur la page de chaque jeton, montre les portefeuilles liés au créateur.
 
 ## 5. Réseaux et monnaies de réserve
 

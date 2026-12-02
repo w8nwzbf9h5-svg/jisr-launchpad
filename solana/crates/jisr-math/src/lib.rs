@@ -120,13 +120,17 @@ pub struct Market {
 /// Protection levels a buyer may choose, in basis points: none, 30%, 50% or 70%.
 /// The creator's wallet may hold at most 5% of supply, protected buys included (launch rule).
 pub const CREATOR_MAX: u64 = 50_000_000 * COIN;
-/// The creator cannot sell or move coins for the first 90 days after launch (launch rule).
-pub const CREATOR_LOCK_SECS: i64 = 90 * 86_400;
-/// From day 90 the coins the creator bought unlock evenly, all of them by day 365 (launch rule).
-pub const CREATOR_VEST_SECS: i64 = 365 * 86_400;
+/// The creator cannot sell or move coins for the first 30 days after launch (launch rule).
+pub const CREATOR_LOCK_SECS: i64 = 30 * 86_400;
+/// From then on 3% of the coins the creator bought unlock with each full day (launch rule).
+pub const CREATOR_DAILY_BPS: u64 = 300;
+/// The day everything is unlocked: day 30 + 34 days (33 days reach 99%, the 34th the rest). From then on
+/// there is no limit, and the creator may also move coins to another wallet.
+pub const CREATOR_VEST_SECS: i64 = CREATOR_LOCK_SECS + 34 * 86_400;
 
 /// How many of the coins the creator bought may have been sold `elapsed` seconds after launch.
-/// None before day 90, a straight line to all of them on day 365, and no limit from then on.
+/// None in the first 30 days, then 3% more with each full day (3% on day 31, 99% on day 63), and no limit
+/// from day 64 on.
 pub fn creator_unlocked(bought: u64, elapsed: i64) -> u64 {
     if elapsed < CREATOR_LOCK_SECS {
         return 0;
@@ -134,8 +138,9 @@ pub fn creator_unlocked(bought: u64, elapsed: i64) -> u64 {
     if elapsed >= CREATOR_VEST_SECS {
         return u64::MAX;
     }
-    let num = bought as u128 * (elapsed - CREATOR_LOCK_SECS) as u128;
-    (num / (CREATOR_VEST_SECS - CREATOR_LOCK_SECS) as u128) as u64
+    let days = ((elapsed - CREATOR_LOCK_SECS) / 86_400) as u64;
+    let bps = days.saturating_mul(CREATOR_DAILY_BPS).min(BPS);
+    ((bought as u128 * bps as u128) / BPS as u128) as u64
 }
 
 /// Whether the creator, having sold `sold` already, may now sell `coins_in` more.
@@ -402,20 +407,19 @@ mod tests {
         let b = 40_000_000 * COIN;
         let day = 86_400;
         assert_eq!(creator_unlocked(b, 0), 0);
-        assert_eq!(creator_unlocked(b, 90 * day - 1), 0);
-        assert_eq!(creator_unlocked(b, 90 * day), 0);
-        // halfway between day 90 and day 365
-        let half = creator_unlocked(b, 90 * day + 275 * day / 2);
-        assert_eq!(half, b / 2);
-        assert_eq!(creator_unlocked(b, 365 * day - 1), (b as u128 * (275 * day as u128 - 1) / (275 * day) as u128) as u64);
-        assert_eq!(creator_unlocked(b, 365 * day), u64::MAX);
-        assert!(!creator_may_sell(b, 0, 1, 89 * day));
-        assert!(creator_may_sell(b, b / 4, b / 4, 90 * day + 275 * day / 2));
-        assert!(!creator_may_sell(b, b / 4, b / 4 + 1, 90 * day + 275 * day / 2));
-        assert!(creator_may_sell(0, 0, 5 * COIN, 365 * day));
-        assert!(!creator_may_sell(b, u64::MAX, 1, 365 * day));
-        // never more than bought before day 365, whatever the time
-        for d in 0..365 {
+        assert_eq!(creator_unlocked(b, 30 * day - 1), 0);
+        assert_eq!(creator_unlocked(b, 30 * day), 0);
+        assert_eq!(creator_unlocked(b, 31 * day - 1), 0);
+        assert_eq!(creator_unlocked(b, 31 * day), b * 3 / 100);
+        assert_eq!(creator_unlocked(b, 40 * day + 5), b * 30 / 100);
+        assert_eq!(creator_unlocked(b, 63 * day), b * 99 / 100);
+        assert_eq!(creator_unlocked(b, 64 * day - 1), b * 99 / 100);
+        assert_eq!(creator_unlocked(b, 64 * day), u64::MAX);
+        assert!(!creator_may_sell(b, 0, 1, 29 * day));
+        assert!(creator_may_sell(b, b / 10, b / 5, 40 * day));
+        assert!(!creator_may_sell(b, b / 10, b / 5 + 1, 40 * day));
+        assert!(creator_may_sell(0, 0, 5 * COIN, 64 * day));
+        for d in 0..64 {
             assert!(creator_unlocked(b, d * day) <= b);
         }
     }

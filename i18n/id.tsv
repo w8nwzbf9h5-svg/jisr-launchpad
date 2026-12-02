@@ -13,7 +13,7 @@ w3fq2r Kontak
 1jrbxl2 <1>Uji publik.</1> Hanya jaringan uji: koin dan uang di sini tidak bernilai. Kontrak belum diaudit secara independen. <2>Cara membantu menguji</2>
 h950dk Buka di Solana devnet
 1ebp8h6 Buka di Ethereum Sepolia
-mg4rrq Tidak ada putaran awal yang murah dan pembuat tidak menerima koin. Satu dompet paling banyak memegang 2.5% dari sebuah koin. Jika pembuat membeli, dompetnya berhenti di 5%, tidak menjual apa pun selama 90 hari, lalu terbuka merata hingga hari ke-365. Seluruh metodenya ada di <1>buku putih</1>, dalam sepuluh bahasa.
+1umbsyn Tidak ada putaran awal yang murah dan pembuat tidak menerima koin. Satu dompet paling banyak memegang 2.5% dari sebuah koin. Jika pembuat membeli, dompetnya berhenti di 5%, tidak menjual apa pun selama 30 hari, lalu 3% dari yang dibelinya terbuka setiap hari, semuanya pada hari ke-64. Seluruh metodenya ada di <1>buku putih</1>, dalam sepuluh bahasa.
 13lecv0 Modelnya, sedang berjalan
 1no0do1 Seret di atas grafik. Setiap angka di bawah dihitung dengan aritmetika yang sama dengan yang dijalankan kontrak.
 1xt5umv Penjualan: satu harga untuk semua
@@ -613,7 +613,7 @@ hycy92 Desain layar
 iyvu1m Laboratorium riset
 j1auvj Gagasannya
 kkqh60 Bukti dan sertifikat
-pomifr <1>Sebagian dibangun</1> Aturan yang diterima pengembang untuk meluncurkan koin<2>Berlaku di kedua rantai mulai hari ini: paling banyak 5%, tidak ada penjualan selama 90 hari, pelepasan merata hingga hari ke-365, tidak ada transfer sebelum itu, dan tidak ada wewenang mencetak, membekukan, mengubah aturan, atau menarik cadangan. Jaminan keuangan belum dibangun.</2>
+ssgdld <1>Sebagian dibangun</1> Aturan yang diterima pengembang untuk meluncurkan koin<2>Tertulis di kontrak kedua rantai: paling banyak 5%, tidak ada penjualan selama 30 hari, lalu 3% dari koin yang dibeli terbuka setiap hari (semuanya pada hari ke-64), tidak ada transfer sebelum itu, dan tidak ada wewenang mencetak, membekukan, mengubah aturan, atau menarik cadangan. Jaminan keuangan belum dibangun.</2>
 so2xez <1>Konsep saja</1> Sertifikat keadilan, prototipe<2>Tata letak prototipe.</2>
 tdgec2 <1>Konsep saja</1> Skor keadilan ekonomi<2>Usulan sekumpulan sub-skor.</2>
 tv5hbx <1>Sebagian dibangun</1> PoEF versi 5: penemuan mandiri<2>Konstitusi versi 5 sudah ditulis; mesin mandirinya belum dibangun.</2>

@@ -13,7 +13,7 @@ w3fq2r Contato
 1jrbxl2 <1>Teste público.</1> Apenas redes de teste: as moedas e o dinheiro aqui não têm valor. Os contratos não passaram por uma auditoria independente. <2>Como ajudar a testar</2>
 h950dk Abrir na Solana devnet
 1ebp8h6 Abrir na Ethereum Sepolia
-mg4rrq Não há rodada inicial barata e o criador não recebe moedas. Uma carteira pode ter no máximo 2.5% de uma moeda. Se o criador comprar, a carteira dele para em 5%, não vende nada por 90 dias e depois é liberada de forma igual até o dia 365. Todo o método está no <1>white paper</1>, em dez idiomas.
+1umbsyn Não há rodada inicial barata e o criador não recebe moedas. Uma carteira pode ter no máximo 2.5% de uma moeda. Se o criador comprar, a carteira dele para em 5%, não vende nada por 30 dias e depois libera a cada dia 3% do que comprou, tudo até o dia 64. Todo o método está no <1>white paper</1>, em dez idiomas.
 13lecv0 O modelo, funcionando
 1no0do1 Arraste sobre o gráfico. Cada número abaixo é calculado com a mesma aritmética que os contratos executam.
 1xt5umv Venda: um preço para todos
@@ -613,7 +613,7 @@ hycy92 Designs de telas
 iyvu1m O laboratório de pesquisa
 j1auvj A ideia
 kkqh60 Prova e certificados
-pomifr <1>Construído em parte</1> Regras que um desenvolvedor aceita para lançar<2>Aplicadas nas duas redes a partir de hoje: no máximo 5%, nenhuma venda por 90 dias, liberação igual até o dia 365, nenhuma transferência antes disso, e nenhum poder de emitir, congelar, mudar regras ou sacar a reserva. A garantia financeira ainda não foi construída.</2>
+ssgdld <1>Construído em parte</1> Regras que um desenvolvedor aceita para lançar<2>Escritas nos contratos das duas redes: no máximo 5%, nenhuma venda por 30 dias, depois 3% das moedas compradas são liberadas a cada dia (todas até o dia 64), nenhuma transferência antes disso, e nenhum poder de emitir, congelar, mudar regras ou sacar a reserva. A garantia financeira ainda não foi construída.</2>
 so2xez <1>Só conceito</1> Um certificado de justiça, protótipo<2>Um layout de protótipo.</2>
 tdgec2 <1>Só conceito</1> Uma pontuação de justiça econômica<2>Um conjunto proposto de subpontuações.</2>
 tv5hbx <1>Construído em parte</1> PoEF versão 5: descoberta autônoma<2>A constituição da versão 5 está escrita; o motor autônomo não foi construído.</2>

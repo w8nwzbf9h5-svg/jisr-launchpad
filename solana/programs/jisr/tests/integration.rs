@@ -652,8 +652,8 @@ async fn transfers_between_wallets_keep_the_wallet_limit() {
 }
 
 /// Launch rules for the creator's own wallet: 5% of supply at most (protected buys included), nothing sold
-/// or moved for 90 days, then what it bought unlocks evenly until day 365; moving coins to another wallet
-/// stays blocked until day 365.
+/// or moved for 30 days, then 3% of what it bought unlocks each day, all of it on day 64; moving coins to
+/// another wallet stays blocked until day 64.
 #[tokio::test]
 async fn creator_wallet_is_capped_locked_and_unlocked_evenly() {
     let mut env = Env::new().await;
@@ -695,20 +695,20 @@ async fn creator_wallet_is_capped_locked_and_unlocked_evenly() {
     let other = env.user(10_000).await;
     env.buy(&coin, &other, M, u64::MAX).await.unwrap();
     let other_coin = coin_ata(&other.pubkey(), &coin.mint);
-    assert!(env.sell(&coin, &creator, COIN).await.is_err(), "no sale in the first 90 days");
-    assert!(env.send(vec![coin_transfer(&coin, &creator_coin, &other_coin, &creator.pubkey(), COIN)], &[&creator]).await.is_err(), "no transfer in the first 90 days");
+    assert!(env.sell(&coin, &creator, COIN).await.is_err(), "no sale in the first 30 days");
+    assert!(env.send(vec![coin_transfer(&coin, &creator_coin, &other_coin, &creator.pubkey(), COIN)], &[&creator]).await.is_err(), "no transfer in the first 30 days");
 
-    // halfway from day 90 to day 365: half of what was bought may be sold, not one coin more
+    // day 40 (ten full days after the lock): 30% of what was bought may be sold, not one coin more
     let day = 86_400;
-    env.warp_secs(90 * day + 275 * day / 2).await;
-    env.sell(&coin, &creator, cap / 2).await.unwrap();
+    env.warp_secs(40 * day + 60).await;
+    env.sell(&coin, &creator, cap * 30 / 100).await.unwrap();
     assert!(env.sell(&coin, &creator, COIN).await.is_err(), "nothing past the unlocked share");
-    assert!(env.send(vec![coin_transfer(&coin, &creator_coin, &other_coin, &creator.pubkey(), COIN)], &[&creator]).await.is_err(), "still no transfer before day 365");
+    assert!(env.send(vec![coin_transfer(&coin, &creator_coin, &other_coin, &creator.pubkey(), COIN)], &[&creator]).await.is_err(), "still no transfer before day 64");
     env.buy(&coin, &other, M, u64::MAX).await.unwrap();
     env.sell(&coin, &other, M).await.unwrap();
 
-    // day 365: free
-    env.warp_secs(275 * day / 2).await;
+    // day 64: free
+    env.warp_secs(24 * day).await;
     env.send(vec![coin_transfer(&coin, &creator_coin, &other_coin, &creator.pubkey(), COIN)], &[&creator]).await.unwrap();
     let rest = env.tokens(creator_coin).await;
     env.sell(&coin, &creator, rest).await.unwrap();

@@ -13,7 +13,7 @@ w3fq2r Contact
 1jrbxl2 <1>Test public.</1> Réseaux de test uniquement : les jetons et l'argent ici n'ont aucune valeur. Les contrats n'ont pas fait l'objet d'un audit indépendant. <2>Comment aider à tester</2>
 h950dk Ouvrir sur Solana devnet
 1ebp8h6 Ouvrir sur Ethereum Sepolia
-mg4rrq Il n'y a pas de premier tour à bas prix et le créateur ne reçoit aucun jeton. Un portefeuille peut détenir au plus 2.5 % d'un jeton. Si le créateur achète, son portefeuille s'arrête à 5 %, ne vend rien pendant 90 jours, puis se libère régulièrement jusqu'au jour 365. Toute la méthode est dans le <1>livre blanc</1>, en dix langues.
+1umbsyn Il n'y a pas de premier tour à bas prix et le créateur ne reçoit aucun jeton. Un portefeuille peut détenir au plus 2.5 % d'un jeton. Si le créateur achète, son portefeuille s'arrête à 5 %, ne vend rien pendant 30 jours, puis libère chaque jour 3 % de ce qu'il a acheté, tout au jour 64. Toute la méthode est dans le <1>livre blanc</1>, en dix langues.
 13lecv0 Le modèle, en marche
 1no0do1 Faites glisser sur le graphique. Chaque chiffre ci-dessous est calculé avec la même arithmétique que celle des contrats.
 1xt5umv Vente : un seul prix pour tous
@@ -613,7 +613,7 @@ hycy92 Designs d'écrans
 iyvu1m Le laboratoire de recherche
 j1auvj L'idée
 kkqh60 Preuve et certificats
-pomifr <1>En partie construit</1> Les règles qu'un développeur accepte pour lancer<2>Appliquées sur les deux chaînes dès aujourd'hui : 5 % au plus, aucune vente pendant 90 jours, libération régulière jusqu'au jour 365, aucun transfert avant, et aucun pouvoir d'émettre, de geler, de changer les règles ou de retirer la réserve. La garantie financière n'est pas encore construite.</2>
+ssgdld <1>En partie construit</1> Les règles qu'un développeur accepte pour lancer<2>Inscrites dans les contrats des deux chaînes : 5 % au plus, aucune vente pendant 30 jours, puis 3 % des jetons achetés se libèrent chaque jour (tous au jour 64), aucun transfert avant, et aucun pouvoir d'émettre, de geler, de changer les règles ou de retirer la réserve. La garantie financière n'est pas encore construite.</2>
 so2xez <1>Concept seulement</1> Un certificat d'équité, prototype<2>Une maquette de prototype.</2>
 tdgec2 <1>Concept seulement</1> Un score d'équité économique<2>Un ensemble proposé de sous-scores.</2>
 tv5hbx <1>En partie construit</1> PoEF version 5 : découverte autonome<2>La constitution de la version 5 est écrite ; le moteur autonome n'est pas construit.</2>
