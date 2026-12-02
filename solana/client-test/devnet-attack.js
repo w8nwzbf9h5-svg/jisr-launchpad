@@ -93,6 +93,8 @@ async function buy(w, coin, c, bps) {
 }
 async function sellAll(w, coin, protectedSell) {
   const h = await coinsOf(w, coin); if (h === 0n) return true;
+  // the protected sell needs the wallet's protection account; a wallet that never bought with protection has none
+  if (protectedSell && !(await conn.getAccountInfo(J.protectionAddress(programId, J.marketAddress(programId, coin), w.publicKey)))) protectedSell = false;
   const m = await market(coin); if (m.curveOut > 0n) res.curveTrades++;
   const ix = protectedSell ? J.sellProtectedIxs(programId, w.publicKey, stableMint, coin, h, 0n) : J.sellIxs(programId, w.publicKey, stableMint, coin, h, 0n);
   return !!(await send(ix, w));
@@ -132,26 +134,28 @@ async function sellAll(w, coin, protectedSell) {
   for (let r = 0; r < ROUNDS; r++) {
     await pool(crowd.map((w) => async () => {
       const h = await coinsOf(w, coin);
-      if (rnd() < 0.7 || h === 0n) { const bps = [3000, 5000, 7000][Math.floor(rnd() * 3)]; const c = BigInt(Math.floor((0.2 + rnd() * 3) * 1e6)) * J.COIN; if (await buy(w, coin, c, bps)) prot.add(w.publicKey.toBase58()); }
+      if (r < ROUNDS / 2 || rnd() < 0.7 || h === 0n) { /* first half: buying only, so the curve fills; then mixed */ const bps = [3000, 5000, 7000][Math.floor(rnd() * 3)]; const c = BigInt(Math.floor((0.2 + rnd() * 3) * 1e6)) * J.COIN; if (await buy(w, coin, c, bps)) prot.add(w.publicKey.toBase58()); }
       else { const c = h * BigInt(1 + Math.floor(rnd() * 60)) / 100n; if (c > 0n) { res.curveTrades++; await send(prot.has(w.publicKey.toBase58()) ? J.sellProtectedIxs(programId, w.publicKey, stableMint, coin, c, 0n) : J.sellIxs(programId, w.publicKey, stableMint, coin, c, 0n), w); } }
     }), CONC);
     prev = await check(coin, "curve round " + (r + 1), prev);
     console.log(`  curve round ${r + 1}: curve out ${prev.curveOut / J.COIN}, floor x${Number(prev.floorPrice * 1000n / prev.salePrice) / 1000}`);
-  }
-
+    if (r === Math.floor(ROUNDS / 2) - 1) {
   // B. sandwich at five victim sizes (in coins on the curve)
-  const sandwiches = [];
-  for (const vc of [1n, 3n, 6n, 10n, 15n]) {
-    const before = await stableOf(sand);
-    const ok1 = await buy(sand, coin, vc * MC, 3000);                 // front-run
-    const vok = !!(await buy(victim, coin, vc * MC, 0));               // victim, 5% slippage allowed
-    await sellAll(sand, coin, true);                                   // back-run, set-aside money returned
-    const after = await stableOf(sand);
-    sandwiches.push({ victim_coins_millions: Number(vc), attacker_front_run_landed: !!ok1, victim_buy_landed: vok, attacker_result_usd: Number(after - before) / 1e6 });
-    await sellAll(victim, coin, false);
-    prev = await check(coin, "sandwich " + vc, prev);
+    const sandwiches = [];
+    for (const vc of [1n, 3n, 6n, 10n, 15n]) {
+      const before = await stableOf(sand);
+      const ok1 = await buy(sand, coin, vc * MC, 3000);                 // front-run
+      const vok = !!(await buy(victim, coin, vc * MC, 0));               // victim, 5% slippage allowed
+      await sellAll(sand, coin, true);                                   // back-run, set-aside money returned
+      const after = await stableOf(sand);
+      sandwiches.push({ victim_coins_millions: Number(vc), attacker_front_run_landed: !!ok1, victim_buy_landed: vok, attacker_result_usd: Number(after - before) / 1e6 });
+      await sellAll(victim, coin, false);
+      prev = await check(coin, "sandwich " + vc, prev);
+    }
+    res.attacks.B_sandwich = sandwiches;
+  
+      }
   }
-  res.attacks.B_sandwich = sandwiches;
 
   // C. wallet limit on Solana: 25M to the main account, move them to a second account of the same key, buy again
   {
