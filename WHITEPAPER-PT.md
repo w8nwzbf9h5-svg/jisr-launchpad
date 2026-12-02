@@ -108,6 +108,8 @@ Os contratos da moeda e do mercado não têm dono, nem atualização, nem pausa,
 
 O custo desse desenho: se um erro for encontrado depois do lançamento, ninguém pode pausar nem corrigir um mercado em funcionamento.
 
+**Regras contra ataques sanduíche.** Um sanduíche é um bot que compra logo antes de um trader e vende logo depois, ficando com a diferença. As versões de teste mais recentes recusam a forma rápida. Nas redes EVM uma carteira não pode vender nem enviar uma moeda no mesmo bloco em que a comprou (fábrica `0x556c50F2531088Ad9346a17Df325fdC792B098ac` na Sepolia). Na Solana uma moeda tem de ser mantida por 10 slots, cerca de 4 segundos, antes de ser vendida ou enviada; o transfer hook do Token-2022 verifica isso em cada transferência entre carteiras. Um teste de ataque com 718 transações na Solana devnet não quebrou nenhuma das duas regras. Um sanduíche mais lento, que espera o prazo passar, ainda pode lucrar com um trader que aceita uma derrapagem de preço larga. Eliminá-lo por completo exige liquidação em lotes, que é o que o PoEF faz (secção 7).
+
 ## 4. Para criadores
 
 - Lançar custa uma transação de rede. Não há taxa de listagem.
@@ -137,26 +139,61 @@ Leia esta seção antes de usar a plataforma com qualquer coisa de valor.
 - **Moedas enviadas ao mercado por transferência simples**, em vez de uma venda, são perdidas por quem enviou.
 - **O piso é um mecanismo.** É o valor que o contrato pagará, no token de reserva, por uma moeda. Não é promessa de lucro e não é seguro.
 
-## 7. Situação
+## 7. PoEF: Prova de Justiça Económica
+
+O PoEF é o protocolo de investigação da Landing Pad para mercados que podem ser verificados. Tem duas partes: um mercado por lotes cujas regras de liquidação estão escritas no contrato, e um conjunto de verificações que qualquer pessoa pode correr sobre cada lote liquidado. As moedas da Landing Pad ainda não negociam através do PoEF; ele funciona nos seus próprios mercados de teste, e a integração na Landing Pad está em desenvolvimento.
+
+**Um preço por lote.** As ordens são recolhidas durante uma janela fixa (cinco minutos no mercado de teste da Sepolia), com o seu dinheiro ou moedas em depósito. Quando a janela fecha, qualquer pessoa pode submeter a liquidação; o contrato recalcula-a a partir das ordens e rejeita o que for diferente. Todas as ordens do lote são executadas a um único preço de compensação, aquele a que mais moedas mudam de mãos. Se um lado tem mais do que o outro a esse preço, o lado curto é repartido em proporção ao tamanho. Chegar primeiro não dá melhor preço, e um bot não tem à frente de quem se pôr. O contrato do mercado não tem dono, nem via de atualização, nem função de administração, e guarda o hash do texto das suas regras, para as comparar com as publicadas.
+
+**Oito motores.** Cada lote liquidado é verificado por oito motores. Cada um diz o que verificou e o que não cobre.
+
+| Motor | O que verifica |
+|---|---|
+| Fair Genesis | O contrato é a versão publicada, com os parâmetros publicados e sem dono, e começou vazio |
+| Fair Inclusion | Cada ordem aceite pelo contrato está no lote, e nenhuma chegou fora da janela |
+| Fair Execution | O preço e cada execução são o que as regras públicas dão para as ordens aceites |
+| Fair Exit | Quando não há o suficiente para todos os vendedores, cada um recebe a mesma parte, e ninguém vende abaixo do seu limite |
+| Solvency | O que o mercado detém cobre tudo o que deve às ordens não reclamadas, mais as taxas |
+| Anti-Extraction | Dentro de um lote, chegar primeiro não ganha nada: um preço, e as mesmas execuções em qualquer ordem de chegada |
+| Economic Integrity | Cada unidade que entra é igual a cada unidade que sai, até à última |
+| Accountability | Um lote deixado expirar é provado pelo próprio estado do mercado e pago pela caução do operador |
+
+No mercado de teste da Sepolia, o lote 8 passou em sete motores; Accountability não se aplicava, porque um lote liquidado não tem nada a compensar. Fair Genesis e Solvency também correm nos mercados das moedas da Landing Pad: oferta fixa, contratos de moeda e de mercado que são cópias dos modelos publicados, cada moeda fora do mercado comprada a ele, e o criador dentro de 5%.
+
+**Registos que qualquer pessoa pode recalcular.** Um lote liquidado torna-se um registo: as ordens, o preço, cada execução e os resultados dos motores, com uma repetição independente. Quando o lote é final, o registo é guardado com o hash SHA-256 do seu texto, e a lista de hashes é publicada no repositório público a cada seis horas. O navegador de um visitante pode obter um registo, calcular o hash e comparar; mudar uma única unidade faz a verificação falhar.
+
+**Onde funciona.**
+
+- Ethereum Sepolia: mercado por lotes `0xC3fDE2dE316849cD1Acf5F07bbCC978f5589Cd8b`, hash das regras `0x40dd5e91…2c4477`.
+- Solana devnet: programa por lotes `FLRUDiWr8DfhZEz9cfpSdqzupFRpV8EquxRQZq6TKwxB`, mercado `BKd5Fm52SezRKEPBeJVsRnDAXfx5VuNPW96uLhGRhaSt`, negociado a partir da página do PoEF com a Phantom. Uma cópia em JavaScript das regras de liquidação dá as mesmas execuções que o motor de referência em 400 de 400 casos de teste.
+- Outros mercados: quem implementar na Sepolia um mercado por lotes comprometido com as regras publicadas pode registá-lo em `landingpad.fun/poef-api/v1/registrations`. Os seus lotes são então lidos, repetidos e registados da mesma forma. O registo não é um aval.
+- Para programadores: um cliente só de leitura, `poef.js`, e uma descrição OpenAPI em `landingpad.fun/poef-api/v1/openapi.json`.
+
+**Limites.** O PoEF cobre as ordens que chegaram ao contrato. Uma ordem travada antes de chegar não deixa rasto. Anti-Extraction fala de um lote, não de estratégias ao longo de vários. Os contratos não estão auditados e nenhum registo é marcado VERIFIED; esse estado exige uma auditoria e uma rede real. As regras de liquidação são públicas nos contratos. O estudo de investigação, o laboratório de simulação e o código do serviço são proprietários; copiá-los ou reutilizá-los sem autorização escrita não é permitido.
+
+## 8. Situação
 
 | Parte | Situação |
 |---|---|
-| Contratos EVM | Construídos e testados (58 testes de contratos) |
+| Contratos EVM | Construídos e testados (67 testes de contratos) |
 | Aplicação web e página de implantação | Construídas e testadas (26 testes no navegador), no ar |
 | Implantação de teste | No ar na rede de testes Sepolia, com dinheiro de teste sem valor |
 | Auditoria de segurança independente | Não realizada |
 | Implantação em redes reais | Não realizada. Vem depois da auditoria |
 | Solana | Programa e página construídos e testados juntos. No ar na Solana devnet, uma rede de testes com dinheiro de teste, e implantado de forma que nunca pode ser alterado. Não está na rede real |
 | Vender em uma rede e receber em outra (ponte) | Construído e testado com substitutos dos contratos da Circle. Ainda não executado na ponte real da Circle |
+| Regras contra ataques sanduíche | Ativas nas redes de teste: regra do mesmo bloco na Sepolia, espera de 10 slots na Solana devnet |
+| Mercados por lotes PoEF | Ativos na Sepolia e na Solana devnet com tokens de teste. Oito motores, registos guardados, hashes publicados. Sem auditoria |
+| Negociação de moedas da Landing Pad pelo PoEF | Em desenvolvimento |
 
 Implantação de teste na Sepolia:
 
-- Fábrica da plataforma: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3)
-- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3)
+- Fábrica da plataforma: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x556c50F2531088Ad9346a17Df325fdC792B098ac` (a mais recente, com a regra do mesmo bloco)
+- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3), `8uAFoyVEg86TBust7virbEXh7dDHaxffUGiMY2a2gtVr` (a mais recente: Token-2022 com a espera de 10 slots)
 - Site: https://landingpad.fun/
 - Código: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 
-## 8. Aviso
+## 9. Aviso
 
 Este documento descreve um software. Não é uma oferta de nenhuma moeda nem aconselhamento financeiro. As moedas lançadas na Landing Pad são criadas por seus criadores, não pela plataforma. Quem usa a plataforma é responsável pelas próprias decisões.
 

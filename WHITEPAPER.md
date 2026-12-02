@@ -108,6 +108,8 @@ The coin and market contracts have no owner, no upgrade path, no pause and no wi
 
 The cost of this design: if a bug is found after launch, nobody can pause or patch a live market.
 
+**Rules against sandwich trades.** A sandwich is a bot buying just before a trader and selling just after, keeping the difference. The newest test builds refuse the fast version of it. On EVM networks a wallet cannot sell or send a coin in the same block in which it bought it (factory `0x556c50F2531088Ad9346a17Df325fdC792B098ac` on Sepolia). On Solana a coin must be held for 10 slots, about 4 seconds, before it can be sold or sent; the Token-2022 transfer hook checks this on every wallet-to-wallet transfer. An attack run of 718 transactions on Solana devnet broke neither rule. A slower sandwich that waits past the hold can still profit from a trader who allows a wide price slippage. Removing it completely needs batch settlement, which is what PoEF does (section 7).
+
 ## 4. For creators
 
 - Launching costs one network transaction. There is no listing fee.
@@ -137,25 +139,60 @@ Read this section before using the launchpad with anything of value.
 - **Coins sent to the market by plain transfer** instead of through a sale are lost to the sender.
 - **The floor is a mechanism.** It is the amount the contract will pay, in the reserve token, for a coin. It is not a promise of profit and it is not insurance.
 
-## 7. Status
+## 7. PoEF: Proof of Economic Fairness
+
+PoEF is Landing Pad's research protocol for markets that can be checked. It has two parts: a batch market whose settlement rules are written into the contract, and a set of checks that anyone can run on every settled batch. Landing Pad coins do not trade through PoEF yet; it runs on its own test markets, and its integration into Landing Pad is in development.
+
+**One price per batch.** Orders are collected for a fixed window (five minutes on the Sepolia test market) with their money or coins held in escrow. When the window closes, anyone can submit the settlement, and the contract works it out again from the orders and rejects anything that differs. Every order in the batch trades at one clearing price, the price at which the most coins change hands. Where one side has more than the other at that price, the short side is shared in proportion to size. Arriving first therefore earns no better price, and a bot has nothing to step in front of. The market contract has no owner, no upgrade path and no admin function, and it stores the hash of its rules text, so the rules it enforces can be compared with the published ones.
+
+**Eight engines.** Each settled batch is checked by eight engines. Each one says what it checked and what it does not cover.
+
+| Engine | What it checks |
+|---|---|
+| Fair Genesis | The market contract is the published build, with the published parameters and no owner, and it started empty |
+| Fair Inclusion | Every order the contract acknowledged is in the batch, and none arrived outside the window |
+| Fair Execution | The price and every fill are what the public rules give for the accepted orders |
+| Fair Exit | When there is not enough for every seller, each gets the same share, and nobody sells below their limit |
+| Solvency | What the market holds covers everything it owes to unclaimed orders, plus fees |
+| Anti-Extraction | Inside one batch, arriving first gains nothing: one price, and the same fills in any arrival order |
+| Economic Integrity | Every unit in equals every unit out, to the last one |
+| Accountability | A batch left to expire is proven from the market's own state and paid for from the operator's bond |
+
+On the Sepolia test market, batch 8 passed seven engines; Accountability did not apply, because a batch that settles has nothing to compensate. Fair Genesis and Solvency are also run on Landing Pad coin markets: fixed supply, coin and market contracts that are copies of the published templates, every coin outside the market bought from it, and the creator within 5%.
+
+**Records anyone can recompute.** A settled batch becomes a record: the orders, the price, every fill and the engine results, with an independent replay. Once a batch is final, its record is stored with the SHA-256 hash of its text, and the list of record hashes is published in the public code repository every six hours. A visitor's browser can fetch a record, hash it and compare; changing a single unit makes the check fail.
+
+**Where it runs.**
+
+- Ethereum Sepolia: batch market `0xC3fDE2dE316849cD1Acf5F07bbCC978f5589Cd8b`, rules hash `0x40dd5e91…2c4477`.
+- Solana devnet: batch program `FLRUDiWr8DfhZEz9cfpSdqzupFRpV8EquxRQZq6TKwxB`, market `BKd5Fm52SezRKEPBeJVsRnDAXfx5VuNPW96uLhGRhaSt`, traded from the PoEF page with Phantom. A copy of the settlement rules in JavaScript gives the same fills as the reference engine in 400 of 400 test cases.
+- Other markets: anyone who deploys a batch market on Sepolia that commits to the published rules can register it at `landingpad.fun/poef-api/v1/registrations`. Its batches are then read, replayed and recorded the same way. Registration is not an endorsement.
+- For developers: a read-only client, `poef.js`, and an OpenAPI description at `landingpad.fun/poef-api/v1/openapi.json`.
+
+**Limits.** PoEF covers the orders that reached the contract. An order kept out before it arrived leaves no trace. Anti-Extraction speaks about one batch, not about strategies across several. The contracts are not audited, and no record is marked VERIFIED; that state needs an audit and a live network. The settlement rules are public in the contracts. The research study, the simulation lab and the service code are proprietary; copying or reusing them without written permission is not allowed.
+
+## 8. Status
 
 | Part | State |
 |---|---|
-| EVM contracts | Built and tested (58 contract tests) |
+| EVM contracts | Built and tested (67 contract tests) |
 | Web app and deploy page | Built and tested (26 browser tests), live |
 | Test deployment | Live on the Sepolia test network, with test money that has no value |
 | Independent security audit | Not done |
 | Deployment on real networks | Not done. It follows the audit |
 | Solana | Program and page built and tested together. Live on Solana devnet, a test network, with test money, and deployed so that it can never be changed. Not on the real network |
+| Rules against sandwich trades | Live on the test networks: same-block rule on Sepolia, 10-slot hold on Solana devnet |
+| PoEF batch markets | Live on Sepolia and Solana devnet with test tokens. Eight engines, stored records, published hashes. Not audited |
+| PoEF trading for Landing Pad coins | In development |
 | Selling on one network and receiving on another (bridge) | Built and tested against stand-ins for Circle's contracts. Not yet run through Circle's live bridge |
 
 Test deployment on Sepolia:
 
-- Launchpad factory: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3)
-- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3)
+- Launchpad factory: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x556c50F2531088Ad9346a17Df325fdC792B098ac` (newest, with the same-block rule)
+- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3), `8uAFoyVEg86TBust7virbEXh7dDHaxffUGiMY2a2gtVr` (newest: Token-2022 with the 10-slot hold)
 - Site: https://landingpad.fun/
 - Code: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 
-## 8. Notice
+## 9. Notice
 
 This paper describes software. It is not an offer of any coin, and it is not financial advice. Coins launched on Landing Pad are created by their creators, not by the launchpad. Anyone using the launchpad is responsible for their own decisions.

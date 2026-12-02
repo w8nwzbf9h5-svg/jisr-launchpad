@@ -108,6 +108,8 @@ Kontrak koin dan kontrak pasar tidak memiliki pemilik, tidak bisa ditingkatkan, 
 
 Harga dari rancangan ini: jika ditemukan bug setelah peluncuran, tidak ada yang bisa menjeda atau memperbaiki pasar yang sedang berjalan.
 
+**Aturan melawan serangan sandwich.** Sandwich adalah bot yang membeli tepat sebelum seorang trader lalu menjual tepat sesudahnya, dan mengambil selisihnya. Versi uji terbaru menolak bentuk cepatnya. Di jaringan EVM, sebuah dompet tidak dapat menjual atau mengirim koin di blok yang sama saat koin itu dibeli (factory `0x556c50F2531088Ad9346a17Df325fdC792B098ac` di Sepolia). Di Solana, koin harus disimpan selama 10 slot, sekitar 4 detik, sebelum dapat dijual atau dikirim; transfer hook Token-2022 memeriksanya di setiap transfer antardompet. Uji serangan 718 transaksi di Solana devnet tidak melanggar satu pun dari kedua aturan itu. Sandwich yang lebih lambat, yang menunggu masa simpan berakhir, masih bisa untung dari trader yang mengizinkan slippage harga yang lebar. Menghapusnya sepenuhnya memerlukan penyelesaian per batch, dan itulah yang dilakukan PoEF (bagian 7).
+
 ## 4. Untuk pembuat koin
 
 - Peluncuran memerlukan satu transaksi jaringan. Tidak ada biaya listing.
@@ -137,26 +139,61 @@ Baca bagian ini sebelum menggunakan platform dengan apa pun yang bernilai.
 - **Koin yang dikirim ke pasar dengan transfer biasa**, bukan melalui penjualan, hilang bagi pengirimnya.
 - **Harga dasar adalah sebuah mekanisme.** Itu adalah jumlah yang akan dibayar kontrak, dalam token cadangan, untuk satu koin. Itu bukan janji keuntungan dan bukan asuransi.
 
-## 7. Status
+## 7. PoEF: Bukti Keadilan Ekonomi
+
+PoEF adalah protokol riset Landing Pad untuk pasar yang dapat diperiksa. Ada dua bagian: pasar batch yang aturan penyelesaiannya ditulis di dalam kontrak, dan serangkaian pemeriksaan yang dapat dijalankan siapa pun pada setiap batch yang telah diselesaikan. Koin Landing Pad belum diperdagangkan melalui PoEF; PoEF berjalan di pasar ujinya sendiri, dan integrasinya ke Landing Pad sedang dikembangkan.
+
+**Satu harga per batch.** Order dikumpulkan selama jendela waktu tetap (lima menit di pasar uji Sepolia), dengan uang atau koinnya ditahan dalam escrow. Saat jendela ditutup, siapa pun dapat mengirim penyelesaiannya; kontrak menghitungnya ulang dari order dan menolak apa pun yang berbeda. Semua order dalam batch dieksekusi pada satu harga kliring, yaitu harga di mana koin paling banyak berpindah tangan. Jika di harga itu satu sisi lebih besar dari sisi lain, sisi yang lebih kecil dibagi sebanding dengan ukurannya. Jadi datang lebih dulu tidak memberi harga yang lebih baik, dan bot tidak punya order untuk didahului. Kontrak pasar tidak memiliki pemilik, jalur upgrade, maupun fungsi admin, dan menyimpan hash teks aturannya, sehingga aturan yang ditegakkannya dapat dibandingkan dengan yang dipublikasikan.
+
+**Delapan mesin.** Setiap batch yang diselesaikan diperiksa oleh delapan mesin. Masing-masing menyatakan apa yang diperiksa dan apa yang tidak dicakupnya.
+
+| Mesin | Yang diperiksa |
+|---|---|
+| Fair Genesis | Kontrak adalah build yang dipublikasikan, dengan parameter yang dipublikasikan dan tanpa pemilik, dan dimulai dalam keadaan kosong |
+| Fair Inclusion | Setiap order yang diterima kontrak ada di dalam batch, dan tidak ada yang datang di luar jendela |
+| Fair Execution | Harga dan setiap eksekusi sesuai dengan hasil aturan publik untuk order yang diterima |
+| Fair Exit | Jika tidak cukup untuk semua penjual, masing-masing mendapat bagian yang sama, dan tidak ada yang menjual di bawah batasnya |
+| Solvency | Apa yang dipegang pasar menutup semua utangnya kepada order yang belum diklaim, ditambah biaya |
+| Anti-Extraction | Di dalam satu batch, datang lebih dulu tidak memberi keuntungan: satu harga, dan eksekusi yang sama dalam urutan kedatangan apa pun |
+| Economic Integrity | Setiap unit yang masuk sama dengan setiap unit yang keluar, sampai unit terakhir |
+| Accountability | Batch yang dibiarkan kedaluwarsa dibuktikan dari keadaan pasar itu sendiri dan dibayar dari jaminan operator |
+
+Di pasar uji Sepolia, batch 8 lolos tujuh mesin; Accountability tidak berlaku, karena batch yang telah diselesaikan tidak memiliki apa pun untuk dikompensasi. Fair Genesis dan Solvency juga dijalankan pada pasar koin Landing Pad: pasokan tetap, kontrak koin dan pasar yang merupakan salinan template yang dipublikasikan, setiap koin di luar pasar dibeli dari pasar itu, dan kreator dalam batas 5%.
+
+**Catatan yang dapat dihitung ulang siapa pun.** Batch yang telah diselesaikan menjadi sebuah catatan: order, harga, setiap eksekusi, dan hasil mesin, dengan perhitungan ulang independen. Setelah batch final, catatannya disimpan bersama hash SHA-256 dari teksnya, dan daftar hash dipublikasikan di repositori kode publik setiap enam jam. Peramban pengunjung dapat mengambil catatan, menghitung hash-nya, dan membandingkannya; mengubah satu unit saja membuat pemeriksaan gagal.
+
+**Tempat berjalannya.**
+
+- Ethereum Sepolia: pasar batch `0xC3fDE2dE316849cD1Acf5F07bbCC978f5589Cd8b`, hash aturan `0x40dd5e91…2c4477`.
+- Solana devnet: program batch `FLRUDiWr8DfhZEz9cfpSdqzupFRpV8EquxRQZq6TKwxB`, pasar `BKd5Fm52SezRKEPBeJVsRnDAXfx5VuNPW96uLhGRhaSt`, diperdagangkan dari halaman PoEF dengan Phantom. Salinan aturan penyelesaian dalam JavaScript memberi eksekusi yang sama dengan mesin referensi pada 400 dari 400 kasus uji.
+- Pasar lain: siapa pun yang menerapkan pasar batch di Sepolia yang berkomitmen pada aturan yang dipublikasikan dapat mendaftarkannya di `landingpad.fun/poef-api/v1/registrations`. Batch-nya lalu dibaca, dihitung ulang, dan dicatat dengan cara yang sama. Pendaftaran bukan dukungan.
+- Untuk pengembang: klien baca-saja `poef.js`, dan deskripsi OpenAPI di `landingpad.fun/poef-api/v1/openapi.json`.
+
+**Batasan.** PoEF mencakup order yang sampai ke kontrak. Order yang dihalangi sebelum sampai tidak meninggalkan jejak. Anti-Extraction berbicara tentang satu batch, bukan strategi lintas beberapa batch. Kontrak belum diaudit, dan tidak ada catatan yang ditandai VERIFIED; status itu memerlukan audit dan jaringan nyata. Aturan penyelesaian bersifat publik di dalam kontrak. Studi riset, laboratorium simulasi, dan kode layanan adalah milik proyek; menyalin atau menggunakannya kembali tanpa izin tertulis tidak diperbolehkan.
+
+## 8. Status
 
 | Bagian | Keadaan |
 |---|---|
-| Kontrak EVM | Sudah dibangun dan diuji (58 pengujian kontrak) |
+| Kontrak EVM | Sudah dibangun dan diuji (67 pengujian kontrak) |
 | Aplikasi web dan halaman pemasangan | Sudah dibangun dan diuji (26 pengujian di peramban), sudah daring |
 | Pemasangan uji | Daring di jaringan uji Sepolia, dengan uang uji yang tidak bernilai |
 | Audit keamanan independen | Belum dilakukan |
 | Pemasangan di jaringan sungguhan | Belum dilakukan. Menyusul setelah audit |
 | Solana | Program dan halamannya sudah dibangun dan diuji bersama. Daring di Solana devnet, jaringan uji dengan uang uji, dan dipasang sedemikian rupa sehingga tidak bisa diubah lagi. Belum ada di jaringan sungguhan |
 | Menjual di satu jaringan dan menerima di jaringan lain (jembatan) | Sudah dibangun dan diuji dengan pengganti kontrak Circle. Belum dijalankan di jembatan Circle yang sesungguhnya |
+| Aturan melawan serangan sandwich | Aktif di jaringan uji: aturan blok yang sama di Sepolia, masa simpan 10 slot di Solana devnet |
+| Pasar batch PoEF | Aktif di Sepolia dan Solana devnet dengan token uji. Delapan mesin, catatan tersimpan, hash dipublikasikan. Belum diaudit |
+| Perdagangan koin Landing Pad melalui PoEF | Sedang dikembangkan |
 
 Pemasangan uji di Sepolia:
 
-- Pabrik platform: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3)
-- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3)
+- Pabrik platform: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x556c50F2531088Ad9346a17Df325fdC792B098ac` (terbaru, dengan aturan blok yang sama)
+- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3), `8uAFoyVEg86TBust7virbEXh7dDHaxffUGiMY2a2gtVr` (terbaru: Token-2022 dengan masa simpan 10 slot)
 - Situs: https://landingpad.fun/
 - Kode: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 
-## 8. Pemberitahuan
+## 9. Pemberitahuan
 
 Dokumen ini menjelaskan sebuah perangkat lunak. Ini bukan penawaran koin apa pun dan bukan nasihat keuangan. Koin yang diluncurkan di Landing Pad dibuat oleh pembuatnya, bukan oleh platform. Siapa pun yang menggunakan platform bertanggung jawab atas keputusannya sendiri.
 

@@ -108,6 +108,8 @@ Les contrats du jeton et du marché n'ont ni propriétaire, ni mise à jour, ni 
 
 Le coût de cette conception : si un bug est découvert après le lancement, personne ne peut mettre en pause ni corriger un marché en service.
 
+**Règles contre les attaques sandwich.** Un sandwich, c'est un bot qui achète juste avant un trader et revend juste après, en gardant la différence. Les versions de test les plus récentes refusent sa forme rapide. Sur les réseaux EVM, un portefeuille ne peut ni vendre ni envoyer une pièce dans le bloc où il l'a achetée (fabrique `0x556c50F2531088Ad9346a17Df325fdC792B098ac` sur Sepolia). Sur Solana, une pièce doit être conservée 10 slots, environ 4 secondes, avant d'être vendue ou envoyée ; le transfer hook de Token-2022 le vérifie à chaque transfert entre portefeuilles. Un test d'attaque de 718 transactions sur Solana devnet n'a enfreint aucune des deux règles. Un sandwich plus lent, qui attend la fin du délai, peut encore gagner aux dépens d'un trader qui accepte un large glissement de prix. Le supprimer complètement exige un règlement par lots, ce que fait PoEF (section 7).
+
 ## 4. Pour les créateurs
 
 - Lancer un jeton coûte une transaction réseau. Il n'y a pas de frais de listing.
@@ -137,26 +139,61 @@ Lisez cette section avant d'utiliser la plateforme avec quoi que ce soit de vale
 - **Les jetons envoyés au marché par simple transfert**, au lieu d'une vente, sont perdus pour l'expéditeur.
 - **Le plancher est un mécanisme.** C'est le montant que le contrat paiera, en token de réserve, pour un jeton. Ce n'est pas une promesse de gain ni une assurance.
 
-## 7. État d'avancement
+## 7. PoEF : Preuve d'équité économique
+
+PoEF est le protocole de recherche de Landing Pad pour des marchés vérifiables. Il a deux parties : un marché par lots dont les règles de règlement sont écrites dans le contrat, et un ensemble de vérifications que chacun peut exécuter sur chaque lot réglé. Les pièces Landing Pad ne s'échangent pas encore via PoEF ; il fonctionne sur ses propres marchés de test, et son intégration à Landing Pad est en cours.
+
+**Un seul prix par lot.** Les ordres sont collectés pendant une fenêtre fixe (cinq minutes sur le marché de test Sepolia), leur argent ou leurs pièces placés en séquestre. À la fermeture, chacun peut soumettre le règlement ; le contrat le recalcule à partir des ordres et rejette tout ce qui diffère. Tous les ordres du lot s'exécutent à un prix de compensation unique, celui auquel le plus de pièces changent de mains. Si un côté dépasse l'autre à ce prix, le côté court est partagé au prorata de la taille. Arriver le premier ne donne donc aucun meilleur prix, et un bot n'a personne devant qui passer. Le contrat du marché n'a ni propriétaire, ni mise à jour, ni fonction d'administration, et il stocke le hash du texte de ses règles pour les comparer aux règles publiées.
+
+**Huit moteurs.** Chaque lot réglé est vérifié par huit moteurs. Chacun dit ce qu'il a vérifié et ce qu'il ne couvre pas.
+
+| Moteur | Ce qu'il vérifie |
+|---|---|
+| Fair Genesis | Le contrat est la version publiée, avec les paramètres publiés et sans propriétaire, et il a démarré vide |
+| Fair Inclusion | Chaque ordre accepté par le contrat est dans le lot, et aucun n'est arrivé hors de la fenêtre |
+| Fair Execution | Le prix et chaque exécution sont ceux que donnent les règles publiques pour les ordres acceptés |
+| Fair Exit | S'il n'y a pas assez pour tous les vendeurs, chacun reçoit la même part, et personne ne vend sous sa limite |
+| Solvency | Ce que détient le marché couvre tout ce qu'il doit aux ordres non réclamés, plus les frais |
+| Anti-Extraction | Dans un lot, arriver le premier ne rapporte rien : un prix, et les mêmes exécutions quel que soit l'ordre d'arrivée |
+| Economic Integrity | Chaque unité entrée égale chaque unité sortie, jusqu'à la dernière |
+| Accountability | Un lot laissé expirer est prouvé par l'état du marché lui-même et payé par la caution de l'opérateur |
+
+Sur le marché de test Sepolia, le lot 8 a passé sept moteurs ; Accountability ne s'appliquait pas, car un lot réglé n'a rien à compenser. Fair Genesis et Solvency tournent aussi sur les marchés des pièces Landing Pad : offre fixe, contrats de pièce et de marché copiés des modèles publiés, chaque pièce hors du marché achetée auprès de lui, et le créateur sous 5 %.
+
+**Des registres que chacun peut recalculer.** Un lot réglé devient un registre : les ordres, le prix, chaque exécution et les résultats des moteurs, avec un rejeu indépendant. Une fois le lot final, son registre est stocké avec le hash SHA-256 de son texte, et la liste des hashes est publiée dans le dépôt de code public toutes les six heures. Le navigateur d'un visiteur peut récupérer un registre, le hacher et comparer ; modifier une seule unité fait échouer la vérification.
+
+**Où il fonctionne.**
+
+- Ethereum Sepolia : marché par lots `0xC3fDE2dE316849cD1Acf5F07bbCC978f5589Cd8b`, hash des règles `0x40dd5e91…2c4477`.
+- Solana devnet : programme par lots `FLRUDiWr8DfhZEz9cfpSdqzupFRpV8EquxRQZq6TKwxB`, marché `BKd5Fm52SezRKEPBeJVsRnDAXfx5VuNPW96uLhGRhaSt`, échangé depuis la page PoEF avec Phantom. Une copie JavaScript des règles de règlement donne les mêmes exécutions que le moteur de référence dans 400 cas de test sur 400.
+- Autres marchés : quiconque déploie sur Sepolia un marché par lots engagé sur les règles publiées peut l'enregistrer via `landingpad.fun/poef-api/v1/registrations`. Ses lots sont alors lus, rejoués et enregistrés de la même façon. L'enregistrement n'est pas une caution.
+- Pour les développeurs : un client en lecture seule, `poef.js`, et une description OpenAPI sur `landingpad.fun/poef-api/v1/openapi.json`.
+
+**Limites.** PoEF couvre les ordres arrivés au contrat. Un ordre bloqué avant d'arriver ne laisse aucune trace. Anti-Extraction parle d'un lot, pas de stratégies sur plusieurs. Les contrats ne sont pas audités, et aucun registre n'est marqué VERIFIED ; cet état exige un audit et un réseau réel. Les règles de règlement sont publiques dans les contrats. L'étude de recherche, le laboratoire de simulation et le code du service sont propriétaires ; les copier ou les réutiliser sans autorisation écrite est interdit.
+
+## 8. État d'avancement
 
 | Partie | État |
 |---|---|
-| Contrats EVM | Construits et testés (58 tests de contrats) |
+| Contrats EVM | Construits et testés (67 tests de contrats) |
 | Application web et page de déploiement | Construites et testées (26 tests dans le navigateur), en ligne |
 | Déploiement de test | En ligne sur le réseau de test Sepolia, avec de l'argent de test sans valeur |
 | Audit de sécurité indépendant | Non réalisé |
 | Déploiement sur des réseaux réels | Non réalisé. Il vient après l'audit |
 | Solana | Programme et page construits et testés ensemble. En ligne sur Solana devnet, un réseau de test avec de l'argent de test, et déployé de façon à ne jamais pouvoir être modifié. Pas sur le réseau réel |
 | Vendre sur un réseau et recevoir sur un autre (pont) | Construit et testé avec des substituts des contrats de Circle. Pas encore exécuté sur le pont réel de Circle |
+| Règles contre les attaques sandwich | Actives sur les réseaux de test : règle du même bloc sur Sepolia, attente de 10 slots sur Solana devnet |
+| Marchés par lots PoEF | Actifs sur Sepolia et Solana devnet avec des jetons de test. Huit moteurs, registres stockés, hashes publiés. Non audités |
+| Échange des pièces Landing Pad via PoEF | En développement |
 
 Déploiement de test sur Sepolia :
 
-- Fabrique de la plateforme : `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3)
-- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3)
+- Fabrique de la plateforme : `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x556c50F2531088Ad9346a17Df325fdC792B098ac` (la plus récente, avec la règle du même bloc)
+- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3), `8uAFoyVEg86TBust7virbEXh7dDHaxffUGiMY2a2gtVr` (la plus récente : Token-2022 avec l'attente de 10 slots)
 - Site : https://landingpad.fun/
 - Code : https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 
-## 8. Avertissement
+## 9. Avertissement
 
 Ce document décrit un logiciel. Ce n'est ni une offre d'un jeton ni un conseil financier. Les jetons lancés sur Landing Pad sont créés par leurs créateurs, pas par la plateforme. Toute personne qui utilise la plateforme est responsable de ses propres décisions.
 

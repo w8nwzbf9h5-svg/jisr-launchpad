@@ -108,6 +108,8 @@ Coin ve piyasa sözleşmelerinin sahibi yoktur; yükseltme, durdurma ve para çe
 
 Bu tasarımın bedeli: çıkıştan sonra bir hata bulunursa, kimse çalışan bir piyasayı durduramaz veya düzeltemez.
 
+**Sandviç işlemlerine karşı kurallar.** Sandviç, bir botun bir trader'dan hemen önce alıp hemen sonra satması ve farkı cebine koymasıdır. En yeni test sürümleri bunun hızlı biçimini reddeder. EVM ağlarında bir cüzdan, bir coini satın aldığı blokta satamaz ve gönderemez (Sepolia'da fabrika `0x556c50F2531088Ad9346a17Df325fdC792B098ac`). Solana'da bir coin satılmadan veya gönderilmeden önce 10 slot, yaklaşık 4 saniye tutulmalıdır; Token-2022 transfer hook'u bunu cüzdanlar arasındaki her transferde kontrol eder. Solana devnet'te 718 işlemlik bir saldırı testi iki kuraldan hiçbirini bozamadı. Bekleme süresinin bitmesini bekleyen daha yavaş bir sandviç, geniş fiyat kaymasına izin veren bir trader'dan hâlâ kâr edebilir. Bunu tamamen ortadan kaldırmak toplu (batch) mutabakat gerektirir; PoEF'in yaptığı da budur (bölüm 7).
+
 ## 4. Oluşturanlar için
 
 - Coin çıkarmak bir ağ işlemine mal olur. Listeleme ücreti yoktur.
@@ -137,26 +139,61 @@ Platformu değeri olan herhangi bir şeyle kullanmadan önce bu bölümü okuyun
 - **Satış yerine düz transferle piyasaya gönderilen coinler** gönderen için kaybolur.
 - **Taban bir mekanizmadır.** Sözleşmenin bir coin için rezerv tokeniyle ödeyeceği tutardır. Kâr vaadi değildir ve sigorta değildir.
 
-## 7. Durum
+## 7. PoEF: Ekonomik Adalet Kanıtı
+
+PoEF, Landing Pad'in denetlenebilir piyasalar için araştırma protokolüdür. İki parçası vardır: mutabakat kuralları sözleşmenin içine yazılmış bir toplu (batch) piyasa ve mutabakatı yapılan her toplu işlem üzerinde herkesin çalıştırabileceği bir kontrol seti. Landing Pad coinleri henüz PoEF üzerinden işlem görmüyor; PoEF kendi test piyasalarında çalışıyor ve Landing Pad'e entegrasyonu geliştirme aşamasında.
+
+**Her toplu işlem için tek fiyat.** Emirler sabit bir pencere boyunca toplanır (Sepolia test piyasasında beş dakika); paraları veya coinleri emanette tutulur. Pencere kapandığında herkes mutabakatı gönderebilir; sözleşme bunu emirlerden yeniden hesaplar ve farklı olan her şeyi reddeder. Toplu işlemdeki tüm emirler tek bir takas fiyatından, yani en çok coinin el değiştirdiği fiyattan gerçekleşir. Bu fiyatta bir taraf diğerinden fazlaysa, kısa taraf büyüklükle orantılı paylaştırılır. Bu yüzden önce gelmek daha iyi fiyat getirmez ve botun önüne geçebileceği bir emir yoktur. Piyasa sözleşmesinin sahibi, yükseltme yolu ve yönetici fonksiyonu yoktur; kural metninin hash'ini saklar, böylece uyguladığı kurallar yayımlananlarla karşılaştırılabilir.
+
+**Sekiz motor.** Mutabakatı yapılan her toplu işlemi sekiz motor kontrol eder. Her biri neyi kontrol ettiğini ve neyi kapsamadığını söyler.
+
+| Motor | Neyi kontrol eder |
+|---|---|
+| Fair Genesis | Sözleşme yayımlanan derlemedir, yayımlanan parametrelerle ve sahipsizdir, ve boş başlamıştır |
+| Fair Inclusion | Sözleşmenin kabul ettiği her emir toplu işlemdedir ve hiçbiri pencere dışında gelmemiştir |
+| Fair Execution | Fiyat ve her dolum, kabul edilen emirler için açık kuralların verdiği sonuçtur |
+| Fair Exit | Her satıcıya yetecek kadar yoksa herkes aynı payı alır ve kimse limitinin altında satmaz |
+| Solvency | Piyasanın elindekiler, talep edilmemiş emirlere olan tüm borcunu ve ücretleri karşılar |
+| Anti-Extraction | Bir toplu işlemde önce gelmek hiçbir şey kazandırmaz: tek fiyat ve her geliş sırasında aynı dolumlar |
+| Economic Integrity | Giren her birim, çıkan her birime eşittir, sonuncusuna kadar |
+| Accountability | Süresi dolmaya bırakılan bir toplu işlem piyasanın kendi durumundan kanıtlanır ve operatörün teminatından ödenir |
+
+Sepolia test piyasasında 8 numaralı toplu işlem yedi motordan geçti; Accountability uygulanmadı, çünkü mutabakatı yapılan bir toplu işlemde telafi edilecek bir şey yoktur. Fair Genesis ve Solvency, Landing Pad coin piyasalarında da çalışır: sabit arz, yayımlanan şablonların kopyası olan coin ve piyasa sözleşmeleri, piyasa dışındaki her coinin ondan alınmış olması ve yaratıcının %5 içinde kalması.
+
+**Herkesin yeniden hesaplayabileceği kayıtlar.** Mutabakatı yapılan bir toplu işlem bir kayda dönüşür: emirler, fiyat, her dolum ve motor sonuçları, bağımsız bir yeniden hesaplamayla. Toplu işlem kesinleştiğinde kaydı, metninin SHA-256 hash'iyle saklanır ve hash listesi her altı saatte bir herkese açık kod deposunda yayımlanır. Bir ziyaretçinin tarayıcısı kaydı alıp hash'ini hesaplayabilir ve karşılaştırabilir; tek bir birimi değiştirmek kontrolü başarısız kılar.
+
+**Nerede çalışıyor.**
+
+- Ethereum Sepolia: toplu piyasa `0xC3fDE2dE316849cD1Acf5F07bbCC978f5589Cd8b`, kural hash'i `0x40dd5e91…2c4477`.
+- Solana devnet: toplu işlem programı `FLRUDiWr8DfhZEz9cfpSdqzupFRpV8EquxRQZq6TKwxB`, piyasa `BKd5Fm52SezRKEPBeJVsRnDAXfx5VuNPW96uLhGRhaSt`; PoEF sayfasından Phantom ile işlem yapılır. Mutabakat kurallarının JavaScript kopyası, 400 test vakasının 400'ünde referans motorla aynı dolumları verir.
+- Diğer piyasalar: Sepolia'da yayımlanan kurallara bağlı bir toplu piyasa kuran herkes onu `landingpad.fun/poef-api/v1/registrations` üzerinden kaydedebilir. Toplu işlemleri aynı şekilde okunur, yeniden hesaplanır ve kaydedilir. Kayıt bir onay değildir.
+- Geliştiriciler için: salt okunur bir istemci olan `poef.js` ve `landingpad.fun/poef-api/v1/openapi.json` adresinde bir OpenAPI tanımı.
+
+**Sınırlar.** PoEF sözleşmeye ulaşan emirleri kapsar. Ulaşmadan engellenen bir emir iz bırakmaz. Anti-Extraction tek bir toplu işlemden söz eder, birden çok toplu işleme yayılan stratejilerden değil. Sözleşmeler denetlenmemiştir ve hiçbir kayıt VERIFIED olarak işaretlenmez; bu durum bir denetim ve gerçek bir ağ gerektirir. Mutabakat kuralları sözleşmelerde herkese açıktır. Araştırma çalışması, simülasyon laboratuvarı ve servis kodu mülkiyete tabidir; yazılı izin olmadan kopyalanamaz veya yeniden kullanılamaz.
+
+## 8. Durum
 
 | Bölüm | Durum |
 |---|---|
-| EVM sözleşmeleri | Yazıldı ve test edildi (58 sözleşme testi) |
+| EVM sözleşmeleri | Yazıldı ve test edildi (67 sözleşme testi) |
 | Web uygulaması ve kurulum sayfası | Yazıldı ve test edildi (26 tarayıcı testi), yayında |
 | Test kurulumu | Sepolia test ağında yayında, değeri olmayan test parasıyla |
 | Bağımsız güvenlik denetimi | Yapılmadı |
 | Gerçek ağlarda kurulum | Yapılmadı. Denetimden sonra gelir |
 | Solana | Program ve sayfa yazıldı ve birlikte test edildi. Test parasıyla çalışan bir test ağı olan Solana devnet üzerinde yayında ve bir daha değiştirilemeyecek şekilde kuruldu. Gerçek ağda değil |
 | Bir ağda satıp başka bir ağda almak (köprü) | Yazıldı ve Circle sözleşmelerinin yerine geçen test sözleşmeleriyle test edildi. Henüz Circle'ın canlı köprüsünde çalıştırılmadı |
+| Sandviç işlemlerine karşı kurallar | Test ağlarında çalışıyor: Sepolia'da aynı blok kuralı, Solana devnet'te 10 slot bekleme |
+| PoEF toplu piyasaları | Sepolia ve Solana devnet'te test tokenlarıyla çalışıyor. Sekiz motor, saklanan kayıtlar, yayımlanan hash'ler. Denetlenmedi |
+| Landing Pad coinlerinin PoEF ile işlem görmesi | Geliştiriliyor |
 
 Sepolia'daki test kurulumu:
 
-- Platform fabrikası: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3)
-- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3)
+- Platform fabrikası: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x556c50F2531088Ad9346a17Df325fdC792B098ac` (en yeni, aynı blok kuralıyla)
+- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3), `8uAFoyVEg86TBust7virbEXh7dDHaxffUGiMY2a2gtVr` (en yeni: 10 slot beklemeli Token-2022)
 - Site: https://landingpad.fun/
 - Kod: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 
-## 8. Bildirim
+## 9. Bildirim
 
 Bu doküman bir yazılımı anlatır. Herhangi bir coinin teklifi değildir ve finansal tavsiye değildir. Landing Pad'de çıkarılan coinleri platform değil, onları oluşturanlar yaratır. Platformu kullanan herkes kendi kararlarından sorumludur.
 
