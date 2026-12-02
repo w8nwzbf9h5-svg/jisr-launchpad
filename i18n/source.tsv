@@ -13,6 +13,7 @@ pnvqfk	No-wallet test
 1lrzbkg	How it works
 4psmej	Stress test
 1fcs3tg	Live checks
+cbfhuk	How it was tested
 rknizx	Videos
 ab0tkl	Learn
 thnxru	Overview
@@ -311,6 +312,100 @@ wxw1f8	100 pieces of feedback open the launchpad.
 j1v5xy	of $1M
 118qs7l	Read from DEX Screener.
 16igtiw	See the coin
+46g1gv	How it was built and tested
+1rklruj	The technology in a few lines, then every check run on it so far, in plain words, including what failed and what is not done.
+odtods	Ethereum-compatible networks
+11ouvne	Contracts in Solidity on OpenZeppelin 5.1: the coin, its market, and the factory that launches coins.
+szk0oh	Solana
+1e61bhs	A Rust program (Anchor). Coins are Token-2022 tokens, and a second small program checks every transfer between wallets.
+1pythnv	One set of maths
+1f4nyax	A Rust library prices every trade for the Solana program and for the simulator. The contracts follow the same formulas and rounding.
+kwkrl5	No server
+jgfo39	This site reads the chains from your browser. It stores nothing and holds no keys.
+9p44hn	PoEF
+1734cby	The research protocol behind it: trades settled in batches, so their order inside a batch cannot change the result, and a separate checker that replays them.
+19nbm4j	Rules written down first
+mbw2oo	Eleven rules the market must never break, such as: the reserve can always buy back every coin at the floor price, and the floor price never falls.
+henqwg	11 rules
+gtq3ez	Pass marks fixed before testing
+1t96z9v	Every threshold was saved before the runs. A threshold changed later is labelled as changed, and the first result stays on record.
+1bfaoyl	Recorded
+1wtzt4h	Code tests
+q0731i	58 tests on the Ethereum contracts, 17 on the Solana program and its maths, and 24 steps that drive the program, the page and the real deployment script on a local network.
+f25oxx	All pass
+vhtc9n	Large simulation
+3qwde6	More than 60 simulated markets: up to 100,000 wallets, millions of trades, insiders, whales, panics, and a 99.99% price fall.
+14v7b9p	0 rules broken
+86sgdg	Random trades on the real contracts
+1bbo8mk	11 runs of 8,000 random operations on the actual contracts, about 2,500 of them on the curve each time, with every rule checked after every operation.
+1pm4viz	Two versions compared
+1r2feth	Every contract trade was repeated in the Rust maths. They differ by at most 8 millionths of a dollar per trade. The first target, 5, was missed; the cause was found and is on record.
+cauu3t	Within 8 units
+1vtcsuk	Planted mistakes
+uzj08r	Five small rounding mistakes were put into the maths on purpose, to see whether the tests notice.
+16lp8tu	5 of 5 caught
+2t6vyy	Automatic code scan
+168uek	Slither, a security scanner, ran 102 checks on the contracts. Its warnings were read one by one.
+fp66ax	No real issue
+1x34zmi	Internal security review
+w6xsng	A reviewer who had not seen the work read both chains' code. No critical or high issue. One medium issue, the Solana wallet limit, is now fixed with the Token-2022 transfer check; one small fix on stablecoin decimals.
+pkncex	Fixed
+3s6zxo	Very large numbers
+19npx66	A trade that would push a reserve past what the Solana program can count is now refused cleanly instead of failing halfway.
+maggjz	Public test network, many wallets
+by5p6w	150 wallets sent 4,678 transactions on Solana devnet. The market was checked from the chain 32 times; at the end everyone sold everything.
+1yu43u5	Attack bots
+1c6ing	A launch bundle of 12 wallets from one source was flagged by the first-100-wallets report. A rounding attack lost money. A sandwich attack pays only against very large buys high on the curve: an open item.
+1mdd5lf	1 open item
+1qbpr14	Not done yet
+g04n07	An independent audit, the real network, and time with real users. Until then this is a test product.
+n6hn1l	Open
+5ctgdg	How PoEF was imagined
+pzy874	44 concept designs made while planning PoEF and Landing Pad. They show ideas. The scores, badges and figures in them are illustrations, not results.
+1c9zqa	A fair batch auction instead of first-come trading
+s5w18x	Wallet-graph view of a likely rug pull
+a2rwew	Rules a developer accepts to launch
+cpfx6y	A live rug-risk score
+k75bhl	A market fairness index
+dnnzhm	Legitimate profit versus unfair extraction
+1ez6mxi	A protected meme market screen
+13vi7yh	A proof-of-fairness card for each coin
+dod1vo	The PoEF manifesto
+10jxi66	The proposed PoEF identity
+12e8ibq	An economic fairness score
+doxil4	A PoEF certified badge
+jqpfwg	A quant lab dashboard
+11yr7qe	An economic fairness verification layer
+nwnz5i	PoEF as a standard across chains
+3rzkhf	Fairness index by category
+12w5pxc	Who wins and loses in different markets
+1idawpd	PoEF: prove the fairness of the market
+1pylps8	The PoEF research laboratory
+y3x7xu	The eight proof engines
+ptw3bz	An economic firewall before settlement
+1c9dlwe	A live certificate for one batch
+1tv3x7q	Order independence: the order of orders must not change the result
+1okofdt	A market evolution engine
+khxmok	A fairness certificate, prototype
+1ft7e5k	The continuous development cycle
+46r0vn	Two platforms, one technology
+1waasta	PoEF.io and its parts
+4pw8yd	Landing Pad with PoEF, mobile
+38wd46	Landing Pad menu with PoEF
+1ui4l7a	Genetic economic engineering
+ji36q9	Selecting candidate market designs
+ziys7w	The PoEF.io ecosystem
+m358si	PoEF: verify the fairness of the market
+178ujgh	Beyond the launchpad
+f5m1i2	Landing Pad home, mobile concept
+1kc39xe	The business and technology structure
+1ucm4bg	Landing Pad home, second concept
+9r8hqm	Powered by PoEF
+1ct2k7a	PoEF.io website concept
+1c08k82	The unified master prompt, version 4
+1pmd68g	PoEF version 5: autonomous discovery
+1jrki02	Foundational architecture: EFIT, SAN, CEV, EFW, DEPC
+16pwf6f	Prove economic fairness
 hyz21m	Economic calendar
 1xwq8lm	This week's scheduled economic releases, with the forecast, the previous figure and the actual figure once it is out. The calendar and the market prices in the bar above are provided by TradingView, not by Landing Pad.
 j2r06s	Loading the calendar…
@@ -455,7 +550,6 @@ lf6sqk	Your vote is in. Thank you.
 1nfzawn	That email address does not look right. Fix it, or leave it empty.
 19yndlq	Sent. Thank you, we will reply to {to}.
 v2sgny	Sent. Thank you.
-pkncex	Fixed
 1lkoe2t	Planned
 vwklha	Answered
 1dnhezi	from {name}
