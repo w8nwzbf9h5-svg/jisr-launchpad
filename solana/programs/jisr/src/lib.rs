@@ -234,6 +234,7 @@ pub mod jisr {
         let held_after = ctx.accounts.buyer_coin.amount.checked_add(coins_out).ok_or(JisrError::Overflow)?;
         require!(held_after <= MAX_WALLET, JisrError::WalletLimit);
         creator_bought(&mut ctx.accounts.market, &ctx.accounts.buyer.key(), held_after, coins_out)?;
+        note_buyer(&mut ctx.accounts.market, &ctx.accounts.buyer.key())?;
 
         token::transfer(
             CpiContext::new(
@@ -276,6 +277,7 @@ pub mod jisr {
         let mut m = ctx.accounts.market.math();
         let q = m.quote_sell(coins_in).map_err(JisrError::from)?;
         require!(q.net >= min_stable_out, JisrError::Slippage);
+        not_bought_this_slot(&ctx.accounts.market, &ctx.accounts.seller.key())?;
         creator_sells(&mut ctx.accounts.market, &ctx.accounts.seller.key(), coins_in)?;
 
         move_coins(
@@ -323,6 +325,7 @@ pub mod jisr {
         let held_after = ctx.accounts.buyer_coin.amount.checked_add(coins_out).ok_or(JisrError::Overflow)?;
         require!(kept > 0 || held_after <= MAX_WALLET, JisrError::WalletLimit);
         creator_bought(&mut ctx.accounts.market, &ctx.accounts.buyer.key(), held_after, coins_out)?;
+        note_buyer(&mut ctx.accounts.market, &ctx.accounts.buyer.key())?;
 
         token::transfer(
             CpiContext::new(
@@ -376,6 +379,7 @@ pub mod jisr {
         let back = jisr_math::protection_return(ctx.accounts.protection.amount, coins_in, ctx.accounts.seller_coin.amount).map_err(JisrError::from)?;
         let out = q.net.checked_add(back).ok_or(JisrError::Overflow)?;
         require!(out >= min_stable_out, JisrError::Slippage);
+        not_bought_this_slot(&ctx.accounts.market, &ctx.accounts.seller.key())?;
         creator_sells(&mut ctx.accounts.market, &ctx.accounts.seller.key(), coins_in)?;
 
         move_coins(
@@ -473,6 +477,32 @@ pub mod jisr {
 /// Move coins with Token-2022, passing the accounts its transfer check needs.
 #[allow(clippy::too_many_arguments)]
 /// The creator's wallet holds 5% of supply at most, protected buys included; what it buys is counted.
+pub const SLOT_BUYERS: usize = 8;
+
+/// Note a buyer in this slot's list (see `Market::slot_buyers`).
+fn note_buyer(market: &mut Account<Market>, buyer: &Pubkey) -> Result<()> {
+    let slot = Clock::get()?.slot;
+    if market.last_buy_slot != slot {
+        market.last_buy_slot = slot;
+        market.slot_buyer_count = 0;
+    }
+    let n = market.slot_buyer_count as usize;
+    if n < SLOT_BUYERS && !market.slot_buyers[..n].contains(buyer) {
+        market.slot_buyers[n] = *buyer;
+        market.slot_buyer_count += 1;
+    }
+    Ok(())
+}
+
+/// Refuse a sale by a wallet that bought this coin in the current slot.
+fn not_bought_this_slot(market: &Market, seller: &Pubkey) -> Result<()> {
+    let n = (market.slot_buyer_count as usize).min(SLOT_BUYERS);
+    if market.last_buy_slot == Clock::get()?.slot && market.slot_buyers[..n].contains(seller) {
+        return err!(JisrError::SameSlot);
+    }
+    Ok(())
+}
+
 fn creator_bought(market: &mut Account<Market>, buyer: &Pubkey, held_after: u64, coins_out: u64) -> Result<()> {
     if *buyer != market.creator {
         return Ok(());
@@ -583,6 +613,13 @@ pub struct Market {
     /// Coins the creator's wallet bought here, and how many of them it has sold back.
     pub creator_bought: u64,
     pub creator_sold: u64,
+    /// The slot of the latest buy, and the wallets that bought in it (up to SLOT_BUYERS). A wallet that bought
+    /// in a slot cannot sell or send the coin in that same slot: a sandwich (buy before a victim, sell right
+    /// after, in one slot) is refused. If more wallets buy in one slot than the list holds, the extra ones are
+    /// not recorded and nobody is blocked for them; exits are never stopped.
+    pub last_buy_slot: u64,
+    pub slot_buyer_count: u8,
+    pub slot_buyers: [Pubkey; 8],
 }
 
 /// Money one buyer set aside on one coin (draft proposal). Comes back, with no fee, as they sell.
@@ -952,6 +989,8 @@ pub enum JisrError {
     CreatorCap,
     #[msg("The creator's coins are locked: nothing for 30 days, then 3% of what was bought unlocks each day")]
     CreatorLocked,
+    #[msg("A wallet cannot sell a coin in the same slot it bought it; wait one slot (about half a second)")]
+    SameSlot,
 }
 
 impl From<MathError> for JisrError {

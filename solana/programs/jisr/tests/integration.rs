@@ -113,7 +113,12 @@ impl Env {
         let mut all: Vec<&Keypair> = vec![&self.payer];
         all.extend_from_slice(signers);
         let tx = Transaction::new_signed_with_payer(&ixs, Some(&self.payer.pubkey()), &all, hash);
-        self.banks.process_transaction(tx).await
+        let out = self.banks.process_transaction(tx).await;
+        // every transaction lands in its own slot, as on a real network between separate users
+        let mut clock: Clock = self.banks.get_sysvar().await.unwrap();
+        clock.slot += 1;
+        self.ctx.set_sysvar(&clock);
+        out
     }
 
     /// A wallet with SOL for fees and `dollars` of the stablecoin.
@@ -167,27 +172,36 @@ impl Env {
         if self.banks.get_account(buyer_coin).await.unwrap().is_none() {
             ixs.push(spl_associated_token_account::instruction::create_associated_token_account(&self.payer.pubkey(), &buyer.pubkey(), &coin.mint, &spl_token_2022::id()));
         }
-        ixs.push(Instruction {
+        ixs.push(self.buy_ix(coin, buyer, coins_out, max_in));
+        self.send(ixs, &[buyer]).await
+    }
+
+    fn buy_ix(&self, coin: &Coin, buyer: &Keypair, coins_out: u64, max_in: u64) -> Instruction {
+        let buyer_coin = coin_ata(&buyer.pubkey(), &coin.mint);
+        Instruction {
             program_id: jisr::ID,
             accounts: jisr::accounts::Buy {
                 buyer: buyer.pubkey(), config: self.config, market: coin.market, coin_vault: coin.coin_vault, stable_vault: coin.stable_vault,
                 buyer_stable: get_associated_token_address(&buyer.pubkey(), &self.stable_mint), buyer_coin, token_program: spl_token::id(), coin_token_program: spl_token_2022::id(), coin_mint: coin.mint, hook_program: jisr_hook::ID, extra_metas: extra_metas(&coin.mint), 
             }.to_account_metas(None),
             data: jisr::instruction::Buy { coins_out, max_stable_in: max_in }.data(),
-        });
-        self.send(ixs, &[buyer]).await
+        }
     }
 
     async fn sell_to(&mut self, coin: &Coin, seller: &Keypair, coins_in: u64, min_out: u64, recipient_stable: Pubkey) -> std::result::Result<(), BanksClientError> {
-        let ix = Instruction {
+        let ix = self.sell_ix(coin, seller, coins_in, min_out, recipient_stable);
+        self.send(vec![ix], &[seller]).await
+    }
+
+    fn sell_ix(&self, coin: &Coin, seller: &Keypair, coins_in: u64, min_out: u64, recipient_stable: Pubkey) -> Instruction {
+        Instruction {
             program_id: jisr::ID,
             accounts: jisr::accounts::Sell {
                 seller: seller.pubkey(), config: self.config, market: coin.market, coin_vault: coin.coin_vault, stable_vault: coin.stable_vault,
                 seller_coin: coin_ata(&seller.pubkey(), &coin.mint), recipient_stable, token_program: spl_token::id(), coin_token_program: spl_token_2022::id(), coin_mint: coin.mint, hook_program: jisr_hook::ID, extra_metas: extra_metas(&coin.mint), 
             }.to_account_metas(None),
             data: jisr::instruction::Sell { coins_in, min_stable_out: min_out }.data(),
-        };
-        self.send(vec![ix], &[seller]).await
+        }
     }
 
     async fn sell(&mut self, coin: &Coin, seller: &Keypair, coins_in: u64) -> std::result::Result<(), BanksClientError> {
@@ -712,5 +726,37 @@ async fn creator_wallet_is_capped_locked_and_unlocked_evenly() {
     env.send(vec![coin_transfer(&coin, &creator_coin, &other_coin, &creator.pubkey(), COIN)], &[&creator]).await.unwrap();
     let rest = env.tokens(creator_coin).await;
     env.sell(&coin, &creator, rest).await.unwrap();
+    env.check(&coin).await;
+}
+
+/// R-20: a wallet that bought in a slot cannot sell or send that coin in the same slot (the sandwich's back
+/// leg, from the same wallet or moved to a second wallet first). One slot later both work.
+#[tokio::test]
+async fn no_sell_or_send_in_the_slot_of_a_buy() {
+    let mut env = Env::new().await;
+    let admin = env.user(0).await;
+    let platform = Keypair::new();
+    env.initialize(&admin, platform.pubkey()).await;
+    let creator = env.user(0).await;
+    let coin = env.create_coin(&creator, "Slot Coin", "SLOT").await.unwrap();
+    let a = env.user(10_000).await;
+    let b = env.user(10_000).await;
+    env.buy(&coin, &a, 10 * M, u64::MAX).await.unwrap();
+    env.buy(&coin, &b, M, u64::MAX).await.unwrap();
+    let (a_coin, b_coin) = (coin_ata(&a.pubkey(), &coin.mint), coin_ata(&b.pubkey(), &coin.mint));
+    let a_stable = get_associated_token_address(&a.pubkey(), &env.stable_mint);
+
+    // buy and sell in one slot: refused
+    let ixs = vec![env.buy_ix(&coin, &a, M, u64::MAX), env.sell_ix(&coin, &a, M, 0, a_stable)];
+    assert!(env.send(ixs, &[&a]).await.is_err(), "a same-slot buy and sell is refused");
+    // buy and move to a second wallet in one slot: refused by the hook
+    let ixs = vec![env.buy_ix(&coin, &a, M, u64::MAX), coin_transfer(&coin, &a_coin, &b_coin, &a.pubkey(), M)];
+    assert!(env.send(ixs, &[&a]).await.is_err(), "a same-slot buy and transfer is refused");
+    // the other wallet, which did not buy in this slot, still sells
+    let ixs = vec![env.buy_ix(&coin, &a, M, u64::MAX), env.sell_ix(&coin, &b, M / 2, 0, get_associated_token_address(&b.pubkey(), &env.stable_mint))];
+    env.send(ixs, &[&a, &b]).await.unwrap();
+    // one slot later the buyer sells and sends as usual
+    env.sell(&coin, &a, M).await.unwrap();
+    env.send(vec![coin_transfer(&coin, &a_coin, &b_coin, &a.pubkey(), M)], &[&a]).await.unwrap();
     env.check(&coin).await;
 }

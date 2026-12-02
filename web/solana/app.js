@@ -56,7 +56,8 @@
     6004: "One wallet can hold 2.5% of the supply at most.", 6005: "The name must be 2 to 32 letters, the ticker 2 to 10, and the details short.",
     6006: "Only the admin can do this.", 6007: "This stablecoin is not supported.", 6008: "The amount is too large.",
     6011: "The creator's wallet can hold 5% of the supply at most.",
-    6012: "The creator's coins are locked: nothing can be sold for 30 days after launch, then 3% of what was bought unlocks each day."
+    6012: "The creator's coins are locked: nothing can be sold for 30 days after launch, then 3% of what was bought unlocks each day.",
+    6013: "You bought this coin a moment ago. A wallet cannot sell or send a coin in the same slot it bought it; wait about half a second and try again."
   };
   function explain(e) {
     const t = String((e && (e.message || e)) || "");
@@ -64,6 +65,7 @@
     // the transfer check is a second program whose error numbers overlap this one's: read its name first
     if (/CreatorLocked|cannot move coins to another wallet until day/i.test(t)) return "The creator's coins are locked: they cannot be sent to another wallet until day 64 after launch.";
     if (/CreatorCap/.test(t)) return PROGRAM_ERRORS[6011];
+    if (/SameSlot|same slot it bought/i.test(t)) return PROGRAM_ERRORS[6013];
     const custom = /"Custom":\s*(\d+)/.exec(t) || /custom program error: 0x([0-9a-f]+)/i.exec(t);
     if (custom) { const code = /0x/i.test(custom[0]) ? parseInt(custom[1], 16) : Number(custom[1]); if (PROGRAM_ERRORS[code]) return PROGRAM_ERRORS[code]; if (code === 1) return "Not enough balance for this trade."; }
     if (/may not be used to pay transaction fees|InvalidAccountForFee|no record of a prior credit|insufficient lamports|insufficient funds for (fee|rent)|InsufficientFundsForFee|AccountNotFound/i.test(t))

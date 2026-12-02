@@ -145,7 +145,12 @@ fn execute(program_id: &Pubkey, accounts: &[AccountInfo], data: &[u8]) -> Result
         let src = source.try_borrow_data()?;
         let from = StateWithExtensions::<spl_token_2022::state::Account>::unpack(&src)
             .map_err(|_| HookError::NotACoin)?;
-        let (creator, launched_at) = creator_of(&market.try_borrow_data()?)?;
+        let mdata = market.try_borrow_data()?;
+        let (creator, launched_at) = creator_of(&mdata)?;
+        // a wallet that bought in this slot sends nothing in it (closes the second-wallet sandwich)
+        if let Some((slot, buyers)) = slot_buyers_of(&mdata) {
+            require!(!(slot == Clock::get()?.slot && buyers.contains(&from.base.owner)), HookError::SameSlot);
+        }
         if from.base.owner == creator {
             let now = Clock::get()?.unix_timestamp;
             require!(
@@ -187,6 +192,25 @@ pub fn creator_of(data: &[u8]) -> Result<(Pubkey, i64)> {
     Ok((creator, launched_at))
 }
 
+/// The slot of the market's latest buy and the wallets that bought in it, read after the creator fields.
+/// None for a market written before these fields existed (shorter data): then nothing is checked.
+pub fn slot_buyers_of(data: &[u8]) -> Option<(u64, Vec<Pubkey>)> {
+    let mut at = 8 + 32 + 32 + 8 + 16 + 16 + 6 * 8 + 1 + 1;
+    for _ in 0..3 {
+        let len = u32::from_le_bytes(data.get(at..at + 4)?.try_into().ok()?) as usize;
+        at = at.checked_add(4 + len)?;
+    }
+    at += 8 + 8 + 8 + 8; // protected total, launched at, creator bought, creator sold
+    let slot = u64::from_le_bytes(data.get(at..at + 8)?.try_into().ok()?);
+    let n = (*data.get(at + 8)? as usize).min(8);
+    let mut out = Vec::with_capacity(n);
+    for i in 0..n {
+        let k = at + 9 + 32 * i;
+        out.push(Pubkey::try_from(data.get(k..k + 32)?).ok()?);
+    }
+    Some((slot, out))
+}
+
 #[derive(Accounts)]
 pub struct Initialize<'info> {
     #[account(mut)]
@@ -219,4 +243,6 @@ pub enum HookError {
     MissingAccounts,
     #[msg("The creator cannot move coins to another wallet until day 64 after launch")]
     CreatorLocked,
+    #[msg("A wallet cannot send a coin in the same slot it bought it; wait one slot")]
+    SameSlot,
 }

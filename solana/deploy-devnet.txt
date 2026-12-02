@@ -12,3 +12,4 @@ deployment 8: 2026-12-02, the build with all-or-nothing math (R-18) on main
 deployment 9: 2026-12-02, Token-2022 coins with the transfer check (jisr_hook): one account per wallet, 2.5% on transfers
 deployment 10: 2026-12-02, emptied protection accounts are closed and their rent returned (internal review finding 7)
 deployment 11: 2026-12-02, launch rules for the creator's wallet (5% cap, 30-day lock, then 3% a day, free on day 64); program 5mwpLr3QWLMD3yqUj8ZU8oVMX4GjJiC5boTNnQtNRKAW, hook 4J8N88Ha14xmm8uRMyqgLHS57u8mpsRa3Pc2gkzv8CKz
+deployment 12: 2026-12-02, R-20 same-slot rule: a wallet cannot sell or send a coin in the slot it bought it (program and transfer check)
