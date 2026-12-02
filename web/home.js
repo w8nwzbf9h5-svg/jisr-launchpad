@@ -456,9 +456,9 @@
       list.push({ label: tr("A coin's name cannot be edited"), run: async () => {
         need("markets");
         if (!ctx.markets.length) return { ok: true, text: tr("No coins yet") };
-        const m = ctx.markets[0], addr = J.metadataAddress(m.coinMint), md = J.decodeMetadata(await conn.getAccountInfo(addr));
+        const m = ctx.markets[0], got = await J.getCoinMetadata(conn, m.coinMint), addr = got.address, md = got.missing ? null : got;
         if (!md) return { ok: true, text: tr("${symbol} was launched without wallet metadata", { symbol: m.symbol }) };
-        const fine = md.isMutable === false && md.updateAuthority.equals(m.address);
+        const fine = md.isMutable === false && (md.updateAuthority === null || md.updateAuthority.equals(m.address));
         return { ok: fine, text: fine ? tr("“{name}” is written for wallets and locked", { name: md.name }) : tr("The name of ${symbol} can still be changed", { symbol: m.symbol }), link: solLink(addr.toBase58()) };
       } });
     }

@@ -158,44 +158,48 @@ pub mod jisr {
             &[seeds],
         ))?;
 
-        // The coin's name and ticker for wallets and explorers. Metaplex requires the mint authority to sign,
-        // so this happens before that authority is removed. Marked unchangeable; no royalty, no creators.
-        if let Some(metadata_uri) = metadata_uri.as_deref() {
-            let mut data = Vec::with_capacity(32 + name.len() + symbol.len() + metadata_uri.len());
-            data.push(33u8); // Metaplex instruction: CreateMetadataAccountV3
-            for text in [name.as_str(), symbol.as_str(), metadata_uri] {
-                data.extend_from_slice(&(text.len() as u32).to_le_bytes());
-                data.extend_from_slice(text.as_bytes());
+        // The coin's name, ticker and link for wallets and explorers, kept in the coin's own mint (Token-2022
+        // metadata, which the mint points to itself). Written once; its update authority is then removed, so
+        // nobody can edit it. Without a link nothing is written and wallets show the address only.
+        if let Some(link) = metadata_uri {
+            let mint_info = ctx.accounts.coin_mint.to_account_info();
+            // the mint grows to hold the metadata: pay the extra rent first
+            let added = 4 + 32 + 32 + (4 + name.len()) + (4 + symbol.len()) + (4 + link.len()) + 4;
+            let need = Rent::get()?.minimum_balance(mint_info.data_len() + added).saturating_sub(mint_info.lamports());
+            if need > 0 {
+                anchor_lang::system_program::transfer(
+                    CpiContext::new(ctx.accounts.system_program.to_account_info(), anchor_lang::system_program::Transfer { from: ctx.accounts.creator.to_account_info(), to: mint_info.clone() }),
+                    need,
+                )?;
             }
-            data.extend_from_slice(&0u16.to_le_bytes()); // seller fee: none
-            data.push(0); // creators: none
-            data.push(0); // collection: none
-            data.push(0); // uses: none
-            data.push(0); // is_mutable: false
-            data.push(0); // collection details: none
-            let market_key = ctx.accounts.market.key();
-            let create_metadata = Instruction {
-                program_id: metaplex::ID,
-                accounts: vec![
-                    AccountMeta::new(ctx.accounts.metadata.key(), false),
-                    AccountMeta::new_readonly(coin_mint, false),
-                    AccountMeta::new_readonly(market_key, true), // mint authority
-                    AccountMeta::new(ctx.accounts.creator.key(), true), // pays the account's rent and Metaplex's fee
-                    AccountMeta::new_readonly(market_key, false), // update authority: the market, which has no key
-                    AccountMeta::new_readonly(ctx.accounts.system_program.key(), false),
-                ],
-                data,
-            };
-            invoke_signed(
-                &create_metadata,
-                &[
-                    ctx.accounts.metadata.to_account_info(),
-                    ctx.accounts.coin_mint.to_account_info(),
-                    ctx.accounts.market.to_account_info(),
-                    ctx.accounts.creator.to_account_info(),
-                    ctx.accounts.system_program.to_account_info(),
-                ],
-                &[seeds],
+            token_interface::token_metadata_initialize(
+                CpiContext::new_with_signer(
+                    ctx.accounts.coin_token_program.to_account_info(),
+                    token_interface::TokenMetadataInitialize {
+                        program_id: ctx.accounts.coin_token_program.to_account_info(),
+                        metadata: mint_info.clone(),
+                        update_authority: ctx.accounts.market.to_account_info(),
+                        mint_authority: ctx.accounts.market.to_account_info(),
+                        mint: mint_info.clone(),
+                    },
+                    &[seeds],
+                ),
+                name.clone(),
+                symbol.clone(),
+                link,
+            )?;
+            token_interface::token_metadata_update_authority(
+                CpiContext::new_with_signer(
+                    ctx.accounts.coin_token_program.to_account_info(),
+                    token_interface::TokenMetadataUpdateAuthority {
+                        program_id: ctx.accounts.coin_token_program.to_account_info(),
+                        metadata: mint_info.clone(),
+                        current_authority: ctx.accounts.market.to_account_info(),
+                        new_authority: ctx.accounts.market.to_account_info(),
+                    },
+                    &[seeds],
+                ),
+                anchor_spl::token_2022_extensions::spl_pod::optional_keys::OptionalNonZeroPubkey::default(),
             )?;
         }
 
@@ -610,7 +614,8 @@ pub struct CreateCoin<'info> {
     /// here that changes it, so the check cannot be switched off.
     #[account(init, payer = creator, seeds = [COIN_SEED, &config.coin_count.to_le_bytes()], bump,
         mint::decimals = COIN_DECIMALS, mint::authority = market, mint::token_program = coin_token_program,
-        extensions::transfer_hook::authority = market, extensions::transfer_hook::program_id = hook_program)]
+        extensions::transfer_hook::authority = market, extensions::transfer_hook::program_id = hook_program,
+        extensions::metadata_pointer::authority = market, extensions::metadata_pointer::metadata_address = coin_mint)]
     pub coin_mint: Box<InterfaceAccount<'info, CoinMint>>,
     #[account(init, payer = creator, space = 8 + Market::INIT_SPACE, seeds = [MARKET_SEED, coin_mint.key().as_ref()], bump)]
     pub market: Box<Account<'info, Market>>,
@@ -633,15 +638,6 @@ pub struct CreateCoin<'info> {
     /// CHECK: the coin's list of extra accounts for the transfer check; created by `jisr_hook` at this address.
     #[account(mut, seeds = [EXTRA_METAS_SEED, coin_mint.key().as_ref()], bump, seeds::program = jisr_hook::ID)]
     pub extra_metas: UncheckedAccount<'info>,
-    /// CHECK: The coin's Metaplex metadata account. It does not exist yet; the Metaplex program creates it
-    /// and refuses any address but the one derived from the mint. The address is also checked here.
-    /// Left untouched when the launch asks for no wallet metadata.
-    #[account(mut, seeds = [METADATA_SEED, metaplex::ID.as_ref(), coin_mint.key().as_ref()], bump, seeds::program = metaplex::ID)]
-    pub metadata: UncheckedAccount<'info>,
-    /// CHECK: The Metaplex Token Metadata program. Only this one address is accepted. It is called only when
-    /// the launch asks for wallet metadata.
-    #[account(address = metaplex::ID)]
-    pub metadata_program: UncheckedAccount<'info>,
 }
 
 #[derive(Accounts)]

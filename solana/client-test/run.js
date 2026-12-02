@@ -101,13 +101,15 @@ function raise(n) {
   assert.equal(J.tokenAmount(await conn.getAccountInfo(J.coinAta(made.market, coin))), J.TOTAL_SUPPLY, "every coin starts in the market; the creator has none");
   await fails(send(J.createCoinIxs(programId, creator.publicKey, stableMint, 1n, "Too Long", "LONG", "x".repeat(401), "").ixs, creator), "details over 400 bytes");
   await fails(send(J.createCoinIxs(programId, creator.publicKey, stableMint, 1n, "Long Link", "LINK", "", "https://meta.example/" + "x".repeat(180)).ixs, creator), "a metadata link over 200 bytes");
-  await fails(send(J.createCoinIxs(programId, creator.publicKey, stableMint, 1n, "No Meta", "NOMETA", "").ixs, creator), "a launch without the metadata accounts");
+  if (!J.hookProgram()) await fails(send(J.createCoinIxs(programId, creator.publicKey, stableMint, 1n, "No Meta", "NOMETA", "").ixs, creator), "a launch without the metadata accounts");
   // what wallets and explorers show: written by the real Metaplex program, once, and unchangeable
   assert.equal(link, service + "/" + made.market.toBase58() + ".json");
-  const md = J.decodeMetadata(await conn.getAccountInfo(made.metadata));
-  assert(md, "the coin has a Metaplex metadata account");
-  assert.deepEqual([md.name, md.symbol, md.uri, md.mint.toBase58(), md.updateAuthority.toBase58(), md.isMutable, md.sellerFee, md.hasCreators],
-    ["Camel Cash", "HUMP", link, coin.toBase58(), made.market.toBase58(), false, 0, false], "name, ticker and link as given; only the market, which has no key, is its authority; it cannot be edited");
+  const md = await J.getCoinMetadata(conn, coin);
+  assert(!md.missing, "the coin has wallet metadata");
+  assert.deepEqual([md.name, md.symbol, md.uri, md.mint.toBase58(), md.isMutable, md.sellerFee, md.hasCreators],
+    ["Camel Cash", "HUMP", link, coin.toBase58(), false, 0, false], "name, ticker and link as given; it cannot be edited");
+  if (!J.hookProgram()) assert.equal(md.updateAuthority.toBase58(), made.market.toBase58(), "only the market, which has no key, is its authority");
+  else assert.equal(md.updateAuthority, null, "nobody can edit the metadata");
   // the metadata service answers that link from the chain alone
   const { handle } = await import("../../metadata-service/worker.mjs");
   const svcEnv = { RPC_URL: conn.rpcEndpoint, PROGRAM_ID: programId.toBase58(), SITE_URL: site };
@@ -231,7 +233,7 @@ function raise(n) {
   // a coin launched with no wallet metadata: the Metaplex program is not called, and the coin is a normal coin
   const bare = J.createCoinIxs(programId, alice.publicKey, stableMint, cfg.coinCount, "Bare Coin", "BARE", "", null);
   await send(bare.ixs, alice);
-  assert.equal(await conn.getAccountInfo(bare.metadata), null, "no metadata account was made");
+  assert((await J.getCoinMetadata(conn, bare.coinMint)).missing, "no metadata was written");
   assert.deepEqual([J.decodeMint(await conn.getAccountInfo(bare.coinMint)).authority, (await market(bare.coinMint)).symbol], [null, "BARE"]);
   cfg = await J.getConfig(conn, programId);
   const second = J.createCoinIxs(programId, alice.publicKey, stableMint, cfg.coinCount, "Second Coin", "TWO", "", "");
@@ -244,7 +246,7 @@ function raise(n) {
   const list = await J.getMarkets(conn, programId, 3n, 10);
   assert.deepEqual(list.map((x) => x.symbol), ["TWO", "BARE", "HUMP"], "newest first");
   assert.deepEqual(state(list[0]).slice(0, 6), ["0", "0", "3000000", "0", "0", "0"]);
-  const md2 = J.decodeMetadata(await conn.getAccountInfo(second.metadata));
+  const md2 = await J.getCoinMetadata(conn, second.coinMint);
   assert.deepEqual([md2.name, md2.symbol, md2.uri, md2.isMutable], ["Second Coin", "TWO", "", false], "a coin with no metadata service still has its name and ticker for wallets");
   step("listing: a second coin appears first; an account made for it in advance cannot block its launch");
 

@@ -180,7 +180,7 @@
     let locked = null;
     try {
       const infos = await sol.conn.getMultipleAccountsInfo([new web3.PublicKey(c.coinAddr), J.metadataAddress(new web3.PublicKey(c.coinAddr))]);
-      const mint = J.decodeMint(infos[0]), md = infos[1] ? J.decodeMetadata(infos[1]) : null;
+      const mint = J.decodeMint(infos[0]), md = J.decodeTokenMetadata(infos[0]) || (infos[1] ? J.decodeMetadata(infos[1]) : null);
       locked = { mint: !mint.authority || mint.authority.toBase58() === c.marketAddr, name: md ? md.isMutable === false : null };
     } catch (_) { locked = null; }
     return { trades, holders, more, approx, created, cut: sigs.length >= SOL_LIMIT, locked };

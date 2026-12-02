@@ -186,11 +186,39 @@
   const tokenAmount = (info) => info && info.data && info.data.length >= 72 ? new DataView(info.data.buffer, info.data.byteOffset, info.data.byteLength).getBigUint64(64, true) : 0n;
   /* Mint: decimals is the byte at offset 44; the mint authority is at 4..36 when the 4 bytes before it are 1. */
   function decodeMint(info) {
-    if (!info || !info.data || info.data.length < 82 || !info.owner.equals(TOKEN_PROGRAM)) return null;
+    if (!info || !info.data || info.data.length < 82 || !(info.owner.equals(TOKEN_PROGRAM) || info.owner.equals(TOKEN_2022))) return null;
     const d = info.data, v = new DataView(d.buffer, d.byteOffset, d.byteLength);
     return { authority: v.getUint32(0, true) === 1 ? new PublicKey(d.slice(4, 36)) : null, decimals: d[44], supply: v.getBigUint64(36, true) };
   }
 
+  /* Token-2022 coins keep their metadata in the mint itself (the TokenMetadata extension, type 19). Same shape as
+     decodeMetadata; isMutable is false once the update authority is removed. Null when the mint has none. */
+  function decodeTokenMetadata(info) {
+    if (!info || !info.owner.equals(TOKEN_2022) || info.data.length < 170) return null;
+    const d = info.data, v = new DataView(d.buffer, d.byteOffset, d.byteLength);
+    for (let o = 166; o + 4 <= d.length;) {
+      const type = v.getUint16(o, true), len = v.getUint16(o + 2, true), start = o + 4;
+      if (type === 19) {
+        let p = start;
+        const ua = d.slice(p, p + 32); p += 32;
+        const mint = new PublicKey(d.slice(p, p + 32)); p += 32;
+        const str = () => { const n = v.getUint32(p, true); const t = dec.decode(d.slice(p + 4, p + 4 + n)); p += 4 + n; return t; };
+        const name = str(), symbol = str(), uri = str();
+        const updateAuthority = ua.every((b) => b === 0) ? null : new PublicKey(ua);
+        return { name, symbol, uri, mint, updateAuthority, isMutable: updateAuthority !== null, sellerFee: 0, hasCreators: false };
+      }
+      if (type === 0) break;
+      o = start + len;
+    }
+    return null;
+  }
+  /* What wallets show for a coin, whichever kind it is: Token-2022 metadata in the mint, or a Metaplex account. */
+  async function getCoinMetadata(conn, coinMint) {
+    const mintInfo = await conn.getAccountInfo(coinMint);
+    if (mintInfo && mintInfo.owner.equals(TOKEN_2022)) return Object.assign({ address: coinMint }, decodeTokenMetadata(mintInfo) || { missing: true });
+    const addr = metadataAddress(coinMint), md = decodeMetadata(await conn.getAccountInfo(addr));
+    return md ? Object.assign({ address: addr }, md) : { address: addr, missing: true };
+  }
   /* A coin's Metaplex metadata account: what wallets show. Null if the account is missing or is not one. */
   function decodeMetadata(info) {
     if (!info || !info.owner.equals(METADATA_PROGRAM) || info.data.length < 80 || info.data[0] !== 4) return null;
@@ -268,7 +296,7 @@
      with no link; null writes no wallet metadata at all, so the Metaplex program is not called.
      Leave it out (undefined) only for the first devnet build, which had no such step and takes one argument less. */
   function createCoinIxs(programId, creator, stableMint, index, name, symbol, uri, metadataLink) {
-    const coinMint = coinMintAddress(programId, index), market = marketAddress(programId, coinMint), withMeta = metadataLink !== undefined;
+    const coinMint = coinMintAddress(programId, index), market = marketAddress(programId, coinMint), withMeta = metadataLink !== undefined || !!HOOK;
     return {
       coinMint, market, metadata: metadataAddress(coinMint),
       ixs: [
@@ -276,8 +304,8 @@
         ix(programId, "create_coin", [
           meta(creator, true, true), meta(configAddress(programId), true), meta(stableMint), meta(coinMint, true), meta(market, true),
           meta(coinAta(market, coinMint), true), meta(ata(market, stableMint), true), meta(TOKEN_PROGRAM)
-        ].concat(HOOK ? [meta(TOKEN_2022)] : [], [meta(ATA_PROGRAM), meta(SystemProgram.programId)], HOOK ? [meta(HOOK), meta(extraMetasAddress(coinMint), true)] : [], withMeta ? [meta(metadataAddress(coinMint), true), meta(METADATA_PROGRAM)] : []),
-        [text(name), text(symbol), text(uri)].concat(!withMeta ? [] : metadataLink === null ? [Uint8Array.from([0])] : [Uint8Array.from([1]), text(metadataLink)]))
+        ].concat(HOOK ? [meta(TOKEN_2022)] : [], [meta(ATA_PROGRAM), meta(SystemProgram.programId)], HOOK ? [meta(HOOK), meta(extraMetasAddress(coinMint), true)] : [], withMeta && !HOOK ? [meta(metadataAddress(coinMint), true), meta(METADATA_PROGRAM)] : []),
+        [text(name), text(symbol), text(uri)].concat(!withMeta ? [] : metadataLink == null ? [Uint8Array.from([0])] : [Uint8Array.from([1]), text(metadataLink)]))
       ]
     };
   }
@@ -428,7 +456,7 @@
   const byteLength = (s) => enc.encode(s).length;
 
   return {
-    TOKEN_PROGRAM, TOKEN_2022, ATA_PROGRAM, METADATA_PROGRAM, setHookProgram, hookProgram, coinTokenProgram, coinAta, extraMetasAddress, ensureCoinAtaIx, coinTransferIx, MAX_METADATA_URI, COIN, COIN_DECIMALS, TOTAL_SUPPLY, SALE_SUPPLY, CURVE_SUPPLY, CURVE_MAX, MAX_WALLET, PRICE_SCALE, MAX_URI_BYTES: 400,
+    TOKEN_PROGRAM, TOKEN_2022, ATA_PROGRAM, METADATA_PROGRAM, setHookProgram, hookProgram, coinTokenProgram, coinAta, extraMetasAddress, ensureCoinAtaIx, coinTransferIx, decodeTokenMetadata, getCoinMetadata, MAX_METADATA_URI, COIN, COIN_DECIMALS, TOTAL_SUPPLY, SALE_SUPPLY, CURVE_SUPPLY, CURVE_MAX, MAX_WALLET, PRICE_SCALE, MAX_URI_BYTES: 400,
     quoteBuy, quoteBuyProtected, protectionReturn, quoteSell, coinsForBudget, currentPrice, marketCap, outstanding,
     configAddress, coinMintAddress, marketAddress, protectionAddress, getProtection, decodeProtection, metadataAddress, metadataUri, ata,
     decodeConfig, decodeMarket, decodeMint, decodeMetadata, tokenAmount, getConfig, getMarkets, getMarket, getBalances,
