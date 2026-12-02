@@ -31,6 +31,33 @@
   }
   document.getElementById("pvForm").addEventListener("submit", function (e) { e.preventDefault(); var id = document.getElementById("pvId").value.trim(); if (id) one(id); });
   tb.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("[data-pv]"); if (!a) return; e.preventDefault(); document.getElementById("pvId").value = a.getAttribute("data-pv"); one(a.getAttribute("data-pv")); });
-  function maybe() { if (document.body.dataset.page === "verify") ledger(); }
+  // the live card: the latest settled Sepolia batch, its stored record and the eight engines
+  var liveDone = false;
+  function live() {
+    var box = document.getElementById("pvLive"); if (!box || liveDone) return; liveDone = true;
+    var API = "https://landingpad.fun/poef-api/v1/", get = function (p) { return fetch(API + p).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
+    get("markets/sepolia-poef-2/engines").then(function (e) {
+      return Promise.all([e, get("certificates/" + encodeURIComponent(e.certificate)), get("markets/sepolia-poef-2/extraction?batch=" + e.batch), get("markets/sepolia-poef-2/solvency")]);
+    }).then(function (a) {
+      var e = a[0], c = a[1], ex = a[2], so = a[3], en = e.engines || {};
+      var st = { genesis: en.genesis && en.genesis.status, inclusion: en.inclusion && en.inclusion.status, execution: en.execution && en.execution.status, exit: en.exit && en.exit.status,
+        solvency: so && so.status, anti_extraction: ex && ex.status, economic_integrity: en.economic_integrity && en.economic_integrity.status, accountability: en.accountability && en.accountability.status };
+      var names = [["execution", "Execution"], ["economic_integrity", "Economic integrity"], ["genesis", "Genesis"], ["inclusion", "Inclusion"], ["exit", "Exit"], ["solvency", "Solvency"], ["anti_extraction", "Anti-extraction"], ["accountability", "Accountability"]];
+      var colr = function (v) { return v === "PASS" ? "#55d6ab" : v === "FAIL" ? "#ff8a7a" : "#9fb2c8"; };
+      var cell = function (k, v) { return '<dt style="color:#9fb2c8">' + k + '</dt><dd style="margin:0;font-family:ui-monospace,Menlo,monospace;overflow-wrap:anywhere">' + v + "</dd>"; };
+      var sh = function (h) { return h ? esc(String(h).slice(0, 16)) + "…" + esc(String(h).slice(-8)) : "–"; };
+      var stl = c.settlement || {};
+      box.innerHTML = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h3 style="margin:0;font-size:19px;font-weight:600">Batch record, ' + esc(c.market || "tCOIN / tUSD") + ", batch " + esc(c.batch) + "</h3>" + pill(c.state === "TESTNET" ? "TESTNET RECORD" : c.state) + "</div>" +
+        '<dl style="margin:16px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px;font-size:14px">' +
+        cell("Network", esc(c.network)) + cell("Settled", stl.volume ? esc(stl.volume) + " coins at " + esc(Number(stl.price).toFixed(2)) : "no trade") +
+        cell("Rule set", sh(c.rule_hash)) + cell("Accepted orders", sh(c.input_commitment)) + cell("Allocation", sh(c.resulting_state_commitment)) + cell("Finality", esc(String(c.finality || "").split(":")[0])) +
+        cell("Stored hash", c.registry && c.registry.sha256 ? sh(c.registry.sha256) : "not stored yet") + cell("Method", "Independent replay") + "</dl>" +
+        '<ul style="list-style:none;margin:16px 0 0;padding:16px 0 0;border-top:1px solid #2c4566;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px;font-size:14px">' +
+        names.map(function (n) { var v = st[n[0]] || "UNKNOWN"; return '<li style="display:flex;justify-content:space-between;gap:8px"><span>' + n[1] + '</span><strong style="color:' + colr(v) + ';font-weight:600">' + esc(v) + "</strong></li>"; }).join("") + "</ul>" +
+        '<p class="sim-dim" style="margin:14px 0 0;font-size:13px">Read live from the PoEF service. Accountability is NOT APPLICABLE when a batch settled: a settlement that breaks the rules cannot settle, so there is nothing to compensate. <a href="#verify" data-pv="' + esc(c.id) + '" style="color:#d4b570">Check this record\'s hash</a></p>';
+    }).catch(function () { box.innerHTML = '<p class="sim-dim" style="margin:0">The PoEF service did not answer. Reload to try again.</p>'; liveDone = false; });
+  }
+  document.getElementById("pvLive") && document.getElementById("pvLive").addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("[data-pv]"); if (!a) return; e.preventDefault(); document.getElementById("pvId").value = a.getAttribute("data-pv"); one(a.getAttribute("data-pv")); });
+  function maybe() { if (document.body.dataset.page === "verify") { ledger(); live(); } }
   window.addEventListener("hashchange", function () { setTimeout(maybe, 0); }); maybe();
 })();

@@ -742,29 +742,10 @@ PoEF</a>
 <div style="flex: 1 1 380px; min-width: 0">
 <h2 style="margin: 0; font-size: 34px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em">PoEF Verify</h2>
 <p style="margin: 16px 0 0; color: #c5d2e2; max-width: 52ch">Give the checker a batch of accepted orders and a proposed settlement. It answers with the conditions that failed, or with none.</p>
-<p style="margin: 16px 0 0; color: #c5d2e2; max-width: 52ch">This record is from the reference build, on test data. Move one unit between two orders and it turns to FAILED.</p>
+<p style="margin: 16px 0 0; color: #c5d2e2; max-width: 52ch">The card shows the latest settled batch of the PoEF market on Ethereum Sepolia, read live: its stored record, its hash, and what each of the eight engines found. Change one unit in a settlement and the checker answers FAILED.</p>
 <p style="margin: 16px 0 0; color: #9fb2c8; font-size: 15px; max-width: 52ch">A passed check covers the accepted orders only. It says nothing about an order that was refused, about who owns a wallet, or about prices outside the batch.</p>
 </div>
-<div style="flex: 1 1 460px; min-width: 0; background: #15263a; border: 1px solid #d4b570; border-radius: 10px; padding: 24px">
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline"><h3 style="margin: 0; font-size: 19px; font-weight: 600">Batch record, MEME / USDC, epoch 1</h3><span style="border: 1px solid #d4b570; color: #d4b570; border-radius: 4px; padding: 2px 10px; font-size: 13px; font-weight: 600">DEMO, not a certificate</span></div>
-<dl style="margin: 16px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; font-size: 14px">
-<dt style="color: #9fb2c8">Rule set</dt><dd style="margin: 0; font-family: ui-monospace, Menlo, monospace; overflow-wrap: anywhere">f26bd73bb3a39281…cced40a1</dd>
-<dt style="color: #9fb2c8">Accepted orders</dt><dd style="margin: 0; font-family: ui-monospace, Menlo, monospace; overflow-wrap: anywhere">85260732c5acfff1…55bcd53a</dd>
-<dt style="color: #9fb2c8">Allocation</dt><dd style="margin: 0; font-family: ui-monospace, Menlo, monospace; overflow-wrap: anywhere">66659268f218b20e…99833574</dd>
-<dt style="color: #9fb2c8">Method</dt><dd style="margin: 0">Deterministic replay</dd>
-<dt style="color: #9fb2c8">Finality</dt><dd style="margin: 0">Not applicable, no chain</dd>
-</dl>
-<ul style="list-style: none; margin: 16px 0 0; padding: 16px 0 0; border-top: 1px solid #2c4566; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; font-size: 14px">
-<li style="display: flex; justify-content: space-between; gap: 8px"><span>Execution</span><strong style="color: #55d6ab; font-weight: 600">PASS</strong></li>
-<li style="display: flex; justify-content: space-between; gap: 8px"><span>Economic integrity</span><strong style="color: #55d6ab; font-weight: 600">PASS</strong></li>
-<li style="display: flex; justify-content: space-between; gap: 8px"><span>Genesis</span><span style="color: #9fb2c8">UNKNOWN</span></li>
-<li style="display: flex; justify-content: space-between; gap: 8px"><span>Inclusion</span><span style="color: #9fb2c8">UNKNOWN</span></li>
-<li style="display: flex; justify-content: space-between; gap: 8px"><span>Exit</span><span style="color: #9fb2c8">UNKNOWN</span></li>
-<li style="display: flex; justify-content: space-between; gap: 8px"><span>Solvency</span><span style="color: #9fb2c8">UNKNOWN</span></li>
-<li style="display: flex; justify-content: space-between; gap: 8px"><span>Anti-extraction</span><span style="color: #9fb2c8">UNKNOWN</span></li>
-<li style="display: flex; justify-content: space-between; gap: 8px"><span>Accountability</span><span style="color: #9fb2c8">UNKNOWN</span></li>
-</ul>
-</div>
+<div id="pvLive" style="flex: 1 1 460px; min-width: 0; background: #15263a; border: 1px solid #d4b570; border-radius: 10px; padding: 24px"><p class="sim-dim" style="margin:0">Reading the latest settled batch on Sepolia…</p></div>
 <div style="flex: 1 1 100%; min-width: 0">
 <h3 style="margin: 8px 0 0; font-size: 22px; font-weight: 600">Every published record, checked in your browser</h3>
 <p style="margin: 10px 0 0; color: #c5d2e2; max-width: 70ch">Each final record on the test networks is stored with its SHA-256 hash, and the hash is added to a <a href="poef/anchors.json" style="color:#d4b570">public, append-only list</a>. Your browser downloads every listed record, works out its hash itself and compares it with both.</p>
@@ -859,7 +840,7 @@ never issued here: VERIFIED</pre>
 </script>
 <script src="site-header.js?v=6e449d4e"></script>
 <script src="poef-io/sdk/poef.js?v=eaf9fa13"></script>
-<script src="poef-verify.js?v=4872a895" defer></script>
+<script src="poef-verify.js?v=90178469" defer></script>
 <script src="poef-fair.js?v=251b08d9"></script>
 <script src="poef-engines.js?v=c7312d2b"></script>
 <script src="menu.js?v=a23b9320" defer></script>
