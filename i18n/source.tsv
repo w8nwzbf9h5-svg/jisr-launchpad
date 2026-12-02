@@ -64,6 +64,20 @@ asgae1	Tester feedback
 xf6nxp	<1/>Independent audit: not yet
 14gq6mc	<1/>Mainnet: not open
 1umbsyn	There is no cheap early round and the creator receives no coins. A wallet may hold 2.5% of a coin at most. If the creator buys, their wallet stops at 5%, sells nothing for 30 days, then unlocks 3% of what it bought each day, all of it by day 64. The whole method is in the <1>white paper</1>, in ten languages.
+14519d3	Don't trust it. Check it.
+10n4q32	Four checks your browser works out right now from the public test networks. No figure on this panel is typed in by us.
+ks46vi	Floor cover
+1scjik5	checking…
+1ujad8a	Reserve against what it takes to buy back every coin sold, at the floor price.
+1tmfzfr	Economic fairness score
+11jbs3w	Average over the coins that have buyers.
+bi5ylc	How it is scored
+1r323ya	Programs that can still be changed
+tj2jsq	Read from each program's upgrade key on the chain.
+hbrto7	PoEF records that match
+18vouen	Each record's hash, worked out here, against the stored one and the public list.
+zyrj8	Open the records
+1i1kkd	Public test on Solana devnet and the PoEF test service. Not audited. Arithmetic on public data, not a rating of any creator and not a promise.
 eovch6	One technology, one product
 ksd3i5	PoEF™ is the technology. Landing Pad is the first product built to use it.
 1c2gr2x	How PoEF™ and Landing Pad fit together

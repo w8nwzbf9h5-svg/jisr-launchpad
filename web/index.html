@@ -18,17 +18,17 @@
 /* Addresses of the launchpad that used to live here (#board, #coin-0x…, #launch) now belong to app.html. */
 if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html" + location.hash);
 </script>
-<script src="i18n.js?v=1b292c08"></script>
+<script src="i18n.js?v=ab8f4bbe"></script>
 <script src="runway.js?v=4e161fe8" defer></script>
 <script src="robot.js?v=39372c41" defer></script>
 <script src="ticker.js?v=c2519743" defer></script>
-<script src="nav.js?v=320d6bc3" defer></script>
+<script src="nav.js?v=0db71476" defer></script>
 <script src="menu.js?v=a23b9320" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=867d74d8">
-<link rel="stylesheet" href="home.css?v=94226f2d">
+<link rel="stylesheet" href="home.css?v=f5893df5">
 <link rel="canonical" href="https://landingpad.fun/">
 <meta property="og:url" content="https://landingpad.fun/">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "Landing Pad", "url": "https://landingpad.fun/", "logo": "https://landingpad.fun/press/landing-pad-icon-512.png", "sameAs": ["https://x.com/landingpadfun", "https://t.me/landingpadfun", "https://www.youtube.com/@landingpadfun", "https://www.tiktok.com/@landingpadfun", "https://github.com/w8nwzbf9h5-svg/jisr-launchpad"]}, {"@context": "https://schema.org", "@type": "WebSite", "name": "Landing Pad", "url": "https://landingpad.fun/", "description": "Landing Pad sells each coin at one fixed price and keeps the money in a reserve nobody can withdraw. Operate the model yourself and read the proof live from the chain. Public test on Solana devnet and Ethereum Sepolia."}]</script>
@@ -137,6 +137,18 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
       <div class="truth"><span class="chip ok"><i></i>Testnet only, test money</span><a class="chip ok" href="https://github.com/w8nwzbf9h5-svg/jisr-launchpad/blob/main/SECURITY-REVIEW.md" target="_blank" rel="noopener"><i></i>Internal security review: done</a><span class="chip wait"><i></i>Independent audit: not yet</span><span class="chip wait"><i></i>Mainnet: not open</span></div>
       <p class="fine">There is no cheap early round and the creator receives no coins. A wallet may hold 2.5% of a coin at most. If the creator buys, their wallet stops at 5%, sells nothing for 30 days, then unlocks 3% of what it bought each day, all of it by day 64. The whole method is in the <a href="whitepaper.html">white paper</a>, in ten languages.</p>
     </div>
+
+    <section class="trust" id="trust" aria-labelledby="trustH">
+      <h2 id="trustH">Don't trust it. Check it.</h2>
+      <p class="sub">Four checks your browser works out right now from the public test networks. No figure on this panel is typed in by us.</p>
+      <div class="trust-grid">
+        <div class="trust-c"><span class="t-name">Floor cover</span><b data-t="cover">checking…</b><small data-tn="cover">Reserve against what it takes to buy back every coin sold, at the floor price.</small></div>
+        <div class="trust-c"><span class="t-name">Economic fairness score</span><b data-t="fair">checking…</b><small data-tn="fair">Average over the coins that have buyers.</small><a href="poef.html#fairness">How it is scored</a></div>
+        <div class="trust-c"><span class="t-name">Programs that can still be changed</span><b data-t="final">checking…</b><small data-tn="final">Read from each program's upgrade key on the chain.</small></div>
+        <div class="trust-c"><span class="t-name">PoEF records that match</span><b data-t="poef">checking…</b><small data-tn="poef">Each record's hash, worked out here, against the stored one and the public list.</small><a href="poef.html#testnet">Open the records</a></div>
+      </div>
+      <p class="fine">Public test on Solana devnet and the PoEF test service. Not audited. Arithmetic on public data, not a rating of any creator and not a promise.</p>
+    </section>
 
     <div class="glance" id="glance">
       <h2>One technology, one product</h2>
@@ -800,7 +812,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <script>
 /* Load the scripts in order. */
 (function () {
-  var files = ["deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=a2a9db9f", "solana/config.js?v=a72a6587", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "feedback.js?v=525c4016", "home.js?v=966be900"];
+  var files = ["deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=a2a9db9f", "solana/config.js?v=a72a6587", "solana/risk.js?v=90d36345", "solana/fairness.js?v=05b48264", "trust.js?v=8a518713", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "feedback.js?v=525c4016", "home.js?v=966be900"];
   function next(i) {
     if (i >= files.length) return;
     var s = document.createElement("script");

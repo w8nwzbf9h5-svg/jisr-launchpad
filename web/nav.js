@@ -59,6 +59,11 @@
     const h = document.createElement("div"); h.className = "drawer-h"; h.textContent = b.textContent; if (b.getAttribute("translate")) h.setAttribute("translate", b.getAttribute("translate")); list.appendChild(h);
     el.querySelectorAll(".mg-m a").forEach(add);
   });
+  // six doors first, as in the menu concept: the same places as the tiles on the home page
+  const doors = document.createElement("div"); doors.className = "drawer-doors";
+  [["solana.html", "Fair Launch"], ["markets.html", "Fair Markets"], ["poef.html#lab", "Quant Lab"], ["poef.html#testnet", "PoEF\u2122 Verify"], ["poef.html#build", "Developers"], ["whitepaper.html", "Research"]]
+    .forEach(([href, label]) => { const a = document.createElement("a"); a.href = href; a.textContent = label; if (/PoEF/.test(label)) a.setAttribute("translate", "no"); doors.appendChild(a); });
+  drawer.appendChild(doors);
   drawer.appendChild(list);
   const shade = document.createElement("div"); shade.className = "drawer-shade"; shade.hidden = true;
   document.body.append(shade, drawer);
