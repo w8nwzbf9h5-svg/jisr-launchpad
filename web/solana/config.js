@@ -33,6 +33,14 @@
       metadataBase: "https://landingpad.fun/meta",
       feeHelperSeed: "064291e20f163c014a27b8e346d730d9d73d4d8c55365839b7b563c6f602c19f"
     },
+    // the newest build: plan 3 curve, Token-2022 coins whose every transfer between wallets is checked by a
+    // second program (one account per wallet, 2.5% at most). Deployment 9.
+    devnet4: {
+      name: "Solana devnet · newest build", rpcUrl: "https://api.devnet.solana.com", readCache: true, explorer: "https://explorer.solana.com", clusterParam: "?cluster=devnet",
+      programId: "29w9oTfYcpLo7LeeMWv6wHQXUCGTtE79btHGCGgnicM2", hookProgramId: "2e1og9RMrf86hnbdZBRrphWgpnmTBHn6igNUNFhGZj4q", test: true, protection: true, curveVersion: 3,
+      metadataBase: "https://landingpad.fun/meta",
+      feeHelperSeed: "064291e20f163c014a27b8e346d730d9d73d4d8c55365839b7b563c6f602c19f"
+    },
     mainnet: {
       name: "Solana", rpcUrl: "https://api.mainnet-beta.solana.com", explorer: "https://explorer.solana.com", clusterParam: "",
       programId: "", test: false, stableName: "USDC",
@@ -46,10 +54,10 @@
   try { asked = new URLSearchParams(location.search).get("net") || ""; } catch (_) { asked = ""; }
   const key = networks[asked] ? asked : networks.mainnet.programId ? "mainnet" : "devnet";
   const other = key === "mainnet" ? "devnet" : "mainnet";
-  const peers = { devnet: { key: "devnet3", label: "Try the plan 3 curve (to $100B)" }, devnet3: { key: "devnet", label: "Back to the plan 2 test" } };
+  const peers = { devnet: { key: "devnet4", label: "Try the newest build (Token-2022, plan 3 curve)" }, devnet3: { key: "devnet4", label: "Try the newest build (Token-2022)" }, devnet4: { key: "devnet", label: "Back to the plan 2 test" } };
   const peer = peers[key] && networks[peers[key].key].programId ? peers[key] : null;
   // every program on the same cluster as the chosen network, the chosen one first: the charts and the coin count cover them all
   const programs = Object.keys(networks).filter((k) => networks[k].programId && networks[k].rpcUrl === networks[key].rpcUrl).sort((a, b) => (b === key) - (a === key))
-    .map((k) => ({ key: k, name: networks[k].name, programId: networks[k].programId, curveVersion: networks[k].curveVersion === 3 ? 3 : 1 }));
+    .map((k) => ({ key: k, name: networks[k].name, programId: networks[k].programId, curveVersion: networks[k].curveVersion === 3 ? 3 : 1, hookProgramId: networks[k].hookProgramId || "" }));
   window.JISR_SOLANA = Object.assign({ key, peer, programs, other: networks[other].programId || asked ? { key: other, name: networks[other].name } : null }, networks[key]);
 })();
