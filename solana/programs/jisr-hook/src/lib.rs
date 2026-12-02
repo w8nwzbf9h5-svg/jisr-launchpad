@@ -4,12 +4,15 @@
 //! enforces in `Coin._update`:
 //!   * a wallet holds a coin in one account only, its associated token account, so the 2.5% limit counts
 //!     every coin a wallet holds (coins cannot be parked in a second account of the same wallet);
-//!   * after a transfer between wallets, the receiving wallet holds at most 2.5% of supply.
+//!   * after a transfer between wallets, the receiving wallet holds at most 2.5% of supply;
+//!   * the coin's creator cannot move coins to another wallet until 365 days after launch (launch rule;
+//!     selling back to the market is limited by the Jisr program: nothing for 90 days, then evenly).
 //! Transfers out of or into the coin's market vault (buys and sells) are left to the Jisr program, which
 //! applies the same limit there, with the exception for protected buys.
 //!
 //! Who controls what: nothing here can move, freeze or create coins. The only state is one list per coin,
-//! written once at launch, naming the coin's market vault. It is written only with the signature of the
+//! written once at launch, naming the coin's market vault and the market itself (where the creator and the
+//! launch time are read). It is written only with the signature of the
 //! coin's mint authority, which at that moment is the Jisr market (a program address with no key), inside
 //! the same instruction that creates the coin; nobody can write it first or change it later.
 //!
@@ -61,7 +64,10 @@ pub mod jisr_hook {
         let vault = main_account(&ctx.accounts.mint_authority.key(), &mint);
         require_keys_eq!(ctx.accounts.vault.key(), vault, HookError::WrongVault);
 
-        let metas = [ExtraAccountMeta::new_with_pubkey(&vault, false, false)?];
+        let metas = [
+            ExtraAccountMeta::new_with_pubkey(&vault, false, false)?,
+            ExtraAccountMeta::new_with_pubkey(&ctx.accounts.mint_authority.key(), false, false)?,
+        ];
         let size = ExtraAccountMetaList::size_of(metas.len())?;
         let (address, bump) =
             Pubkey::find_program_address(&[EXTRA_METAS_SEED, mint.as_ref()], ctx.program_id);
@@ -106,15 +112,16 @@ pub mod jisr_hook {
     }
 }
 
-/// Accounts: source, mint, destination, authority, extra-metas list, market vault.
+/// Accounts: source, mint, destination, authority, extra-metas list, market vault, market.
 fn execute(program_id: &Pubkey, accounts: &[AccountInfo], data: &[u8]) -> Result<()> {
-    require!(accounts.len() >= 6, HookError::MissingAccounts);
-    let (source, mint, destination, extra_metas, vault) = (
+    require!(accounts.len() >= 7, HookError::MissingAccounts);
+    let (source, mint, destination, extra_metas, vault, market) = (
         &accounts[0],
         &accounts[1],
         &accounts[2],
         &accounts[4],
         &accounts[5],
+        &accounts[6],
     );
     // the list must be this coin's own, written by `initialize`, and the vault the one it names
     let (address, _) =
@@ -132,6 +139,20 @@ fn execute(program_id: &Pubkey, accounts: &[AccountInfo], data: &[u8]) -> Result
     if source.key == vault.key || destination.key == vault.key {
         return Ok(());
     }
+    // the creator moves nothing to another wallet until day 365 (whoever signs: owner or delegate)
+    {
+        let src = source.try_borrow_data()?;
+        let from = StateWithExtensions::<spl_token_2022::state::Account>::unpack(&src)
+            .map_err(|_| HookError::NotACoin)?;
+        let (creator, launched_at) = creator_of(&market.try_borrow_data()?)?;
+        if from.base.owner == creator {
+            let now = Clock::get()?.unix_timestamp;
+            require!(
+                now.saturating_sub(launched_at) >= jisr_math::CREATOR_VEST_SECS,
+                HookError::CreatorLocked
+            );
+        }
+    }
     let dest = destination.try_borrow_data()?;
     let account = StateWithExtensions::<spl_token_2022::state::Account>::unpack(&dest)
         .map_err(|_| HookError::NotACoin)?;
@@ -146,6 +167,23 @@ fn execute(program_id: &Pubkey, accounts: &[AccountInfo], data: &[u8]) -> Result
         HookError::WalletLimit
     );
     Ok(())
+}
+
+/// The creator and the launch time, read from the coin's Jisr market account (the account named in the
+/// list, so it is the coin's own market). Layout: 8-byte discriminator, creator, coin mint, index,
+/// sale price, floor price, six u64 amounts, two one-byte flags, name, symbol, details (each a u32
+/// length and bytes), protected total, then the launch time.
+pub fn creator_of(data: &[u8]) -> Result<(Pubkey, i64)> {
+    let bad = || error!(HookError::WrongVault);
+    let creator = Pubkey::try_from(data.get(8..40).ok_or_else(bad)?).map_err(|_| bad())?;
+    let mut at = 8 + 32 + 32 + 8 + 16 + 16 + 6 * 8 + 1 + 1;
+    for _ in 0..3 {
+        let len = u32::from_le_bytes(data.get(at..at + 4).ok_or_else(bad)?.try_into().unwrap()) as usize;
+        at = at.checked_add(4 + len).ok_or_else(bad)?;
+    }
+    at += 8; // protected total
+    let launched_at = i64::from_le_bytes(data.get(at..at + 8).ok_or_else(bad)?.try_into().unwrap());
+    Ok((creator, launched_at))
 }
 
 #[derive(Accounts)]
@@ -178,4 +216,6 @@ pub enum HookError {
     WrongVault,
     #[msg("Missing accounts for the transfer check")]
     MissingAccounts,
+    #[msg("The creator cannot move coins to another wallet until 365 days after launch")]
+    CreatorLocked,
 }

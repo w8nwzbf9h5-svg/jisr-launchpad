@@ -9,6 +9,8 @@ import {ERC20Upgradeable} from "@openzeppelin/contracts-upgradeable/token/ERC20/
 interface IProtectedCap {
     function uncappedOf(address holder) external view returns (uint256);
     function onTransferOut(address from, uint256 value, uint256 balanceBefore) external;
+    function creator() external view returns (address);
+    function creatorFreeAt() external view returns (uint256);
 }
 
 /// @title Coin
@@ -16,15 +18,23 @@ interface IProtectedCap {
 ///         There is no owner, no further minting, no pause, no blacklist and no fee switch.
 ///         One wallet can hold at most 2.5% of supply, plus whatever it bought with protection (plan 2);
 ///         the market is the only other exception.
+///         Launch rules for the creator's wallet: at most 5% of supply, and no coins moved to another
+///         wallet until 365 days after launch (selling back to the market is limited by the market:
+///         nothing for 90 days, then evenly until day 365).
 /// @dev Deployed as an EIP-1167 minimal proxy of one template. A minimal proxy cannot be upgraded.
 contract Coin is ERC20Upgradeable {
     uint256 public constant TOTAL_SUPPLY = 1_000_000_000e18;
     uint256 public constant MAX_WALLET = 25_000_000e18; // 2.5% of supply
+    uint256 public constant CREATOR_MAX = 50_000_000e18; // 5% of supply, the creator's wallet
 
     address public market;
     string public metadataURI;
+    address public creator;
+    uint256 public creatorFreeAt; // from then on the creator's wallet may move coins to another wallet
 
     error WalletLimit();
+    error CreatorCap();
+    error CreatorLocked();
 
     constructor() {
         _disableInitializers();
@@ -39,14 +49,18 @@ contract Coin is ERC20Upgradeable {
         __ERC20_init(name_, symbol_);
         market = market_;
         metadataURI = metadataURI_;
+        creator = IProtectedCap(market_).creator();
+        creatorFreeAt = IProtectedCap(market_).creatorFreeAt();
         _mint(market_, TOTAL_SUPPLY);
     }
 
     function _update(address from, address to, uint256 value) internal override {
+        if (from == creator && to != market && block.timestamp < creatorFreeAt) revert CreatorLocked();
         uint256 before = from == address(0) ? 0 : balanceOf(from);
         super._update(from, to, value);
         // coins moved from one wallet to another no longer count as bought with protection
         if (from != market && from != address(0) && to != market) IProtectedCap(market).onTransferOut(from, value, before);
+        if (to == creator && balanceOf(to) > CREATOR_MAX) revert CreatorCap();
         if (to != market && to != address(0) && balanceOf(to) > MAX_WALLET && balanceOf(to) > MAX_WALLET + IProtectedCap(market).uncappedOf(to)) revert WalletLimit();
     }
 }
