@@ -26,12 +26,13 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.cargo/bin/devnet-pow
-          key: devnet-pow-${{ runner.os }}-v1
+          key: devnet-pow-${{ runner.os }}-v2
       - name: Install the Solana tools and devnet-pow
         run: |
           sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
           echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
-          [ -x ~/.cargo/bin/devnet-pow ] || cargo install devnet-pow --locked
+          # its locked dependencies need an older compiler (wasm-bindgen before 0.2.88 fails on current Rust)
+          if [ ! -x ~/.cargo/bin/devnet-pow ]; then rustup toolchain install 1.75.0 --profile minimal && cargo +1.75.0 install devnet-pow --locked; fi
       - name: Mine until the deployer holds the target
         env:
           TARGET_SOL: ${{ inputs.target_sol }}
