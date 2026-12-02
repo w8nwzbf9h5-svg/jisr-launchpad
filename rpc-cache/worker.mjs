@@ -24,7 +24,8 @@ const NETWORKS = { devnet: "SOLANA_DEVNET_RPC", mainnet: "SOLANA_MAINNET_RPC" };
 // seconds an answer is kept, by request
 const TTL = { getTransaction: 7 * 24 * 3600, getSignaturesForAddress: 8, getAccountInfo: 3, getMultipleAccounts: 3, getTokenLargestAccounts: 60 };
 const MAX_ITEMS = 20, MAX_BODY = 16000;
-const ORIGINS = [/^https:\/\/(www\.)?landingpad\.fun$/, /^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
+// the site, its own preview addresses on workers.dev (not any account's), and local testing
+const ORIGINS = [/^https:\/\/(www\.)?landingpad\.fun$/, /^https:\/\/([a-z0-9-]+-)?landingpad\.[a-z0-9-]+\.workers\.dev$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
 
 const json = (status, body, origin, extra) => new Response(typeof body === "string" ? body : JSON.stringify(body), {
   status, headers: Object.assign({ "content-type": "application/json", "cache-control": "no-store", "access-control-allow-origin": origin || "null", vary: "Origin" }, extra || {})
@@ -48,6 +49,10 @@ export async function handle(request, deps) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { "access-control-allow-origin": allowed ? origin : "null", "access-control-allow-methods": "POST", "access-control-allow-headers": "content-type, solana-client", "access-control-max-age": "86400", vary: "Origin" } });
   if (request.method !== "POST") return json(405, { error: "POST only" }, allowed ? origin : "");
   if (!allowed) return json(403, { error: "this address serves the site's own pages only" }, "");
+  // A header can be faked outside a browser, so each visitor address also has a request budget (LIMITER in
+  // wrangler.jsonc). Calls from the PoEF service come through a service binding and carry no visitor address.
+  const ip = request.headers.get("cf-connecting-ip");
+  if (ip && deps.limit) { try { const r = await deps.limit(ip); if (r && r.success === false) return json(429, { error: "too many requests from this address; try again in a minute" }, origin, { "retry-after": "60" }); } catch (_) { /* best effort */ } }
   const cluster = m[1], text = await request.text();
   if (text.length > MAX_BODY) return json(413, { error: "request too large" }, origin);
   let body; try { body = JSON.parse(text); } catch (_) { return json(400, { error: "not JSON" }, origin); }
@@ -98,7 +103,7 @@ export async function handle(request, deps) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname.startsWith("/rpc/")) return handle(request, { fetch: (u, o) => fetch(u, o), cache: caches.default, waitUntil: (p) => ctx.waitUntil(p), env });
+    if (url.pathname.startsWith("/rpc/")) return handle(request, { fetch: (u, o) => fetch(u, o), cache: caches.default, waitUntil: (p) => ctx.waitUntil(p), env, limit: env.LIMITER ? (key) => env.LIMITER.limit({ key }) : null });
     return env.ASSETS.fetch(request);      // every other address is a file of the site
   }
 };

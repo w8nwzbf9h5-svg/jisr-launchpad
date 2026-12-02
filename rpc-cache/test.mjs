@@ -77,3 +77,15 @@ assert.equal(r.status, 502); assert.ok(!/rpc\.example|key-123/.test(await r.text
 assert.equal((await post(null, { method: "GET" })).status, 405);
 assert.equal(asked.length, 8, "refused requests never reach the network");
 console.log("rpc-cache: all checks passed");
+
+// review 3 Dec 2026: other accounts' workers.dev pages are refused, and a visitor over the budget gets 429
+{
+  const r1 = await post(tx("o1", 1), { origin: "https://evil.attacker.workers.dev" }); assert.equal(r1.status, 403);
+  const r2 = await post(tx("o2", 1), { origin: "https://landingpad.someone.workers.dev" }); assert.equal(r2.status, 200);
+  let n = 0; deps.limit = async () => ({ success: ++n <= 1 });
+  const mk = () => handle(new Request(SITE + "/rpc/solana/devnet", { method: "POST", headers: { "content-type": "application/json", origin: SITE, "cf-connecting-ip": "203.0.113.9" }, body: JSON.stringify(tx("o3", 1)) }), deps);
+  assert.equal((await mk()).status, 200); assert.equal((await mk()).status, 429);
+  const noip = await post(tx("o4", 1)); assert.equal(noip.status, 200);   // service-binding calls have no visitor address
+  deps.limit = null;
+  console.log("review guards ok");
+}
