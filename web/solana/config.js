@@ -42,11 +42,11 @@
       metadataBase: "https://landingpad.fun/meta",
       feeHelperSeed: "064291e20f163c014a27b8e346d730d9d73d4d8c55365839b7b563c6f602c19f"
     },
-    // the newest build: deployment 11 plus the same-slot rule (R-20): a wallet cannot sell or send a coin in the
-    // slot it bought it. Deployment 12.
+    // the newest build: deployment 11 plus R-20: a wallet can sell or send a coin only 10 slots (about 4 seconds)
+    // after its last buy, kept in a per-wallet stamp. Deployment 13 (it replaces 12, which held one slot).
     devnet5: {
       name: "Solana devnet · newest build", rpcUrl: "https://api.devnet.solana.com", readCache: true, explorer: "https://explorer.solana.com", clusterParam: "?cluster=devnet",
-      programId: "8NWURbqH5XFG2bjW7WZEZ7ctymsuviJhNkbBxao18ovo", hookProgramId: "93fJiyyhno8woi3JrbFRJbS3GaGQcxpyLehg9rBwgPGh", test: true, protection: true, curveVersion: 3,
+      programId: "8uAFoyVEg86TBust7virbEXh7dDHaxffUGiMY2a2gtVr", hookProgramId: "Hgb4kfnpmkUM7ydx7L344n9qub1Uf5usXzTQAKKsfdZK", test: true, protection: true, curveVersion: 3, stamps: true,
       metadataBase: "https://landingpad.fun/meta",
       feeHelperSeed: "064291e20f163c014a27b8e346d730d9d73d4d8c55365839b7b563c6f602c19f"
     },
