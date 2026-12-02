@@ -11,10 +11,10 @@ on:
         required: true
       wallets:
         description: "Number of trading wallets"
-        default: "48"
+        default: "30"
       rounds:
         description: "Rounds of trading"
-        default: "40"
+        default: "30"
 
 permissions:
   contents: read

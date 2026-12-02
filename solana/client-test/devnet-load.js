@@ -15,10 +15,23 @@ J.setCurveVersion(3);
 const { Connection, Keypair, PublicKey, Transaction, SystemProgram, LAMPORTS_PER_SOL } = web3;
 
 const RPC = process.env.RPC_URL || "https://api.devnet.solana.com";
-const conn = new Connection(RPC, { commitment: "confirmed", disableRetryOnRateLimit: false });
+// The public devnet endpoint allows about 100 requests per 10 seconds per address: every request goes
+// through one queue spaced GAP_MS apart, and a 429 answer is retried with a growing pause.
+const GAP_MS = +(process.env.GAP_MS || 130);
+let nextSlot = 0;
+async function throttledFetch(url, opts) {
+  for (let i = 0; ; i++) {
+    const now = Date.now(), at = Math.max(now, nextSlot); nextSlot = at + GAP_MS;
+    if (at > now) await new Promise((r) => setTimeout(r, at - now));
+    const res = await fetch(url, opts);
+    if (res.status !== 429 || i >= 12) return res;
+    nextSlot = Date.now() + 2000 * (i + 1);
+  }
+}
+const conn = new Connection(RPC, { commitment: "confirmed", disableRetryOnRateLimit: true, fetch: throttledFetch });
 const programId = new PublicKey(process.env.PROGRAM_ID);
 const deployer = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(process.env.DEPLOYER_KEY, "utf8"))));
-const NW = +(process.env.WALLETS || 48), ROUNDS = +(process.env.ROUNDS || 40), CONC = +(process.env.CONCURRENCY || 8);
+const NW = +(process.env.WALLETS || 48), ROUNDS = +(process.env.ROUNDS || 40), CONC = +(process.env.CONCURRENCY || 4);
 let seed = BigInt(process.env.SEED || 20261202);
 const rnd = () => { seed = (seed * 6364136223846793005n + 1442695040888963407n) & ((1n << 64n) - 1n); return Number(seed >> 11n) / 2 ** 53; };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
