@@ -17,15 +17,15 @@ const { Connection, Keypair, PublicKey, Transaction, SystemProgram, LAMPORTS_PER
 const RPC = process.env.RPC_URL || "https://api.devnet.solana.com";
 // The public devnet endpoint allows about 100 requests per 10 seconds per address: every request goes
 // through one queue spaced GAP_MS apart, and a 429 answer is retried with a growing pause.
-const GAP_MS = +(process.env.GAP_MS || 130);
+const GAP_MS = +(process.env.GAP_MS || 250);
 let nextSlot = 0;
 async function throttledFetch(url, opts) {
   for (let i = 0; ; i++) {
     const now = Date.now(), at = Math.max(now, nextSlot); nextSlot = at + GAP_MS;
     if (at > now) await new Promise((r) => setTimeout(r, at - now));
     const res = await fetch(url, opts);
-    if (res.status !== 429 || i >= 12) return res;
-    nextSlot = Date.now() + 2000 * (i + 1);
+    if (res.status !== 429 || i >= 40) return res;
+    nextSlot = Date.now() + Math.min(15000, 1500 * (i + 1));
   }
 }
 const conn = new Connection(RPC, { commitment: "confirmed", disableRetryOnRateLimit: true, fetch: throttledFetch });
@@ -42,11 +42,13 @@ async function retry(fn, what) {
   for (let i = 0; ; i++) {
     try { return await fn(); } catch (e) {
       const msg = String(e.message || e);
-      if (i < 6 && /429|Too Many|timed out|fetch failed|ECONNRESET|blockhash not found|503|502/i.test(msg)) { await sleep(1500 * (i + 1)); continue; }
+      if (i < 6 && /429|Too Many|timed out|fetch failed|ECONNRESET|blockhash not found|block height exceeded|503|502/i.test(msg)) { await sleep(1500 * (i + 1)); continue; }
       throw e;
     }
   }
 }
+let bhCache = null, bhAt = 0;
+async function blockhash() { if (!bhCache || Date.now() - bhAt > 15000) { bhCache = await conn.getLatestBlockhash(); bhAt = Date.now(); } return bhCache; }
 async function send(ixs, payer, extra) {
   const t0 = Date.now();
   stats.sent++;
@@ -54,7 +56,7 @@ async function send(ixs, payer, extra) {
     const sig = await retry(async () => {
       const tx = new Transaction().add(...ixs);
       tx.feePayer = payer.publicKey;
-      const bh = await conn.getLatestBlockhash();
+      const bh = await blockhash();
       tx.recentBlockhash = bh.blockhash;
       tx.sign(payer, ...(extra || []));
       const s = await conn.sendRawTransaction(tx.serialize(), { skipPreflight: true });
