@@ -51,7 +51,8 @@
     "event Bought(address indexed buyer, uint256 coins, uint256 stablePaid, bool paidInNative)",
     "event Sold(address indexed seller, address indexed to, uint256 coins, uint256 stableOut, bool paidInNative)",
     "error ZeroAmount()", "error Expired()", "error Slippage()", "error SoldOut()", "error NotOutstanding()",
-    "error ShortPayment()", "error RefundFailed()", "error OnlyRouter()", "error WalletLimit()", "error NativeNotSupported()", "error BadProtection()"
+    "error ShortPayment()", "error RefundFailed()", "error OnlyRouter()", "error WalletLimit()", "error NativeNotSupported()", "error BadProtection()",
+    "error CreatorLocked()", "error CreatorCap()", "error SameBlock()"
   ];
   const COIN_ABI = [
     "function name() view returns (string)",
@@ -60,7 +61,7 @@
     "function balanceOf(address) view returns (uint256)",
     "function allowance(address,address) view returns (uint256)",
     "function approve(address,uint256) returns (bool)",
-    "error WalletLimit()"
+    "error WalletLimit()", "error CreatorLocked()", "error CreatorCap()", "error SameBlock()"
   ];
   const ERC20_ABI = [
     "function symbol() view returns (string)",
@@ -82,6 +83,9 @@
   ];
   const ERRORS = {
     WalletLimit: "One wallet can hold 2.5% of a coin's supply at most.",
+    CreatorCap: "The creator's wallet can hold 5% of the supply at most.",
+    CreatorLocked: "The creator's coins are locked: nothing can be sold for 30 days after launch, then 3% of what was bought unlocks each day, and nothing can be sent to another wallet until day 64.",
+    SameBlock: "You bought this coin a moment ago. A wallet cannot sell or send a coin in the same block it bought it; wait for the next block and try again.",
     Slippage: "The price moved before your trade went through. Try again.",
     Expired: "The request took too long. Try again.",
     SoldOut: "The last coins above the floor are sold out.",

@@ -31,10 +31,12 @@ contract Coin is ERC20Upgradeable {
     string public metadataURI;
     address public creator;
     uint256 public creatorFreeAt; // from then on the creator's wallet may move coins to another wallet
+    mapping(address => uint256) public boughtInBlock; // the block of each wallet's latest buy from the market
 
     error WalletLimit();
     error CreatorCap();
     error CreatorLocked();
+    error SameBlock();
 
     constructor() {
         _disableInitializers();
@@ -56,6 +58,9 @@ contract Coin is ERC20Upgradeable {
 
     function _update(address from, address to, uint256 value) internal override {
         if (from == creator && to != market && block.timestamp < creatorFreeAt) revert CreatorLocked();
+        // a wallet sells or sends nothing in the block it bought in (the back leg of a sandwich, R-20)
+        if (from == market) { if (to != address(0)) boughtInBlock[to] = block.number; }
+        else if (from != address(0) && boughtInBlock[from] == block.number) revert SameBlock();
         uint256 before = from == address(0) ? 0 : balanceOf(from);
         super._update(from, to, value);
         // coins moved from one wallet to another no longer count as bought with protection
