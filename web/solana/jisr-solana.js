@@ -370,7 +370,7 @@
     return [
       ensureAtaIx(seller, seller, stableMint),
       ix(programId, "sell_protected", [
-        meta(seller, false, true), meta(configAddress(programId)), meta(market, true), meta(protectionAddress(programId, market, seller), true),
+        meta(seller, true, true), meta(configAddress(programId)), meta(market, true), meta(protectionAddress(programId, market, seller), true),
         meta(coinAta(market, coinMint), true), meta(ata(market, stableMint), true), meta(coinAta(seller, coinMint), true), meta(ata(seller, stableMint), true)
       ].concat(hookKeys(coinMint), [meta(TOKEN_PROGRAM)]), [le8(coinsIn), le8(minStableOut)])
     ];
@@ -381,7 +381,7 @@
     return [
       ensureAtaIx(owner, owner, stableMint),
       ix(programId, "reclaim_protection", [
-        meta(owner, false, true), meta(configAddress(programId)), meta(market, true), meta(protectionAddress(programId, market, owner), true),
+        meta(owner, true, true), meta(configAddress(programId)), meta(market, true), meta(protectionAddress(programId, market, owner), true),
         meta(coinAta(owner, coinMint))
       ].concat(HOOK ? [meta(TOKEN_2022)] : [], [meta(ata(market, stableMint), true), meta(ata(owner, stableMint), true), meta(TOKEN_PROGRAM)]))
     ];

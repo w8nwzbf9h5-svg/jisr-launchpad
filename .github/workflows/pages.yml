@@ -19,6 +19,9 @@ on:
       - "scripts/build-metadata.js"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
+  schedule:
+    # refreshes the coins' launch reports (web/launch/) and metadata files four times a day
+    - cron: "17 */6 * * *"
 
 permissions:
   contents: read
@@ -48,6 +51,14 @@ jobs:
           npm install --no-save --no-package-lock --no-audit --no-fund @solana/web3.js@1
           node scripts/build-metadata.js
           ls web/meta | head -20
+      - name: Write the coins' launch reports (first 100 wallets) from the chain
+        continue-on-error: true
+        timeout-minutes: 25
+        env:
+          SOLANA_DEVNET_RPC: ${{ secrets.SOLANA_DEVNET_RPC }}
+        run: |
+          node scripts/build-launch-reports.js
+          ls web/launch | head -20
       - uses: actions/upload-pages-artifact@v4
         with:
           path: web

@@ -229,3 +229,9 @@ h1,h2,h3,.brand{font-family:var(--display)}
 .ptop .acts .hsoc a{padding:0;width:36px;height:36px;display:inline-flex}
 @media (max-width:519px){.hsoc{gap:4px}.hsoc a{width:32px;height:32px}}
 @media (max-width:430px){.right:has(.netsel) .hsoc .hs-gh,.ptop .acts .hsoc .hs-gh{display:none}}
+
+/* launch concentration (first 100 buyers) */
+.lv{font-weight:700;padding:1px 8px;border-radius:6px}
+.lv-low{color:#1f9d6b;background:rgba(31,157,107,.12)}
+.lv-mid{color:#b7791f;background:rgba(183,121,31,.14)}
+.lv-high{color:#d1453b;background:rgba(209,69,59,.13)}

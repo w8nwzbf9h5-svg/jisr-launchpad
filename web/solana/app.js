@@ -228,6 +228,7 @@
           '<div class="kv"><span>Needed to buy back every coin</span><b class="num">' + fUsd(liability) + "</b></div>" +
           '<div class="kv"><span>Cover</span><b class="num">' + (cover === null ? "No coins sold yet" : Math.floor(cover * 10) / 10 + "%") + "</b></div>" +
           '<div class="kv"><span>Floor price</span><b class="num">' + fPrice(m.floorPrice) + (rise > 0.005 ? " · up " + rise.toFixed(2) + "%" : "") + "</b></div></div></div>" +
+        '<div class="card" id="launchRep"><span class="label">First 100 buyers</span><p class="note">Reading the launch report…</p></div>' +
         '<div class="card"><span class="label">Independent check, PoEF</span><p class="note">PoEF reads coin markets on Ethereum Sepolia only for now. Solana devnet coin markets are not covered yet, so nothing is shown here rather than something made up. The PoEF batch market itself runs on devnet. <a href="poef.html#fairness">About PoEF</a></p></div>' +
         '<div class="card"><span class="label">Fees waiting</span><div class="wallbox">' +
           '<div class="kv"><span>For the creator</span><b class="num">' + fUsd(m.creatorFees) + (m.creatorFees > 0n ? ' <button class="chip sm" data-act="payCreator">Pay the creator</button>' : "") + "</b></div>" +
@@ -235,6 +236,33 @@
           '<p class="hint">Fees are paid out automatically with every trade made on this page. A fee waits here only when its wallet could not receive it at that moment; then anyone can press Pay, and the money goes only to the creator and to the launchpad\'s wallet.</p></div></div>' +
       '</div><div class="side"><div class="card" id="trade"></div></div></div>';
     renderTrade();
+    loadLaunchReport(m.coinMint.toBase58());
+  }
+  /* The launch report: who the first 100 buyers were and how they were funded (scripts/first-wallets.js, made from
+     the chain when the site is published and four times a day). Facts and links, never a verdict on a person. */
+  async function loadLaunchReport(mint) {
+    const el = $("#launchRep"); if (!el) return;
+    if (S.lrMint === mint && S.lrHtml) { el.innerHTML = S.lrHtml; return; }
+    const addr = (a) => '<a href="' + esc(C.explorer + "/address/" + a + (C.clusterParam || "")) + '" target="_blank" rel="noopener" translate="no">' + esc(a.slice(0, 4) + "…" + a.slice(-4)) + "</a>";
+    let r = null;
+    try { const res = await fetch("launch/" + mint + ".json", { cache: "no-cache" }); if (res.ok) r = await res.json(); } catch (_) { r = null; }
+    if (!$("#launchRep") || !S.m || S.m.coinMint.toBase58() !== mint) return;
+    if (!r) { el.innerHTML = '<span class="label">First 100 buyers</span><p class="note">The report for this coin is not ready yet. Reports are made from the chain four times a day.</p>'; S.lrMint = mint; S.lrHtml = el.innerHTML; return; }
+    const lv = { low: ["Low", "lv-low"], medium: ["Medium", "lv-mid"], high: ["High", "lv-high"] }[r.level] || ["Unknown", ""];
+    const sm = r.summary, top = (r.clusters || []).slice(0, 3);
+    el.innerHTML = '<span class="label">First 100 buyers</span>' +
+      '<div class="kv"><span>Launch concentration</span><b class="lv ' + lv[1] + '">' + lv[0] + "</b></div>" +
+      '<div class="kv"><span>First buyers read</span><b class="num">' + r.first_wallets + "</b></div>" +
+      '<div class="kv"><span>Wallets in linked groups</span><b class="num">' + sm.wallets_in_linked_groups + "</b></div>" +
+      '<div class="kv"><span>Largest group bought</span><b class="num">' + sm.largest_group_share_pct + "% (" + sm.largest_group + " wallets)</b></div>" +
+      '<div class="kv"><span>Linked to the creator</span><b class="num">' + sm.creator_linked_share_pct + "%</b></div>" +
+      '<div class="kv"><span>Bought in the same block as another</span><b class="num">' + sm.wallets_bought_in_same_slot + "</b></div>" +
+      '<div class="kv"><span>Coins moved between first buyers</span><b class="num">' + sm.coin_moves_between_first_wallets + "</b></div>" +
+      top.map((c) => '<p class="sub">' + c.size + " wallets" + (c.creator_linked ? ", linked to the creator" : "") + ", funded by " + c.funders.slice(0, 2).map(addr).join(", ") +
+        ": bought " + c.share_of_coins_bought_pct + "%, still hold " + c.still_holds_pct + "%." + (c.still_holds_pct < 50 && c.share_of_coins_bought_pct >= 5 ? ' <b class="lv lv-high">This group has sold most of what it bought.</b>' : "") + "</p>").join("") +
+      (sm.funded_by_shared_sources || []).map((x) => '<p class="sub">' + x.wallets + " wallets were funded by " + esc(x.source) + ", which links nobody.</p>").join("") +
+      '<p class="hint">High: one linked group bought 10% or more of what the first buyers bought, or 5 or more wallets share a funder. Medium: 5%, or 3 wallets. Wallets are linked by a shared funder, by funding each other, or by moving coins between them. A shared funder can be an exchange; nothing here proves intent. Updated ' + esc(new Date(r.generated).toLocaleString()) + ".</p>";
+    S.lrMint = mint; S.lrHtml = el.innerHTML;
   }
   function renderTrade() {
     const m = S.m, el = $("#trade"); if (!m || !el) return;

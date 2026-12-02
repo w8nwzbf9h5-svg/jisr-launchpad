@@ -382,6 +382,8 @@ pub mod jisr {
         m.release_protection(back).map_err(JisrError::from)?;
         ctx.accounts.market.store(&m);
         ctx.accounts.protection.amount -= back;
+        // nothing left in the seller's name: the account goes, and its rent goes back to the seller
+        let closed = ctx.accounts.protection.amount == 0;
 
         let coin_mint = ctx.accounts.market.coin_mint;
         let bump = [ctx.accounts.market.bump];
@@ -395,6 +397,9 @@ pub mod jisr {
             out,
         )?;
 
+        if closed {
+            ctx.accounts.protection.close(ctx.accounts.seller.to_account_info())?;
+        }
         emit!(Sold { market: ctx.accounts.market.key(), seller: ctx.accounts.seller.key(), coins: coins_in, stable_out: out });
         if back > 0 {
             emit!(ProtectionReturned { market: ctx.accounts.market.key(), holder: ctx.accounts.seller.key(), amount: back });
@@ -416,6 +421,8 @@ pub mod jisr {
         ctx.accounts.market.store(&m);
         ctx.accounts.protection.amount = 0;
         pay_from_vault(&ctx.accounts.market, &ctx.accounts.stable_vault, &ctx.accounts.recipient_stable, &ctx.accounts.token_program, amount)?;
+        // the account is empty now: it goes, and its rent goes back to the owner
+        ctx.accounts.protection.close(ctx.accounts.owner.to_account_info())?;
         emit!(ProtectionReturned { market: ctx.accounts.market.key(), holder: ctx.accounts.owner.key(), amount });
         Ok(())
     }
@@ -728,6 +735,8 @@ pub struct BuyProtected<'info> {
 
 #[derive(Accounts)]
 pub struct SellProtected<'info> {
+    /// Receives the rent of the protection account when it is emptied and closed.
+    #[account(mut)]
     pub seller: Signer<'info>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump)]
     pub config: Box<Account<'info, Config>>,
@@ -758,6 +767,8 @@ pub struct SellProtected<'info> {
 
 #[derive(Accounts)]
 pub struct ReclaimProtection<'info> {
+    /// Receives the rent of the protection account, which is closed.
+    #[account(mut)]
     pub owner: Signer<'info>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump)]
     pub config: Box<Account<'info, Config>>,

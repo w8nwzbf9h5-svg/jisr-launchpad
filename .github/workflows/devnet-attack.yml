@@ -52,7 +52,7 @@ jobs:
           COIN="${{ inputs.report_only_coin }}"
           [ -n "$COIN" ] || COIN=$(node -e "console.log(require('./devnet-attack.json').coin)")
           COIN=$COIN node scripts/first-wallets.js > first-wallets.json
-          node -e "const r=require('./first-wallets.json'); console.log(JSON.stringify(r.summary,null,1)); console.log(JSON.stringify(r.clusters.map(c=>({size:c.size,funder:c.funder,share:c.share_of_coins_bought_pct})),null,1))"
+          node -e "const r=require('./first-wallets.json'); console.log(JSON.stringify(r.summary,null,1)); console.log(r.level, JSON.stringify(r.clusters.map(c=>({size:c.size,funders:c.funders,share:c.share_of_coins_bought_pct,creator:c.creator_linked})),null,1))"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

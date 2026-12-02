@@ -598,6 +598,7 @@ async fn protected_buy_sets_money_aside_and_returns_it_on_the_sale() {
     assert_eq!(env.stable_of(&a.pubkey()).await - before, left);
     let m = env.check(&coin).await;
     assert_eq!(m.protected_total, 0);
+    assert!(env.banks.get_account(protection).await.unwrap().is_none(), "the emptied protection account is closed and its rent returned");
 }
 
 /// The transfer check: coins sent between wallets go only to a wallet's main account, and the receiver

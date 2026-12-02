@@ -21,6 +21,7 @@ jobs:
         with:
           path: |
             ~/.cargo/bin/anchor
+            ~/.cargo/bin/cargo-audit
             ~/.cargo/registry
             ~/.cargo/git
             solana/target
@@ -49,6 +50,12 @@ jobs:
       - name: Program tests
         working-directory: solana
         run: cargo test -p jisr --release && cargo test -p jisr-math --release
+      - name: Known security advisories in the Rust dependencies (cargo audit)
+        continue-on-error: true
+        working-directory: solana
+        run: |
+          command -v cargo-audit >/dev/null || cargo install cargo-audit --locked --quiet
+          cargo audit
       - uses: actions/setup-node@v4
         with:
           node-version: 22
