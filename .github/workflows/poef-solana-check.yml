@@ -1,0 +1,22 @@
+# Live check of the PoEF Solana trading panel's instructions on devnet (solana/client-test/poef-trade-check.js). Test tokens only.
+name: PoEF Solana trading check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      RPC_URL: ${{ secrets.SOLANA_DEVNET_RPC }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: |
+          [ -n "$RPC_URL" ] || unset RPC_URL
+          node scripts/devnet-deployer.js /tmp/deployer.json
+          DEPLOYER_KEY=/tmp/deployer.json node solana/client-test/poef-trade-check.js
