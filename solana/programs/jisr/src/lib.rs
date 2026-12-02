@@ -55,6 +55,8 @@ pub mod jisr {
     /// One-time setup. Records the stablecoin, the platform wallet and the admin.
     /// Send this in the same transaction that deploys the program, so nobody else can call it first.
     pub fn initialize(ctx: Context<Initialize>, platform_wallet: Pubkey) -> Result<()> {
+        // u64 amounts: above 9 decimals the reserves would overflow at ordinary sizes (internal review, finding 8)
+        require!(ctx.accounts.stable_mint.decimals <= 9, JisrError::UnsupportedStablecoin);
         let sale_price = jisr_math::sale_price(ctx.accounts.stable_mint.decimals).ok_or(JisrError::Overflow)?;
         require!(sale_price > 0, JisrError::UnsupportedStablecoin);
         let config = &mut ctx.accounts.config;
