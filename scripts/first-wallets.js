@@ -157,8 +157,8 @@ async function report(conn, programId, coin, opts) {
   for (const [w, v] of first) (bySlot[v.slot] = bySlot[v.slot] || []).push(w);
   const together = Object.entries(bySlot).filter(([, ws]) => ws.length > 1).map(([slot, ws]) => ({ slot: +slot, wallets: ws.length }));
   const largest = out[0] || null, maxSameFunder = Math.max(0, ...Object.values(byFunder).map((ws) => ws.length));
-  let level = "low";
-  for (const lv of ["medium", "high"]) {
+  let level = wallets.length ? "low" : "none";
+  for (const lv of wallets.length ? ["medium", "high"] : []) {
     const t = LEVELS[lv];
     if ((largest && largest.share_of_coins_bought_pct >= t.share) || maxSameFunder >= t.sameFunder) level = lv;
   }

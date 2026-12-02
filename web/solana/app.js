@@ -248,6 +248,7 @@
     try { const res = await fetch("launch/" + mint + ".json", { cache: "no-cache" }); if (res.ok) r = await res.json(); } catch (_) { r = null; }
     if (!$("#launchRep") || !S.m || S.m.coinMint.toBase58() !== mint) return;
     if (!r) { el.innerHTML = '<span class="label">First 100 buyers</span><p class="note">The report for this coin is not ready yet. Reports are made from the chain four times a day.</p>'; S.lrMint = mint; S.lrHtml = el.innerHTML; return; }
+    if (!r.first_wallets) { el.innerHTML = '<span class="label">First 100 buyers</span><p class="note">Nobody has bought this coin yet.</p>'; S.lrMint = mint; S.lrHtml = el.innerHTML; return; }
     const lv = { low: ["Low", "lv-low"], medium: ["Medium", "lv-mid"], high: ["High", "lv-high"] }[r.level] || ["Unknown", ""];
     const sm = r.summary, top = (r.clusters || []).slice(0, 3);
     el.innerHTML = '<span class="label">First 100 buyers</span>' +
