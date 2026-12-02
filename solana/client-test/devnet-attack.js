@@ -115,7 +115,8 @@ async function sellAll(w, coin, protectedSell) {
     assert(await send(bundle.slice(i, i + 8).map((w) => SystemProgram.transfer({ fromPubkey: bundler.publicKey, toPubkey: w.publicKey, lamports: 0.012 * LAMPORTS_PER_SOL })), bundler), "bundle funding");
   await fundSol([sand, victim, limitBot, dustBot], 0.05);
   await fundSol(crowd, 0.03);
-  await pool(bundle.concat(crowd, [sand, victim, limitBot, dustBot]).map((w) => () => dollars(w, 200000n)), CONC);
+  await pool(bundle.concat(crowd, [limitBot, dustBot]).map((w) => () => dollars(w, 1000000n)), CONC);
+  for (const w of [sand, victim]) for (let k = 0; k < 4; k++) await dollars(w, 5000000n); // $20M each: the curve's top is expensive
   console.log("  wallets ready");
 
   // A. launch bundle
