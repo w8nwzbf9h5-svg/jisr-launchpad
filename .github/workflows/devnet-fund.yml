@@ -44,7 +44,13 @@ jobs:
           echo "Deployer $DEPLOYER holds $bal lamports; target $target."
           if [ "$bal" -ge "$target" ]; then echo "Nothing to do."; exit 0; fi
           need=$((target - bal))
-          timeout 19800 devnet-pow mine -d 3 --reward 0.02 --no-infer -t "$need" -k /tmp/deployer.json -ud || true
+          # first let the tool find any faucet that still holds SOL; then try the published one (difficulty 3, 0.02 SOL)
+          timeout 9000 devnet-pow mine -t "$need" -k /tmp/deployer.json -ud || true
+          bal=$(solana balance "$DEPLOYER" --lamports | awk '{print $1}')
+          if [ "$bal" -lt "$target" ]; then for d in 3 4 5 6; do for r in 0.02 0.05 0.1 0.5 1; do
+            bal=$(solana balance "$DEPLOYER" --lamports | awk '{print $1}'); [ "$bal" -ge "$target" ] && break 2
+            timeout 1800 devnet-pow mine -d "$d" --reward "$r" --no-infer -t $((target - bal)) -k /tmp/deployer.json -ud 2>&1 | tail -3 || true
+          done; done; fi
           bal=$(solana balance "$DEPLOYER" --lamports | awk '{print $1}')
           echo "Deployer now holds $bal lamports."
           echo "Deployer $DEPLOYER: $bal lamports (target $target)" >> "$GITHUB_STEP_SUMMARY"
