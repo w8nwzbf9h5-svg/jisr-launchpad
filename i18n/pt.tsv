@@ -474,3 +474,99 @@ lrcjli Simulação
 10gpp5k Rede de testes
 5vmvis Equidade
 1cj9reg O nosso protocolo de pesquisa que verifica um mercado face às regras que publicou. É a nossa visão da futura base do launchpad e ainda não faz parte dele.
+
+# How it was built and tested (2026-12-02)
+10jxi66	A identidade proposta do PoEF
+11ouvne	Contratos em Solidity sobre OpenZeppelin 5.1: a moeda, o seu mercado e a fábrica que lança moedas.
+11yr7qe	Uma camada de verificação da justiça econômica
+12e8ibq	Uma pontuação de justiça econômica
+12w5pxc	Quem ganha e quem perde em mercados diferentes
+13vi7yh	Um cartão de prova de justiça para cada moeda
+14v7b9p	0 regras quebradas
+168uek	O Slither, um scanner de segurança, fez 102 verificações nos contratos. Os avisos foram lidos um a um.
+16lp8tu	5 de 5 detectados
+16pwf6f	Provar a justiça econômica
+1734cby	O protocolo de pesquisa por trás: as negociações são liquidadas em lotes, então a ordem dentro de um lote não muda o resultado, e um verificador separado as repete.
+178ujgh	Além da plataforma de lançamento
+19nbm4j	Regras escritas primeiro
+19npx66	Uma negociação que levaria uma reserva além do que o programa Solana consegue contar agora é recusada de forma limpa em vez de falhar pela metade.
+1bbo8mk	11 execuções de 8.000 operações aleatórias nos contratos reais, cerca de 2.500 delas na curva a cada vez, com cada regra verificada após cada operação.
+1bfaoyl	Registrado
+1c08k82	O prompt mestre unificado, versão 4
+1c6ing	O relatório das primeiras 100 carteiras sinalizou um lançamento em bloco de 12 carteiras da mesma origem. Um ataque de arredondamento perdeu dinheiro. Um ataque sanduíche só lucra com compras muito grandes no alto da curva: um item em aberto.
+1c9dlwe	Um certificado ao vivo para um lote
+1c9zqa	Um leilão em lotes justo em vez de quem chega primeiro
+1ct2k7a	Conceito do site PoEF.io
+1e61bhs	Um programa em Rust (Anchor). As moedas são tokens Token-2022, e um segundo programa pequeno verifica cada transferência entre carteiras.
+1ez6mxi	Uma tela de mercado meme protegido
+1f4nyax	Uma biblioteca em Rust calcula o preço de cada negociação para o programa Solana e para o simulador. Os contratos seguem as mesmas fórmulas e arredondamentos.
+1ft7e5k	O ciclo de desenvolvimento contínuo
+1idawpd	PoEF: provar a justiça do mercado
+1jrki02	Arquitetura básica: EFIT, SAN, CEV, EFW, DEPC
+1kc39xe	A estrutura comercial e tecnológica
+1mdd5lf	1 item em aberto
+1okofdt	Um motor de evolução do mercado
+1pm4viz	Duas versões comparadas
+1pmd68g	PoEF versão 5: descoberta autônoma
+1pylps8	O laboratório de pesquisa do PoEF
+1pythnv	Uma só matemática
+1qbpr14	Ainda não feito
+1r2feth	Cada negociação do contrato foi repetida na matemática em Rust. A diferença é no máximo 8 milionésimos de dólar por negociação. A primeira meta, 5, não foi atingida; a causa foi encontrada e está registrada.
+1rklruj	A tecnologia em poucas linhas e, depois, cada verificação feita até agora, em palavras simples, incluindo o que falhou e o que falta.
+1t96z9v	Cada limite foi salvo antes das execuções. Um limite alterado depois é marcado como alterado, e o primeiro resultado continua registrado.
+1tv3x7q	Independência da ordem: a ordem das ordens não deve mudar o resultado
+1ucm4bg	Início do Landing Pad, segundo conceito
+1ui4l7a	Engenharia econômica genética
+1vtcsuk	Erros plantados
+1waasta	O PoEF.io e as suas partes
+1wtzt4h	Testes de código
+1x34zmi	Revisão de segurança interna
+1yu43u5	Robôs de ataque
+2t6vyy	Varredura automática do código
+38wd46	Menu do Landing Pad com PoEF
+3qwde6	Mais de 60 mercados simulados: até 100.000 carteiras, milhões de negociações, insiders, baleias, pânicos e uma queda de preço de 99,99%.
+3rzkhf	Índice de justiça por categoria
+3s6zxo	Números muito grandes
+46g1gv	Como foi construído e testado
+46r0vn	Duas plataformas, uma tecnologia
+4pw8yd	Landing Pad com PoEF, celular
+5ctgdg	Como o PoEF foi imaginado
+86sgdg	Negociações aleatórias nos contratos reais
+9p44hn	PoEF
+9r8hqm	Com tecnologia PoEF
+a2rwew	Regras que um desenvolvedor aceita para lançar
+by5p6w	150 carteiras enviaram 4.678 transações na Solana devnet. O mercado foi verificado na cadeia 32 vezes; no fim, todos venderam tudo.
+cauu3t	Dentro de 8 unidades
+cbfhuk	Como foi testado
+cpfx6y	Uma pontuação de risco de rug pull ao vivo
+dnnzhm	Lucro legítimo versus extração injusta
+dod1vo	O manifesto do PoEF
+doxil4	Um selo PoEF certificado
+f25oxx	Tudo passa
+f5m1i2	Início do Landing Pad, conceito para celular
+fp66ax	Nenhum problema real
+g04n07	Uma auditoria independente, a rede real e tempo com usuários reais. Até lá, este é um produto de teste.
+gtq3ez	Critérios fixados antes dos testes
+henqwg	11 regras
+jgfo39	Este site lê as cadeias a partir do seu navegador. Não guarda nada e não tem chaves.
+ji36q9	Seleção de desenhos de mercado candidatos
+jqpfwg	Um painel do laboratório quantitativo
+k75bhl	Um índice de justiça do mercado
+khxmok	Um certificado de justiça, protótipo
+kwkrl5	Sem servidor
+m358si	PoEF: verifique a justiça do mercado
+maggjz	Rede de teste pública, muitas carteiras
+mbw2oo	Onze regras que o mercado nunca deve quebrar, por exemplo: a reserva sempre consegue recomprar cada moeda pelo preço mínimo, e o preço mínimo nunca cai.
+n6hn1l	Em aberto
+nwnz5i	PoEF como padrão entre cadeias
+odtods	Redes compatíveis com Ethereum
+ptw3bz	Um firewall econômico antes da liquidação
+pzy874	44 desenhos conceituais feitos ao planejar o PoEF e o Landing Pad. Mostram ideias. As pontuações, selos e números neles são ilustrações, não resultados.
+q0731i	58 testes nos contratos Ethereum, 17 no programa Solana e na sua matemática, e 24 passos que executam o programa, a página e o script real de implantação numa rede local.
+s5w18x	Grafo de carteiras de um provável rug pull
+szk0oh	Solana
+uzj08r	Cinco pequenos erros de arredondamento foram colocados de propósito na matemática, para ver se os testes percebem.
+vhtc9n	Grande simulação
+w6xsng	Um revisor que não tinha visto o trabalho leu o código das duas cadeias. Nenhum problema crítico ou alto. Um problema médio, o limite por carteira na Solana, já foi corrigido com a verificação de transferências do Token-2022; uma pequena correção nas casas decimais da stablecoin.
+y3x7xu	Os oito motores de prova
+ziys7w	O ecossistema PoEF.io

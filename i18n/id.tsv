@@ -474,3 +474,99 @@ lrcjli Simulasi
 10gpp5k Testnet
 5vmvis Keadilan
 1cj9reg Protokol riset kami yang memeriksa pasar berdasarkan aturan yang dipublikasikannya. Ini visi kami untuk fondasi launchpad di masa depan, dan belum menjadi bagian dari launchpad.
+
+# How it was built and tested (2026-12-02)
+10jxi66	Identitas PoEF yang diusulkan
+11ouvne	Kontrak dalam Solidity di atas OpenZeppelin 5.1: koin, pasarnya, dan pabrik yang meluncurkan koin.
+11yr7qe	Lapisan verifikasi keadilan ekonomi
+12e8ibq	Skor keadilan ekonomi
+12w5pxc	Siapa yang menang dan kalah di pasar yang berbeda
+13vi7yh	Kartu bukti keadilan untuk setiap koin
+14v7b9p	0 aturan dilanggar
+168uek	Slither, pemindai keamanan, menjalankan 102 pemeriksaan pada kontrak. Peringatannya dibaca satu per satu.
+16lp8tu	5 dari 5 tertangkap
+16pwf6f	Buktikan keadilan ekonomi
+1734cby	Protokol riset di baliknya: transaksi diselesaikan dalam batch, sehingga urutannya di dalam batch tidak bisa mengubah hasil, dan pemeriksa terpisah memutarnya ulang.
+178ujgh	Lebih dari sekadar launchpad
+19nbm4j	Aturan ditulis lebih dulu
+19npx66	Transaksi yang akan mendorong cadangan melewati batas yang bisa dihitung program Solana kini ditolak dengan rapi, bukan gagal di tengah jalan.
+1bbo8mk	11 putaran berisi 8.000 operasi acak pada kontrak asli, sekitar 2.500 di antaranya di kurva setiap kali, dengan setiap aturan diperiksa setelah setiap operasi.
+1bfaoyl	Tercatat
+1c08k82	Prompt induk terpadu, versi 4
+1c6ing	Laporan 100 dompet pertama menandai peluncuran bundel 12 dompet dari satu sumber. Serangan pembulatan kehilangan uang. Serangan sandwich hanya untung pada pembelian sangat besar di bagian atas kurva: masih terbuka.
+1c9dlwe	Sertifikat langsung untuk satu batch
+1c9zqa	Lelang batch yang adil, bukan siapa cepat dia dapat
+1ct2k7a	Konsep situs PoEF.io
+1e61bhs	Program Rust (Anchor). Koin berupa token Token-2022, dan program kecil kedua memeriksa setiap transfer antardompet.
+1ez6mxi	Layar pasar meme yang terlindungi
+1f4nyax	Pustaka Rust menghitung harga setiap transaksi untuk program Solana dan simulator. Kontrak mengikuti rumus dan pembulatan yang sama.
+1ft7e5k	Siklus pengembangan berkelanjutan
+1idawpd	PoEF: buktikan keadilan pasar
+1jrki02	Arsitektur dasar: EFIT, SAN, CEV, EFW, DEPC
+1kc39xe	Struktur bisnis dan teknologi
+1mdd5lf	1 hal terbuka
+1okofdt	Mesin evolusi pasar
+1pm4viz	Dua versi dibandingkan
+1pmd68g	PoEF versi 5: penemuan otonom
+1pylps8	Laboratorium riset PoEF
+1pythnv	Satu perhitungan yang sama
+1qbpr14	Belum selesai
+1r2feth	Setiap transaksi kontrak diulang dengan perhitungan Rust. Selisihnya paling banyak 8 per sejuta dolar per transaksi. Target pertama, 5, tidak tercapai; penyebabnya ditemukan dan tercatat.
+1rklruj	Teknologinya dalam beberapa baris, lalu setiap pemeriksaan yang sudah dijalankan, dengan kata sederhana, termasuk yang gagal dan yang belum selesai.
+1t96z9v	Setiap ambang disimpan sebelum pengujian. Ambang yang diubah kemudian ditandai sebagai diubah, dan hasil pertama tetap tercatat.
+1tv3x7q	Kemandirian urutan: urutan order tidak boleh mengubah hasil
+1ucm4bg	Beranda Landing Pad, konsep kedua
+1ui4l7a	Rekayasa ekonomi genetik
+1vtcsuk	Kesalahan yang ditanam
+1waasta	PoEF.io dan bagian-bagiannya
+1wtzt4h	Tes kode
+1x34zmi	Tinjauan keamanan internal
+1yu43u5	Bot penyerang
+2t6vyy	Pemindaian kode otomatis
+38wd46	Menu Landing Pad dengan PoEF
+3qwde6	Lebih dari 60 pasar simulasi: hingga 100.000 dompet, jutaan transaksi, orang dalam, paus, kepanikan, dan penurunan harga 99,99%.
+3rzkhf	Indeks keadilan per kategori
+3s6zxo	Angka yang sangat besar
+46g1gv	Bagaimana dibangun dan diuji
+46r0vn	Dua platform, satu teknologi
+4pw8yd	Landing Pad dengan PoEF, ponsel
+5ctgdg	Bagaimana PoEF dibayangkan
+86sgdg	Transaksi acak pada kontrak asli
+9p44hn	PoEF
+9r8hqm	Didukung oleh PoEF
+a2rwew	Aturan yang diterima pengembang untuk meluncurkan
+by5p6w	150 dompet mengirim 4.678 transaksi di Solana devnet. Pasar diperiksa dari rantai 32 kali; pada akhirnya semua orang menjual semuanya.
+cauu3t	Dalam 8 unit
+cbfhuk	Bagaimana diuji
+cpfx6y	Skor risiko rug pull secara langsung
+dnnzhm	Keuntungan sah versus pengambilan yang tidak adil
+dod1vo	Manifesto PoEF
+doxil4	Lencana PoEF tersertifikasi
+f25oxx	Semua lulus
+f5m1i2	Beranda Landing Pad, konsep ponsel
+fp66ax	Tidak ada masalah nyata
+g04n07	Audit independen, jaringan asli, dan waktu bersama pengguna nyata. Sampai saat itu, ini produk uji coba.
+gtq3ez	Kriteria ditetapkan sebelum pengujian
+henqwg	11 aturan
+jgfo39	Situs ini membaca rantai dari peramban Anda. Tidak menyimpan apa pun dan tidak memegang kunci.
+ji36q9	Memilih desain pasar kandidat
+jqpfwg	Dasbor laboratorium kuantitatif
+k75bhl	Indeks keadilan pasar
+khxmok	Sertifikat keadilan, prototipe
+kwkrl5	Tanpa server
+m358si	PoEF: verifikasi keadilan pasar
+maggjz	Jaringan uji publik, banyak dompet
+mbw2oo	Sebelas aturan yang tidak boleh dilanggar pasar, misalnya: cadangan selalu bisa membeli kembali setiap koin pada harga dasar, dan harga dasar tidak pernah turun.
+n6hn1l	Terbuka
+nwnz5i	PoEF sebagai standar lintas rantai
+odtods	Jaringan yang kompatibel dengan Ethereum
+ptw3bz	Firewall ekonomi sebelum penyelesaian
+pzy874	44 desain konsep yang dibuat saat merencanakan PoEF dan Landing Pad. Isinya ide. Skor, lencana, dan angka di dalamnya adalah ilustrasi, bukan hasil.
+q0731i	58 tes pada kontrak Ethereum, 17 pada program Solana dan perhitungannya, dan 24 langkah yang menjalankan program, halaman, dan skrip peluncuran asli di jaringan lokal.
+s5w18x	Grafik dompet dari kemungkinan rug pull
+szk0oh	Solana
+uzj08r	Lima kesalahan pembulatan kecil sengaja dimasukkan ke perhitungan, untuk melihat apakah tes menyadarinya.
+vhtc9n	Simulasi besar
+w6xsng	Peninjau yang belum melihat pekerjaan ini membaca kode kedua rantai. Tidak ada masalah kritis atau tinggi. Satu masalah sedang, batas per dompet di Solana, kini diperbaiki dengan pemeriksaan transfer Token-2022; satu perbaikan kecil pada desimal stablecoin.
+y3x7xu	Delapan mesin pembuktian
+ziys7w	Ekosistem PoEF.io

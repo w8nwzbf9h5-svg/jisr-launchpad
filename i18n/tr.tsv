@@ -474,3 +474,99 @@ lrcjli Simülasyon
 10gpp5k Test ağı
 5vmvis Adillik
 1cj9reg Bir piyasayı yayımladığı kurallara göre denetleyen araştırma protokolümüz. Launchpad'in gelecekteki temeline dair vizyonumuzdur ve henüz launchpad'in parçası değildir.
+
+# How it was built and tested (2026-12-02)
+10jxi66	PoEF için önerilen kimlik
+11ouvne	OpenZeppelin 5.1 üzerinde Solidity ile yazılmış sözleşmeler: coin, onun piyasası ve coin çıkaran fabrika.
+11yr7qe	Bir ekonomik adalet doğrulama katmanı
+12e8ibq	Bir ekonomik adalet puanı
+12w5pxc	Farklı piyasalarda kim kazanır, kim kaybeder
+13vi7yh	Her coin için bir adalet kanıtı kartı
+14v7b9p	0 kural çiğnendi
+168uek	Bir güvenlik tarayıcısı olan Slither sözleşmelerde 102 kontrol yaptı. Uyarıları tek tek okundu.
+16lp8tu	5'te 5 yakalandı
+16pwf6f	Ekonomik adaleti kanıtla
+1734cby	Arkasındaki araştırma protokolü: işlemler toplu olarak sonuçlandırılır, böylece bir toplu işlem içindeki sıraları sonucu değiştiremez; ayrı bir denetleyici bunları yeniden oynatır.
+178ujgh	Lansman platformunun ötesi
+19nbm4j	Önce yazılan kurallar
+19npx66	Bir rezervi Solana programının sayabileceğinin ötesine taşıyacak bir işlem artık yarıda bozulmak yerine temiz biçimde reddediliyor.
+1bbo8mk	Gerçek sözleşmeler üzerinde 8.000 rastgele işlemden oluşan 11 çalıştırma; her seferinde yaklaşık 2.500'ü eğri üzerinde ve her işlemden sonra her kural kontrol edildi.
+1bfaoyl	Kayıtlı
+1c08k82	Birleşik ana istem, sürüm 4
+1c6ing	İlk 100 cüzdan raporu, tek kaynaktan gelen 12 cüzdanlık toplu bir lansmanı işaretledi. Yuvarlama saldırısı para kaybetti. Sandviç saldırısı yalnızca eğrinin üst kısmındaki çok büyük alımlarda kazanıyor: açık bir madde.
+1c9dlwe	Bir toplu işlem için canlı sertifika
+1c9zqa	İlk gelenin önce aldığı ticaret yerine adil bir toplu açık artırma
+1ct2k7a	PoEF.io web sitesi konsepti
+1e61bhs	Rust ile yazılmış bir program (Anchor). Coin'ler Token-2022 tokenleridir ve ikinci küçük bir program cüzdanlar arasındaki her transferi kontrol eder.
+1ez6mxi	Korumalı bir meme piyasası ekranı
+1f4nyax	Bir Rust kütüphanesi, Solana programı ve simülatör için her işlemin fiyatını hesaplar. Sözleşmeler aynı formülleri ve yuvarlamayı izler.
+1ft7e5k	Sürekli geliştirme döngüsü
+1idawpd	PoEF: piyasanın adaletini kanıtla
+1jrki02	Temel mimari: EFIT, SAN, CEV, EFW, DEPC
+1kc39xe	İş ve teknoloji yapısı
+1mdd5lf	1 açık madde
+1okofdt	Bir piyasa evrim motoru
+1pm4viz	İki sürüm karşılaştırıldı
+1pmd68g	PoEF sürüm 5: otonom keşif
+1pylps8	PoEF araştırma laboratuvarı
+1pythnv	Tek bir matematik
+1qbpr14	Henüz yapılmadı
+1r2feth	Sözleşmenin her işlemi Rust matematiğiyle tekrarlandı. Fark, işlem başına en fazla bir doların milyonda 8'i. İlk hedef olan 5 tutturulamadı; nedeni bulundu ve kayıtlı.
+1rklruj	Birkaç satırda teknoloji, ardından şimdiye kadar yapılan her kontrol, sade bir dille; başarısız olanlar ve yapılmayanlar dahil.
+1t96z9v	Her eşik çalıştırmalardan önce kaydedildi. Sonradan değişen bir eşik değişmiş olarak işaretlenir ve ilk sonuç kayıtta kalır.
+1tv3x7q	Sıra bağımsızlığı: emirlerin sırası sonucu değiştirmemeli
+1ucm4bg	Landing Pad ana sayfa, ikinci konsept
+1ui4l7a	Genetik ekonomi mühendisliği
+1vtcsuk	Bilerek eklenen hatalar
+1waasta	PoEF.io ve parçaları
+1wtzt4h	Kod testleri
+1x34zmi	İç güvenlik incelemesi
+1yu43u5	Saldırı botları
+2t6vyy	Otomatik kod taraması
+38wd46	PoEF ile Landing Pad menüsü
+3qwde6	60'tan fazla simüle piyasa: 100.000'e kadar cüzdan, milyonlarca işlem, içeridekiler, balinalar, panikler ve %99,99'luk bir fiyat düşüşü.
+3rzkhf	Kategoriye göre adalet endeksi
+3s6zxo	Çok büyük sayılar
+46g1gv	Nasıl inşa edildi ve test edildi
+46r0vn	İki platform, tek teknoloji
+4pw8yd	PoEF ile Landing Pad, mobil
+5ctgdg	PoEF nasıl tasarlandı
+86sgdg	Gerçek sözleşmelerde rastgele işlemler
+9p44hn	PoEF
+9r8hqm	PoEF ile güçlendirildi
+a2rwew	Bir geliştiricinin lansman için kabul ettiği kurallar
+by5p6w	150 cüzdan Solana devnet'te 4.678 işlem gönderdi. Piyasa zincirden 32 kez kontrol edildi; sonunda herkes her şeyini sattı.
+cauu3t	8 birim içinde
+cbfhuk	Nasıl test edildi
+cpfx6y	Canlı bir rug pull risk puanı
+dnnzhm	Meşru kâr ile haksız sömürü
+dod1vo	PoEF manifestosu
+doxil4	Sertifikalı PoEF rozeti
+f25oxx	Hepsi geçti
+f5m1i2	Landing Pad ana sayfa, mobil konsept
+fp66ax	Gerçek bir sorun yok
+g04n07	Bağımsız bir denetim, gerçek ağ ve gerçek kullanıcılarla geçen zaman. O zamana kadar bu bir test ürünü.
+gtq3ez	Testten önce sabitlenen ölçütler
+henqwg	11 kural
+jgfo39	Bu site zincirleri tarayıcınızdan okur. Hiçbir şey saklamaz ve anahtar tutmaz.
+ji36q9	Aday piyasa tasarımlarını seçme
+jqpfwg	Bir nicel laboratuvar paneli
+k75bhl	Bir piyasa adaleti endeksi
+khxmok	Bir adalet sertifikası, prototip
+kwkrl5	Sunucu yok
+m358si	PoEF: piyasanın adaletini doğrula
+maggjz	Herkese açık test ağı, çok sayıda cüzdan
+mbw2oo	Piyasanın asla çiğnememesi gereken on bir kural; örneğin: rezerv her coini her zaman taban fiyattan geri alabilir ve taban fiyat asla düşmez.
+n6hn1l	Açık
+nwnz5i	Zincirler arası bir standart olarak PoEF
+odtods	Ethereum uyumlu ağlar
+ptw3bz	Sonuçlandırmadan önce ekonomik bir güvenlik duvarı
+pzy874	PoEF ve Landing Pad planlanırken yapılmış 44 konsept tasarım. Fikirleri gösterirler. İçlerindeki puanlar, rozetler ve rakamlar örnektir, sonuç değildir.
+q0731i	Ethereum sözleşmelerinde 58 test, Solana programı ve matematiğinde 17 test ve programı, sayfayı ve gerçek dağıtım betiğini yerel bir ağda çalıştıran 24 adım.
+s5w18x	Olası bir rug pull'un cüzdan grafiği
+szk0oh	Solana
+uzj08r	Testlerin fark edip etmediğini görmek için matematiğe bilerek beş küçük yuvarlama hatası eklendi.
+vhtc9n	Büyük simülasyon
+w6xsng	İşi görmemiş bir gözden geçiren her iki zincirin kodunu okudu. Kritik ya da yüksek bir sorun yok. Orta düzeyde bir sorun, Solana'daki cüzdan sınırı, artık Token-2022 transfer kontrolüyle düzeltildi; stablecoin ondalıklarında küçük bir düzeltme.
+y3x7xu	Sekiz kanıt motoru
+ziys7w	PoEF.io ekosistemi

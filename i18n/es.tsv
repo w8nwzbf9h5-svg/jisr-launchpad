@@ -474,3 +474,99 @@ lrcjli Simulación
 10gpp5k Red de pruebas
 5vmvis Equidad
 1cj9reg Nuestro protocolo de investigación que comprueba un mercado según las reglas que publicó. Es nuestra visión de la base futura del launchpad y todavía no forma parte de él.
+
+# How it was built and tested (2026-12-02)
+10jxi66	La identidad propuesta de PoEF
+11ouvne	Contratos en Solidity sobre OpenZeppelin 5.1: la moneda, su mercado y la fábrica que lanza monedas.
+11yr7qe	Una capa de verificación de la equidad económica
+12e8ibq	Una puntuación de equidad económica
+12w5pxc	Quién gana y quién pierde en distintos mercados
+13vi7yh	Una tarjeta de prueba de equidad para cada moneda
+14v7b9p	0 reglas rotas
+168uek	Slither, un escáner de seguridad, hizo 102 comprobaciones en los contratos. Sus avisos se leyeron uno por uno.
+16lp8tu	5 de 5 detectados
+16pwf6f	Demostrar la equidad económica
+1734cby	El protocolo de investigación detrás: las operaciones se liquidan por lotes, así que su orden dentro de un lote no puede cambiar el resultado, y un verificador aparte las repite.
+178ujgh	Más allá de la plataforma de lanzamiento
+19nbm4j	Las reglas, escritas primero
+19npx66	Una operación que llevaría una reserva más allá de lo que el programa de Solana puede contar ahora se rechaza limpiamente en lugar de fallar a medias.
+1bbo8mk	11 ejecuciones de 8.000 operaciones aleatorias en los contratos reales, unas 2.500 de ellas en la curva cada vez, comprobando cada regla tras cada operación.
+1bfaoyl	Registrado
+1c08k82	El prompt maestro unificado, versión 4
+1c6ing	El informe de las primeras 100 carteras señaló un lanzamiento agrupado de 12 carteras de un mismo origen. Un ataque de redondeo perdió dinero. Un ataque sándwich solo gana con compras muy grandes en lo alto de la curva: un punto abierto.
+1c9dlwe	Un certificado en vivo para un lote
+1c9zqa	Una subasta por lotes justa en lugar de operar por orden de llegada
+1ct2k7a	Concepto del sitio web PoEF.io
+1e61bhs	Un programa en Rust (Anchor). Las monedas son tokens Token-2022, y un segundo programa pequeño revisa cada transferencia entre carteras.
+1ez6mxi	Una pantalla de mercado meme protegido
+1f4nyax	Una biblioteca en Rust pone precio a cada operación para el programa de Solana y para el simulador. Los contratos siguen las mismas fórmulas y redondeos.
+1ft7e5k	El ciclo de desarrollo continuo
+1idawpd	PoEF: demostrar la equidad del mercado
+1jrki02	Arquitectura básica: EFIT, SAN, CEV, EFW, DEPC
+1kc39xe	La estructura comercial y tecnológica
+1mdd5lf	1 punto abierto
+1okofdt	Un motor de evolución del mercado
+1pm4viz	Dos versiones comparadas
+1pmd68g	PoEF versión 5: descubrimiento autónomo
+1pylps8	El laboratorio de investigación de PoEF
+1pythnv	Unas mismas matemáticas
+1qbpr14	Aún no hecho
+1r2feth	Cada operación del contrato se repitió con las matemáticas en Rust. Difieren como mucho en 8 millonésimas de dólar por operación. El primer objetivo, 5, no se cumplió; se encontró la causa y consta en el registro.
+1rklruj	La tecnología en pocas líneas y, después, cada comprobación hecha hasta ahora, en palabras sencillas, incluido lo que falló y lo que falta.
+1t96z9v	Cada umbral se guardó antes de las ejecuciones. Un umbral cambiado después se marca como cambiado, y el primer resultado queda registrado.
+1tv3x7q	Independencia del orden: el orden de las órdenes no debe cambiar el resultado
+1ucm4bg	Inicio de Landing Pad, segundo concepto
+1ui4l7a	Ingeniería económica genética
+1vtcsuk	Errores plantados
+1waasta	PoEF.io y sus partes
+1wtzt4h	Pruebas de código
+1x34zmi	Revisión de seguridad interna
+1yu43u5	Bots de ataque
+2t6vyy	Escaneo automático del código
+38wd46	Menú de Landing Pad con PoEF
+3qwde6	Más de 60 mercados simulados: hasta 100.000 carteras, millones de operaciones, personas con información privilegiada, ballenas, pánicos y una caída del precio del 99,99%.
+3rzkhf	Índice de equidad por categoría
+3s6zxo	Números muy grandes
+46g1gv	Cómo se construyó y se probó
+46r0vn	Dos plataformas, una tecnología
+4pw8yd	Landing Pad con PoEF, móvil
+5ctgdg	Cómo se imaginó PoEF
+86sgdg	Operaciones aleatorias en los contratos reales
+9p44hn	PoEF
+9r8hqm	Con la tecnología de PoEF
+a2rwew	Reglas que acepta un desarrollador para lanzar
+by5p6w	150 carteras enviaron 4.678 transacciones en Solana devnet. El mercado se comprobó desde la cadena 32 veces; al final todos lo vendieron todo.
+cauu3t	Dentro de 8 unidades
+cbfhuk	Cómo se probó
+cpfx6y	Una puntuación de riesgo de rug pull en vivo
+dnnzhm	Beneficio legítimo frente a extracción injusta
+dod1vo	El manifiesto de PoEF
+doxil4	Una insignia de PoEF certificado
+f25oxx	Todo pasa
+f5m1i2	Inicio de Landing Pad, concepto móvil
+fp66ax	Ningún problema real
+g04n07	Una auditoría independiente, la red real y tiempo con usuarios reales. Hasta entonces, esto es un producto de prueba.
+gtq3ez	Criterios fijados antes de probar
+henqwg	11 reglas
+jgfo39	Este sitio lee las cadenas desde tu navegador. No guarda nada ni tiene claves.
+ji36q9	Selección de diseños de mercado candidatos
+jqpfwg	Un panel del laboratorio cuantitativo
+k75bhl	Un índice de equidad del mercado
+khxmok	Un certificado de equidad, prototipo
+kwkrl5	Sin servidor
+m358si	PoEF: verifica la equidad del mercado
+maggjz	Red de prueba pública, muchas carteras
+mbw2oo	Once reglas que el mercado nunca debe romper, por ejemplo: la reserva siempre puede recomprar cada moneda al precio suelo, y el precio suelo nunca baja.
+n6hn1l	Abierto
+nwnz5i	PoEF como estándar entre cadenas
+odtods	Redes compatibles con Ethereum
+ptw3bz	Un cortafuegos económico antes de la liquidación
+pzy874	44 diseños conceptuales hechos al planificar PoEF y Landing Pad. Muestran ideas. Las puntuaciones, insignias y cifras que aparecen son ilustraciones, no resultados.
+q0731i	58 pruebas en los contratos de Ethereum, 17 en el programa de Solana y sus matemáticas, y 24 pasos que ejecutan el programa, la página y el script real de despliegue en una red local.
+s5w18x	Vista de grafo de carteras de un probable rug pull
+szk0oh	Solana
+uzj08r	Se metieron a propósito cinco pequeños errores de redondeo en las matemáticas, para ver si las pruebas los notan.
+vhtc9n	Gran simulación
+w6xsng	Un revisor que no había visto el trabajo leyó el código de ambas cadenas. Ningún problema crítico ni alto. Un problema medio, el límite por cartera en Solana, ya está corregido con la revisión de transferencias de Token-2022; un arreglo menor en los decimales de la stablecoin.
+y3x7xu	Los ocho motores de prueba
+ziys7w	El ecosistema PoEF.io
