@@ -23,6 +23,7 @@ lrcjli	Simulation
 10gpp5k	Testnet
 5vmvis	Fairness
 dwd4kb	Quant Lab
+cl30w4	Verify
 ydykze	Developers
 1c7vye9	LPAD coin
 1lmyixt	The model
@@ -449,7 +450,7 @@ z3y6ro	<1>Built</1> The unified master prompt, version 4<2>The document exists a
 6e7liq	<1>Partly built</1> PoEF version 5: autonomous discovery<2>The autonomous loop runs weekly: each cycle is pre-registered and hashed before it runs, tested on fresh worlds, and recorded even when it finds nothing. It never changes a rule.</2>
 1p6vdge	The platform and its parts
 46r0vn	Two platforms, one technology
-hvsir4	<1>Partly built</1> Two platforms, one technology<2>Landing Pad runs on landingpad.fun and the PoEF site at landingpad.fun/poef-io; poef.io opens a PoEF page that links to it.</2>
+xu7iap	<1>Partly built</1> Two platforms, one technology<2>Landing Pad runs on landingpad.fun; poef.io opens the PoEF site, and the PoEF tag in the Landing Pad menu leads there.</2>
 178ujgh	Beyond the launchpad
 1slt2ti	<1>Concept only</1> Beyond the launchpad<2>A direction, not a product.</2>
 1waasta	PoEF.io and its parts
@@ -470,7 +471,7 @@ qecbo1	<1>Built</1> Landing Pad menu with PoEF<2>The phone menu opens with these
 f5m1i2	Landing Pad home, mobile concept
 1q305d1	<1>Partly built</1> Landing Pad home, mobile concept<2>The home page now shows floor cover, an economic fairness score, programs that can still be changed, and PoEF records that match, worked out live in your browser.</2>
 1ct2k7a	PoEF.io website concept
-1ifs7gt	<1>Partly built</1> PoEF.io website concept<2>Live at landingpad.fun/poef-io with a record ledger checked in your browser; poef.io itself still opens the PoEF welcome page.</2>
+1gxjbd1	<1>Partly built</1> PoEF.io website concept<2>poef.io opens the PoEF site: page by page, with the record ledger checked in your browser, the engines, the lab and the developer tools.</2>
 hyz21m	Economic calendar
 1xwq8lm	This week's scheduled economic releases, with the forecast, the previous figure and the actual figure once it is out. The calendar and the market prices in the bar above are provided by TradingView, not by Landing Pad.
 j2r06s	Loading the calendar…

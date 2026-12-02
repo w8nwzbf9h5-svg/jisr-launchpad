@@ -620,7 +620,6 @@ zyrj8 Buka catatannya
 11bzspy <1>Sebagian dibangun</1> Skor keadilan ekonomi<2>Halaman koin dan halaman utama menampilkannya: empat kategori yang dipublikasikan (cakupan lantai, harga sama, peluncuran adil, pengendalian kreator), dihitung dari chain. Hitungan, bukan sertifikat.</2>
 1a1m3jk <1>Sebagian dibangun</1> Rekayasa ekonomi genetik<2>Genom penyelesaian, kurva, biaya, panjang batch, dan alokasi, dengan mutasi, rekombinasi, dan batasan lebih dulu. Hanya dunia sintetis.</2>
 1hm17rg 44 desain konsep yang dibuat saat merencanakan PoEF dan Landing Pad, digambar ulang dalam bahasa Inggris dan diurutkan. Masing-masing ditandai terhadap apa yang ada saat ini: 7 dibangun (di jaringan uji), 25 sebagian dibangun, 12 hanya konsep. Skor, lencana, dan angka di dalam desain adalah ilustrasi, bukan hasil.
-1ifs7gt <1>Sebagian dibangun</1> Konsep situs PoEF.io<2>Aktif di landingpad.fun/poef-io dengan buku catatan yang diperiksa di browser Anda; poef.io sendiri masih membuka halaman sambutan PoEF.</2>
 1q305d1 <1>Sebagian dibangun</1> Beranda Landing Pad, konsep seluler<2>Beranda kini menampilkan cakupan lantai, skor keadilan ekonomi, program yang masih bisa diubah, dan catatan PoEF yang cocok, dihitung langsung di browser Anda.</2>
 1xhn92c <1>Sebagian dibangun</1> Memilih kandidat desain pasar<2>Seleksi non-dominasi dengan toleransi yang dinyatakan; sebuah desain masuk arsip hanya jika tidak ada yang mengalahkannya di dunia baru. Sintetis, belum dikalibrasi.</2>
 3bqlwm <1>Sebagian dibangun</1> Layar pasar meme yang terlindungi<2>Koin Landing Pad punya lantai yang dibayar di muka dan selalu bisa dijual kembali ke sana; kunci kreator berlaku, dan setiap halaman koin menampilkan skor risiko peluncuran dan skor keadilan ekonomi. Tidak ada tombol bakar-dan-tukar.</2>
@@ -629,10 +628,12 @@ zyrj8 Buka catatannya
 7jpeec <1>Sebagian dibangun</1> Laboratorium riset PoEF<2>Laboratorium dengan 1.000.000 trader simulasi dan 10.000 koin telah menjalankan 247 set aturan, dan pencarian genetik berjalan di kembaran ekonomi. Data sintetis, belum dikalibrasi terhadap pasar nyata.</2>
 7ojt07 <1>Sebagian dibangun</1> Mesin evolusi pasar<2>Pencarian genetik (gee/0.1) mengembangkan desain pasar di dunia sintetis dan mengukur ulang yang bertahan di dunia yang belum pernah dilihat. Ia mengusulkan desain untuk dipelajari; tidak pernah mengubah aturan.</2>
 g2iyt6 <1>Sebagian dibangun</1> Landing Pad dengan PoEF, seluler<2>Beranda memiliki panel kepercayaan dengan pemeriksaan langsung dari jaringan uji, disusun untuk ponsel. Angka dalam desain ini karangan; angka langsungnya tidak.</2>
-hvsir4 <1>Sebagian dibangun</1> Dua platform, satu teknologi<2>Landing Pad berjalan di landingpad.fun dan situs PoEF di landingpad.fun/poef-io; poef.io membuka halaman PoEF yang menautkannya.</2>
 n0tq0g <1>Sebagian dibangun</1> PoEF.io dan bagian-bagiannya<2>Situs PoEF memiliki Protokol, Verifikasi, Quant Lab, Pengembang, dan Riset; semuanya berjalan di jaringan uji.</2>
 qecbo1 <1>Dibangun</1> Menu Landing Pad dengan PoEF<2>Menu ponsel dibuka dengan enam pintu ini, lalu daftar halaman lengkap.</2>
 ssrbw <1>Sebagian dibangun</1> Ekosistem PoEF.io<2>Layanan PoEF baca-saja menjawab di landingpad.fun/poef-api/v1, dengan klien publik (poef.js 0.1.0) untuk diunduh. Tidak ada di npm.</2>
 ybfyxg <1>Sebagian dibangun</1> Dasbor quant lab<2>Simulasi besar, bot serangan, pemeriksaan invarian, pencarian genetik, dan loop penemuan mingguan berjalan; hasilnya berupa file dan laporan, bukan satu dasbor.</2>
 13t7wbr Layanan publik baca-saja dan klien poef.js, untuk dipakai pasar lain.
 r5l8ve Aturan, rute, dan klien poef.js
+cl30w4 Verifikasi
+1gxjbd1 <1>Sebagian dibangun</1> Konsep situs PoEF.io<2>poef.io membuka situs PoEF: halaman demi halaman, dengan buku catatan yang diperiksa di browser Anda, mesin, lab, dan alat pengembang.</2>
+xu7iap <1>Sebagian dibangun</1> Dua platform, satu teknologi<2>Landing Pad berjalan di landingpad.fun; poef.io membuka situs PoEF, dan label PoEF di menu Landing Pad menuju ke sana.</2>

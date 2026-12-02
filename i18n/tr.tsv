@@ -620,7 +620,6 @@ zyrj8 Kayıtları aç
 11bzspy <1>Kısmen kuruldu</1> Ekonomik adalet puanı<2>Coin sayfaları ve ana sayfa gösteriyor: yayımlanmış dört kategori (taban karşılığı, herkese aynı fiyat, adil lansman, yaratıcının ölçülülüğü), zincirden hesaplanır. Hesaptır, sertifika değildir.</2>
 1a1m3jk <1>Kısmen kuruldu</1> Genetik ekonomik mühendislik<2>Uzlaşma, eğri, ücret, toplu işlem süresi ve dağıtım genomları; mutasyon, çaprazlama ve önce kısıtlar. Yalnızca sentetik dünyalar.</2>
 1hm17rg PoEF ve Landing Pad planlanırken yapılan 44 konsept tasarım, İngilizce yeniden çizildi ve sıralandı. Her biri bugün var olanla karşılaştırılarak işaretlendi: 7 kuruldu (test ağlarında), 25 kısmen kuruldu, 12 yalnızca konsept. Tasarımların içindeki puanlar, rozetler ve rakamlar örnektir, sonuç değildir.
-1ifs7gt <1>Kısmen kuruldu</1> PoEF.io web sitesi konsepti<2>landingpad.fun/poef-io adresinde, tarayıcınızda doğrulanan bir kayıt defteriyle yayında; poef.io ise hâlâ PoEF karşılama sayfasını açıyor.</2>
 1q305d1 <1>Kısmen kuruldu</1> Landing Pad ana sayfası, mobil konsept<2>Ana sayfa artık taban karşılığını, ekonomik adalet puanını, hâlâ değiştirilebilen programları ve eşleşen PoEF kayıtlarını tarayıcınızda canlı hesaplayarak gösteriyor.</2>
 1xhn92c <1>Kısmen kuruldu</1> Aday piyasa tasarımlarını seçmek<2>Belirtilen bir tolerans ile baskın olunmayan seçim; bir tasarım ancak yeni dünyalarda hiçbir şey onu geçmezse arşive girer. Sentetik, kalibre edilmemiş.</2>
 3bqlwm <1>Kısmen kuruldu</1> Korunan bir meme piyasası ekranı<2>Landing Pad coinlerinin önceden ödenmiş bir tabanı var ve her zaman ona geri satılabilir; yaratıcı kilidi geçerli ve her coin sayfası bir lansman risk puanı ile ekonomik adalet puanı gösteriyor. Yak-ve-geri-al düğmesi yok.</2>
@@ -629,10 +628,12 @@ zyrj8 Kayıtları aç
 7jpeec <1>Kısmen kuruldu</1> PoEF araştırma laboratuvarı<2>1.000.000 sanal trader ve 10.000 coin içeren bir laboratuvar 247 kural setini çalıştırdı ve ekonomik ikiz üzerinde genetik bir arama çalışıyor. Sentetik veri, gerçek bir piyasaya göre kalibre edilmedi.</2>
 7ojt07 <1>Kısmen kuruldu</1> Bir piyasa evrim motoru<2>Genetik arama (gee/0.1) piyasa tasarımlarını sentetik dünyalarda evrimleştirir ve hayatta kalanları görmediği dünyalarda yeniden ölçer. İncelenecek tasarımlar önerir; hiçbir kuralı değiştirmez.</2>
 g2iyt6 <1>Kısmen kuruldu</1> PoEF ile Landing Pad, mobil<2>Ana sayfada test ağlarından canlı kontroller içeren, telefonlara uygun bir güven paneli var. Bu tasarımdaki rakamlar uydurmadır; canlı olanlar değildir.</2>
-hvsir4 <1>Kısmen kuruldu</1> İki platform, tek teknoloji<2>Landing Pad landingpad.fun'da, PoEF sitesi landingpad.fun/poef-io'da çalışıyor; poef.io ona bağlantı veren bir PoEF sayfası açıyor.</2>
 n0tq0g <1>Kısmen kuruldu</1> PoEF.io ve parçaları<2>PoEF sitesinde Protokol, Doğrulama, Quant Lab, Geliştiriciler ve Araştırma var; hepsi test ağlarında çalışıyor.</2>
 qecbo1 <1>Kuruldu</1> PoEF ile Landing Pad menüsü<2>Telefon menüsü bu altı kapıyla, ardından tam sayfa listesiyle açılır.</2>
 ssrbw <1>Kısmen kuruldu</1> PoEF.io ekosistemi<2>Salt okunur bir PoEF hizmeti landingpad.fun/poef-api/v1 adresinde yanıt veriyor; indirilebilir açık bir istemci (poef.js 0.1.0) var. npm'de değil.</2>
 ybfyxg <1>Kısmen kuruldu</1> Bir quant lab paneli<2>Büyük simülasyon, saldırı botları, değişmez kontrolleri, genetik arama ve haftalık keşif döngüsü çalışıyor; sonuçları tek bir panel değil, dosyalar ve raporlar.</2>
 13t7wbr Diğer piyasaların kullanması için salt okunur açık bir hizmet ve poef.js istemcisi.
 r5l8ve Kurallar, rotalar ve poef.js istemcisi
+cl30w4 Doğrula
+1gxjbd1 <1>Kısmen kuruldu</1> PoEF.io web sitesi konsepti<2>poef.io PoEF sitesini açar: sayfa sayfa, tarayıcınızda doğrulanan kayıt defteri, motorlar, laboratuvar ve geliştirici araçlarıyla.</2>
+xu7iap <1>Kısmen kuruldu</1> İki platform, tek teknoloji<2>Landing Pad landingpad.fun'da çalışır; poef.io PoEF sitesini açar ve Landing Pad menüsündeki PoEF etiketi oraya götürür.</2>

@@ -202,7 +202,11 @@ body[data-page]:not([data-page=home]) footer{margin-top:40px}
 <svg aria-hidden="true" width="30" height="40" viewBox="0 0 150 200" fill="none" stroke="#d4b570"><path stroke-width="7" d="M75 5 145 33V110C145 150 105 180 75 195 45 180 5 150 5 110V33Z"/><path stroke-width="6" d="M75 40V145M35 65H115M50 145H100M35 65 20 105H50ZM115 65 100 105H130Z"/></svg>
 PoEF</a>
 <nav aria-label="Sections">
-<a href="#top" class="pn-a">Overview</a>
+<div class="mg"><button type="button" class="mg-b" aria-expanded="false" aria-haspopup="true">About</button><div class="mg-m">
+<a href="#top">Overview</a>
+<a href="#manifesto">Manifesto</a>
+<a href="#research">Research</a>
+</div></div>
 <div class="mg"><button type="button" class="mg-b" aria-expanded="false" aria-haspopup="true">Technology</button><div class="mg-m">
 <a href="#engines">Engines</a>
 <a href="#firewall">How it works</a>
@@ -761,6 +765,13 @@ PoEF</a>
 <li style="display: flex; justify-content: space-between; gap: 8px"><span>Accountability</span><span style="color: #9fb2c8">UNKNOWN</span></li>
 </ul>
 </div>
+<div style="flex: 1 1 100%; min-width: 0">
+<h3 style="margin: 8px 0 0; font-size: 22px; font-weight: 600">Every published record, checked in your browser</h3>
+<p style="margin: 10px 0 0; color: #c5d2e2; max-width: 70ch">Each final record on the test networks is stored with its SHA-256 hash, and the hash is added to a <a href="poef/anchors.json" style="color:#d4b570">public, append-only list</a>. Your browser downloads every listed record, works out its hash itself and compares it with both.</p>
+<div class="sim-scroll" style="margin-top:14px"><table class="sim-t" id="pvLedger"><thead><tr><th>Record</th><th>Hash worked out here</th><th>Listed</th><th>Result</th></tr></thead><tbody><tr><td colspan="4" class="sim-dim">Reading the public list…</td></tr></tbody></table></div>
+<form id="pvForm" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><input id="pvId" autocomplete="off" spellcheck="false" placeholder="record id, for example sepolia-poef-2-8" style="flex:1 1 260px;min-height:44px;padding:10px 14px;border-radius:10px;border:1px solid #2c4566;background:#0b1422;color:#e4edf7;font:14px ui-monospace,Menlo,monospace"><button class="sim-btn" type="submit" style="min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid #d4b570;background:#d4b570;color:#0b1626;font-weight:600;cursor:pointer">Check this record</button></form>
+<div id="pvOut" aria-live="polite" style="margin-top:12px"></div>
+</div>
 </section>
 
 <section id="build" style="display: flex; flex-wrap: wrap; gap: 40px; padding: 56px 0; border-top: 1px solid #1f3350">
@@ -772,8 +783,13 @@ PoEF</a>
 <li>24 service and laboratory tests, 26 contract and service tests on a local chain, 8 Solana tests, 12 of 12 planted faults caught.</li>
 <li>No key is needed. Limit: 90 requests a minute per address.</li>
 <li>Batch records are stored once they are final, each with the SHA-256 of its text.</li>
-<li>Also live: the Solana devnet batch market (solana-poef-1: state, settled batches, replayed records) and a public read-only client, <a href="poef-io/sdk/poef.js" style="color: #d4b570">poef.js 0.1.0</a>. Anyone can register a PoEF market they deployed on Sepolia (<code>POST /v1/registrations</code>); it is accepted only if the contract commits to the published rules.</li>
+<li>Also live: the Solana devnet batch market (solana-poef-1: state, settled batches, replayed records) and a public read-only client, <a href="poef-io/sdk/poef.js?v=eaf9fa13" style="color: #d4b570">poef.js 0.1.0</a>. Anyone can register a PoEF market they deployed on Sepolia (<code>POST /v1/registrations</code>); it is accepted only if the contract commits to the published rules.</li>
 </ul>
+<h3 style="margin: 24px 0 0; font-size: 20px; font-weight: 600">The client: poef.js 0.1.0</h3>
+<p style="margin: 10px 0 0; color: #c5d2e2; max-width: 52ch">A small read-only client for browsers and Node 18 or newer, with no dependencies. <code>poef.check(id)</code> fetches a record, hashes it locally and compares it with the stored hash and the public list; anything missing, not final or not matching is reported as such, never as a pass.</p>
+<p style="margin: 10px 0 0"><a href="poef-io/sdk/poef.js?v=eaf9fa13" download style="color: #d4b570">Download poef.js</a></p>
+<h3 style="margin: 24px 0 0; font-size: 20px; font-weight: 600">Register your own market</h3>
+<p style="margin: 10px 0 0; color: #c5d2e2; max-width: 52ch">Deployed a PoEF batch market on Sepolia? <code>POST /v1/registrations</code> with <code>{"address": "0x…"}</code>. It is accepted only if the contract commits to the published rules, and is then read, replayed and recorded like ours. Registration is not an endorsement.</p>
 <p style="margin: 16px 0 0"><a href="https://landingpad.fun/poef-api/v1/openapi.json" style="color: #d4b570">OpenAPI description of every route</a> &nbsp; <a href="https://landingpad.fun/poef-api/v1" style="color: #d4b570">Route list</a></p>
 </div>
 <pre style="flex: 1 1 460px; min-width: 0; margin: 0; background: #0b1422; border: 1px solid #1f3350; border-radius: 10px; padding: 24px; font-family: ui-monospace, Menlo, monospace; font-size: 14px; line-height: 1.8; color: #c5d2e2; overflow-x: auto">https://landingpad.fun/poef-api
@@ -842,6 +858,8 @@ never issued here: VERIFIED</pre>
 })();
 </script>
 <script src="site-header.js?v=6e449d4e"></script>
+<script src="poef-io/sdk/poef.js?v=eaf9fa13"></script>
+<script src="poef-verify.js?v=4872a895" defer></script>
 <script src="poef-fair.js?v=251b08d9"></script>
 <script src="poef-engines.js?v=c7312d2b"></script>
 <script src="menu.js?v=a23b9320" defer></script>

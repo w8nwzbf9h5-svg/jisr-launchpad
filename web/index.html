@@ -18,7 +18,7 @@
 /* Addresses of the launchpad that used to live here (#board, #coin-0x…, #launch) now belong to app.html. */
 if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html" + location.hash);
 </script>
-<script src="i18n.js?v=ae00afe6"></script>
+<script src="i18n.js?v=24dd1e73"></script>
 <script src="runway.js?v=4e161fe8" defer></script>
 <script src="robot.js?v=39372c41" defer></script>
 <script src="ticker.js?v=c2519743" defer></script>
@@ -64,6 +64,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
         <a href="poef.html#testnet">Testnet</a>
         <a href="poef.html#fairness">Fairness</a>
         <a href="poef.html#lab">Quant Lab</a>
+        <a href="poef.html#verify">Verify</a>
         <a href="poef.html#build">Developers</a>
       </div></div>
       <div class="mg"><button type="button" class="mg-b" aria-expanded="false" aria-haspopup="true">LPAD coin</button><div class="mg-m">
@@ -717,7 +718,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
     </div>
     <h4 class="ts-sec">The platform and its parts</h4>
     <div class="ts-gal">
-        <figure><a href="img/concept/p34.webp" target="_blank" rel="noopener"><img src="img/concept/p34.webp" alt="Two platforms, one technology" loading="lazy" decoding="async"></a><figcaption><span class="st st-partly">Partly built</span> Two platforms, one technology<small>Landing Pad runs on landingpad.fun and the PoEF site at landingpad.fun/poef-io; poef.io opens a PoEF page that links to it.</small></figcaption></figure>
+        <figure><a href="img/concept/p34.webp" target="_blank" rel="noopener"><img src="img/concept/p34.webp" alt="Two platforms, one technology" loading="lazy" decoding="async"></a><figcaption><span class="st st-partly">Partly built</span> Two platforms, one technology<small>Landing Pad runs on landingpad.fun; poef.io opens the PoEF site, and the PoEF tag in the Landing Pad menu leads there.</small></figcaption></figure>
         <figure><a href="img/concept/p35.webp" target="_blank" rel="noopener"><img src="img/concept/p35.webp" alt="Beyond the launchpad" loading="lazy" decoding="async"></a><figcaption><span class="st st-concept">Concept only</span> Beyond the launchpad<small>A direction, not a product.</small></figcaption></figure>
         <figure><a href="img/concept/p36.webp" target="_blank" rel="noopener"><img src="img/concept/p36.webp" alt="PoEF.io and its parts" loading="lazy" decoding="async"></a><figcaption><span class="st st-partly">Partly built</span> PoEF.io and its parts<small>The PoEF site has Protocol, Verify, Quant Lab, Developers and Research; everything runs on test networks.</small></figcaption></figure>
         <figure><a href="img/concept/p37.webp" target="_blank" rel="noopener"><img src="img/concept/p37.webp" alt="The PoEF.io ecosystem" loading="lazy" decoding="async"></a><figcaption><span class="st st-partly">Partly built</span> The PoEF.io ecosystem<small>A read-only PoEF service answers at landingpad.fun/poef-api/v1, with a public client (poef.js 0.1.0) to download. Not on npm.</small></figcaption></figure>
@@ -730,7 +731,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
         <figure><a href="img/concept/p41.webp" target="_blank" rel="noopener"><img src="img/concept/p41.webp" alt="Landing Pad with PoEF, mobile" loading="lazy" decoding="async"></a><figcaption><span class="st st-partly">Partly built</span> Landing Pad with PoEF, mobile<small>The home page has a trust panel with live checks from the test networks, laid out for phones. The figures in this design are invented; the live ones are not.</small></figcaption></figure>
         <figure><a href="img/concept/p42.webp" target="_blank" rel="noopener"><img src="img/concept/p42.webp" alt="Landing Pad menu with PoEF" loading="lazy" decoding="async"></a><figcaption><span class="st st-built">Built</span> Landing Pad menu with PoEF<small>The phone menu opens with these six doors, then the full page list.</small></figcaption></figure>
         <figure><a href="img/concept/p43.webp" target="_blank" rel="noopener"><img src="img/concept/p43.webp" alt="Landing Pad home, mobile concept" loading="lazy" decoding="async"></a><figcaption><span class="st st-partly">Partly built</span> Landing Pad home, mobile concept<small>The home page now shows floor cover, an economic fairness score, programs that can still be changed, and PoEF records that match, worked out live in your browser.</small></figcaption></figure>
-        <figure><a href="img/concept/p44.webp" target="_blank" rel="noopener"><img src="img/concept/p44.webp" alt="PoEF.io website concept" loading="lazy" decoding="async"></a><figcaption><span class="st st-partly">Partly built</span> PoEF.io website concept<small>Live at landingpad.fun/poef-io with a record ledger checked in your browser; poef.io itself still opens the PoEF welcome page.</small></figcaption></figure>
+        <figure><a href="img/concept/p44.webp" target="_blank" rel="noopener"><img src="img/concept/p44.webp" alt="PoEF.io website concept" loading="lazy" decoding="async"></a><figcaption><span class="st st-partly">Partly built</span> PoEF.io website concept<small>poef.io opens the PoEF site: page by page, with the record ledger checked in your browser, the engines, the lab and the developer tools.</small></figcaption></figure>
     </div>
   </section>
 

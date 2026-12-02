@@ -620,7 +620,6 @@ zyrj8 Abrir os registros
 11bzspy <1>Construído em parte</1> Uma pontuação de equidade econômica<2>As páginas de cada moeda e a página inicial a mostram: quatro categorias publicadas (cobertura do piso, mesmo preço, lançamento justo, contenção do criador), calculadas a partir da rede. Aritmética, não um certificado.</2>
 1a1m3jk <1>Construído em parte</1> Engenharia econômica genética<2>Genomas de liquidação, curva, taxa, duração do lote e alocação, com mutação, recombinação e restrições em primeiro lugar. Apenas mundos sintéticos.</2>
 1hm17rg 44 designs conceituais feitos ao planejar a PoEF e o Landing Pad, redesenhados em inglês e ordenados. Cada um está marcado em relação ao que existe hoje: 7 construídos (em redes de teste), 25 construídos em parte, 12 apenas conceito. As pontuações, selos e números dentro dos designs são ilustrações, não resultados.
-1ifs7gt <1>Construído em parte</1> Conceito do site PoEF.io<2>No ar em landingpad.fun/poef-io com um registro verificado no seu navegador; poef.io ainda abre a página de boas-vindas da PoEF.</2>
 1q305d1 <1>Construído em parte</1> Início do Landing Pad, conceito móvel<2>A página inicial agora mostra a cobertura do piso, uma pontuação de equidade econômica, os programas que ainda podem ser alterados e os registros PoEF que conferem, calculados ao vivo no seu navegador.</2>
 1xhn92c <1>Construído em parte</1> Seleção de designs de mercado candidatos<2>Seleção não dominada com uma tolerância declarada; um design entra no arquivo só se nada o superar em mundos novos. Sintético, não calibrado.</2>
 3bqlwm <1>Construído em parte</1> Uma tela de mercado meme protegido<2>As moedas do Landing Pad têm um piso pago antecipadamente e sempre podem ser revendidas a ele; o bloqueio do criador se aplica, e cada página mostra uma pontuação de risco de lançamento e uma de equidade econômica. Não há botão de queimar e resgatar.</2>
@@ -629,10 +628,12 @@ zyrj8 Abrir os registros
 7jpeec <1>Construído em parte</1> O laboratório de pesquisa PoEF<2>Um laboratório com 1.000.000 de traders simulados e 10.000 moedas testou 247 conjuntos de regras, e uma busca genética roda sobre o gêmeo econômico. Dados sintéticos, não calibrados com um mercado real.</2>
 7ojt07 <1>Construído em parte</1> Um motor de evolução de mercados<2>A busca genética (gee/0.1) evolui designs de mercado em mundos sintéticos e mede de novo os sobreviventes em mundos não vistos. Propõe designs para estudo; nunca muda uma regra.</2>
 g2iyt6 <1>Construído em parte</1> Landing Pad com PoEF, celular<2>A página inicial tem um painel de confiança com verificações ao vivo das redes de teste, feito para celulares. Os números deste design são inventados; os ao vivo, não.</2>
-hvsir4 <1>Construído em parte</1> Duas plataformas, uma tecnologia<2>O Landing Pad roda em landingpad.fun e o site da PoEF em landingpad.fun/poef-io; poef.io abre uma página da PoEF com link para ele.</2>
 n0tq0g <1>Construído em parte</1> PoEF.io e suas partes<2>O site da PoEF tem Protocolo, Verificação, Quant Lab, Desenvolvedores e Pesquisa; tudo roda em redes de teste.</2>
 qecbo1 <1>Construído</1> Menu do Landing Pad com PoEF<2>O menu do celular abre com estas seis portas e depois a lista completa de páginas.</2>
 ssrbw <1>Construído em parte</1> O ecossistema PoEF.io<2>Um serviço PoEF somente leitura responde em landingpad.fun/poef-api/v1, com um cliente público (poef.js 0.1.0) para baixar. Não está no npm.</2>
 ybfyxg <1>Construído em parte</1> Um painel do quant lab<2>A grande simulação, os bots de ataque, as verificações de invariantes, a busca genética e o ciclo semanal de descoberta rodam; os resultados são arquivos e relatórios, não um único painel.</2>
 13t7wbr Um serviço público somente leitura e o cliente poef.js, para outros mercados usarem.
 r5l8ve Regras, rotas e o cliente poef.js
+cl30w4 Verificar
+1gxjbd1 <1>Construído em parte</1> Conceito do site PoEF.io<2>poef.io abre o site da PoEF: página a página, com o registro verificado no seu navegador, os motores, o laboratório e as ferramentas para desenvolvedores.</2>
+xu7iap <1>Construído em parte</1> Duas plataformas, uma tecnologia<2>O Landing Pad roda em landingpad.fun; poef.io abre o site da PoEF, e a etiqueta PoEF no menu do Landing Pad leva até lá.</2>

@@ -140,7 +140,7 @@ module.exports = [
     body: [{ t: "flow", steps: [["Scientific discovery", "Find new economic mechanisms"], ["Mathematical proof", "Prove or refute every hypothesis"], ["Genetic optimisation", "Evolve candidate market mechanisms"], ["Adversarial intelligence", "Challenge and attack every design"], ["Cryptographic verification", "Verify economic state changes"], ["Autonomous engineering", "Build, test, measure and improve", "ok2"]] }], foot: "PoEF v5.0: proposed scientific intelligence architecture." },
 
   // ---------------------------------------------------------------- 7. the platform and its parts
-  { sec: S7, old: "c27", cap: "Two platforms, one technology", status: "partly", note: "Landing Pad runs on landingpad.fun and the PoEF site at landingpad.fun/poef-io; poef.io opens a PoEF page that links to it.",
+  { sec: S7, old: "c27", cap: "Two platforms, one technology", status: "partly", note: "Landing Pad runs on landingpad.fun; poef.io opens the PoEF site, and the PoEF tag in the Landing Pad menu leads there.",
     center: true, body: [{ t: "big", cls: "xl", lines: ["PoEF.io"] }, { t: "p", cls: "muted", text: "PROOF OF ECONOMIC FAIRNESS" }, { t: "p", cls: "white", text: "THE TECHNOLOGY" }, { t: "big", cls: "gold", lines: ["↓"] },
       { t: "big", lines: ["LANDINGPAD.FUN"] }, { t: "p", cls: "muted", text: "THE COMMERCIAL APPLICATION" }, { t: "rule" }, { t: "p", cls: "gold", text: "Two platforms. One technology. One global mission." }, { t: "p", cls: "muted", text: "GENESIS V5.0 · DUAL-PLATFORM ECOSYSTEM" }] },
   { sec: S7, old: "c35", cap: "Beyond the launchpad", status: "concept", note: "A direction, not a product.",
@@ -180,7 +180,7 @@ module.exports = [
       { t: "p", text: "Transparent reserves. Verifiable execution. Equal economic opportunity." }, { t: "buttons", items: [["EXPLORE THE TEST MARKETS", "gold"]] },
       { t: "kv", rows: [["Economic fairness", "88.4 / 100", "", "gold"], ["Reserve coverage", "100%", "", "g"], ["Developer privileges found", "0", "", "g"], ["Settlement integrity", "PASS", "", "g"]] },
       { t: "chart", floor: true, label: "Market intelligence", tag: "DEMO" }], foot: "Screen concept. " + ILL },
-  { sec: S8, old: "c40", cap: "PoEF.io website concept", status: "partly", note: "Live at landingpad.fun/poef-io with a record ledger checked in your browser; poef.io itself still opens the PoEF welcome page.",
+  { sec: S8, old: "c40", cap: "PoEF.io website concept", status: "partly", note: "poef.io opens the PoEF site: page by page, with the record ledger checked in your browser, the engines, the lab and the developer tools.",
     body: [{ t: "nav", items: ["Developers", "Verify", "Quant Lab", "Research", "Protocol"] }, { t: "mark" }, { t: "big", lines: ["The future of economics."] },
       { t: "p", text: "Scientific discovery. Mathematical verification. Economic fairness." }, { t: "tiles", items: ["QUANT LAB", "PROTOCOL", "DEVELOPERS", "VERIFY"] }], foot: "PoEF.io: scientific technology website concept." },
 ];
