@@ -255,10 +255,14 @@
     if (!$("#launchRep") || !S.m || S.m.coinMint.toBase58() !== mint) return;
     if (!r) { el.innerHTML = '<span class="label">First 100 buyers</span><p class="note">The report for this coin is not ready yet. Reports are made from the chain four times a day.</p>'; S.lrMint = mint; S.lrHtml = el.innerHTML; return; }
     if (!r.first_wallets) { el.innerHTML = '<span class="label">First 100 buyers</span><p class="note">Nobody has bought this coin yet.</p>'; S.lrMint = mint; S.lrHtml = el.innerHTML; return; }
-    const lv = { low: ["Low", "lv-low"], medium: ["Medium", "lv-mid"], high: ["High", "lv-high"] }[r.level] || ["Unknown", ""];
     const sm = r.summary, top = (r.clusters || []).slice(0, 3);
+    const rk = window.LaunchRisk ? window.LaunchRisk.score(r) : null, rcls = rk ? { low: "lv-low", medium: "lv-mid", high: "lv-high" }[rk.band] : "";
     el.innerHTML = '<span class="label">First 100 buyers</span>' +
-      '<div class="kv"><span>Launch concentration</span><b class="lv ' + lv[1] + '">' + lv[0] + "</b></div>" +
+      (rk && rk.score === null ? '<div class="kv"><span>Launch risk score</span><b>' + rk.bandLabel + " (" + rk.buyers + " so far, " + window.LaunchRisk.MIN_BUYERS + " needed)</b></div>" : "") +
+      (rk && rk.score !== null ? '<div class="kv"><span>Launch risk score</span><b class="lv ' + rcls + '">' + rk.score + " of 100 · " + rk.bandLabel + "</b></div>" +
+        '<details class="risk-parts"><summary>How the score is made</summary>' +
+        rk.parts.map((p) => '<div class="kv"><span>' + esc(p.label) + ' <small>(' + p.value + esc(p.unit) + ", full at " + p.full + esc(p.unit) + ")</small></span><b class=\"num\">" + p.points + " / " + p.max + "</b></div>").join("") +
+        '<p class="hint">Low below 25, medium from 25, high from 50. Each part fills in a straight line up to its full value. The score is arithmetic on what the chain shows about the first buyers; it is not a prediction and not a verdict on anyone.</p></details>' : "") +
       '<div class="kv"><span>First buyers read</span><b class="num">' + r.first_wallets + "</b></div>" +
       '<div class="kv"><span>Wallets in linked groups</span><b class="num">' + sm.wallets_in_linked_groups + "</b></div>" +
       '<div class="kv"><span>Largest group bought</span><b class="num">' + sm.largest_group_share_pct + "% (" + sm.largest_group + " wallets)</b></div>" +
@@ -268,7 +272,7 @@
       top.map((c) => '<p class="sub">' + c.size + " wallets" + (c.creator_linked ? ", linked to the creator" : "") + ", funded by " + c.funders.slice(0, 2).map(addr).join(", ") +
         ": bought " + c.share_of_coins_bought_pct + "%, still hold " + c.still_holds_pct + "%." + (c.still_holds_pct < 50 && c.share_of_coins_bought_pct >= 5 ? ' <b class="lv lv-high">This group has sold most of what it bought.</b>' : "") + "</p>").join("") +
       (sm.funded_by_shared_sources || []).map((x) => '<p class="sub">' + x.wallets + " wallets were funded by " + esc(x.source) + ", which links nobody.</p>").join("") +
-      '<p class="hint">High: one linked group bought 10% or more of what the first buyers bought, or 5 or more wallets share a funder. Medium: 5%, or 3 wallets. Wallets are linked by a shared funder, by funding each other, or by moving coins between them. A shared funder can be an exchange; nothing here proves intent. Updated ' + esc(new Date(r.generated).toLocaleString()) + ".</p>";
+      '<p class="hint">Wallets are linked by a shared funder, by funding each other, or by moving coins between them. A shared funder can be an exchange; nothing here proves intent. Updated ' + esc(new Date(r.generated).toLocaleString()) + ".</p>";
     S.lrMint = mint; S.lrHtml = el.innerHTML;
   }
   function renderTrade() {

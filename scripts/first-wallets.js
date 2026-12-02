@@ -168,10 +168,11 @@ async function report(conn, programId, coin, opts) {
   const creatorWallets = out.filter((c) => c.creator_linked).flatMap((c) => c.wallets);
   if (set.has(creator) && !creatorWallets.includes(creator)) creatorWallets.push(creator);
 
-  return {
+  const rep = {
     coin: coin.toBase58(), market: market.toBase58(), creator, generated: new Date().toISOString(),
     first_wallets: wallets.length, market_transactions_scanned: scanned,
     level, thresholds: LEVELS, reasons,
+    risk: null,
     summary: {
       wallets_in_linked_groups: out.reduce((a, c) => a + c.size, 0),
       largest_group: largest ? largest.size : 0,
@@ -179,12 +180,15 @@ async function report(conn, programId, coin, opts) {
       creator_linked_share_pct: share(creatorWallets),
       wallets_bought_in_same_slot: together.reduce((a, t) => a + t.wallets, 0),
       coin_moves_between_first_wallets: moves.length,
+      max_same_funder: maxSameFunder,
       funded_by_shared_sources: Object.entries(shared).map(([f, ws]) => ({ source: known[f], address: f, wallets: ws.length }))
     },
     clusters: out, moves, same_slot: together,
     wallets: wallets.map((w, i) => ({ rank: i + 1, wallet: w, first_buy_slot: first.get(w).slot, first_buy: first.get(w).signature, coins_first_buy: String(first.get(w).coins), sol_funded_by: fund[w].sol, stable_funded_by: fund[w].token, note: fund[w].note })),
     limits: "Funding is the first incoming SOL and token transfer in a wallet's oldest transactions. A shared funder can be an exchange or a faucet; known shared sources are listed and link nobody. Wallets funded through several hops, from an exchange, or by a private agreement are not linked. Nothing here proves intent."
   };
+  rep.risk = require("../web/solana/risk.js").score(rep);
+  return rep;
 }
 
 module.exports = { report, LEVELS, throttled };
