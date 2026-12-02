@@ -387,7 +387,7 @@ w9i2s6	Landing Pad, powered by PoEF
 1tv3x7q	Order independence: the order of orders must not change the result
 1k3b88a	<1>Built</1> Order independence: the order of orders must not change the result<2>Tested in the settlement engine and the replay checker; it says nothing about orders that were never accepted.</2>
 a2rwew	Rules a developer accepts to launch
-ssgdld	<1>Partly built</1> Rules a developer accepts to launch<2>Written into the contracts of both chains: 5% at most, no sale for 30 days, then 3% of the bought coins unlocks each day (all of it by day 64), no transfers until then, and no mint, freeze, rule-change or reserve-withdrawal powers. The financial guarantee is not built yet.</2>
+1n54v7i	<1>Partly built</1> Rules a developer accepts to launch<2>Written into the contracts of both chains: 5% at most, no sale for 30 days, then 3% of the bought coins unlocks each day (all of it by day 64), no transfers until then, and no mint, freeze, rule-change or reserve-withdrawal powers. Live on the Solana test network; the Ethereum test network gets it at its next deployment. No financial guarantee is asked of the developer.</2>
 1ez6mxi	A protected meme market screen
 7d2ehw	<1>Partly built</1> A protected meme market screen<2>Landing Pad coins have a paid-for floor and can always be sold back to it; the creator lock now applies. There is no burn-and-redeem button and no risk score.</2>
 s5w18x	Wallet-graph view of a likely rug pull
