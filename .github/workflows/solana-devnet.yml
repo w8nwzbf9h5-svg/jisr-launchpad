@@ -50,22 +50,27 @@ jobs:
           mkdir -p target/deploy
           echo "DEPLOYER=$(node ../scripts/devnet-deployer.js /tmp/deployer.json)" >> "$GITHUB_ENV"
           solana-keygen new --no-bip39-passphrase --silent --force -o target/deploy/jisr-keypair.json
+          solana-keygen new --no-bip39-passphrase --silent --force -o target/deploy/jisr_hook-keypair.json
           anchor keys sync
           echo "PROGRAM_ID=$(solana address -k target/deploy/jisr-keypair.json)" >> "$GITHUB_ENV"
+          echo "HOOK_ID=$(solana address -k target/deploy/jisr_hook-keypair.json)" >> "$GITHUB_ENV"
           grep -n "declare_id" programs/jisr/src/lib.rs
       - name: Build the program for this address
         working-directory: solana
         run: |
           anchor build
-          ls -la target/deploy/jisr.so
+          ls -la target/deploy/jisr.so target/deploy/jisr_hook.so
           test "$(grep -oP 'declare_id!\("\K[^"]+' programs/jisr/src/lib.rs)" = "$PROGRAM_ID"
+          test "$(grep -oP 'declare_id!\("\K[^"]+' programs/jisr-hook/src/lib.rs)" = "$HOOK_ID"
       - name: Check the deployer has enough devnet SOL
         run: |
           # about 2.44 SOL of rent stays with the program for good; the same again is held during the upload and returned
           # the program's rent twice (once for good, once held during the upload and returned) plus 0.02 SOL for fees
           size=$(stat -c %s solana/target/deploy/jisr.so)
           rent=$(solana rent $((size + 45)) --lamports -u devnet | grep -i exempt | grep -oE '[0-9]+' | head -1)
-          need=$((2 * rent + 20000000))
+          hsize=$(stat -c %s solana/target/deploy/jisr_hook.so)
+          hrent=$(solana rent $((hsize + 45)) --lamports -u devnet | grep -i exempt | grep -oE '[0-9]+' | head -1)
+          need=$((2 * rent + 2 * hrent + 30000000))
           bal=$(solana balance "$DEPLOYER" -u devnet --lamports | awk '{print $1}')
           echo "Deployer $DEPLOYER holds ${bal:-0} lamports; the deployment needs $need."
           if [ "${bal:-0}" -lt "$need" ]; then
@@ -81,6 +86,8 @@ jobs:
       - name: Deploy, final
         working-directory: solana
         run: |
+          # the transfer-check program first: the program's coins call it on every transfer
+          solana program deploy target/deploy/jisr_hook.so --program-id target/deploy/jisr_hook-keypair.json -k /tmp/deployer.json -u devnet --final --max-sign-attempts 60
           solana program deploy target/deploy/jisr.so --program-id target/deploy/jisr-keypair.json -k /tmp/deployer.json -u devnet --final --max-sign-attempts 60
           # (showing the program needs a key file to be named too, even though it signs nothing)
           solana program show "$PROGRAM_ID" -u devnet -k /tmp/deployer.json || true
@@ -89,6 +96,8 @@ jobs:
         run: |
           mkdir -p /tmp/out
           echo "$PROGRAM_ID" > /tmp/out/program-id.txt
+          echo "$HOOK_ID" > /tmp/out/hook-program-id.txt
+          cp solana/programs/jisr-hook/src/lib.rs /tmp/out/hook-lib.rs
           cp solana/target/idl/jisr.json /tmp/out/jisr.json
           cp solana/programs/jisr/src/lib.rs /tmp/out/lib.rs
           cp solana/Anchor.toml /tmp/out/Anchor.toml
@@ -97,9 +106,12 @@ jobs:
             echo ""
             echo "Program address: \`$PROGRAM_ID\`"
             echo ""
+            echo "Transfer-check program (Token-2022 hook): \`$HOOK_ID\`"
+            echo ""
             echo "Deployed as final: it cannot be upgraded or changed."
           } >> "$GITHUB_STEP_SUMMARY"
           echo "JISR_PROGRAM_ID=$PROGRAM_ID"
+          echo "JISR_HOOK_ID=$HOOK_ID"
       - uses: actions/upload-artifact@v4
         if: success()
         with:
@@ -107,4 +119,4 @@ jobs:
           path: /tmp/out
       - name: Remove the keys
         if: always()
-        run: rm -f /tmp/deployer.json solana/target/deploy/jisr-keypair.json
+        run: rm -f /tmp/deployer.json solana/target/deploy/jisr-keypair.json solana/target/deploy/jisr_hook-keypair.json

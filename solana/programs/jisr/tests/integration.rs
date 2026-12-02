@@ -3,6 +3,9 @@ use anchor_lang::prelude::*;
 use anchor_lang::{AccountDeserialize, InstructionData, ToAccountMetas};
 use anchor_spl::associated_token::{get_associated_token_address, spl_associated_token_account};
 use anchor_spl::token::spl_token;
+use anchor_spl::token_2022::spl_token_2022;
+use anchor_spl::associated_token::get_associated_token_address_with_program_id;
+use spl_token_2022::extension::StateWithExtensions;
 use jisr_math::{COIN, MAX_WALLET, TOTAL_SUPPLY};
 use solana_program_test::*;
 use solana_sdk::instruction::Instruction;
@@ -12,6 +15,30 @@ use solana_sdk::transaction::Transaction;
 
 const USD: u64 = 1_000_000;
 const M: u64 = 1_000_000 * COIN;
+
+/// A wallet's account for a coin (Token-2022).
+fn coin_ata(owner: &Pubkey, mint: &Pubkey) -> Pubkey {
+    get_associated_token_address_with_program_id(owner, mint, &spl_token_2022::id())
+}
+
+/// The coin's list of extra accounts for the transfer check.
+fn extra_metas(mint: &Pubkey) -> Pubkey {
+    Pubkey::find_program_address(&[jisr_hook::EXTRA_METAS_SEED, mint.as_ref()], &jisr_hook::ID).0
+}
+
+fn hook_entry<'a, 'b, 'c, 'd>(program_id: &'a Pubkey, accounts: &'b [AccountInfo<'c>], data: &'d [u8]) -> anchor_lang::solana_program::entrypoint::ProgramResult {
+    let accounts: &'c [AccountInfo<'c>] = Box::leak(Box::new(accounts.to_vec()));
+    jisr_hook::entry(program_id, accounts, data)
+}
+
+/// A wallet-to-wallet transfer of a coin, with the accounts the transfer check needs.
+fn coin_transfer(coin: &Coin, from: &Pubkey, to: &Pubkey, owner: &Pubkey, amount: u64) -> Instruction {
+    let mut ix = spl_token_2022::instruction::transfer_checked(&spl_token_2022::id(), from, &coin.mint, to, owner, &[], amount, jisr_math::COIN_DECIMALS).unwrap();
+    ix.accounts.push(solana_sdk::instruction::AccountMeta::new_readonly(coin.coin_vault, false));
+    ix.accounts.push(solana_sdk::instruction::AccountMeta::new_readonly(jisr_hook::ID, false));
+    ix.accounts.push(solana_sdk::instruction::AccountMeta::new_readonly(extra_metas(&coin.mint), false));
+    ix
+}
 
 /// Anchor wants one lifetime for the account slice and its contents; the test bank passes two.
 fn entry<'a, 'b, 'c, 'd>(program_id: &'a Pubkey, accounts: &'b [AccountInfo<'c>], data: &'d [u8]) -> anchor_lang::solana_program::entrypoint::ProgramResult {
@@ -74,6 +101,7 @@ impl Env {
     async fn new() -> Env {
         let mut pt = ProgramTest::new("jisr", jisr::ID, processor!(entry));
         pt.prefer_bpf(false);
+        pt.add_program("jisr_hook", jisr_hook::ID, processor!(hook_entry));
         // The real Metaplex Token Metadata program, as deployed on Solana. The file is fetched from the
         // network by scripts/solana-fetch-metaplex.sh into tests/fixtures/ before the tests run.
         // (The test bank loads a program from a file only while "prefer BPF" is on. Jisr itself was added
@@ -140,13 +168,14 @@ impl Env {
         let cfg: jisr::Config = self.load(self.config).await;
         let mint = Pubkey::find_program_address(&[jisr::COIN_SEED, &cfg.coin_count.to_le_bytes()], &jisr::ID).0;
         let market = Pubkey::find_program_address(&[jisr::MARKET_SEED, mint.as_ref()], &jisr::ID).0;
-        let coin = Coin { mint, market, coin_vault: get_associated_token_address(&market, &mint), stable_vault: get_associated_token_address(&market, &self.stable_mint), metadata: metadata_address(&mint) };
+        let coin = Coin { mint, market, coin_vault: coin_ata(&market, &mint), stable_vault: get_associated_token_address(&market, &self.stable_mint), metadata: metadata_address(&mint) };
         let ix = Instruction {
             program_id: jisr::ID,
             accounts: jisr::accounts::CreateCoin {
                 creator: creator.pubkey(), config: self.config, stable_mint: self.stable_mint, coin_mint: mint, market,
                 coin_vault: coin.coin_vault, stable_vault: coin.stable_vault,
-                token_program: spl_token::id(), associated_token_program: spl_associated_token_account::id(), system_program: solana_sdk::system_program::id(),
+                token_program: spl_token::id(), coin_token_program: spl_token_2022::id(), associated_token_program: spl_associated_token_account::id(), system_program: solana_sdk::system_program::id(),
+                hook_program: jisr_hook::ID, extra_metas: extra_metas(&mint),
                 metadata: coin.metadata, metadata_program: jisr::metaplex::ID,
             }.to_account_metas(None),
             data: jisr::instruction::CreateCoin { name: name.into(), symbol: symbol.into(), uri: "".into(), metadata_uri: metadata_uri.map(|link| link.to_string()) }.data(),
@@ -155,16 +184,16 @@ impl Env {
     }
 
     async fn buy(&mut self, coin: &Coin, buyer: &Keypair, coins_out: u64, max_in: u64) -> std::result::Result<(), BanksClientError> {
-        let buyer_coin = get_associated_token_address(&buyer.pubkey(), &coin.mint);
+        let buyer_coin = coin_ata(&buyer.pubkey(), &coin.mint);
         let mut ixs = vec![];
         if self.banks.get_account(buyer_coin).await.unwrap().is_none() {
-            ixs.push(spl_associated_token_account::instruction::create_associated_token_account(&self.payer.pubkey(), &buyer.pubkey(), &coin.mint, &spl_token::id()));
+            ixs.push(spl_associated_token_account::instruction::create_associated_token_account(&self.payer.pubkey(), &buyer.pubkey(), &coin.mint, &spl_token_2022::id()));
         }
         ixs.push(Instruction {
             program_id: jisr::ID,
             accounts: jisr::accounts::Buy {
                 buyer: buyer.pubkey(), config: self.config, market: coin.market, coin_vault: coin.coin_vault, stable_vault: coin.stable_vault,
-                buyer_stable: get_associated_token_address(&buyer.pubkey(), &self.stable_mint), buyer_coin, token_program: spl_token::id(),
+                buyer_stable: get_associated_token_address(&buyer.pubkey(), &self.stable_mint), buyer_coin, token_program: spl_token::id(), coin_token_program: spl_token_2022::id(), coin_mint: coin.mint, hook_program: jisr_hook::ID, extra_metas: extra_metas(&coin.mint), 
             }.to_account_metas(None),
             data: jisr::instruction::Buy { coins_out, max_stable_in: max_in }.data(),
         });
@@ -176,7 +205,7 @@ impl Env {
             program_id: jisr::ID,
             accounts: jisr::accounts::Sell {
                 seller: seller.pubkey(), config: self.config, market: coin.market, coin_vault: coin.coin_vault, stable_vault: coin.stable_vault,
-                seller_coin: get_associated_token_address(&seller.pubkey(), &coin.mint), recipient_stable, token_program: spl_token::id(),
+                seller_coin: coin_ata(&seller.pubkey(), &coin.mint), recipient_stable, token_program: spl_token::id(), coin_token_program: spl_token_2022::id(), coin_mint: coin.mint, hook_program: jisr_hook::ID, extra_metas: extra_metas(&coin.mint), 
             }.to_account_metas(None),
             data: jisr::instruction::Sell { coins_in, min_stable_out: min_out }.data(),
         };
@@ -195,7 +224,7 @@ impl Env {
 
     async fn tokens(&mut self, account: Pubkey) -> u64 {
         match self.banks.get_account(account).await.unwrap() {
-            Some(a) => spl_token::state::Account::unpack(&a.data).unwrap().amount,
+            Some(a) => u64::from_le_bytes(a.data[64..72].try_into().unwrap()), // the same place in SPL Token and Token-2022 accounts
             None => 0,
         }
     }
@@ -230,11 +259,11 @@ async fn full_lifecycle_of_a_coin() {
     let coin = env.create_coin(&creator, "Camel Cash", "HUMP").await.unwrap();
     assert_eq!(env.tokens(coin.coin_vault).await, TOTAL_SUPPLY);
     let mint_acc = env.banks.get_account(coin.mint).await.unwrap().unwrap();
-    let mint = spl_token::state::Mint::unpack(&mint_acc.data).unwrap();
+    let mint = StateWithExtensions::<spl_token_2022::state::Mint>::unpack(&mint_acc.data).unwrap().base;
     assert!(mint.mint_authority.is_none(), "mint authority must be removed");
     assert!(mint.freeze_authority.is_none(), "there must be no freeze authority");
     assert_eq!(mint.supply, TOTAL_SUPPLY);
-    assert_eq!(env.tokens(get_associated_token_address(&creator.pubkey(), &coin.mint)).await, 0);
+    assert_eq!(env.tokens(coin_ata(&creator.pubkey(), &coin.mint)).await, 0);
     let vault_acc = env.banks.get_account(coin.stable_vault).await.unwrap().unwrap();
     assert_eq!(spl_token::state::Account::unpack(&vault_acc.data).unwrap().owner, coin.market, "the vault belongs to the market PDA");
     assert!(env.create_coin(&creator, "x", "HUMP").await.is_err(), "a one-letter name is refused");
@@ -260,7 +289,7 @@ async fn full_lifecycle_of_a_coin() {
     let bare = env.create_coin_with(&creator, "Bare Coin", "BARE", None).await.unwrap();
     assert!(env.banks.get_account(bare.metadata).await.unwrap().is_none(), "no metadata account was made");
     let bare_mint_acc = env.banks.get_account(bare.mint).await.unwrap().unwrap();
-    let bare_mint = spl_token::state::Mint::unpack(&bare_mint_acc.data).unwrap();
+    let bare_mint = StateWithExtensions::<spl_token_2022::state::Mint>::unpack(&bare_mint_acc.data).unwrap().base;
     assert!(bare_mint.mint_authority.is_none() && bare_mint.supply == TOTAL_SUPPLY);
     let carol = env.user(1_000).await;
     env.buy(&bare, &carol, M, u64::MAX).await.unwrap();
@@ -272,7 +301,7 @@ async fn full_lifecycle_of_a_coin() {
     assert!(env.buy(&coin, &alice, coins, 999 * USD).await.is_err(), "price limit is enforced");
     env.buy(&coin, &alice, coins, 1000 * USD).await.unwrap();
     assert_eq!(env.stable_of(&alice.pubkey()).await, 9_000 * USD);
-    assert_eq!(env.tokens(get_associated_token_address(&alice.pubkey(), &coin.mint)).await, coins);
+    assert_eq!(env.tokens(coin_ata(&alice.pubkey(), &coin.mint)).await, coins);
     let m = env.check(&coin).await;
     assert_eq!((m.floor_reserve, m.creator_fees, m.platform_fees), (970 * USD, 10 * USD, 20 * USD));
     env.buy(&coin, &bob, coins, 1000 * USD).await.unwrap();
@@ -514,16 +543,16 @@ async fn protected_buy_sets_money_aside_and_returns_it_on_the_sale() {
         env.buy(&coin, u, MAX_WALLET, u64::MAX).await.unwrap();
     }
     let (a, b) = (&users[32], &users[33]);
-    let buyer_coin = get_associated_token_address(&a.pubkey(), &coin.mint);
-    let create_ata = spl_associated_token_account::instruction::create_associated_token_account(&env.payer.pubkey(), &a.pubkey(), &coin.mint, &spl_token::id());
+    let buyer_coin = coin_ata(&a.pubkey(), &coin.mint);
+    let create_ata = spl_associated_token_account::instruction::create_associated_token_account(&env.payer.pubkey(), &a.pubkey(), &coin.mint, &spl_token_2022::id());
     let protection = protection_address(&coin, &a.pubkey());
     let (config, stable_mint) = (env.config, env.stable_mint);
     let buy_ix = |bps: u64| Instruction {
         program_id: jisr::ID,
         accounts: jisr::accounts::BuyProtected {
             buyer: a.pubkey(), config, market: coin.market, protection, coin_vault: coin.coin_vault, stable_vault: coin.stable_vault,
-            buyer_stable: get_associated_token_address(&a.pubkey(), &stable_mint), buyer_coin, token_program: spl_token::id(), system_program: solana_sdk::system_program::id(),
-        }.to_account_metas(None),
+            buyer_stable: get_associated_token_address(&a.pubkey(), &stable_mint), buyer_coin, token_program: spl_token::id(), system_program: solana_sdk::system_program::id(), coin_token_program: spl_token_2022::id(), coin_mint: coin.mint, hook_program: jisr_hook::ID, extra_metas: extra_metas(&coin.mint), 
+            }.to_account_metas(None),
         data: jisr::instruction::BuyProtected { coins_out: 4 * M, protect_bps: bps, max_stable_in: u64::MAX }.data(),
     };
     let bad = buy_ix(4_000);
@@ -543,8 +572,8 @@ async fn protected_buy_sets_money_aside_and_returns_it_on_the_sale() {
         program_id: jisr::ID,
         accounts: jisr::accounts::BuyProtected {
             buyer: a.pubkey(), config, market: coin.market, protection, coin_vault: coin.coin_vault, stable_vault: coin.stable_vault,
-            buyer_stable: get_associated_token_address(&a.pubkey(), &stable_mint), buyer_coin, token_program: spl_token::id(), system_program: solana_sdk::system_program::id(),
-        }.to_account_metas(None),
+            buyer_stable: get_associated_token_address(&a.pubkey(), &stable_mint), buyer_coin, token_program: spl_token::id(), system_program: solana_sdk::system_program::id(), coin_token_program: spl_token_2022::id(), coin_mint: coin.mint, hook_program: jisr_hook::ID, extra_metas: extra_metas(&coin.mint), 
+            }.to_account_metas(None),
         data: jisr::instruction::BuyProtected { coins_out: MAX_WALLET, protect_bps: 3_000, max_stable_in: u64::MAX }.data(),
     };
     assert!(env.buy(&coin, a, M, u64::MAX).await.is_ok(), "a plain buy within the limit");
@@ -556,8 +585,8 @@ async fn protected_buy_sets_money_aside_and_returns_it_on_the_sale() {
         program_id: jisr::ID,
         accounts: jisr::accounts::Sell {
             seller: a.pubkey(), config, market: coin.market, coin_vault: coin.coin_vault, stable_vault: coin.stable_vault,
-            seller_coin: buyer_coin, recipient_stable: get_associated_token_address(&a.pubkey(), &stable_mint), token_program: spl_token::id(),
-        }.to_account_metas(None),
+            seller_coin: buyer_coin, recipient_stable: get_associated_token_address(&a.pubkey(), &stable_mint), token_program: spl_token::id(), coin_token_program: spl_token_2022::id(), coin_mint: coin.mint, hook_program: jisr_hook::ID, extra_metas: extra_metas(&coin.mint), 
+            }.to_account_metas(None),
         data: jisr::instruction::Sell { coins_in: give_back, min_stable_out: 0 }.data(),
     };
     env.send(vec![sell_extra], &[a]).await.unwrap();
@@ -570,8 +599,8 @@ async fn protected_buy_sets_money_aside_and_returns_it_on_the_sale() {
         program_id: jisr::ID,
         accounts: jisr::accounts::SellProtected {
             seller: a.pubkey(), config, market: coin.market, protection, coin_vault: coin.coin_vault, stable_vault: coin.stable_vault,
-            seller_coin: buyer_coin, recipient_stable: get_associated_token_address(&a.pubkey(), &stable_mint), token_program: spl_token::id(),
-        }.to_account_metas(None),
+            seller_coin: buyer_coin, recipient_stable: get_associated_token_address(&a.pubkey(), &stable_mint), token_program: spl_token::id(), coin_token_program: spl_token_2022::id(), coin_mint: coin.mint, hook_program: jisr_hook::ID, extra_metas: extra_metas(&coin.mint), 
+            }.to_account_metas(None),
         data: jisr::instruction::SellProtected { coins_in: coins, min_stable_out: 0 }.data(),
     };
     let net = m.math().quote_sell(M).unwrap().net;
@@ -582,13 +611,13 @@ async fn protected_buy_sets_money_aside_and_returns_it_on_the_sale() {
     env.check(&coin).await;
 
     // move the rest away, then reclaim what is left
-    let give = spl_token::instruction::transfer(&spl_token::id(), &buyer_coin, &get_associated_token_address(&b.pubkey(), &coin.mint), &a.pubkey(), &[], 3 * M).unwrap();
-    let create_b = spl_associated_token_account::instruction::create_associated_token_account(&env.payer.pubkey(), &b.pubkey(), &coin.mint, &spl_token::id());
+    let give = coin_transfer(&coin, &buyer_coin, &coin_ata(&b.pubkey(), &coin.mint), &a.pubkey(), 3 * M);
+    let create_b = spl_associated_token_account::instruction::create_associated_token_account(&env.payer.pubkey(), &b.pubkey(), &coin.mint, &spl_token_2022::id());
     let reclaim = Instruction {
         program_id: jisr::ID,
         accounts: jisr::accounts::ReclaimProtection {
             owner: a.pubkey(), config, market: coin.market, protection, owner_coin: buyer_coin, stable_vault: coin.stable_vault,
-            recipient_stable: get_associated_token_address(&a.pubkey(), &stable_mint), token_program: spl_token::id(),
+            recipient_stable: get_associated_token_address(&a.pubkey(), &stable_mint), token_program: spl_token::id(), coin_token_program: spl_token_2022::id(),
         }.to_account_metas(None),
         data: jisr::instruction::ReclaimProtection {}.data(),
     };
@@ -600,4 +629,44 @@ async fn protected_buy_sets_money_aside_and_returns_it_on_the_sale() {
     assert_eq!(env.stable_of(&a.pubkey()).await - before, left);
     let m = env.check(&coin).await;
     assert_eq!(m.protected_total, 0);
+}
+
+/// The transfer check: coins sent between wallets go only to a wallet's main account, and the receiver
+/// may hold at most 2.5% afterwards. Buys and sells are not affected.
+#[tokio::test]
+async fn transfers_between_wallets_keep_the_wallet_limit() {
+    let mut env = Env::new().await;
+    let admin = env.user(0).await;
+    let platform = Keypair::new();
+    env.initialize(&admin, platform.pubkey()).await;
+    let creator = env.user(0).await;
+    let coin = env.create_coin(&creator, "Hook Coin", "HOOK").await.unwrap();
+    let a = env.user(10_000).await;
+    let b = env.user(10_000).await;
+    env.buy(&coin, &a, 20 * M, u64::MAX).await.unwrap();
+    env.buy(&coin, &b, 20 * M, u64::MAX).await.unwrap();
+    let (a_coin, b_coin) = (coin_ata(&a.pubkey(), &coin.mint), coin_ata(&b.pubkey(), &coin.mint));
+
+    // within the limit: 5M moves, b holds 25M
+    env.send(vec![coin_transfer(&coin, &a_coin, &b_coin, &a.pubkey(), 5 * M)], &[&a]).await.unwrap();
+    assert_eq!(env.tokens(b_coin).await, MAX_WALLET);
+    // one coin more would take b past 2.5%
+    assert!(env.send(vec![coin_transfer(&coin, &a_coin, &b_coin, &a.pubkey(), COIN)], &[&a]).await.is_err(), "a transfer past the limit is refused");
+
+    // a second account of the same wallet cannot receive coins (the trick the devnet attack used)
+    let second = Keypair::new();
+    let rent = env.banks.get_rent().await.unwrap().minimum_balance(400);
+    let size = spl_token_2022::extension::ExtensionType::try_calculate_account_len::<spl_token_2022::state::Account>(&[spl_token_2022::extension::ExtensionType::TransferHookAccount]).unwrap();
+    let p = env.payer.pubkey();
+    env.send(vec![
+        solana_sdk::system_instruction::create_account(&p, &second.pubkey(), rent, size as u64, &spl_token_2022::id()),
+        spl_token_2022::instruction::initialize_account3(&spl_token_2022::id(), &second.pubkey(), &coin.mint, &b.pubkey()).unwrap(),
+    ], &[&second]).await.unwrap();
+    assert!(env.send(vec![coin_transfer(&coin, &b_coin, &second.pubkey(), &b.pubkey(), M)], &[&b]).await.is_err(), "coins cannot go to a second account");
+
+    // buys and sells still work, and everyone can leave
+    env.sell(&coin, &a, 15 * M).await.unwrap();
+    env.sell(&coin, &b, MAX_WALLET).await.unwrap();
+    let m = env.check(&coin).await;
+    assert_eq!(m.math().outstanding(), 0);
 }

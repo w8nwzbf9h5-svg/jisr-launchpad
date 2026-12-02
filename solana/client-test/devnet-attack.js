@@ -15,6 +15,7 @@ const crypto = require("crypto");
 const web3 = require("@solana/web3.js");
 const J = require("../../web/solana/jisr-solana.js");
 J.setCurveVersion(3);
+J.setHookProgram(process.env.HOOK_PROGRAM_ID || null);
 const { Connection, Keypair, PublicKey, Transaction, SystemProgram, TransactionInstruction, LAMPORTS_PER_SOL } = web3;
 
 const RPC = process.env.RPC_URL || "https://api.devnet.solana.com";
@@ -161,19 +162,24 @@ async function sellAll(w, coin, protectedSell) {
   // C. wallet limit on Solana: 25M to the main account, move them to a second account of the same key, buy again
   {
     const m = await market(coin);
-    const second = Keypair.generate(), rent = await conn.getMinimumBalanceForRentExemption(165);
+    const tp = J.coinTokenProgram(), size = J.hookProgram() ? 171 : 165; // Token-2022 accounts of a hooked mint carry one small extension
+    const second = Keypair.generate(), rent = await conn.getMinimumBalanceForRentExemption(size);
     const first = await buy(limitBot, coin, J.MAX_WALLET, 0);
-    const init3 = new TransactionInstruction({ programId: J.TOKEN_PROGRAM, keys: [{ pubkey: second.publicKey, isSigner: false, isWritable: true }, { pubkey: coin, isSigner: false, isWritable: false }],
+    const init3 = new TransactionInstruction({ programId: tp, keys: [{ pubkey: second.publicKey, isSigner: false, isWritable: true }, { pubkey: coin, isSigner: false, isWritable: false }],
       data: Buffer.concat([Buffer.from([18]), limitBot.publicKey.toBuffer()]) });
-    const amt = Buffer.alloc(9); amt[0] = 3; amt.writeBigUInt64LE(J.MAX_WALLET, 1);
-    const move = new TransactionInstruction({ programId: J.TOKEN_PROGRAM, keys: [{ pubkey: J.ata(limitBot.publicKey, coin), isSigner: false, isWritable: true }, { pubkey: second.publicKey, isSigner: false, isWritable: true }, { pubkey: limitBot.publicKey, isSigner: true, isWritable: false }], data: amt });
-    const moved = await send([SystemProgram.createAccount({ fromPubkey: limitBot.publicKey, newAccountPubkey: second.publicKey, lamports: rent, space: 165, programId: J.TOKEN_PROGRAM }), init3, move], limitBot, [second]);
+    // TransferChecked (12), with the accounts the transfer check needs when the coin has one
+    const checked = (from, to, amount) => { const d = Buffer.alloc(10); d[0] = 12; d.writeBigUInt64LE(amount, 1); d[9] = 6;
+      const keys = [{ pubkey: from, isSigner: false, isWritable: true }, { pubkey: coin, isSigner: false, isWritable: false }, { pubkey: to, isSigner: false, isWritable: true }, { pubkey: limitBot.publicKey, isSigner: true, isWritable: false }];
+      if (J.hookProgram()) keys.push({ pubkey: J.coinAta(J.marketAddress(programId, coin), coin), isSigner: false, isWritable: false }, { pubkey: J.hookProgram(), isSigner: false, isWritable: false }, { pubkey: J.extraMetasAddress(coin), isSigner: false, isWritable: false });
+      return new TransactionInstruction({ programId: tp, keys, data: d }); };
+    const move = checked(J.coinAta(limitBot.publicKey, coin), second.publicKey, J.MAX_WALLET);
+    const moved = await send([SystemProgram.createAccount({ fromPubkey: limitBot.publicKey, newAccountPubkey: second.publicKey, lamports: rent, space: size, programId: tp }), init3, move], limitBot, [second]);
     const again = await buy(limitBot, coin, J.MAX_WALLET, 0);
     res.attacks.C_wallet_limit_solana = { first_buy_25M: !!first, moved_to_second_account: !!moved, second_buy_25M: !!again, one_key_holds_above_limit: !!(first && moved && again),
-      note: "known finding R-19; on EVM the coin checks every transfer" };
+      note: J.hookProgram() ? "Token-2022 transfer check active: moving coins to a second account must be refused" : "known finding R-19; on EVM the coin checks every transfer" };
     // put the coins back and sell, so the exit check covers them
     const back = Buffer.alloc(9); back[0] = 3; back.writeBigUInt64LE(J.MAX_WALLET, 1);
-    if (moved) await send([new TransactionInstruction({ programId: J.TOKEN_PROGRAM, keys: [{ pubkey: second.publicKey, isSigner: false, isWritable: true }, { pubkey: J.ata(limitBot.publicKey, coin), isSigner: false, isWritable: true }, { pubkey: limitBot.publicKey, isSigner: true, isWritable: false }], data: back })], limitBot);
+    if (moved) await send([checked(second.publicKey, J.coinAta(limitBot.publicKey, coin), J.MAX_WALLET)], limitBot);
     void m;
     prev = await check(coin, "wallet limit attack", prev);
   }

@@ -2398,10 +2398,22 @@ version = "0.1.0"
 dependencies = [
  "anchor-lang",
  "anchor-spl",
+ "jisr-hook",
  "jisr-math",
  "solana-program-test",
  "solana-sdk",
  "tokio",
+]
+
+[[package]]
+name = "jisr-hook"
+version = "0.1.0"
+dependencies = [
+ "anchor-lang",
+ "jisr-math",
+ "spl-tlv-account-resolution",
+ "spl-token-2022",
+ "spl-transfer-hook-interface",
 ]
 
 [[package]]

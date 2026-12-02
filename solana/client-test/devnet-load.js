@@ -12,6 +12,7 @@ const fs = require("fs");
 const web3 = require("@solana/web3.js");
 const J = require("../../web/solana/jisr-solana.js");
 J.setCurveVersion(3);
+J.setHookProgram(process.env.HOOK_PROGRAM_ID || null);
 const { Connection, Keypair, PublicKey, Transaction, SystemProgram, LAMPORTS_PER_SOL } = web3;
 
 const RPC = process.env.RPC_URL || "https://api.devnet.solana.com";
@@ -93,7 +94,7 @@ async function check(coin, wallets, label, prev) {
   const liability = (out * m.floorPrice + J.PRICE_SCALE - 1n) / J.PRICE_SCALE;
   if (m.floorReserve < liability) bad(`floor reserve ${m.floorReserve} < floor liability ${liability}`);
   if (prev && m.floorPrice < prev.floorPrice) bad(`floor price fell ${prev.floorPrice} -> ${m.floorPrice}`);
-  const keys = [J.ata(m.address, coin)].concat(wallets.map((w) => J.ata(w.publicKey, coin)));
+  const keys = [J.coinAta(m.address, coin)].concat(wallets.map((w) => J.coinAta(w.publicKey, coin)));
   let total = 0n;
   for (let i = 0; i < keys.length; i += 100) { const infos = await retry(() => conn.getMultipleAccountsInfo(keys.slice(i, i + 100))); for (const a of infos) total += J.tokenAmount(a); }
   if (total !== J.TOTAL_SUPPLY) bad(`coins accounted ${total} != total supply ${J.TOTAL_SUPPLY}`);

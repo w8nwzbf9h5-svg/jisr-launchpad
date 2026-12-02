@@ -9,6 +9,9 @@ on:
       program_id:
         description: "Deployed program address on devnet"
         required: true
+      hook_program_id:
+        description: "Transfer-check program address (Token-2022 builds only)"
+        default: ""
       wallets:
         description: "Number of trading wallets"
         default: "40"
@@ -32,6 +35,7 @@ jobs:
       - name: Run the load test
         env:
           PROGRAM_ID: ${{ inputs.program_id }}
+          HOOK_PROGRAM_ID: ${{ inputs.hook_program_id }}
           WALLETS: ${{ inputs.wallets }}
           ROUNDS: ${{ inputs.rounds }}
           OUT: devnet-load.json

@@ -11,6 +11,14 @@
 
   const TOKEN_PROGRAM = new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
   const ATA_PROGRAM = new PublicKey("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
+  /* Programs from 2026-12-02 make each coin a Token-2022 token whose transfers between wallets are checked by a
+     second, small program (the transfer hook: one account per wallet, 2.5% at most). Set its address for such a
+     program with setHookProgram; left unset, coins are plain SPL tokens as in the earlier builds. */
+  const TOKEN_2022 = new PublicKey("TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb");
+  let HOOK = null;
+  const setHookProgram = (id) => { HOOK = id ? new PublicKey(id) : null; };
+  const hookProgram = () => HOOK;
+  const coinTokenProgram = () => (HOOK ? TOKEN_2022 : TOKEN_PROGRAM);
   /* Metaplex Token Metadata: where wallets and explorers read a token's name, ticker and picture link. */
   const METADATA_PROGRAM = new PublicKey("metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s");
   const MAX_METADATA_URI = 200;
@@ -127,7 +135,11 @@
     if (!info || !info.owner.equals(programId)) return 0n;
     try { return decodeProtection(info.data).amount; } catch (_) { return 0n; }
   }
-  const ata = (owner, mint) => pda([owner.toBytes(), TOKEN_PROGRAM.toBytes(), mint.toBytes()], ATA_PROGRAM);
+  const ata = (owner, mint, tokenProgram) => pda([owner.toBytes(), (tokenProgram || TOKEN_PROGRAM).toBytes(), mint.toBytes()], ATA_PROGRAM);
+  /* A wallet's account for a coin (Token-2022 when the program has the transfer hook). */
+  const coinAta = (owner, coinMint) => ata(owner, coinMint, coinTokenProgram());
+  /* The coin's list of extra accounts for the transfer check. */
+  const extraMetasAddress = (coinMint) => pda([enc.encode("extra-account-metas"), coinMint.toBytes()], HOOK);
 
   /* ---------- reading accounts ---------- */
   const DISC = {
@@ -213,7 +225,7 @@
   }
   /* A wallet's balances of the stablecoin and of one coin (either may be absent). */
   async function getBalances(conn, owner, stableMint, coinMint) {
-    const keys = [ata(owner, stableMint)].concat(coinMint ? [ata(owner, coinMint)] : []);
+    const keys = [ata(owner, stableMint)].concat(coinMint ? [coinAta(owner, coinMint)] : []);
     const infos = await conn.getMultipleAccountsInfo(keys);
     return { stable: tokenAmount(infos[0]), coin: coinMint ? tokenAmount(infos[1]) : 0n };
   }
@@ -230,10 +242,13 @@
   const ix = (programId, name, keys, args) => new TransactionInstruction({ programId, keys, data: bytes([Uint8Array.from(DISC[name])].concat(args || [])) });
 
   /* Create the wallet's token account for a mint if it does not exist yet. Safe to include every time. */
-  const ensureAtaIx = (payer, owner, mint) => new TransactionInstruction({
+  const ensureAtaIx = (payer, owner, mint, tokenProgram) => new TransactionInstruction({
     programId: ATA_PROGRAM, data: Uint8Array.from([1]),
-    keys: [meta(payer, true, true), meta(ata(owner, mint), true), meta(owner), meta(mint), meta(SystemProgram.programId), meta(TOKEN_PROGRAM)]
+    keys: [meta(payer, true, true), meta(ata(owner, mint, tokenProgram), true), meta(owner), meta(mint), meta(SystemProgram.programId), meta(tokenProgram || TOKEN_PROGRAM)]
   });
+  const ensureCoinAtaIx = (payer, owner, coinMint) => ensureAtaIx(payer, owner, coinMint, coinTokenProgram());
+  /* The accounts the program needs to move a coin through the transfer check (none for earlier builds). */
+  const hookKeys = (coinMint) => (HOOK ? [meta(TOKEN_2022), meta(coinMint), meta(HOOK), meta(extraMetasAddress(coinMint))] : []);
 
   function initializeIx(programId, admin, stableMint, platformWallet) {
     return ix(programId, "initialize", [meta(admin, true, true), meta(configAddress(programId), true), meta(stableMint), meta(SystemProgram.programId)], [platformWallet.toBytes()]);
@@ -260,8 +275,8 @@
         ComputeBudgetProgram.setComputeUnitLimit({ units: 400000 }),
         ix(programId, "create_coin", [
           meta(creator, true, true), meta(configAddress(programId), true), meta(stableMint), meta(coinMint, true), meta(market, true),
-          meta(ata(market, coinMint), true), meta(ata(market, stableMint), true), meta(TOKEN_PROGRAM), meta(ATA_PROGRAM), meta(SystemProgram.programId)
-        ].concat(withMeta ? [meta(metadataAddress(coinMint), true), meta(METADATA_PROGRAM)] : []),
+          meta(coinAta(market, coinMint), true), meta(ata(market, stableMint), true), meta(TOKEN_PROGRAM)
+        ].concat(HOOK ? [meta(TOKEN_2022)] : [], [meta(ATA_PROGRAM), meta(SystemProgram.programId)], HOOK ? [meta(HOOK), meta(extraMetasAddress(coinMint), true)] : [], withMeta ? [meta(metadataAddress(coinMint), true), meta(METADATA_PROGRAM)] : []),
         [text(name), text(symbol), text(uri)].concat(!withMeta ? [] : metadataLink === null ? [Uint8Array.from([0])] : [Uint8Array.from([1]), text(metadataLink)]))
       ]
     };
@@ -270,11 +285,11 @@
   function buyIxs(programId, buyer, stableMint, coinMint, coinsOut, maxStableIn) {
     const market = marketAddress(programId, coinMint);
     return [
-      ensureAtaIx(buyer, buyer, coinMint),
+      ensureCoinAtaIx(buyer, buyer, coinMint),
       ix(programId, "buy", [
-        meta(buyer, false, true), meta(configAddress(programId)), meta(market, true), meta(ata(market, coinMint), true), meta(ata(market, stableMint), true),
-        meta(ata(buyer, stableMint), true), meta(ata(buyer, coinMint), true), meta(TOKEN_PROGRAM)
-      ], [le8(coinsOut), le8(maxStableIn)])
+        meta(buyer, false, true), meta(configAddress(programId)), meta(market, true), meta(coinAta(market, coinMint), true), meta(ata(market, stableMint), true),
+        meta(ata(buyer, stableMint), true), meta(coinAta(buyer, coinMint), true)
+      ].concat(hookKeys(coinMint), [meta(TOKEN_PROGRAM)]), [le8(coinsOut), le8(maxStableIn)])
     ];
   }
   /* Sell `coinsIn` for at least `minStableOut`, paid to the seller's own stablecoin account (created if missing). */
@@ -283,21 +298,20 @@
     return [
       ensureAtaIx(seller, seller, stableMint),
       ix(programId, "sell", [
-        meta(seller, false, true), meta(configAddress(programId)), meta(market, true), meta(ata(market, coinMint), true), meta(ata(market, stableMint), true),
-        meta(ata(seller, coinMint), true), meta(ata(seller, stableMint), true), meta(TOKEN_PROGRAM)
-      ], [le8(coinsIn), le8(minStableOut)])
+        meta(seller, false, true), meta(configAddress(programId)), meta(market, true), meta(coinAta(market, coinMint), true), meta(ata(market, stableMint), true),
+        meta(coinAta(seller, coinMint), true), meta(ata(seller, stableMint), true)
+      ].concat(hookKeys(coinMint), [meta(TOKEN_PROGRAM)]), [le8(coinsIn), le8(minStableOut)])
     ];
   }
   /* Plan 2: buy with `bps` of the money set aside in the buyer's name. */
   function buyProtectedIxs(programId, buyer, stableMint, coinMint, coinsOut, bps, maxStableIn) {
     const market = marketAddress(programId, coinMint);
     return [
-      ensureAtaIx(buyer, buyer, coinMint),
+      ensureCoinAtaIx(buyer, buyer, coinMint),
       ix(programId, "buy_protected", [
         meta(buyer, true, true), meta(configAddress(programId)), meta(market, true), meta(protectionAddress(programId, market, buyer), true),
-        meta(ata(market, coinMint), true), meta(ata(market, stableMint), true), meta(ata(buyer, stableMint), true), meta(ata(buyer, coinMint), true),
-        meta(TOKEN_PROGRAM), meta(SystemProgram.programId)
-      ], [le8(coinsOut), le8(bps), le8(maxStableIn)])
+        meta(coinAta(market, coinMint), true), meta(ata(market, stableMint), true), meta(ata(buyer, stableMint), true), meta(coinAta(buyer, coinMint), true)
+      ].concat(hookKeys(coinMint), [meta(TOKEN_PROGRAM), meta(SystemProgram.programId)]), [le8(coinsOut), le8(bps), le8(maxStableIn)])
     ];
   }
   /* Plan 2: sell and receive, with the sale, the seller's share of the money set aside in their name. */
@@ -307,8 +321,8 @@
       ensureAtaIx(seller, seller, stableMint),
       ix(programId, "sell_protected", [
         meta(seller, false, true), meta(configAddress(programId)), meta(market, true), meta(protectionAddress(programId, market, seller), true),
-        meta(ata(market, coinMint), true), meta(ata(market, stableMint), true), meta(ata(seller, coinMint), true), meta(ata(seller, stableMint), true), meta(TOKEN_PROGRAM)
-      ], [le8(coinsIn), le8(minStableOut)])
+        meta(coinAta(market, coinMint), true), meta(ata(market, stableMint), true), meta(coinAta(seller, coinMint), true), meta(ata(seller, stableMint), true)
+      ].concat(hookKeys(coinMint), [meta(TOKEN_PROGRAM)]), [le8(coinsIn), le8(minStableOut)])
     ];
   }
   /* Plan 2: take back everything set aside, once the wallet holds none of the coin. */
@@ -318,9 +332,16 @@
       ensureAtaIx(owner, owner, stableMint),
       ix(programId, "reclaim_protection", [
         meta(owner, false, true), meta(configAddress(programId)), meta(market, true), meta(protectionAddress(programId, market, owner), true),
-        meta(ata(owner, coinMint)), meta(ata(market, stableMint), true), meta(ata(owner, stableMint), true), meta(TOKEN_PROGRAM)
-      ])
+        meta(coinAta(owner, coinMint))
+      ].concat(HOOK ? [meta(TOKEN_2022)] : [], [meta(ata(market, stableMint), true), meta(ata(owner, stableMint), true), meta(TOKEN_PROGRAM)]))
     ];
+  }
+  /* Move coins from one wallet to another (TransferChecked), with the accounts the transfer check needs. */
+  function coinTransferIx(programId, coinMint, fromOwner, toOwner, amount) {
+    const d = new Uint8Array(10); d[0] = 12; new DataView(d.buffer).setBigUint64(1, BigInt(amount), true); d[9] = COIN_DECIMALS;
+    const keys = [meta(coinAta(fromOwner, coinMint), true), meta(coinMint), meta(coinAta(toOwner, coinMint), true), meta(fromOwner, false, true)];
+    if (HOOK) keys.push(meta(coinAta(marketAddress(programId, coinMint), coinMint)), meta(HOOK), meta(extraMetasAddress(coinMint)));
+    return new TransactionInstruction({ programId: coinTokenProgram(), keys, data: d });
   }
   /* Pay the creator's fees to the creator, or the launchpad's fees to the platform wallet. Anyone may send these. */
   function payoutIxs(programId, payer, stableMint, coinMint, name, receiver) {
@@ -407,7 +428,7 @@
   const byteLength = (s) => enc.encode(s).length;
 
   return {
-    TOKEN_PROGRAM, ATA_PROGRAM, METADATA_PROGRAM, MAX_METADATA_URI, COIN, COIN_DECIMALS, TOTAL_SUPPLY, SALE_SUPPLY, CURVE_SUPPLY, CURVE_MAX, MAX_WALLET, PRICE_SCALE, MAX_URI_BYTES: 400,
+    TOKEN_PROGRAM, TOKEN_2022, ATA_PROGRAM, METADATA_PROGRAM, setHookProgram, hookProgram, coinTokenProgram, coinAta, extraMetasAddress, ensureCoinAtaIx, coinTransferIx, MAX_METADATA_URI, COIN, COIN_DECIMALS, TOTAL_SUPPLY, SALE_SUPPLY, CURVE_SUPPLY, CURVE_MAX, MAX_WALLET, PRICE_SCALE, MAX_URI_BYTES: 400,
     quoteBuy, quoteBuyProtected, protectionReturn, quoteSell, coinsForBudget, currentPrice, marketCap, outstanding,
     configAddress, coinMintAddress, marketAddress, protectionAddress, getProtection, decodeProtection, metadataAddress, metadataUri, ata,
     decodeConfig, decodeMarket, decodeMint, decodeMetadata, tokenAmount, getConfig, getMarkets, getMarket, getBalances,

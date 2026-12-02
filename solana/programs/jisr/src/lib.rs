@@ -27,8 +27,11 @@ use anchor_lang::prelude::*;
 use anchor_lang::solana_program::instruction::{AccountMeta, Instruction};
 use anchor_lang::solana_program::program::invoke_signed;
 use anchor_spl::associated_token::AssociatedToken;
-use anchor_spl::token::spl_token::instruction::AuthorityType;
-use anchor_spl::token::{self, Mint, MintTo, SetAuthority, Token, TokenAccount, Transfer};
+use anchor_spl::token_2022::spl_token_2022::instruction::AuthorityType;
+use anchor_spl::token::{self, Mint, Token, TokenAccount, Transfer};
+use anchor_spl::token_2022::Token2022;
+use anchor_spl::token_interface::{self, Mint as CoinMint, MintTo, SetAuthority, TokenAccount as CoinAccount};
+use jisr_hook::EXTRA_METAS_SEED;
 use jisr_math::{MathError, COIN_DECIMALS, MAX_WALLET, TOTAL_SUPPLY};
 
 declare_id!("5cbX2QdxMq948ySWxF6yHruKFtpp5Kf8WGA1wb3BaKC8");
@@ -131,14 +134,29 @@ pub mod jisr {
 
         let bump = [market.bump];
         let seeds: &[&[u8]] = &[MARKET_SEED, coin_mint.as_ref(), &bump];
-        token::mint_to(
+        token_interface::mint_to(
             CpiContext::new_with_signer(
-                ctx.accounts.token_program.to_account_info(),
+                ctx.accounts.coin_token_program.to_account_info(),
                 MintTo { mint: ctx.accounts.coin_mint.to_account_info(), to: ctx.accounts.coin_vault.to_account_info(), authority: ctx.accounts.market.to_account_info() },
                 &[seeds],
             ),
             TOTAL_SUPPLY,
         )?;
+
+        // The transfer check (Token-2022 transfer hook): names this coin's vault, signed by the market as the
+        // coin's mint authority. From here on every transfer between wallets is checked by `jisr_hook`.
+        jisr_hook::cpi::initialize(CpiContext::new_with_signer(
+            ctx.accounts.hook_program.to_account_info(),
+            jisr_hook::cpi::accounts::Initialize {
+                payer: ctx.accounts.creator.to_account_info(),
+                mint_authority: ctx.accounts.market.to_account_info(),
+                mint: ctx.accounts.coin_mint.to_account_info(),
+                vault: ctx.accounts.coin_vault.to_account_info(),
+                extra_metas: ctx.accounts.extra_metas.to_account_info(),
+                system_program: ctx.accounts.system_program.to_account_info(),
+            },
+            &[seeds],
+        ))?;
 
         // The coin's name and ticker for wallets and explorers. Metaplex requires the mint authority to sign,
         // so this happens before that authority is removed. Marked unchangeable; no royalty, no creators.
@@ -181,9 +199,9 @@ pub mod jisr {
             )?;
         }
 
-        token::set_authority(
+        token_interface::set_authority(
             CpiContext::new_with_signer(
-                ctx.accounts.token_program.to_account_info(),
+                ctx.accounts.coin_token_program.to_account_info(),
                 SetAuthority { current_authority: ctx.accounts.market.to_account_info(), account_or_mint: ctx.accounts.coin_mint.to_account_info() },
                 &[seeds],
             ),
@@ -219,13 +237,15 @@ pub mod jisr {
         let coin_mint = ctx.accounts.market.coin_mint;
         let bump = [ctx.accounts.market.bump];
         let seeds: &[&[u8]] = &[MARKET_SEED, coin_mint.as_ref(), &bump];
-        token::transfer(
-            CpiContext::new_with_signer(
-                ctx.accounts.token_program.to_account_info(),
-                Transfer { from: ctx.accounts.coin_vault.to_account_info(), to: ctx.accounts.buyer_coin.to_account_info(), authority: ctx.accounts.market.to_account_info() },
-                &[seeds],
-            ),
+        move_coins(
+            &ctx.accounts.coin_token_program,
+            ctx.accounts.coin_vault.to_account_info(),
+            ctx.accounts.coin_mint.to_account_info(),
+            ctx.accounts.buyer_coin.to_account_info(),
+            ctx.accounts.market.to_account_info(),
+            &[ctx.accounts.hook_program.to_account_info(), ctx.accounts.extra_metas.to_account_info(), ctx.accounts.coin_vault.to_account_info()],
             coins_out,
+            &[seeds],
         )?;
 
         emit!(Bought { market: ctx.accounts.market.key(), buyer: ctx.accounts.buyer.key(), coins: coins_out, stable_paid: q.total });
@@ -244,12 +264,15 @@ pub mod jisr {
         let q = m.quote_sell(coins_in).map_err(JisrError::from)?;
         require!(q.net >= min_stable_out, JisrError::Slippage);
 
-        token::transfer(
-            CpiContext::new(
-                ctx.accounts.token_program.to_account_info(),
-                Transfer { from: ctx.accounts.seller_coin.to_account_info(), to: ctx.accounts.coin_vault.to_account_info(), authority: ctx.accounts.seller.to_account_info() },
-            ),
+        move_coins(
+            &ctx.accounts.coin_token_program,
+            ctx.accounts.seller_coin.to_account_info(),
+            ctx.accounts.coin_mint.to_account_info(),
+            ctx.accounts.coin_vault.to_account_info(),
+            ctx.accounts.seller.to_account_info(),
+            &[ctx.accounts.hook_program.to_account_info(), ctx.accounts.extra_metas.to_account_info(), ctx.accounts.coin_vault.to_account_info()],
             coins_in,
+            &[],
         )?;
 
         let floor_before = m.floor_price;
@@ -306,13 +329,15 @@ pub mod jisr {
         let coin_mint = ctx.accounts.market.coin_mint;
         let bump = [ctx.accounts.market.bump];
         let seeds: &[&[u8]] = &[MARKET_SEED, coin_mint.as_ref(), &bump];
-        token::transfer(
-            CpiContext::new_with_signer(
-                ctx.accounts.token_program.to_account_info(),
-                Transfer { from: ctx.accounts.coin_vault.to_account_info(), to: ctx.accounts.buyer_coin.to_account_info(), authority: ctx.accounts.market.to_account_info() },
-                &[seeds],
-            ),
+        move_coins(
+            &ctx.accounts.coin_token_program,
+            ctx.accounts.coin_vault.to_account_info(),
+            ctx.accounts.coin_mint.to_account_info(),
+            ctx.accounts.buyer_coin.to_account_info(),
+            ctx.accounts.market.to_account_info(),
+            &[ctx.accounts.hook_program.to_account_info(), ctx.accounts.extra_metas.to_account_info(), ctx.accounts.coin_vault.to_account_info()],
             coins_out,
+            &[seeds],
         )?;
 
         emit!(Bought { market: ctx.accounts.market.key(), buyer: ctx.accounts.buyer.key(), coins: coins_out, stable_paid: q.total });
@@ -337,12 +362,15 @@ pub mod jisr {
         let out = q.net.checked_add(back).ok_or(JisrError::Overflow)?;
         require!(out >= min_stable_out, JisrError::Slippage);
 
-        token::transfer(
-            CpiContext::new(
-                ctx.accounts.token_program.to_account_info(),
-                Transfer { from: ctx.accounts.seller_coin.to_account_info(), to: ctx.accounts.coin_vault.to_account_info(), authority: ctx.accounts.seller.to_account_info() },
-            ),
+        move_coins(
+            &ctx.accounts.coin_token_program,
+            ctx.accounts.seller_coin.to_account_info(),
+            ctx.accounts.coin_mint.to_account_info(),
+            ctx.accounts.coin_vault.to_account_info(),
+            ctx.accounts.seller.to_account_info(),
+            &[ctx.accounts.hook_program.to_account_info(), ctx.accounts.extra_metas.to_account_info(), ctx.accounts.coin_vault.to_account_info()],
             coins_in,
+            &[],
         )?;
 
         let floor_before = m.floor_price;
@@ -417,6 +445,24 @@ pub mod jisr {
         }
         Ok(())
     }
+}
+
+/// Move coins with Token-2022, passing the accounts its transfer check needs.
+#[allow(clippy::too_many_arguments)]
+fn move_coins<'info>(
+    coin_token_program: &Program<'info, Token2022>,
+    from: AccountInfo<'info>,
+    mint: AccountInfo<'info>,
+    to: AccountInfo<'info>,
+    authority: AccountInfo<'info>,
+    hook_accounts: &[AccountInfo<'info>],
+    amount: u64,
+    seeds: &[&[&[u8]]],
+) -> Result<()> {
+    anchor_spl::token_2022::spl_token_2022::onchain::invoke_transfer_checked(
+        coin_token_program.key, from, mint, to, authority, hook_accounts, amount, COIN_DECIMALS, seeds,
+    )?;
+    Ok(())
 }
 
 fn pay_from_vault<'info>(
@@ -559,12 +605,17 @@ pub struct CreateCoin<'info> {
     #[account(address = config.stable_mint)]
     pub stable_mint: Box<Account<'info, Mint>>,
     /// The new coin. Its address is derived from the coin's number, so coins can be listed by counting.
-    #[account(init, payer = creator, seeds = [COIN_SEED, &config.coin_count.to_le_bytes()], bump, mint::decimals = COIN_DECIMALS, mint::authority = market)]
-    pub coin_mint: Box<Account<'info, Mint>>,
+    /// A Token-2022 mint whose every transfer between wallets is checked by `jisr_hook` (one account per
+    /// wallet, 2.5% at most). The hook's own authority is the market, which has no key and no instruction
+    /// here that changes it, so the check cannot be switched off.
+    #[account(init, payer = creator, seeds = [COIN_SEED, &config.coin_count.to_le_bytes()], bump,
+        mint::decimals = COIN_DECIMALS, mint::authority = market, mint::token_program = coin_token_program,
+        extensions::transfer_hook::authority = market, extensions::transfer_hook::program_id = hook_program)]
+    pub coin_mint: Box<InterfaceAccount<'info, CoinMint>>,
     #[account(init, payer = creator, space = 8 + Market::INIT_SPACE, seeds = [MARKET_SEED, coin_mint.key().as_ref()], bump)]
     pub market: Box<Account<'info, Market>>,
-    #[account(init, payer = creator, associated_token::mint = coin_mint, associated_token::authority = market)]
-    pub coin_vault: Box<Account<'info, TokenAccount>>,
+    #[account(init, payer = creator, associated_token::mint = coin_mint, associated_token::authority = market, associated_token::token_program = coin_token_program)]
+    pub coin_vault: Box<InterfaceAccount<'info, CoinAccount>>,
     /// The market's stablecoin account. Its address is known before the coin exists, and anyone may create
     /// a token account for any owner, so it is accepted if it is already there. With plain `init`, a
     /// stranger who created it first would block this coin number, and with it every later launch.
@@ -573,8 +624,15 @@ pub struct CreateCoin<'info> {
     #[account(init_if_needed, payer = creator, associated_token::mint = stable_mint, associated_token::authority = market)]
     pub stable_vault: Box<Account<'info, TokenAccount>>,
     pub token_program: Program<'info, Token>,
+    pub coin_token_program: Program<'info, Token2022>,
     pub associated_token_program: Program<'info, AssociatedToken>,
     pub system_program: Program<'info, System>,
+    /// CHECK: the transfer-check program; only this address is accepted.
+    #[account(address = jisr_hook::ID)]
+    pub hook_program: UncheckedAccount<'info>,
+    /// CHECK: the coin's list of extra accounts for the transfer check; created by `jisr_hook` at this address.
+    #[account(mut, seeds = [EXTRA_METAS_SEED, coin_mint.key().as_ref()], bump, seeds::program = jisr_hook::ID)]
+    pub extra_metas: UncheckedAccount<'info>,
     /// CHECK: The coin's Metaplex metadata account. It does not exist yet; the Metaplex program creates it
     /// and refuses any address but the one derived from the mint. The address is also checked here.
     /// Left untouched when the launch asks for no wallet metadata.
@@ -593,15 +651,24 @@ pub struct Buy<'info> {
     pub config: Box<Account<'info, Config>>,
     #[account(mut, seeds = [MARKET_SEED, market.coin_mint.as_ref()], bump = market.bump)]
     pub market: Box<Account<'info, Market>>,
-    #[account(mut, associated_token::mint = market.coin_mint, associated_token::authority = market)]
-    pub coin_vault: Box<Account<'info, TokenAccount>>,
+    #[account(mut, associated_token::mint = market.coin_mint, associated_token::authority = market, associated_token::token_program = coin_token_program)]
+    pub coin_vault: Box<InterfaceAccount<'info, CoinAccount>>,
     #[account(mut, associated_token::mint = config.stable_mint, associated_token::authority = market)]
     pub stable_vault: Box<Account<'info, TokenAccount>>,
     #[account(mut, token::mint = config.stable_mint, token::authority = buyer)]
     pub buyer_stable: Box<Account<'info, TokenAccount>>,
     /// The buyer's one canonical account for this coin, so the 2.5% limit is counted per wallet.
-    #[account(mut, associated_token::mint = market.coin_mint, associated_token::authority = buyer)]
-    pub buyer_coin: Box<Account<'info, TokenAccount>>,
+    #[account(mut, associated_token::mint = market.coin_mint, associated_token::authority = buyer, associated_token::token_program = coin_token_program)]
+    pub buyer_coin: Box<InterfaceAccount<'info, CoinAccount>>,
+    pub coin_token_program: Program<'info, Token2022>,
+    #[account(address = market.coin_mint)]
+    pub coin_mint: Box<InterfaceAccount<'info, CoinMint>>,
+    /// CHECK: the transfer-check program; only this address is accepted.
+    #[account(address = jisr_hook::ID)]
+    pub hook_program: UncheckedAccount<'info>,
+    /// CHECK: the coin's list of extra accounts for the transfer check.
+    #[account(seeds = [EXTRA_METAS_SEED, market.coin_mint.as_ref()], bump, seeds::program = jisr_hook::ID)]
+    pub extra_metas: UncheckedAccount<'info>,
     pub token_program: Program<'info, Token>,
 }
 
@@ -612,14 +679,23 @@ pub struct Sell<'info> {
     pub config: Box<Account<'info, Config>>,
     #[account(mut, seeds = [MARKET_SEED, market.coin_mint.as_ref()], bump = market.bump)]
     pub market: Box<Account<'info, Market>>,
-    #[account(mut, associated_token::mint = market.coin_mint, associated_token::authority = market)]
-    pub coin_vault: Box<Account<'info, TokenAccount>>,
+    #[account(mut, associated_token::mint = market.coin_mint, associated_token::authority = market, associated_token::token_program = coin_token_program)]
+    pub coin_vault: Box<InterfaceAccount<'info, CoinAccount>>,
     #[account(mut, associated_token::mint = config.stable_mint, associated_token::authority = market)]
     pub stable_vault: Box<Account<'info, TokenAccount>>,
-    #[account(mut, token::mint = market.coin_mint, token::authority = seller)]
-    pub seller_coin: Box<Account<'info, TokenAccount>>,
+    #[account(mut, token::mint = market.coin_mint, token::authority = seller, token::token_program = coin_token_program)]
+    pub seller_coin: Box<InterfaceAccount<'info, CoinAccount>>,
     #[account(mut, token::mint = config.stable_mint)]
     pub recipient_stable: Box<Account<'info, TokenAccount>>,
+    pub coin_token_program: Program<'info, Token2022>,
+    #[account(address = market.coin_mint)]
+    pub coin_mint: Box<InterfaceAccount<'info, CoinMint>>,
+    /// CHECK: the transfer-check program; only this address is accepted.
+    #[account(address = jisr_hook::ID)]
+    pub hook_program: UncheckedAccount<'info>,
+    /// CHECK: the coin's list of extra accounts for the transfer check.
+    #[account(seeds = [EXTRA_METAS_SEED, market.coin_mint.as_ref()], bump, seeds::program = jisr_hook::ID)]
+    pub extra_metas: UncheckedAccount<'info>,
     pub token_program: Program<'info, Token>,
 }
 
@@ -633,14 +709,23 @@ pub struct BuyProtected<'info> {
     pub market: Box<Account<'info, Market>>,
     #[account(init_if_needed, payer = buyer, space = 8 + Protection::INIT_SPACE, seeds = [PROTECT_SEED, market.key().as_ref(), buyer.key().as_ref()], bump)]
     pub protection: Box<Account<'info, Protection>>,
-    #[account(mut, associated_token::mint = market.coin_mint, associated_token::authority = market)]
-    pub coin_vault: Box<Account<'info, TokenAccount>>,
+    #[account(mut, associated_token::mint = market.coin_mint, associated_token::authority = market, associated_token::token_program = coin_token_program)]
+    pub coin_vault: Box<InterfaceAccount<'info, CoinAccount>>,
     #[account(mut, associated_token::mint = config.stable_mint, associated_token::authority = market)]
     pub stable_vault: Box<Account<'info, TokenAccount>>,
     #[account(mut, token::mint = config.stable_mint, token::authority = buyer)]
     pub buyer_stable: Box<Account<'info, TokenAccount>>,
-    #[account(mut, associated_token::mint = market.coin_mint, associated_token::authority = buyer)]
-    pub buyer_coin: Box<Account<'info, TokenAccount>>,
+    #[account(mut, associated_token::mint = market.coin_mint, associated_token::authority = buyer, associated_token::token_program = coin_token_program)]
+    pub buyer_coin: Box<InterfaceAccount<'info, CoinAccount>>,
+    pub coin_token_program: Program<'info, Token2022>,
+    #[account(address = market.coin_mint)]
+    pub coin_mint: Box<InterfaceAccount<'info, CoinMint>>,
+    /// CHECK: the transfer-check program; only this address is accepted.
+    #[account(address = jisr_hook::ID)]
+    pub hook_program: UncheckedAccount<'info>,
+    /// CHECK: the coin's list of extra accounts for the transfer check.
+    #[account(seeds = [EXTRA_METAS_SEED, market.coin_mint.as_ref()], bump, seeds::program = jisr_hook::ID)]
+    pub extra_metas: UncheckedAccount<'info>,
     pub token_program: Program<'info, Token>,
     pub system_program: Program<'info, System>,
 }
@@ -654,15 +739,24 @@ pub struct SellProtected<'info> {
     pub market: Box<Account<'info, Market>>,
     #[account(mut, seeds = [PROTECT_SEED, market.key().as_ref(), seller.key().as_ref()], bump = protection.bump)]
     pub protection: Box<Account<'info, Protection>>,
-    #[account(mut, associated_token::mint = market.coin_mint, associated_token::authority = market)]
-    pub coin_vault: Box<Account<'info, TokenAccount>>,
+    #[account(mut, associated_token::mint = market.coin_mint, associated_token::authority = market, associated_token::token_program = coin_token_program)]
+    pub coin_vault: Box<InterfaceAccount<'info, CoinAccount>>,
     #[account(mut, associated_token::mint = config.stable_mint, associated_token::authority = market)]
     pub stable_vault: Box<Account<'info, TokenAccount>>,
     /// The seller's canonical account: the share returned is counted against the coins held there.
-    #[account(mut, associated_token::mint = market.coin_mint, associated_token::authority = seller)]
-    pub seller_coin: Box<Account<'info, TokenAccount>>,
+    #[account(mut, associated_token::mint = market.coin_mint, associated_token::authority = seller, associated_token::token_program = coin_token_program)]
+    pub seller_coin: Box<InterfaceAccount<'info, CoinAccount>>,
     #[account(mut, token::mint = config.stable_mint)]
     pub recipient_stable: Box<Account<'info, TokenAccount>>,
+    pub coin_token_program: Program<'info, Token2022>,
+    #[account(address = market.coin_mint)]
+    pub coin_mint: Box<InterfaceAccount<'info, CoinMint>>,
+    /// CHECK: the transfer-check program; only this address is accepted.
+    #[account(address = jisr_hook::ID)]
+    pub hook_program: UncheckedAccount<'info>,
+    /// CHECK: the coin's list of extra accounts for the transfer check.
+    #[account(seeds = [EXTRA_METAS_SEED, market.coin_mint.as_ref()], bump, seeds::program = jisr_hook::ID)]
+    pub extra_metas: UncheckedAccount<'info>,
     pub token_program: Program<'info, Token>,
 }
 
@@ -675,8 +769,9 @@ pub struct ReclaimProtection<'info> {
     pub market: Box<Account<'info, Market>>,
     #[account(mut, seeds = [PROTECT_SEED, market.key().as_ref(), owner.key().as_ref()], bump = protection.bump)]
     pub protection: Box<Account<'info, Protection>>,
-    #[account(associated_token::mint = market.coin_mint, associated_token::authority = owner)]
-    pub owner_coin: Box<Account<'info, TokenAccount>>,
+    #[account(associated_token::mint = market.coin_mint, associated_token::authority = owner, associated_token::token_program = coin_token_program)]
+    pub owner_coin: Box<InterfaceAccount<'info, CoinAccount>>,
+    pub coin_token_program: Program<'info, Token2022>,
     #[account(mut, associated_token::mint = config.stable_mint, associated_token::authority = market)]
     pub stable_vault: Box<Account<'info, TokenAccount>>,
     #[account(mut, token::mint = config.stable_mint)]

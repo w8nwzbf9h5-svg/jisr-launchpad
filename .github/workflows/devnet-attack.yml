@@ -8,6 +8,9 @@ on:
       program_id:
         description: "Deployed program address on devnet"
         required: true
+      hook_program_id:
+        description: "Transfer-check program address (Token-2022 builds only)"
+        default: ""
       rounds:
         description: "Curve trading rounds"
         default: "12"
@@ -24,6 +27,7 @@ jobs:
     timeout-minutes: 120
     env:
       PROGRAM_ID: ${{ inputs.program_id }}
+      HOOK_PROGRAM_ID: ${{ inputs.hook_program_id }}
       RPC_URL: ${{ secrets.SOLANA_DEVNET_RPC }}
       GAP_MS: ${{ secrets.SOLANA_DEVNET_RPC != '' && '40' || '250' }}
     steps:

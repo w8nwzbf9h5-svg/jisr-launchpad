@@ -5,6 +5,7 @@ const assert = require("assert");
 const web3 = require("@solana/web3.js");
 const J = require("../../web/solana/jisr-solana.js");
 J.setCurveVersion(3); // the program in this repository has the two-phase curve (plan 3)
+J.setHookProgram(process.env.HOOK_PROGRAM_ID); // and Token-2022 coins with the transfer check
 const { Connection, Keypair, PublicKey, Transaction, LAMPORTS_PER_SOL } = web3;
 
 const programId = new PublicKey(process.env.PROGRAM_ID);
@@ -97,7 +98,7 @@ function raise(n) {
   const coin = made.coinMint;
   const coinMintInfo = J.decodeMint(await conn.getAccountInfo(coin));
   assert.deepEqual([coinMintInfo.decimals, coinMintInfo.supply, coinMintInfo.authority], [6, J.TOTAL_SUPPLY, null], "the whole supply exists and nobody can mint more");
-  assert.equal(J.tokenAmount(await conn.getAccountInfo(J.ata(made.market, coin))), J.TOTAL_SUPPLY, "every coin starts in the market; the creator has none");
+  assert.equal(J.tokenAmount(await conn.getAccountInfo(J.coinAta(made.market, coin))), J.TOTAL_SUPPLY, "every coin starts in the market; the creator has none");
   await fails(send(J.createCoinIxs(programId, creator.publicKey, stableMint, 1n, "Too Long", "LONG", "x".repeat(401), "").ixs, creator), "details over 400 bytes");
   await fails(send(J.createCoinIxs(programId, creator.publicKey, stableMint, 1n, "Long Link", "LINK", "", "https://meta.example/" + "x".repeat(180)).ixs, creator), "a metadata link over 200 bytes");
   await fails(send(J.createCoinIxs(programId, creator.publicKey, stableMint, 1n, "No Meta", "NOMETA", "").ixs, creator), "a launch without the metadata accounts");
@@ -274,7 +275,7 @@ function raise(n) {
   assert.equal((await bal(carol, coin)).stable - cash, sq.net + back, "the sale pays the market's share plus the seller's share of the protection");
   // move the rest away, then reclaim what is left
   const left = await J.getProtection(conn, programId, coin, carol.publicKey);
-  await send([J.ensureAtaIx(carol.publicKey, bob.publicKey, coin), transferIx(J.ata(carol.publicKey, coin), J.ata(bob.publicKey, coin), carol.publicKey, held - part)], carol);
+  await send([J.ensureCoinAtaIx(carol.publicKey, bob.publicKey, coin), J.coinTransferIx(programId, coin, carol.publicKey, bob.publicKey, held - part)], carol);
   cash = (await bal(carol, coin)).stable;
   await send(J.reclaimProtectionIxs(programId, carol.publicKey, stableMint, coin), carol);
   assert.equal((await bal(carol, coin)).stable - cash, left, "an empty wallet takes back everything set aside");
@@ -287,6 +288,15 @@ function raise(n) {
   assert.equal((await bal(carol, coin)).coin, big, "a protected buy passed the 2.5% limit");
   assert.equal(J.coinsForBudget(await market(coin), 10000n * U, big, 3000) > 0n, true, "the page lets a protected buyer keep buying");
   step("protection: a protected buy keeps money in the buyer's name, a sale returns its share, and an empty wallet reclaims the rest");
+
+  // the transfer check: carol holds more than 2.5% (a protected buy); she cannot pass them on to one wallet past the limit
+  if (J.hookProgram()) {
+    const dave = Keypair.generate(); await fund(dave, 1);
+    await send([J.ensureCoinAtaIx(carol.publicKey, dave.publicKey, coin), J.coinTransferIx(programId, coin, carol.publicKey, dave.publicKey, J.MAX_WALLET)], carol);
+    assert.equal((await bal(dave, coin)).coin, J.MAX_WALLET, "a transfer up to the limit goes through");
+    await fails(send([J.coinTransferIx(programId, coin, carol.publicKey, dave.publicKey, 1n)], carol), "a transfer past the 2.5% limit");
+    step("transfer check: wallet-to-wallet transfers stop at 2.5%, enforced by the Token-2022 hook");
+  }
 
   console.log("\n  " + steps + " client steps passed against the program " + programId.toBase58());
 })().catch((e) => { console.error(e); process.exit(1); });

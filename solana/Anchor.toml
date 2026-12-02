@@ -7,9 +7,11 @@ skip-lint = false
 
 [programs.localnet]
 jisr = "5cbX2QdxMq948ySWxF6yHruKFtpp5Kf8WGA1wb3BaKC8"
+jisr_hook = "HookJisr11111111111111111111111111111111111"
 
 [programs.devnet]
 jisr = "5cbX2QdxMq948ySWxF6yHruKFtpp5Kf8WGA1wb3BaKC8"
+jisr_hook = "HookJisr11111111111111111111111111111111111"
 
 [provider]
 cluster = "localnet"

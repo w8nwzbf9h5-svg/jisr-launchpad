@@ -55,6 +55,9 @@ function deploy(env) {
   for (let i = 0; ; i++) { try { await conn.getVersion(); break; } catch (e) { if (i > 60) throw new Error("the local Solana node did not start"); await new Promise((r) => setTimeout(r, 1000)); } }
   const programKey = process.env.PROGRAM_KEY, programSo = process.env.PROGRAM_SO;
   const programId = web3.Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(programKey, "utf8")))).publicKey;
+  const keyOf = (file) => web3.Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(file, "utf8")))).publicKey;
+  const hookId = process.env.HOOK_KEY ? keyOf(process.env.HOOK_KEY) : null;
+  J.setHookProgram(hookId);
   const deployer = web3.Keypair.generate(), admin = web3.Keypair.generate(), platform = web3.Keypair.generate(), buyer = web3.Keypair.generate();
   const deployerFile = "/tmp/jisr-rehearsal-deployer.json";
   fs.writeFileSync(deployerFile, JSON.stringify(Array.from(deployer.secretKey)));
@@ -62,7 +65,7 @@ function deploy(env) {
   // the stablecoin of the rehearsal is the test dollar
   const stableMint = J.TEST_DOLLAR.mintKey().publicKey;
   await send(J.createTestDollarIxs(deployer.publicKey, await conn.getMinimumBalanceForRentExemption(82)), deployer, [J.TEST_DOLLAR.mintKey()]);
-  const env = { RPC_URL: RPC, DEPLOYER_KEY: deployerFile, PROGRAM_KEY: programKey, PROGRAM_SO: programSo, STABLE_MINT: stableMint.toBase58(), PLATFORM_WALLET: platform.publicKey.toBase58(), ADMIN_WALLET: admin.publicKey.toBase58() };
+  const env = { RPC_URL: RPC, DEPLOYER_KEY: deployerFile, PROGRAM_KEY: programKey, PROGRAM_SO: programSo, HOOK_KEY: process.env.HOOK_KEY || "", HOOK_SO: process.env.HOOK_SO || "", STABLE_MINT: stableMint.toBase58(), PLATFORM_WALLET: platform.publicKey.toBase58(), ADMIN_WALLET: admin.publicKey.toBase58() };
 
   // 1. wrong inputs stop before anything is deployed
   const startOnly = (args, extraEnv) => spawnSync("node", [path.join(ROOT, "scripts", "solana-start.js")].concat(args), { env: Object.assign({}, process.env, { RPC_URL: RPC, PROGRAM_ID: programId.toBase58() }, extraEnv || {}), encoding: "utf8" });
@@ -81,6 +84,10 @@ function deploy(env) {
   const info = await conn.getAccountInfo(programId);
   assert(info && info.executable, "the program is on the network");
   assert.equal(await upgradeAuthority(programId), null, "the program is final: it has no upgrade authority");
+  if (hookId) {
+    assert(r.stdout.includes("JISR_HOOK_ID=" + hookId.toBase58()));
+    assert.equal(await upgradeAuthority(hookId), null, "the transfer-check program is final too");
+  }
   let cfg = await J.getConfig(conn, programId);
   assert.deepEqual([cfg.admin, cfg.pendingAdmin, cfg.platformWallet, cfg.stableMint].map((k) => k.toBase58()),
     [deployer.publicKey, admin.publicKey, platform.publicKey, stableMint].map((k) => k.toBase58()), "started with the settings that were asked for; the admin wallet is named next");
@@ -122,7 +129,7 @@ function deploy(env) {
   await fund(stranger.publicKey, 2);
   const before = await conn.getBalance(deployer.publicKey);
   const strangerStart = ["node", path.join(ROOT, "scripts", "solana-start.js"), strangerFile, stableMint.toBase58(), stranger.publicKey.toBase58(), stranger.publicKey.toBase58()].join(" ");
-  r = deploy(Object.assign({}, env, { PROGRAM_KEY: key2, PROGRAM_SO: so2, REHEARSAL_AFTER_DEPLOY: strangerStart }));
+  r = deploy(Object.assign({}, env, { PROGRAM_KEY: key2, PROGRAM_SO: so2, HOOK_KEY: process.env.HOOK_KEY_2 || "", HOOK_SO: process.env.HOOK_SO_2 || "", REHEARSAL_AFTER_DEPLOY: strangerStart }));
   assert.notEqual(r.status, 0, "the script must fail when the program was started by someone else");
   assert(r.stdout.includes("Taking it down"), "the script says it is taking the program down");
   assert(!r.stdout.includes("JISR_PROGRAM_ID="), "no program address is reported as deployed");
