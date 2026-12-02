@@ -127,6 +127,10 @@ pub const CREATOR_DAILY_BPS: u64 = 300;
 /// The day everything is unlocked: day 30 + 34 days (33 days reach 99%, the 34th the rest). From then on
 /// there is no limit, and the creator may also move coins to another wallet.
 pub const CREATOR_VEST_SECS: i64 = CREATOR_LOCK_SECS + 34 * 86_400;
+/// A wallet that bought a coin can sell it or send it to another wallet only this many slots later (about 4 seconds,
+/// longer than one leader's run of 4 slots), so a sandwich cannot be closed in the buy's slot or in the next ones.
+pub const HOLD_SLOTS: u64 = 10;
+pub const STAMP_SEED: &[u8] = b"stamp";
 
 /// How many of the coins the creator bought may have been sold `elapsed` seconds after launch.
 /// None in the first 30 days, then 3% more with each full day (3% on day 31, 99% on day 63), and no limit

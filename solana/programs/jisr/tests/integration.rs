@@ -22,6 +22,10 @@ fn coin_ata(owner: &Pubkey, mint: &Pubkey) -> Pubkey {
 }
 
 /// The coin's list of extra accounts for the transfer check.
+fn stamp(mint: &Pubkey, owner: &Pubkey) -> Pubkey {
+    Pubkey::find_program_address(&[jisr_math::STAMP_SEED, mint.as_ref(), owner.as_ref()], &jisr::ID).0
+}
+
 fn extra_metas(mint: &Pubkey) -> Pubkey {
     Pubkey::find_program_address(&[jisr_hook::EXTRA_METAS_SEED, mint.as_ref()], &jisr_hook::ID).0
 }
@@ -37,6 +41,8 @@ fn coin_transfer(coin: &Coin, from: &Pubkey, to: &Pubkey, owner: &Pubkey, amount
     ix.accounts.push(solana_sdk::instruction::AccountMeta::new_readonly(coin.coin_vault, false));
     ix.accounts.push(solana_sdk::instruction::AccountMeta::new_readonly(coin.market, false));
     ix.accounts.push(solana_sdk::instruction::AccountMeta::new_readonly(jisr_hook::ID, false));
+    ix.accounts.push(solana_sdk::instruction::AccountMeta::new_readonly(jisr::ID, false));
+    ix.accounts.push(solana_sdk::instruction::AccountMeta::new_readonly(stamp(&coin.mint, owner), false));
     ix.accounts.push(solana_sdk::instruction::AccountMeta::new_readonly(extra_metas(&coin.mint), false));
     ix
 }
@@ -48,6 +54,8 @@ fn entry<'a, 'b, 'c, 'd>(program_id: &'a Pubkey, accounts: &'b [AccountInfo<'c>]
 }
 
 struct Env {
+    /// slots between two transactions; HOLD_SLOTS by default, so a wallet's sale is never inside its hold window
+    slot_step: u64,
     ctx: ProgramTestContext,
     banks: BanksClient,
     payer: Keypair,
@@ -91,7 +99,7 @@ impl Env {
         let (banks, payer) = (ctx.banks_client.clone(), ctx.payer.insecure_clone());
         let stable = Keypair::new();
         let config = Pubkey::find_program_address(&[jisr::CONFIG_SEED], &jisr::ID).0;
-        let mut env = Env { ctx, banks, payer, stable_mint: stable.pubkey(), config, nonce: 0 };
+        let mut env = Env { slot_step: jisr_math::HOLD_SLOTS, ctx, banks, payer, stable_mint: stable.pubkey(), config, nonce: 0 };
         let rent = env.banks.get_rent().await.unwrap().minimum_balance(spl_token::state::Mint::LEN);
         let payer_pk = env.payer.pubkey();
         let ixs = vec![
@@ -116,7 +124,7 @@ impl Env {
         let out = self.banks.process_transaction(tx).await;
         // every transaction lands in its own slot, as on a real network between separate users
         let mut clock: Clock = self.banks.get_sysvar().await.unwrap();
-        clock.slot += 1;
+        clock.slot += self.slot_step;
         self.ctx.set_sysvar(&clock);
         out
     }
@@ -182,8 +190,7 @@ impl Env {
             program_id: jisr::ID,
             accounts: jisr::accounts::Buy {
                 buyer: buyer.pubkey(), config: self.config, market: coin.market, coin_vault: coin.coin_vault, stable_vault: coin.stable_vault,
-                buyer_stable: get_associated_token_address(&buyer.pubkey(), &self.stable_mint), buyer_coin, token_program: spl_token::id(), coin_token_program: spl_token_2022::id(), coin_mint: coin.mint, hook_program: jisr_hook::ID, extra_metas: extra_metas(&coin.mint), 
-            }.to_account_metas(None),
+                buyer_stable: get_associated_token_address(&buyer.pubkey(), &self.stable_mint), buyer_coin, token_program: spl_token::id(), coin_token_program: spl_token_2022::id(), coin_mint: coin.mint, hook_program: jisr_hook::ID, extra_metas: extra_metas(&coin.mint), stamp: stamp(&coin.mint, &buyer.pubkey()), jisr_program: jisr::ID, vault_stamp: stamp(&coin.mint, &coin.market), system_program: solana_sdk::system_program::id(), }.to_account_metas(None),
             data: jisr::instruction::Buy { coins_out, max_stable_in: max_in }.data(),
         }
     }
@@ -198,8 +205,7 @@ impl Env {
             program_id: jisr::ID,
             accounts: jisr::accounts::Sell {
                 seller: seller.pubkey(), config: self.config, market: coin.market, coin_vault: coin.coin_vault, stable_vault: coin.stable_vault,
-                seller_coin: coin_ata(&seller.pubkey(), &coin.mint), recipient_stable, token_program: spl_token::id(), coin_token_program: spl_token_2022::id(), coin_mint: coin.mint, hook_program: jisr_hook::ID, extra_metas: extra_metas(&coin.mint), 
-            }.to_account_metas(None),
+                seller_coin: coin_ata(&seller.pubkey(), &coin.mint), recipient_stable, token_program: spl_token::id(), coin_token_program: spl_token_2022::id(), coin_mint: coin.mint, hook_program: jisr_hook::ID, extra_metas: extra_metas(&coin.mint), stamp: stamp(&coin.mint, &seller.pubkey()), jisr_program: jisr::ID, }.to_account_metas(None),
             data: jisr::instruction::Sell { coins_in, min_stable_out: min_out }.data(),
         }
     }
@@ -544,8 +550,7 @@ async fn protected_buy_sets_money_aside_and_returns_it_on_the_sale() {
         program_id: jisr::ID,
         accounts: jisr::accounts::BuyProtected {
             buyer: a.pubkey(), config, market: coin.market, protection, coin_vault: coin.coin_vault, stable_vault: coin.stable_vault,
-            buyer_stable: get_associated_token_address(&a.pubkey(), &stable_mint), buyer_coin, token_program: spl_token::id(), system_program: solana_sdk::system_program::id(), coin_token_program: spl_token_2022::id(), coin_mint: coin.mint, hook_program: jisr_hook::ID, extra_metas: extra_metas(&coin.mint), 
-            }.to_account_metas(None),
+            buyer_stable: get_associated_token_address(&a.pubkey(), &stable_mint), buyer_coin, token_program: spl_token::id(), system_program: solana_sdk::system_program::id(), coin_token_program: spl_token_2022::id(), coin_mint: coin.mint, hook_program: jisr_hook::ID, extra_metas: extra_metas(&coin.mint), stamp: stamp(&coin.mint, &a.pubkey()), jisr_program: jisr::ID, vault_stamp: stamp(&coin.mint, &coin.market), }.to_account_metas(None),
         data: jisr::instruction::BuyProtected { coins_out: 4 * M, protect_bps: bps, max_stable_in: u64::MAX }.data(),
     };
     let bad = buy_ix(4_000);
@@ -565,8 +570,7 @@ async fn protected_buy_sets_money_aside_and_returns_it_on_the_sale() {
         program_id: jisr::ID,
         accounts: jisr::accounts::BuyProtected {
             buyer: a.pubkey(), config, market: coin.market, protection, coin_vault: coin.coin_vault, stable_vault: coin.stable_vault,
-            buyer_stable: get_associated_token_address(&a.pubkey(), &stable_mint), buyer_coin, token_program: spl_token::id(), system_program: solana_sdk::system_program::id(), coin_token_program: spl_token_2022::id(), coin_mint: coin.mint, hook_program: jisr_hook::ID, extra_metas: extra_metas(&coin.mint), 
-            }.to_account_metas(None),
+            buyer_stable: get_associated_token_address(&a.pubkey(), &stable_mint), buyer_coin, token_program: spl_token::id(), system_program: solana_sdk::system_program::id(), coin_token_program: spl_token_2022::id(), coin_mint: coin.mint, hook_program: jisr_hook::ID, extra_metas: extra_metas(&coin.mint), stamp: stamp(&coin.mint, &a.pubkey()), jisr_program: jisr::ID, vault_stamp: stamp(&coin.mint, &coin.market), }.to_account_metas(None),
         data: jisr::instruction::BuyProtected { coins_out: MAX_WALLET, protect_bps: 3_000, max_stable_in: u64::MAX }.data(),
     };
     assert!(env.buy(&coin, a, M, u64::MAX).await.is_ok(), "a plain buy within the limit");
@@ -578,8 +582,7 @@ async fn protected_buy_sets_money_aside_and_returns_it_on_the_sale() {
         program_id: jisr::ID,
         accounts: jisr::accounts::Sell {
             seller: a.pubkey(), config, market: coin.market, coin_vault: coin.coin_vault, stable_vault: coin.stable_vault,
-            seller_coin: buyer_coin, recipient_stable: get_associated_token_address(&a.pubkey(), &stable_mint), token_program: spl_token::id(), coin_token_program: spl_token_2022::id(), coin_mint: coin.mint, hook_program: jisr_hook::ID, extra_metas: extra_metas(&coin.mint), 
-            }.to_account_metas(None),
+            seller_coin: buyer_coin, recipient_stable: get_associated_token_address(&a.pubkey(), &stable_mint), token_program: spl_token::id(), coin_token_program: spl_token_2022::id(), coin_mint: coin.mint, hook_program: jisr_hook::ID, extra_metas: extra_metas(&coin.mint), stamp: stamp(&coin.mint, &a.pubkey()), jisr_program: jisr::ID, }.to_account_metas(None),
         data: jisr::instruction::Sell { coins_in: give_back, min_stable_out: 0 }.data(),
     };
     env.send(vec![sell_extra], &[a]).await.unwrap();
@@ -592,8 +595,7 @@ async fn protected_buy_sets_money_aside_and_returns_it_on_the_sale() {
         program_id: jisr::ID,
         accounts: jisr::accounts::SellProtected {
             seller: a.pubkey(), config, market: coin.market, protection, coin_vault: coin.coin_vault, stable_vault: coin.stable_vault,
-            seller_coin: buyer_coin, recipient_stable: get_associated_token_address(&a.pubkey(), &stable_mint), token_program: spl_token::id(), coin_token_program: spl_token_2022::id(), coin_mint: coin.mint, hook_program: jisr_hook::ID, extra_metas: extra_metas(&coin.mint), 
-            }.to_account_metas(None),
+            seller_coin: buyer_coin, recipient_stable: get_associated_token_address(&a.pubkey(), &stable_mint), token_program: spl_token::id(), coin_token_program: spl_token_2022::id(), coin_mint: coin.mint, hook_program: jisr_hook::ID, extra_metas: extra_metas(&coin.mint), stamp: stamp(&coin.mint, &a.pubkey()), jisr_program: jisr::ID, }.to_account_metas(None),
         data: jisr::instruction::SellProtected { coins_in: coins, min_stable_out: 0 }.data(),
     };
     let net = m.math().quote_sell(M).unwrap().net;
@@ -694,8 +696,7 @@ async fn creator_wallet_is_capped_locked_and_unlocked_evenly() {
         program_id: jisr::ID,
         accounts: jisr::accounts::BuyProtected {
             buyer: creator.pubkey(), config, market: coin.market, protection, coin_vault: coin.coin_vault, stable_vault: coin.stable_vault,
-            buyer_stable: get_associated_token_address(&creator.pubkey(), &stable_mint), buyer_coin: creator_coin, token_program: spl_token::id(), system_program: solana_sdk::system_program::id(), coin_token_program: spl_token_2022::id(), coin_mint: coin.mint, hook_program: jisr_hook::ID, extra_metas: extra_metas(&coin.mint),
-        }.to_account_metas(None),
+            buyer_stable: get_associated_token_address(&creator.pubkey(), &stable_mint), buyer_coin: creator_coin, token_program: spl_token::id(), system_program: solana_sdk::system_program::id(), coin_token_program: spl_token_2022::id(), coin_mint: coin.mint, hook_program: jisr_hook::ID, extra_metas: extra_metas(&coin.mint), stamp: stamp(&coin.mint, &creator.pubkey()), jisr_program: jisr::ID, vault_stamp: stamp(&coin.mint, &coin.market), }.to_account_metas(None),
         data: jisr::instruction::BuyProtected { coins_out, protect_bps: 3_000, max_stable_in: u64::MAX }.data(),
     };
     assert!(env.send(vec![protected(MAX_WALLET + COIN)], &[&creator]).await.is_err(), "past 5% is refused");
@@ -729,8 +730,8 @@ async fn creator_wallet_is_capped_locked_and_unlocked_evenly() {
     env.check(&coin).await;
 }
 
-/// R-20: a wallet that bought in a slot cannot sell or send that coin in the same slot (the sandwich's back
-/// leg, from the same wallet or moved to a second wallet first). One slot later both work.
+/// R-20: a wallet that bought cannot sell or send that coin for HOLD_SLOTS slots (the sandwich's back leg, from the
+/// same wallet or moved to a second wallet first), in the buy's own transaction or in the next slots. After it, both work.
 #[tokio::test]
 async fn no_sell_or_send_in_the_slot_of_a_buy() {
     let mut env = Env::new().await;
@@ -755,7 +756,14 @@ async fn no_sell_or_send_in_the_slot_of_a_buy() {
     // the other wallet, which did not buy in this slot, still sells
     let ixs = vec![env.buy_ix(&coin, &a, M, u64::MAX), env.sell_ix(&coin, &b, M / 2, 0, get_associated_token_address(&b.pubkey(), &env.stable_mint))];
     env.send(ixs, &[&a, &b]).await.unwrap();
-    // one slot later the buyer sells and sends as usual
+    // inside the hold window, in separate transactions: still refused (a leader's next slots, or a bot that waits a slot)
+    env.slot_step = 1;
+    env.buy(&coin, &a, M, u64::MAX).await.unwrap();
+    assert!(env.sell(&coin, &a, M).await.is_err(), "a sale 1 slot after the buy is refused");
+    assert!(env.send(vec![coin_transfer(&coin, &a_coin, &b_coin, &a.pubkey(), M)], &[&a]).await.is_err(), "a transfer 2 slots after the buy is refused");
+    env.slot_step = jisr_math::HOLD_SLOTS;
+    env.send(vec![], &[]).await.unwrap(); // the window passes
+    // after the window the buyer sells and sends as usual
     env.sell(&coin, &a, M).await.unwrap();
     env.send(vec![coin_transfer(&coin, &a_coin, &b_coin, &a.pubkey(), M)], &[&a]).await.unwrap();
     env.check(&coin).await;

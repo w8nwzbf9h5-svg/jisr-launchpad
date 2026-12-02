@@ -35,7 +35,7 @@ use anchor_spl::token::{self, Mint, Token, TokenAccount, Transfer};
 use anchor_spl::token_2022::Token2022;
 use anchor_spl::token_interface::{self, Mint as CoinMint, MintTo, SetAuthority, TokenAccount as CoinAccount};
 use jisr_hook::EXTRA_METAS_SEED;
-use jisr_math::{MathError, COIN_DECIMALS, CREATOR_MAX, CREATOR_VEST_SECS, MAX_WALLET, TOTAL_SUPPLY};
+use jisr_math::{MathError, COIN_DECIMALS, CREATOR_MAX, CREATOR_VEST_SECS, HOLD_SLOTS, MAX_WALLET, STAMP_SEED, TOTAL_SUPPLY};
 
 declare_id!("5cbX2QdxMq948ySWxF6yHruKFtpp5Kf8WGA1wb3BaKC8");
 
@@ -234,7 +234,7 @@ pub mod jisr {
         let held_after = ctx.accounts.buyer_coin.amount.checked_add(coins_out).ok_or(JisrError::Overflow)?;
         require!(held_after <= MAX_WALLET, JisrError::WalletLimit);
         creator_bought(&mut ctx.accounts.market, &ctx.accounts.buyer.key(), held_after, coins_out)?;
-        note_buyer(&mut ctx.accounts.market, &ctx.accounts.buyer.key())?;
+        ctx.accounts.stamp.slot = Clock::get()?.slot;
 
         token::transfer(
             CpiContext::new(
@@ -257,7 +257,7 @@ pub mod jisr {
             ctx.accounts.coin_mint.to_account_info(),
             ctx.accounts.buyer_coin.to_account_info(),
             ctx.accounts.market.to_account_info(),
-            &[ctx.accounts.hook_program.to_account_info(), ctx.accounts.extra_metas.to_account_info(), ctx.accounts.coin_vault.to_account_info(), ctx.accounts.market.to_account_info()],
+            &[ctx.accounts.hook_program.to_account_info(), ctx.accounts.extra_metas.to_account_info(), ctx.accounts.coin_vault.to_account_info(), ctx.accounts.market.to_account_info(), ctx.accounts.jisr_program.to_account_info(), ctx.accounts.vault_stamp.to_account_info()],
             coins_out,
             &[seeds],
         )?;
@@ -277,7 +277,7 @@ pub mod jisr {
         let mut m = ctx.accounts.market.math();
         let q = m.quote_sell(coins_in).map_err(JisrError::from)?;
         require!(q.net >= min_stable_out, JisrError::Slippage);
-        not_bought_this_slot(&ctx.accounts.market, &ctx.accounts.seller.key())?;
+        held_long_enough(&ctx.accounts.stamp)?;
         creator_sells(&mut ctx.accounts.market, &ctx.accounts.seller.key(), coins_in)?;
 
         move_coins(
@@ -286,7 +286,7 @@ pub mod jisr {
             ctx.accounts.coin_mint.to_account_info(),
             ctx.accounts.coin_vault.to_account_info(),
             ctx.accounts.seller.to_account_info(),
-            &[ctx.accounts.hook_program.to_account_info(), ctx.accounts.extra_metas.to_account_info(), ctx.accounts.coin_vault.to_account_info(), ctx.accounts.market.to_account_info()],
+            &[ctx.accounts.hook_program.to_account_info(), ctx.accounts.extra_metas.to_account_info(), ctx.accounts.coin_vault.to_account_info(), ctx.accounts.market.to_account_info(), ctx.accounts.jisr_program.to_account_info(), ctx.accounts.stamp.to_account_info()],
             coins_in,
             &[],
         )?;
@@ -325,7 +325,7 @@ pub mod jisr {
         let held_after = ctx.accounts.buyer_coin.amount.checked_add(coins_out).ok_or(JisrError::Overflow)?;
         require!(kept > 0 || held_after <= MAX_WALLET, JisrError::WalletLimit);
         creator_bought(&mut ctx.accounts.market, &ctx.accounts.buyer.key(), held_after, coins_out)?;
-        note_buyer(&mut ctx.accounts.market, &ctx.accounts.buyer.key())?;
+        ctx.accounts.stamp.slot = Clock::get()?.slot;
 
         token::transfer(
             CpiContext::new(
@@ -353,7 +353,7 @@ pub mod jisr {
             ctx.accounts.coin_mint.to_account_info(),
             ctx.accounts.buyer_coin.to_account_info(),
             ctx.accounts.market.to_account_info(),
-            &[ctx.accounts.hook_program.to_account_info(), ctx.accounts.extra_metas.to_account_info(), ctx.accounts.coin_vault.to_account_info(), ctx.accounts.market.to_account_info()],
+            &[ctx.accounts.hook_program.to_account_info(), ctx.accounts.extra_metas.to_account_info(), ctx.accounts.coin_vault.to_account_info(), ctx.accounts.market.to_account_info(), ctx.accounts.jisr_program.to_account_info(), ctx.accounts.vault_stamp.to_account_info()],
             coins_out,
             &[seeds],
         )?;
@@ -379,7 +379,7 @@ pub mod jisr {
         let back = jisr_math::protection_return(ctx.accounts.protection.amount, coins_in, ctx.accounts.seller_coin.amount).map_err(JisrError::from)?;
         let out = q.net.checked_add(back).ok_or(JisrError::Overflow)?;
         require!(out >= min_stable_out, JisrError::Slippage);
-        not_bought_this_slot(&ctx.accounts.market, &ctx.accounts.seller.key())?;
+        held_long_enough(&ctx.accounts.stamp)?;
         creator_sells(&mut ctx.accounts.market, &ctx.accounts.seller.key(), coins_in)?;
 
         move_coins(
@@ -388,7 +388,7 @@ pub mod jisr {
             ctx.accounts.coin_mint.to_account_info(),
             ctx.accounts.coin_vault.to_account_info(),
             ctx.accounts.seller.to_account_info(),
-            &[ctx.accounts.hook_program.to_account_info(), ctx.accounts.extra_metas.to_account_info(), ctx.accounts.coin_vault.to_account_info(), ctx.accounts.market.to_account_info()],
+            &[ctx.accounts.hook_program.to_account_info(), ctx.accounts.extra_metas.to_account_info(), ctx.accounts.coin_vault.to_account_info(), ctx.accounts.market.to_account_info(), ctx.accounts.jisr_program.to_account_info(), ctx.accounts.stamp.to_account_info()],
             coins_in,
             &[],
         )?;
@@ -474,32 +474,18 @@ pub mod jisr {
     }
 }
 
-/// Move coins with Token-2022, passing the accounts its transfer check needs.
-#[allow(clippy::too_many_arguments)]
 /// The creator's wallet holds 5% of supply at most, protected buys included; what it buys is counted.
-pub const SLOT_BUYERS: usize = 8;
-
-/// Note a buyer in this slot's list (see `Market::slot_buyers`).
-fn note_buyer(market: &mut Account<Market>, buyer: &Pubkey) -> Result<()> {
-    let slot = Clock::get()?.slot;
-    if market.last_buy_slot != slot {
-        market.last_buy_slot = slot;
-        market.slot_buyer_count = 0;
+/// A wallet's coins bought less than HOLD_SLOTS slots ago cannot be sold yet (a wallet that never bought has no stamp).
+fn held_long_enough(stamp: &AccountInfo) -> Result<()> {
+    if *stamp.owner != crate::ID {
+        return Ok(());
     }
-    let n = market.slot_buyer_count as usize;
-    if n < SLOT_BUYERS && !market.slot_buyers[..n].contains(buyer) {
-        market.slot_buyers[n] = *buyer;
-        market.slot_buyer_count += 1;
+    let d = stamp.try_borrow_data()?;
+    if d.len() < 16 {
+        return Ok(());
     }
-    Ok(())
-}
-
-/// Refuse a sale by a wallet that bought this coin in the current slot.
-fn not_bought_this_slot(market: &Market, seller: &Pubkey) -> Result<()> {
-    let n = (market.slot_buyer_count as usize).min(SLOT_BUYERS);
-    if market.last_buy_slot == Clock::get()?.slot && market.slot_buyers[..n].contains(seller) {
-        return err!(JisrError::SameSlot);
-    }
+    let slot = u64::from_le_bytes(d[8..16].try_into().unwrap());
+    require!(Clock::get()?.slot >= slot.saturating_add(HOLD_SLOTS), JisrError::SameSlot);
     Ok(())
 }
 
@@ -528,6 +514,8 @@ fn creator_sells(market: &mut Account<Market>, seller: &Pubkey, coins_in: u64) -
     Ok(())
 }
 
+/// Move coins with Token-2022, passing the accounts its transfer check needs.
+#[allow(clippy::too_many_arguments)]
 fn move_coins<'info>(
     coin_token_program: &Program<'info, Token2022>,
     from: AccountInfo<'info>,
@@ -613,13 +601,13 @@ pub struct Market {
     /// Coins the creator's wallet bought here, and how many of them it has sold back.
     pub creator_bought: u64,
     pub creator_sold: u64,
-    /// The slot of the latest buy, and the wallets that bought in it (up to SLOT_BUYERS). A wallet that bought
-    /// in a slot cannot sell or send the coin in that same slot: a sandwich (buy before a victim, sell right
-    /// after, in one slot) is refused. If more wallets buy in one slot than the list holds, the extra ones are
-    /// not recorded and nobody is blocked for them; exits are never stopped.
-    pub last_buy_slot: u64,
-    pub slot_buyer_count: u8,
-    pub slot_buyers: [Pubkey; 8],
+}
+
+/// When a wallet last bought this coin (one per wallet and coin). Sales and transfers wait HOLD_SLOTS after it.
+#[account]
+#[derive(InitSpace)]
+pub struct Stamp {
+    pub slot: u64,
 }
 
 /// Money one buyer set aside on one coin (draft proposal). Comes back, with no fee, as they sell.
@@ -729,6 +717,7 @@ pub struct CreateCoin<'info> {
 
 #[derive(Accounts)]
 pub struct Buy<'info> {
+    #[account(mut)]
     pub buyer: Signer<'info>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump)]
     pub config: Box<Account<'info, Config>>,
@@ -753,6 +742,15 @@ pub struct Buy<'info> {
     #[account(seeds = [EXTRA_METAS_SEED, market.coin_mint.as_ref()], bump, seeds::program = jisr_hook::ID)]
     pub extra_metas: UncheckedAccount<'info>,
     pub token_program: Program<'info, Token>,
+    #[account(init_if_needed, payer = buyer, space = 8 + Stamp::INIT_SPACE, seeds = [STAMP_SEED, market.coin_mint.as_ref(), buyer.key().as_ref()], bump)]
+    pub stamp: Box<Account<'info, Stamp>>,
+    /// CHECK: the market's own stamp address, which never exists; the transfer check names it for coins leaving the vault.
+    #[account(seeds = [STAMP_SEED, market.coin_mint.as_ref(), market.key().as_ref()], bump)]
+    pub vault_stamp: UncheckedAccount<'info>,
+    /// CHECK: this program, named by the transfer check as the owner of the stamps.
+    #[account(address = crate::ID)]
+    pub jisr_program: UncheckedAccount<'info>,
+    pub system_program: Program<'info, System>,
 }
 
 #[derive(Accounts)]
@@ -780,6 +778,12 @@ pub struct Sell<'info> {
     #[account(seeds = [EXTRA_METAS_SEED, market.coin_mint.as_ref()], bump, seeds::program = jisr_hook::ID)]
     pub extra_metas: UncheckedAccount<'info>,
     pub token_program: Program<'info, Token>,
+    /// CHECK: the seller's stamp (when it last bought this coin); it may not exist.
+    #[account(seeds = [STAMP_SEED, market.coin_mint.as_ref(), seller.key().as_ref()], bump)]
+    pub stamp: UncheckedAccount<'info>,
+    /// CHECK: this program, named by the transfer check as the owner of the stamps.
+    #[account(address = crate::ID)]
+    pub jisr_program: UncheckedAccount<'info>,
 }
 
 #[derive(Accounts)]
@@ -811,6 +815,14 @@ pub struct BuyProtected<'info> {
     pub extra_metas: UncheckedAccount<'info>,
     pub token_program: Program<'info, Token>,
     pub system_program: Program<'info, System>,
+    #[account(init_if_needed, payer = buyer, space = 8 + Stamp::INIT_SPACE, seeds = [STAMP_SEED, market.coin_mint.as_ref(), buyer.key().as_ref()], bump)]
+    pub stamp: Box<Account<'info, Stamp>>,
+    /// CHECK: the market's own stamp address, which never exists; the transfer check names it for coins leaving the vault.
+    #[account(seeds = [STAMP_SEED, market.coin_mint.as_ref(), market.key().as_ref()], bump)]
+    pub vault_stamp: UncheckedAccount<'info>,
+    /// CHECK: this program, named by the transfer check as the owner of the stamps.
+    #[account(address = crate::ID)]
+    pub jisr_program: UncheckedAccount<'info>,
 }
 
 #[derive(Accounts)]
@@ -843,6 +855,12 @@ pub struct SellProtected<'info> {
     #[account(seeds = [EXTRA_METAS_SEED, market.coin_mint.as_ref()], bump, seeds::program = jisr_hook::ID)]
     pub extra_metas: UncheckedAccount<'info>,
     pub token_program: Program<'info, Token>,
+    /// CHECK: the seller's stamp (when it last bought this coin); it may not exist.
+    #[account(seeds = [STAMP_SEED, market.coin_mint.as_ref(), seller.key().as_ref()], bump)]
+    pub stamp: UncheckedAccount<'info>,
+    /// CHECK: this program, named by the transfer check as the owner of the stamps.
+    #[account(address = crate::ID)]
+    pub jisr_program: UncheckedAccount<'info>,
 }
 
 #[derive(Accounts)]
@@ -989,7 +1007,7 @@ pub enum JisrError {
     CreatorCap,
     #[msg("The creator's coins are locked: nothing for 30 days, then 3% of what was bought unlocks each day")]
     CreatorLocked,
-    #[msg("A wallet cannot sell a coin in the same slot it bought it; wait one slot (about half a second)")]
+    #[msg("A wallet can sell or send a coin only about 4 seconds (10 slots) after buying it")]
     SameSlot,
 }
 

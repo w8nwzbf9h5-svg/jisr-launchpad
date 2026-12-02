@@ -14,6 +14,9 @@ on:
       rounds:
         description: "Curve trading rounds"
         default: "12"
+      stamps:
+        description: "1 for builds with per-wallet stamps (deployment 13 on)"
+        default: "0"
       report_only_coin:
         description: "Skip the attacks and only report the first wallets of this coin (optional)"
         default: ""
@@ -28,6 +31,7 @@ jobs:
     env:
       PROGRAM_ID: ${{ inputs.program_id }}
       HOOK_PROGRAM_ID: ${{ inputs.hook_program_id }}
+      STAMPS: ${{ inputs.stamps }}
       RPC_URL: ${{ secrets.SOLANA_DEVNET_RPC }}
       GAP_MS: ${{ secrets.SOLANA_DEVNET_RPC != '' && '40' || '250' }}
     steps:

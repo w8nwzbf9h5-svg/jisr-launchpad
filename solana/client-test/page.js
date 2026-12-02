@@ -12,7 +12,7 @@ const J = require("../../web/solana/jisr-solana.js");
 const WEB = path.join(__dirname, "..", "..", "web");
 const RPC = process.env.RPC_URL || "http://127.0.0.1:8899";
 const programId = new web3.PublicKey(process.env.PROGRAM_ID);
-J.setHookProgram(process.env.HOOK_PROGRAM_ID || null);
+J.setHookProgram(process.env.HOOK_PROGRAM_ID || null); J.setStamps(true);
 const conn = new web3.Connection(RPC, "confirmed");
 const seed = Uint8Array.from({ length: 32 }, (_, i) => (i * 7 + 3) & 255); // the stand-in wallet's key
 const wallet = web3.Keypair.fromSeed(seed);
@@ -58,7 +58,7 @@ const types = { ".html": "text/html", ".css": "text/css", ".js": "application/ja
     page.on("pageerror", (e) => errors.push(String(e)));
     await page.setViewport({ width: 393, height: 852, isMobile: true });
     // the page's settings, pointed at the local node
-    const settings = { name: "Local Solana node", rpcUrl: RPC, explorer: "https://explorer.solana.com", clusterParam: "?cluster=custom", programId: programId.toBase58(), feeHelperSeed: helperSeed, metadataBase: "https://meta.example", protection: true, curveVersion: 3, hookProgramId: process.env.HOOK_PROGRAM_ID || "" };
+    const settings = { name: "Local Solana node", rpcUrl: RPC, explorer: "https://explorer.solana.com", clusterParam: "?cluster=custom", programId: programId.toBase58(), feeHelperSeed: helperSeed, metadataBase: "https://meta.example", protection: true, curveVersion: 3, hookProgramId: process.env.HOOK_PROGRAM_ID || "", stamps: true };
     await page.setRequestInterception(true);
     page.on("request", (req) => {
       if (new URL(req.url()).pathname.endsWith("/solana/config.js")) {

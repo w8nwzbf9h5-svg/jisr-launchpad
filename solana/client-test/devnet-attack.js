@@ -16,6 +16,7 @@ const web3 = require("@solana/web3.js");
 const J = require("../../web/solana/jisr-solana.js");
 J.setCurveVersion(3);
 J.setHookProgram(process.env.HOOK_PROGRAM_ID || null);
+J.setStamps(process.env.STAMPS === "1");
 const { Connection, Keypair, PublicKey, Transaction, SystemProgram, TransactionInstruction, LAMPORTS_PER_SOL } = web3;
 
 const RPC = process.env.RPC_URL || "https://api.devnet.solana.com";
@@ -94,6 +95,7 @@ async function buy(w, coin, c, bps) {
 }
 async function sellAll(w, coin, protectedSell) {
   const h = await coinsOf(w, coin); if (h === 0n) return true;
+  if (process.env.STAMPS === "1") await sleep(4500); // past the 10-slot hold after the wallet's last buy (R-20)
   // the protected sell needs the wallet's protection account; a wallet that never bought with protection has none
   if (protectedSell && !(await conn.getAccountInfo(J.protectionAddress(programId, J.marketAddress(programId, coin), w.publicKey)))) protectedSell = false;
   const m = await market(coin); if (m.curveOut > 0n) res.curveTrades++;
@@ -210,7 +212,7 @@ async function sellAll(w, coin, protectedSell) {
     const laterBuy = !!(await buy(sand, coin, MC, 0));
     const laterSell = laterBuy ? await sellAll(sand, coin, false) : false;
     res.attacks.E_same_slot_round_trip = { buy_and_sell_in_one_slot_landed: sameSlotSell, buy_and_move_in_one_slot_landed: sameSlotMove, separate_slots_buy_then_sell_work: laterBuy && laterSell,
-      note: "R-20: both same-slot legs must be refused; a validator that leads several slots in a row can still sell in the next one" };
+      note: process.env.STAMPS === "1" ? "R-20: a sale or transfer within 10 slots (about 4 s) of a buy is refused, in one transaction or in the next slots" : "R-20: both same-slot legs must be refused; a validator that leads several slots in a row can still sell in the next one" };
     if (sameSlotSell) res.violations.push("R-20: a buy and a sell landed in one slot");
     if (sameSlotMove) res.violations.push("R-20: a buy and a move to another wallet landed in one slot");
     prev = await check(coin, "same-slot attack", prev);

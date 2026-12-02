@@ -13,6 +13,7 @@ const web3 = require("@solana/web3.js");
 const J = require("../../web/solana/jisr-solana.js");
 J.setCurveVersion(3);
 J.setHookProgram(process.env.HOOK_PROGRAM_ID || null);
+J.setStamps(process.env.STAMPS === "1");
 const { Connection, Keypair, PublicKey, Transaction, SystemProgram, LAMPORTS_PER_SOL } = web3;
 
 const RPC = process.env.RPC_URL || "https://api.devnet.solana.com";

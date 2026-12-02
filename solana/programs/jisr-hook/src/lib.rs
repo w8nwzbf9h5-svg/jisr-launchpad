@@ -23,7 +23,7 @@ use anchor_lang::prelude::*;
 use anchor_lang::solana_program::program::invoke_signed;
 use anchor_lang::solana_program::program_option::COption;
 use anchor_lang::solana_program::system_instruction;
-use spl_tlv_account_resolution::{account::ExtraAccountMeta, state::ExtraAccountMetaList};
+use spl_tlv_account_resolution::{account::ExtraAccountMeta, seeds::Seed, state::ExtraAccountMetaList};
 use spl_token_2022::extension::StateWithExtensions;
 use spl_transfer_hook_interface::instruction::{ExecuteInstruction, TransferHookInstruction};
 
@@ -65,9 +65,23 @@ pub mod jisr_hook {
         let vault = main_account(&ctx.accounts.mint_authority.key(), &mint);
         require_keys_eq!(ctx.accounts.vault.key(), vault, HookError::WrongVault);
 
+        // the market's owner is the Jisr program, which keeps each wallet's stamp (when it last bought this coin)
+        let jisr = *ctx.accounts.mint_authority.owner;
         let metas = [
             ExtraAccountMeta::new_with_pubkey(&vault, false, false)?,
             ExtraAccountMeta::new_with_pubkey(&ctx.accounts.mint_authority.key(), false, false)?,
+            ExtraAccountMeta::new_with_pubkey(&jisr, false, false)?,
+            // the source owner's stamp: ["stamp", mint, owner of the source account], owned by account 7 (Jisr)
+            ExtraAccountMeta::new_external_pda_with_seeds(
+                7,
+                &[
+                    Seed::Literal { bytes: jisr_math::STAMP_SEED.to_vec() },
+                    Seed::AccountKey { index: 1 },
+                    Seed::AccountData { account_index: 0, data_index: 32, length: 32 },
+                ],
+                false,
+                false,
+            )?,
         ];
         let size = ExtraAccountMetaList::size_of(metas.len())?;
         let (address, bump) =
@@ -113,9 +127,9 @@ pub mod jisr_hook {
     }
 }
 
-/// Accounts: source, mint, destination, authority, extra-metas list, market vault, market.
+/// Accounts: source, mint, destination, authority, extra-metas list, market vault, market, Jisr program, source owner's stamp.
 fn execute(program_id: &Pubkey, accounts: &[AccountInfo], data: &[u8]) -> Result<()> {
-    require!(accounts.len() >= 7, HookError::MissingAccounts);
+    require!(accounts.len() >= 9, HookError::MissingAccounts);
     let (source, mint, destination, extra_metas, vault, market) = (
         &accounts[0],
         &accounts[1],
@@ -147,9 +161,14 @@ fn execute(program_id: &Pubkey, accounts: &[AccountInfo], data: &[u8]) -> Result
             .map_err(|_| HookError::NotACoin)?;
         let mdata = market.try_borrow_data()?;
         let (creator, launched_at) = creator_of(&mdata)?;
-        // a wallet that bought in this slot sends nothing in it (closes the second-wallet sandwich)
-        if let Some((slot, buyers)) = slot_buyers_of(&mdata) {
-            require!(!(slot == Clock::get()?.slot && buyers.contains(&from.base.owner)), HookError::SameSlot);
+        // a wallet sends nothing to another wallet until HOLD_SLOTS after its last buy (closes the second-wallet sandwich)
+        let (jisr, stamp) = (&accounts[7], &accounts[8]);
+        if *stamp.owner == *jisr.key && *market.owner == *jisr.key {
+            let d = stamp.try_borrow_data()?;
+            if d.len() >= 16 {
+                let slot = u64::from_le_bytes(d[8..16].try_into().unwrap());
+                require!(Clock::get()?.slot >= slot.saturating_add(jisr_math::HOLD_SLOTS), HookError::SameSlot);
+            }
         }
         if from.base.owner == creator {
             let now = Clock::get()?.unix_timestamp;
@@ -192,25 +211,6 @@ pub fn creator_of(data: &[u8]) -> Result<(Pubkey, i64)> {
     Ok((creator, launched_at))
 }
 
-/// The slot of the market's latest buy and the wallets that bought in it, read after the creator fields.
-/// None for a market written before these fields existed (shorter data): then nothing is checked.
-pub fn slot_buyers_of(data: &[u8]) -> Option<(u64, Vec<Pubkey>)> {
-    let mut at = 8 + 32 + 32 + 8 + 16 + 16 + 6 * 8 + 1 + 1;
-    for _ in 0..3 {
-        let len = u32::from_le_bytes(data.get(at..at + 4)?.try_into().ok()?) as usize;
-        at = at.checked_add(4 + len)?;
-    }
-    at += 8 + 8 + 8 + 8; // protected total, launched at, creator bought, creator sold
-    let slot = u64::from_le_bytes(data.get(at..at + 8)?.try_into().ok()?);
-    let n = (*data.get(at + 8)? as usize).min(8);
-    let mut out = Vec::with_capacity(n);
-    for i in 0..n {
-        let k = at + 9 + 32 * i;
-        out.push(Pubkey::try_from(data.get(k..k + 32)?).ok()?);
-    }
-    Some((slot, out))
-}
-
 #[derive(Accounts)]
 pub struct Initialize<'info> {
     #[account(mut)]
@@ -243,6 +243,6 @@ pub enum HookError {
     MissingAccounts,
     #[msg("The creator cannot move coins to another wallet until day 64 after launch")]
     CreatorLocked,
-    #[msg("A wallet cannot send a coin in the same slot it bought it; wait one slot")]
+    #[msg("A wallet can send a coin to another wallet only about 4 seconds (10 slots) after buying it")]
     SameSlot,
 }

@@ -6,6 +6,7 @@ const web3 = require("@solana/web3.js");
 const J = require("../../web/solana/jisr-solana.js");
 J.setCurveVersion(3); // the program in this repository has the two-phase curve (plan 3)
 J.setHookProgram(process.env.HOOK_PROGRAM_ID); // and Token-2022 coins with the transfer check
+J.setStamps(true); // and per-wallet stamps (R-20 hold window)
 const { Connection, Keypair, PublicKey, Transaction, LAMPORTS_PER_SOL } = web3;
 
 const programId = new PublicKey(process.env.PROGRAM_ID);
@@ -23,7 +24,7 @@ async function send(ixs, payer, extraSigners) {
   const sig = await conn.sendRawTransaction(tx.serialize());
   const res = await conn.confirmTransaction({ signature: sig, blockhash: bh.blockhash, lastValidBlockHeight: bh.lastValidBlockHeight }, "confirmed");
   if (res.value.err) throw new Error("transaction failed: " + JSON.stringify(res.value.err));
-  for (let i = 0; i < 15 && (await conn.getSlot("confirmed")) <= res.context.slot; i++) await new Promise((r) => setTimeout(r, 200)); // R-20: the next transaction lands in a later slot
+  for (let i = 0; i < 60 && (await conn.getSlot("confirmed")) <= res.context.slot + 10; i++) await new Promise((r) => setTimeout(r, 200)); // R-20: past the 10-slot hold before the next transaction
   return sig;
 }
 async function fails(promise, what) {

@@ -33,7 +33,7 @@ async function send(ixs, payer, extra) {
   const sig = await conn.sendRawTransaction(tx.serialize());
   const res = await conn.confirmTransaction({ signature: sig, blockhash: bh.blockhash, lastValidBlockHeight: bh.lastValidBlockHeight }, "confirmed");
   if (res.value.err) throw new Error("transaction failed: " + JSON.stringify(res.value.err));
-  for (let i = 0; i < 15 && (await conn.getSlot("confirmed")) <= res.context.slot; i++) await new Promise((r) => setTimeout(r, 200)); // R-20: the next transaction lands in a later slot
+  for (let i = 0; i < 60 && (await conn.getSlot("confirmed")) <= res.context.slot + 10; i++) await new Promise((r) => setTimeout(r, 200)); // R-20: past the 10-slot hold before the next transaction
 }
 /* The upgrade authority, read from the network: null when the program is final. */
 async function upgradeAuthority(programId) {
@@ -58,7 +58,7 @@ function deploy(env) {
   const programId = web3.Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(programKey, "utf8")))).publicKey;
   const keyOf = (file) => web3.Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(file, "utf8")))).publicKey;
   const hookId = process.env.HOOK_KEY ? keyOf(process.env.HOOK_KEY) : null;
-  J.setHookProgram(hookId);
+  J.setHookProgram(hookId); J.setStamps(true);
   const deployer = web3.Keypair.generate(), admin = web3.Keypair.generate(), platform = web3.Keypair.generate(), buyer = web3.Keypair.generate();
   const deployerFile = "/tmp/jisr-rehearsal-deployer.json";
   fs.writeFileSync(deployerFile, JSON.stringify(Array.from(deployer.secretKey)));

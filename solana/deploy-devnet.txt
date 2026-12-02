@@ -13,3 +13,4 @@ deployment 9: 2026-12-02, Token-2022 coins with the transfer check (jisr_hook): 
 deployment 10: 2026-12-02, emptied protection accounts are closed and their rent returned (internal review finding 7)
 deployment 11: 2026-12-02, launch rules for the creator's wallet (5% cap, 30-day lock, then 3% a day, free on day 64); program 5mwpLr3QWLMD3yqUj8ZU8oVMX4GjJiC5boTNnQtNRKAW, hook 4J8N88Ha14xmm8uRMyqgLHS57u8mpsRa3Pc2gkzv8CKz
 deployment 12: 2026-12-02, R-20 same-slot rule: a wallet cannot sell or send a coin in the slot it bought it (program and transfer check)
+deployment 13: 2026-12-02, R-20 hold window: a wallet can sell or send a coin only 10 slots (about 4 s) after buying it, kept in a per-wallet stamp checked by the program and the transfer check

@@ -57,7 +57,7 @@
     6006: "Only the admin can do this.", 6007: "This stablecoin is not supported.", 6008: "The amount is too large.",
     6011: "The creator's wallet can hold 5% of the supply at most.",
     6012: "The creator's coins are locked: nothing can be sold for 30 days after launch, then 3% of what was bought unlocks each day.",
-    6013: "You bought this coin a moment ago. A wallet cannot sell or send a coin in the same slot it bought it; wait about half a second and try again."
+    6013: "You bought this coin a moment ago. A wallet can sell or send a coin about 4 seconds after buying it; wait a moment and try again."
   };
   function explain(e) {
     const t = String((e && (e.message || e)) || "");
@@ -65,7 +65,7 @@
     // the transfer check is a second program whose error numbers overlap this one's: read its name first
     if (/CreatorLocked|cannot move coins to another wallet until day/i.test(t)) return "The creator's coins are locked: they cannot be sent to another wallet until day 64 after launch.";
     if (/CreatorCap/.test(t)) return PROGRAM_ERRORS[6011];
-    if (/SameSlot|same slot it bought/i.test(t)) return PROGRAM_ERRORS[6013];
+    if (/SameSlot|same slot it bought|seconds \(10 slots\) after buying/i.test(t)) return PROGRAM_ERRORS[6013];
     const custom = /"Custom":\s*(\d+)/.exec(t) || /custom program error: 0x([0-9a-f]+)/i.exec(t);
     if (custom) { const code = /0x/i.test(custom[0]) ? parseInt(custom[1], 16) : Number(custom[1]); if (PROGRAM_ERRORS[code]) return PROGRAM_ERRORS[code]; if (code === 1) return "Not enough balance for this trade."; }
     if (/may not be used to pay transaction fees|InvalidAccountForFee|no record of a prior credit|insufficient lamports|insufficient funds for (fee|rent)|InsufficientFundsForFee|AccountNotFound/i.test(t))
@@ -398,7 +398,9 @@
     await run("Confirm the sale in your wallet…", async () => {
       await refresh(); const p = plan(); if (!p.ok || p.kind !== "sell") return;
       const minOut = p.q.net - p.q.net * SLIP_BPS / 10000n + p.back;
-      await send((p.back > 0n ? J.sellProtectedIxs(S.programId, S.wallet, S.cfg.stableMint, mk(), p.coins, minOut) : J.sellIxs(S.programId, S.wallet, S.cfg.stableMint, mk(), p.coins, minOut)).concat(await payouts(p.q)));
+      const ixs = (p.back > 0n ? J.sellProtectedIxs(S.programId, S.wallet, S.cfg.stableMint, mk(), p.coins, minOut) : J.sellIxs(S.programId, S.wallet, S.cfg.stableMint, mk(), p.coins, minOut)).concat(await payouts(p.q));
+      // a sale within about 4 seconds of a buy is refused (R-20): wait out the rest of the hold once and send again
+      try { await send(ixs); } catch (e) { if (!/SameSlot|0x177d|"Custom":\s*6013/i.test(String(e && (e.message || e)))) throw e; toast("You bought a moment ago. Waiting a few seconds before the sale…", 8000); await new Promise((r) => setTimeout(r, 4500)); await send(ixs); }
       S.sellAmt = ""; toast("Sold " + fTok(p.coins) + " $" + S.m.symbol + " for about " + fUsd(p.q.net + p.back) + ".");
     });
   }
@@ -618,6 +620,7 @@
   if (C.programId) {
     J.setCurveVersion(C.curveVersion);
     J.setHookProgram(C.hookProgramId || null);
+    if (J.setStamps) J.setStamps(!!C.stamps);
     try { S.programId = new web3.PublicKey(C.programId); S.conn = new web3.Connection(C.rpcUrl, "confirmed"); } catch (_) { S.programId = null; }
   }
   render();
