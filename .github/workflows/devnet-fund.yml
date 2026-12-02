@@ -1,0 +1,53 @@
+# Tops up the devnet deployer address with free devnet SOL by proof of work (devnet-pow), the method the
+# Solana faucet itself asks automated tools to use. Test money only; the deployer key is public on purpose.
+# Start it from the Actions tab before a devnet deployment when the deployer is short.
+name: Fund the devnet deployer (proof of work)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_sol:
+        description: "Balance to reach, in SOL"
+        default: "4.2"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devnet-fund
+  cancel-in-progress: false
+
+jobs:
+  fund:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/devnet-pow
+          key: devnet-pow-${{ runner.os }}-v1
+      - name: Install the Solana tools and devnet-pow
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+          [ -x ~/.cargo/bin/devnet-pow ] || cargo install devnet-pow --locked
+      - name: Mine until the deployer holds the target
+        env:
+          TARGET_SOL: ${{ inputs.target_sol }}
+        run: |
+          DEPLOYER=$(node scripts/devnet-deployer.js /tmp/deployer.json)
+          solana config set -u devnet -k /tmp/deployer.json >/dev/null
+          target=$(node -e "console.log(Math.round(parseFloat(process.env.TARGET_SOL) * 1e9))")
+          bal=$(solana balance "$DEPLOYER" --lamports | awk '{print $1}')
+          echo "Deployer $DEPLOYER holds $bal lamports; target $target."
+          if [ "$bal" -ge "$target" ]; then echo "Nothing to do."; exit 0; fi
+          need=$((target - bal))
+          timeout 19800 devnet-pow mine -d 3 --reward 0.02 --no-infer -t "$need" -k /tmp/deployer.json -ud || true
+          bal=$(solana balance "$DEPLOYER" --lamports | awk '{print $1}')
+          echo "Deployer now holds $bal lamports."
+          echo "Deployer $DEPLOYER: $bal lamports (target $target)" >> "$GITHUB_STEP_SUMMARY"
+          [ "$bal" -ge "$target" ]
+      - name: Remove the key file
+        if: always()
+        run: rm -f /tmp/deployer.json
