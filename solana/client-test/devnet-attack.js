@@ -197,6 +197,25 @@ async function sellAll(w, coin, protectedSell) {
     prev = await check(coin, "rounding attack", prev);
   }
 
+  // E. same-slot round trip (R-20): buy and sell, or buy and move to a second wallet, inside one transaction, so
+  // both legs land in the same slot. The rule must refuse both; the same steps in separate slots still work.
+  {
+    const m = await market(coin);
+    const buyIx = J.buyIxs(programId, sand.publicKey, stableMint, coin, MC, J.quoteBuy(m, MC).total * 105n / 100n);
+    const sellIx = J.sellIxs(programId, sand.publicKey, stableMint, coin, MC, 0n);
+    const sameSlotSell = !!(await send([].concat(buyIx, sellIx), sand));
+    const toIx = J.ensureCoinAtaIx ? [].concat(J.ensureCoinAtaIx(sand.publicKey, victim.publicKey, coin)) : [];
+    const moveIx = J.hookProgram() ? [J.coinTransferIx(programId, coin, sand.publicKey, victim.publicKey, MC)] : [];
+    const sameSlotMove = moveIx.length ? !!(await send([].concat(toIx, buyIx, moveIx), sand)) : null;
+    const laterBuy = !!(await buy(sand, coin, MC, 0));
+    const laterSell = laterBuy ? await sellAll(sand, coin, false) : false;
+    res.attacks.E_same_slot_round_trip = { buy_and_sell_in_one_slot_landed: sameSlotSell, buy_and_move_in_one_slot_landed: sameSlotMove, separate_slots_buy_then_sell_work: laterBuy && laterSell,
+      note: "R-20: both same-slot legs must be refused; a validator that leads several slots in a row can still sell in the next one" };
+    if (sameSlotSell) res.violations.push("R-20: a buy and a sell landed in one slot");
+    if (sameSlotMove) res.violations.push("R-20: a buy and a move to another wallet landed in one slot");
+    prev = await check(coin, "same-slot attack", prev);
+  }
+
   // everyone leaves
   await pool(crowd.concat(bundle, [sand, victim, limitBot, dustBot]).map((w) => async () => { if (!(await sellAll(w, coin, true))) { if ((await coinsOf(w, coin)) > 0n) res.violations.push("exit: a full sale by " + w.publicKey.toBase58() + " failed"); } }), CONC);
   const end = await check(coin, "after everyone sold", prev);
