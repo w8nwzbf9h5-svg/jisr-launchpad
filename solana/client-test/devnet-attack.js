@@ -105,7 +105,12 @@ async function sellAll(w, coin, protectedSell) {
   const t0 = Date.now();
   const startSol = await conn.getBalance(deployer.publicKey);
   console.log(`attack test: program ${programId.toBase58()}, deployer holds ${startSol / LAMPORTS_PER_SOL} SOL`);
-  const cfg = await J.getConfig(conn, programId);
+  let cfg = await J.getConfig(conn, programId);
+  if (!cfg) { // a fresh deployment: one-time setup with the test dollar, the deployer as admin and platform wallet
+    if (!(await conn.getAccountInfo(stableMint))) await send(J.createTestDollarIxs(deployer.publicKey, await conn.getMinimumBalanceForRentExemption(82)), deployer, [J.TEST_DOLLAR.mintKey()]);
+    assert(await send([J.initializeIx(programId, deployer.publicKey, stableMint, deployer.publicKey)], deployer), "initialize");
+    cfg = await J.getConfig(conn, programId);
+  }
   const made = J.createCoinIxs(programId, deployer.publicKey, stableMint, cfg.coinCount, "Attack Test", "ATCK", J.packMeta({ description: "Devnet attack test coin. Test money only." }), J.metadataUri("https://meta.example/", J.marketAddress(programId, J.coinMintAddress(programId, cfg.coinCount))));
   const bundler = key("bundler"), bundle = Array.from({ length: 12 }, (_, i) => key("bundle " + Date.now() + " " + i));
   const crowd = Array.from({ length: 40 }, (_, i) => Keypair.fromSeed(crypto.createHash("sha256").update("landing pad devnet load wallet " + i).digest()));
