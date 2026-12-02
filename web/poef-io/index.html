@@ -109,16 +109,16 @@ footer a{color:var(--muted)}
 
   <section id="protocol" aria-labelledby="hProtocol">
     <h2 id="hProtocol">Protocol</h2>
-    <p class="intro">A batch market collects orders for a fixed time and settles them together at one price, so the order in which orders arrive cannot change the result. Eight engines check each settlement. This is how each one stands today.</p>
+    <p class="intro">A batch market collects orders for a fixed time and settles them together at one price, so the order in which orders arrive cannot change the result. Eight engines check each settlement, on every batch of the test networks. Each one states what a chain cannot show it, such as an order stopped before it reached the contract.</p>
     <ul class="engines">
       <li class="ok"><b>Fair Execution</b><em>Built</em><p>One clearing price per batch; order of arrival changes nothing.</p></li>
       <li class="ok"><b>Economic Integrity</b><em>Built</em><p>The contract refuses any settlement the rules do not give.</p></li>
       <li class="ok"><b>Accountability</b><em>Built</em><p>The operator posts a bond that a proven fault can take.</p></li>
-      <li class="mid"><b>Fair Genesis</b><em>Partly built</em><p>Checks the contract's starting state and removed powers.</p></li>
-      <li class="mid"><b>Fair Inclusion</b><em>Partly built</em><p>Admission rule for a full side of the book.</p></li>
-      <li class="mid"><b>Fair Exit</b><em>Partly built</em><p>Every holder can leave on the published terms.</p></li>
-      <li class="mid"><b>Solvency</b><em>Partly built</em><p>What a market holds against what it owes.</p></li>
-      <li class="mid"><b>Anti-Extraction</b><em>Partly built</em><p>Runs on every recorded test batch: one price, same fills in any arrival order. Strategies across batches are not covered.</p></li>
+      <li class="ok"><b>Fair Genesis</b><em>Built</em><p>Checks how a market and a coin began: published build and rules, fixed supply, nothing handed out, creator within 5%.</p></li>
+      <li class="ok"><b>Fair Inclusion</b><em>Built</em><p>Every acknowledged order is stored and replayed; a full side admits only an order that locks more.</p></li>
+      <li class="ok"><b>Fair Exit</b><em>Built</em><p>Sellers below the price sell everything; at the price they share what is left; none below their limit.</p></li>
+      <li class="ok"><b>Solvency</b><em>Built</em><p>What a market holds covers what it owes: PoEF escrow and Landing Pad reserves, read from the chain.</p></li>
+      <li class="ok"><b>Anti-Extraction</b><em>Built</em><p>One price per batch and the same fills in any arrival order: stepping in front gains nothing inside a batch.</p></li>
     </ul>
     <p class="fine" style="margin-top:16px">Every engine runs on real test batches on the <a href="https://landingpad.fun/poef.html#engines">engines page</a>.</p>
   </section>
