@@ -4,7 +4,7 @@
 //   - when each first bought (slot) and how many bought in the same slot (bought together)
 //   - who funded each wallet: the first wallet that sent it SOL, and (if any) the first that sent it stablecoin
 //   - clusters: wallets with the same funder, and wallets funded by another wallet of the first N
-//   - coin transfers between the first N wallets (coins moved to gather them in one place)
+//   - (not yet) coin transfers between the first N wallets
 //   - the share of the sale each cluster bought
 // It never decides that someone is an insider. It shows links that anyone can check on an explorer.
 //
