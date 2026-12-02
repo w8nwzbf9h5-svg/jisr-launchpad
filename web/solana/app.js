@@ -235,20 +235,21 @@
           '<div class="kv"><span>Floor price</span><b class="num">' + fPrice(m.floorPrice) + (rise > 0.005 ? " · up " + rise.toFixed(2) + "%" : "") + "</b></div></div></div>" +
         creatorRules(m) +
         '<div class="card" id="launchRep"><span class="label">First 100 buyers</span><p class="note">Reading the launch report…</p></div>' +
-        '<div class="card"><span class="label">Independent check, PoEF</span><p class="note">PoEF reads coin markets on Ethereum Sepolia only for now. Solana devnet coin markets are not covered yet, so nothing is shown here rather than something made up. The PoEF batch market itself runs on devnet. <a href="poef.html#fairness">About PoEF</a></p></div>' +
+        '<div class="card" id="fairCard"></div>' +
         '<div class="card"><span class="label">Fees waiting</span><div class="wallbox">' +
           '<div class="kv"><span>For the creator</span><b class="num">' + fUsd(m.creatorFees) + (m.creatorFees > 0n ? ' <button class="chip sm" data-act="payCreator">Pay the creator</button>' : "") + "</b></div>" +
           '<div class="kv"><span>For the launchpad</span><b class="num">' + fUsd(m.platformFees) + (m.platformFees > 0n ? ' <button class="chip sm" data-act="payPlatform">Pay the launchpad</button>' : "") + "</b></div>" +
           '<p class="hint">Fees are paid out automatically with every trade made on this page. A fee waits here only when its wallet could not receive it at that moment; then anyone can press Pay, and the money goes only to the creator and to the launchpad\'s wallet.</p></div></div>' +
       '</div><div class="side"><div class="card" id="trade"></div></div></div>';
     renderTrade();
+    renderFair(m, null);
     loadLaunchReport(m.coinMint.toBase58());
   }
   /* The launch report: who the first 100 buyers were and how they were funded (scripts/first-wallets.js, made from
      the chain when the site is published and four times a day). Facts and links, never a verdict on a person. */
   async function loadLaunchReport(mint) {
     const el = $("#launchRep"); if (!el) return;
-    if (S.lrMint === mint && S.lrHtml) { el.innerHTML = S.lrHtml; return; }
+    if (S.lrMint === mint && S.lrHtml) { el.innerHTML = S.lrHtml; renderFair(S.m, S.lrRisk || null); return; }
     const addr = (a) => '<a href="' + esc(C.explorer + "/address/" + a + (C.clusterParam || "")) + '" target="_blank" rel="noopener" translate="no">' + esc(a.slice(0, 4) + "…" + a.slice(-4)) + "</a>";
     let r = null;
     try { const res = await fetch("launch/" + mint + ".json", { cache: "no-cache" }); if (res.ok) r = await res.json(); } catch (_) { r = null; }
@@ -273,7 +274,27 @@
         ": bought " + c.share_of_coins_bought_pct + "%, still hold " + c.still_holds_pct + "%." + (c.still_holds_pct < 50 && c.share_of_coins_bought_pct >= 5 ? ' <b class="lv lv-high">This group has sold most of what it bought.</b>' : "") + "</p>").join("") +
       (sm.funded_by_shared_sources || []).map((x) => '<p class="sub">' + x.wallets + " wallets were funded by " + esc(x.source) + ", which links nobody.</p>").join("") +
       '<p class="hint">Wallets are linked by a shared funder, by funding each other, or by moving coins between them. A shared funder can be an exchange; nothing here proves intent. Updated ' + esc(new Date(r.generated).toLocaleString()) + ".</p>";
-    S.lrMint = mint; S.lrHtml = el.innerHTML;
+    S.lrMint = mint; S.lrHtml = el.innerHTML; S.lrRisk = rk;
+    renderFair(S.m, rk);
+  }
+  /* Economic fairness score of this coin (fairness.js): four categories read from the chain and the launch report. */
+  function renderFair(m, rk) {
+    const el = $("#fairCard"); if (!el || !m || !window.CoinFairness) return;
+    const out = m.floorOut + m.curveOut, liability = (out * m.floorPrice + J.PRICE_SCALE - 1n) / J.PRICE_SCALE;
+    const f = window.CoinFairness.score({
+      cover: out === 0n ? null : Number(m.floorReserve * 10000n / (liability || 1n)) / 100,
+      floorOut: Number(m.floorOut / J.COIN), curveOut: Number(m.curveOut / J.COIN),
+      creatorBoughtBps: typeof m.creatorBought === "bigint" ? Number(m.creatorBought * 10000n / J.TOTAL_SUPPLY) : null,
+      risk: rk
+    });
+    const note = '<p class="hint">Arithmetic on what the chain shows about this coin, not a rating of its creator and not a prediction. Public test on Solana devnet, not audited. <a href="poef.html#fairness">About PoEF</a></p>';
+    if (!f) { el.innerHTML = '<span class="label">Economic fairness score</span><p class="note">Nobody has bought this coin yet, so there is nothing to score.</p>' + note; return; }
+    const band = f.score >= 75 ? "lv-low" : f.score >= 50 ? "lv-mid" : "lv-high";
+    el.innerHTML = '<span class="label">Economic fairness score</span>' +
+      '<div class="kv"><span>This coin</span><b class="lv ' + band + '">' + f.score + " of 100</b></div>" +
+      f.categories.map((c) => '<div class="kv"><span>' + esc(c.label) + " <small>(weight " + c.weight + ")</small></span><b class=\"num\">" + (c.value === null ? "no data yet" : c.value + " / 100") + "</b></div>").join("") +
+      '<details class="risk-parts"><summary>How each category is scored</summary>' + f.categories.map((c) => '<p class="sub"><b>' + esc(c.label) + ".</b> " + esc(c.explain) + "</p>").join("") +
+      (f.missing.length ? '<p class="sub">Left out until there is data: ' + esc(f.missing.join(", ")) + ". The other categories are re-weighted.</p>" : "") + "</details>" + note;
   }
   function renderTrade() {
     const m = S.m, el = $("#trade"); if (!m || !el) return;
