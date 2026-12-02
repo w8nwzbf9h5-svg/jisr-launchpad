@@ -300,7 +300,7 @@ function raise(n) {
     step("transfer check: wallet-to-wallet transfers stop at 2.5%, enforced by the Token-2022 hook");
   }
 
-  // launch rules: the creator's own wallet may buy, but sells and moves nothing in the first 90 days
+  // launch rules: the creator's own wallet may buy, but sells and moves nothing in the first 30 days
   if (J.hookProgram()) {
     await dollars(creator, 200000n * U);
     m = await market(coin);
@@ -308,9 +308,9 @@ function raise(n) {
     const mc = await market(coin);
     assert.equal(mc.creatorBought, M, "the market counts what the creator bought");
     assert(mc.launchedAt > 0n, "the market records when the coin was launched");
-    await fails(send(J.sellIxs(programId, creator.publicKey, stableMint, coin, M, 0n), creator), "a creator sale in the first 90 days");
-    await fails(send([J.ensureCoinAtaIx(creator.publicKey, bob.publicKey, coin), J.coinTransferIx(programId, coin, creator.publicKey, bob.publicKey, 1n)], creator), "a creator transfer before day 365");
-    step("launch rules: the creator's wallet is counted, and cannot sell or move coins in the first 90 days");
+    await fails(send(J.sellIxs(programId, creator.publicKey, stableMint, coin, M, 0n), creator), "a creator sale in the first 30 days");
+    await fails(send([J.ensureCoinAtaIx(creator.publicKey, bob.publicKey, coin), J.coinTransferIx(programId, coin, creator.publicKey, bob.publicKey, 1n)], creator), "a creator transfer before day 64");
+    step("launch rules: the creator's wallet is counted, and cannot sell or move coins in the first 30 days");
   }
 
   console.log("\n  " + steps + " client steps passed against the program " + programId.toBase58());

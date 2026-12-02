@@ -19,8 +19,8 @@ interface IProtectedCap {
 ///         One wallet can hold at most 2.5% of supply, plus whatever it bought with protection (plan 2);
 ///         the market is the only other exception.
 ///         Launch rules for the creator's wallet: at most 5% of supply, and no coins moved to another
-///         wallet until 365 days after launch (selling back to the market is limited by the market:
-///         nothing for 90 days, then evenly until day 365).
+///         wallet until day 64 after launch (selling back to the market is limited by the market:
+///         nothing for 30 days, then 3% of what was bought each day, all of it on day 64).
 /// @dev Deployed as an EIP-1167 minimal proxy of one template. A minimal proxy cannot be upgraded.
 contract Coin is ERC20Upgradeable {
     uint256 public constant TOTAL_SUPPLY = 1_000_000_000e18;

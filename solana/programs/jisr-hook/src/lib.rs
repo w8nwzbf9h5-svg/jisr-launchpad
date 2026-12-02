@@ -5,8 +5,9 @@
 //!   * a wallet holds a coin in one account only, its associated token account, so the 2.5% limit counts
 //!     every coin a wallet holds (coins cannot be parked in a second account of the same wallet);
 //!   * after a transfer between wallets, the receiving wallet holds at most 2.5% of supply;
-//!   * the coin's creator cannot move coins to another wallet until 365 days after launch (launch rule;
-//!     selling back to the market is limited by the Jisr program: nothing for 90 days, then evenly).
+//!   * the coin's creator cannot move coins to another wallet until day 64 after launch, when all of them
+//!     are unlocked (launch rule; selling back to the market is limited by the Jisr program: nothing for
+//!     30 days, then 3% a day).
 //! Transfers out of or into the coin's market vault (buys and sells) are left to the Jisr program, which
 //! applies the same limit there, with the exception for protected buys.
 //!
@@ -139,7 +140,7 @@ fn execute(program_id: &Pubkey, accounts: &[AccountInfo], data: &[u8]) -> Result
     if source.key == vault.key || destination.key == vault.key {
         return Ok(());
     }
-    // the creator moves nothing to another wallet until day 365 (whoever signs: owner or delegate)
+    // the creator moves nothing to another wallet until day 64 (whoever signs: owner or delegate)
     {
         let src = source.try_borrow_data()?;
         let from = StateWithExtensions::<spl_token_2022::state::Account>::unpack(&src)
@@ -216,6 +217,6 @@ pub enum HookError {
     WrongVault,
     #[msg("Missing accounts for the transfer check")]
     MissingAccounts,
-    #[msg("The creator cannot move coins to another wallet until 365 days after launch")]
+    #[msg("The creator cannot move coins to another wallet until day 64 after launch")]
     CreatorLocked,
 }

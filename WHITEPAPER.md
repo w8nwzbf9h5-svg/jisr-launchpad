@@ -113,7 +113,7 @@ The cost of this design: if a bug is found after launch, nobody can pause or pat
 - Launching costs one network transaction. There is no listing fee.
 - The creator receives no coins. To hold the coin, the creator buys at the sale price like everyone else, within the same 2.5% limit; with protected buys (plan 2) the creator's wallet stops at 5%.
 - The creator earns 1% of every trade in the coin, paid out to the creator's wallet automatically as the coin trades.
-- Launch rules for the creator's own wallet, enforced by the contracts: it sells nothing for 90 days after launch; from day 90 the coins it bought unlock evenly, all of them on day 365; and it cannot move coins to another wallet until day 365. The rules bind one wallet. A creator who buys through other wallets is not stopped by them; the first-100-buyers report on each coin page shows wallets linked to the creator.
+- Launch rules for the creator's own wallet, enforced by the contracts: it sells nothing for 30 days after launch; from then on 3% of the coins it bought unlocks each day (99% on day 63, all of them on day 64); and it cannot move coins to another wallet until day 64. The rules bind one wallet. A creator who buys through other wallets is not stopped by them; the first-100-buyers report on each coin page shows wallets linked to the creator.
 
 ## 5. Networks and currencies
 

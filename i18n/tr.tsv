@@ -13,7 +13,7 @@ w3fq2r İletişim
 1jrbxl2 <1>Herkese açık test.</1> Yalnızca test ağları: buradaki coinlerin ve paranın değeri yoktur. Sözleşmeler bağımsız bir denetimden geçmedi. <2>Teste nasıl yardım edilir</2>
 h950dk Solana devnet'te aç
 1ebp8h6 Ethereum Sepolia'da aç
-mg4rrq Ucuz bir erken tur yoktur ve oluşturan hiç coin almaz. Bir cüzdan bir coinin en fazla %2.5'ini tutabilir. Oluşturan satın alırsa cüzdanı %5'te durur, 90 gün hiçbir şey satmaz, sonra 365. güne kadar eşit şekilde serbest kalır. Yöntemin tamamı on dilde <1>white paper</1> içinde.
+1umbsyn Ucuz bir erken tur yoktur ve oluşturan hiç coin almaz. Bir cüzdan bir coinin en fazla %2.5'ini tutabilir. Oluşturan satın alırsa cüzdanı %5'te durur, 30 gün hiçbir şey satmaz, sonra aldıklarının %3'ü her gün serbest kalır, hepsi 64. günde. Yöntemin tamamı on dilde <1>white paper</1> içinde.
 13lecv0 Model, çalışırken
 1no0do1 Grafiğin üzerinde sürükleyin. Aşağıdaki her sayı, sözleşmelerin çalıştırdığı aynı aritmetikle hesaplanır.
 1xt5umv Satış: herkese tek fiyat
@@ -613,7 +613,7 @@ hycy92 Ekran tasarımları
 iyvu1m Araştırma laboratuvarı
 j1auvj Fikir
 kkqh60 Kanıt ve sertifikalar
-pomifr <1>Kısmen yapıldı</1> Bir geliştiricinin coin çıkarmak için kabul ettiği kurallar<2>Bugünden itibaren iki zincirde de uygulanıyor: en fazla %5, 90 gün satış yok, 365. güne kadar eşit serbest kalma, o zamana dek transfer yok; basma, dondurma, kural değiştirme veya rezerv çekme yetkisi yok. Finansal teminat henüz yapılmadı.</2>
+ssgdld <1>Kısmen yapıldı</1> Bir geliştiricinin coin çıkarmak için kabul ettiği kurallar<2>İki zincirin sözleşmelerine yazıldı: en fazla %5, 30 gün satış yok, ardından satın alınan coinlerin %3'ü her gün serbest kalır (hepsi 64. günde), o zamana dek transfer yok; basma, dondurma, kural değiştirme veya rezerv çekme yetkisi yok. Finansal teminat henüz yapılmadı.</2>
 so2xez <1>Yalnızca konsept</1> Adalet sertifikası, prototip<2>Bir prototip düzeni.</2>
 tdgec2 <1>Yalnızca konsept</1> Ekonomik adalet puanı<2>Önerilen bir alt puan kümesi.</2>
 tv5hbx <1>Kısmen yapıldı</1> PoEF sürüm 5: özerk keşif<2>Sürüm 5 anayasası yazıldı; özerk motor yapılmadı.</2>
