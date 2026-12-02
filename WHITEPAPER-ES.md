@@ -175,7 +175,7 @@ En el mercado de prueba de Sepolia, el lote 8 pasó siete motores; Accountabilit
 
 | Parte | Estado |
 |---|---|
-| Contratos EVM | Construidos y probados (67 pruebas de contratos) |
+| Contratos EVM | Construidos y probados (75 pruebas de contratos) |
 | Aplicación web y página de despliegue | Construidas y probadas (26 pruebas en navegador), en línea |
 | Despliegue de prueba | En línea en la red de pruebas Sepolia, con dinero de prueba sin valor |
 | Auditoría de seguridad independiente | No realizada |

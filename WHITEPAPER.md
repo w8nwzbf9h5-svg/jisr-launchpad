@@ -175,7 +175,7 @@ On the Sepolia test market, batch 8 passed seven engines; Accountability did not
 
 | Part | State |
 |---|---|
-| EVM contracts | Built and tested (67 contract tests) |
+| EVM contracts | Built and tested (75 contract tests) |
 | Web app and deploy page | Built and tested (26 browser tests), live |
 | Test deployment | Live on the Sepolia test network, with test money that has no value |
 | Independent security audit | Not done |

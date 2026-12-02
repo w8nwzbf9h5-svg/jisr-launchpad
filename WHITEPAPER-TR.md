@@ -175,7 +175,7 @@ Sepolia test piyasasında 8 numaralı toplu işlem yedi motordan geçti; Account
 
 | Bölüm | Durum |
 |---|---|
-| EVM sözleşmeleri | Yazıldı ve test edildi (67 sözleşme testi) |
+| EVM sözleşmeleri | Yazıldı ve test edildi (75 sözleşme testi) |
 | Web uygulaması ve kurulum sayfası | Yazıldı ve test edildi (26 tarayıcı testi), yayında |
 | Test kurulumu | Sepolia test ağında yayında, değeri olmayan test parasıyla |
 | Bağımsız güvenlik denetimi | Yapılmadı |

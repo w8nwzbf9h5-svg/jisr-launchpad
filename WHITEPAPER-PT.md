@@ -175,7 +175,7 @@ No mercado de teste da Sepolia, o lote 8 passou em sete motores; Accountability 
 
 | Parte | Situação |
 |---|---|
-| Contratos EVM | Construídos e testados (67 testes de contratos) |
+| Contratos EVM | Construídos e testados (75 testes de contratos) |
 | Aplicação web e página de implantação | Construídas e testadas (26 testes no navegador), no ar |
 | Implantação de teste | No ar na rede de testes Sepolia, com dinheiro de teste sem valor |
 | Auditoria de segurança independente | Não realizada |
