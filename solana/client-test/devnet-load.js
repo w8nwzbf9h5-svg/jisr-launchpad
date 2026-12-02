@@ -103,7 +103,7 @@ async function check(coin, wallets, label, prev) {
 
 (async () => {
   const t0 = Date.now();
-  console.log("devnet load test: program " + programId.toBase58() + ", deployer " + deployer.publicKey.toBase58() + ", " + NW + " wallets, " + ROUNDS + " rounds");
+  console.log("devnet load test (" + (RPC.includes("helius") ? "private RPC" : "public RPC") + "): program " + programId.toBase58() + ", deployer " + deployer.publicKey.toBase58() + ", " + NW + " wallets, " + ROUNDS + " rounds");
   const start = await conn.getBalance(deployer.publicKey);
   console.log("  deployer holds " + start / LAMPORTS_PER_SOL + " SOL");
 
@@ -179,7 +179,7 @@ async function check(coin, wallets, label, prev) {
   stats.latencies.sort((a, b) => a - b);
   const pct = (p) => stats.latencies[Math.min(stats.latencies.length - 1, Math.floor(p * stats.latencies.length))];
   const summary = {
-    rpc: RPC, program: programId.toBase58(), coin: coin.toBase58(), market: made.market.toBase58(), wallets: NW, rounds: stats.rounds,
+    rpc: RPC.replace(/api-key=[^&]+/, "api-key=…"), program: programId.toBase58(), coin: coin.toBase58(), market: made.market.toBase58(), wallets: NW, rounds: stats.rounds,
     transactions_sent: stats.sent, confirmed: stats.ok, failed: stats.failed, fail_reasons: stats.failReasons,
     curve_trades_attempted: stats.curveTrades, chain_checks: stats.checks, violations: stats.violations,
     vault_left_units: String(vault), premium_left_units: String(end.premiumReserve), floor_reserve_left_units: String(end.floorReserve),
