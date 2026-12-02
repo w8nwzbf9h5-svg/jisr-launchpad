@@ -480,7 +480,6 @@ lrcjli Simulasi
 11ouvne	Kontrak dalam Solidity di atas OpenZeppelin 5.1: koin, pasarnya, dan pabrik yang meluncurkan koin.
 11yr7qe	Lapisan verifikasi keadilan ekonomi
 12e8ibq	Skor keadilan ekonomi
-12w5pxc	Siapa yang menang dan kalah di pasar yang berbeda
 13vi7yh	Kartu bukti keadilan untuk setiap koin
 14v7b9p	0 aturan dilanggar
 168uek	Slither, pemindai keamanan, menjalankan 102 pemeriksaan pada kontrak. Peringatannya dibaca satu per satu.
@@ -515,7 +514,6 @@ lrcjli Simulasi
 1rklruj	Teknologinya dalam beberapa baris, lalu setiap pemeriksaan yang sudah dijalankan, dengan kata sederhana, termasuk yang gagal dan yang belum selesai.
 1t96z9v	Setiap ambang disimpan sebelum pengujian. Ambang yang diubah kemudian ditandai sebagai diubah, dan hasil pertama tetap tercatat.
 1tv3x7q	Kemandirian urutan: urutan order tidak boleh mengubah hasil
-1ucm4bg	Beranda Landing Pad, konsep kedua
 1ui4l7a	Rekayasa ekonomi genetik
 1vtcsuk	Kesalahan yang ditanam
 1waasta	PoEF.io dan bagian-bagiannya
@@ -525,7 +523,6 @@ lrcjli Simulasi
 2t6vyy	Pemindaian kode otomatis
 38wd46	Menu Landing Pad dengan PoEF
 3qwde6	Lebih dari 60 pasar simulasi: hingga 100.000 dompet, jutaan transaksi, orang dalam, paus, kepanikan, dan penurunan harga 99,99%.
-3rzkhf	Indeks keadilan per kategori
 3s6zxo	Angka yang sangat besar
 46g1gv	Bagaimana dibangun dan diuji
 46r0vn	Dua platform, satu teknologi
@@ -533,7 +530,6 @@ lrcjli Simulasi
 5ctgdg	Bagaimana PoEF dibayangkan
 86sgdg	Transaksi acak pada kontrak asli
 9p44hn	PoEF
-9r8hqm	Didukung oleh PoEF
 a2rwew	Aturan yang diterima pengembang untuk meluncurkan
 by5p6w	150 dompet mengirim 4.678 transaksi di Solana devnet. Pasar diperiksa dari rantai 32 kali; pada akhirnya semua orang menjual semuanya.
 cauu3t	Dalam 8 unit
@@ -554,14 +550,12 @@ jqpfwg	Dasbor laboratorium kuantitatif
 k75bhl	Indeks keadilan pasar
 khxmok	Sertifikat keadilan, prototipe
 kwkrl5	Tanpa server
-m358si	PoEF: verifikasi keadilan pasar
 maggjz	Jaringan uji publik, banyak dompet
 mbw2oo	Sebelas aturan yang tidak boleh dilanggar pasar, misalnya: cadangan selalu bisa membeli kembali setiap koin pada harga dasar, dan harga dasar tidak pernah turun.
 n6hn1l	Terbuka
 nwnz5i	PoEF sebagai standar lintas rantai
 odtods	Jaringan yang kompatibel dengan Ethereum
 ptw3bz	Firewall ekonomi sebelum penyelesaian
-pzy874	44 desain konsep yang dibuat saat merencanakan PoEF dan Landing Pad. Isinya ide. Skor, lencana, dan angka di dalamnya adalah ilustrasi, bukan hasil.
 q0731i	58 tes pada kontrak Ethereum, 17 pada program Solana dan perhitungannya, dan 24 langkah yang menjalankan program, halaman, dan skrip peluncuran asli di jaringan lokal.
 s5w18x	Grafik dompet dari kemungkinan rug pull
 szk0oh	Solana
@@ -571,3 +565,61 @@ w6xsng	Peninjau yang belum melihat pekerjaan ini membaca kode kedua rantai. Tida
 y3x7xu	Delapan mesin pembuktian
 ziys7w	Ekosistem PoEF.io
 1u0tq0h	Manifesto
+18eezoa <1>Konsep saja</1> Landing Pad dengan PoEF, ponsel<2>Halaman ponsel yang sekarang berbeda.</2>
+18iaay1 <1>Konsep saja</1> Skor risiko penipuan secara langsung<2>Halaman koin memberi tingkat (tidak ada, rendah, sedang, tinggi) dari 100 pembeli pertama, bukan skor.</2>
+18xc9qg <1>Sebagian dibangun</1> Laboratorium riset PoEF<2>Simulasi hingga 100.000 dompet dan lebih dari 60 pasar sudah dijalankan. Lab sejuta trader dan tahap optimasi belum dibangun.</2>
+19zmzgo <1>Konsep saja</1> Lencana «PoEF bersertifikat»<2>Tidak ada koin yang bersertifikat. Catatan uji ditandai TESTNET, tidak pernah VERIFIED.</2>
+1a4sk67 <1>Dibangun</1> Manifesto PoEF<2>Diterbitkan lengkap di halaman PoEF.</2>
+1bhwx5i <1>Dibangun</1> Lelang batch yang adil, bukan «siapa cepat dia dapat»<2>Pasar batch PoEF berjalan di Sepolia dan Solana devnet (jaringan uji).</2>
+1c28ao0 <1>Sebagian dibangun</1> Lapisan verifikasi keadilan ekonomi<2>Enam bukti ini berkembang menjadi delapan mesin bukti (desain berikutnya).</2>
+1cww61a <1>Sebagian dibangun</1> Siklus pengembangan berkelanjutan<2>Uji yang didaftarkan lebih dulu, bot serangan, dan uji dengan kesalahan yang ditanam mengikuti siklus ini; belum ada bukti formal.</2>
+1fqdezw <1>Konsep saja</1> Arsitektur dasar: EFIT, SAN, CEV, EFW, DEPC<2>Nama-nama bidang riset; gagasan firewall (EFW) adalah bagian yang berjalan hari ini.</2>
+1j5c300 <1>Konsep saja</1> Memilih kandidat desain pasar<2>Belum dibangun.</2>
+1j5owbq <1>Dibangun</1> Delapan mesin bukti<2>Kedelapannya berjalan pada batch uji nyata di halaman PoEF.</2>
+1jbjwjm Indeks keadilan per kategori
+1k3b88a <1>Dibangun</1> Kemandirian urutan: urutan order tidak boleh mengubah hasil<2>Diuji di mesin penyelesaian dan pemeriksa ulang; ini tidak berlaku untuk order yang tidak pernah diterima.</2>
+1k76ds2 <1>Dibangun</1> Firewall ekonomi sebelum penyelesaian<2>Di jaringan uji, kontrak batch menolak penyelesaian apa pun yang tidak sesuai aturan.</2>
+1ky1pv3 <1>Konsep saja</1> Menu Landing Pad dengan PoEF<2>Menu yang sekarang berbeda.</2>
+1kz6q3p <1>Konsep saja</1> Siapa menang dan siapa kalah di pasar yang berbeda<2>Target riset, bukan statistik pasar atau hasil simulasi.</2>
+1lfwlk0 <1>Konsep saja</1> Membuktikan keadilan ekonomi<2>Gagasan pendiri PoEF.</2>
+1lpoed Mengukur keadilan
+1myyp7j <1>Konsep saja</1> Keuntungan sah versus ekstraksi yang tidak adil<2>Prinsip di balik aturan, bukan fitur tersendiri.</2>
+1opgbk5 <1>Sebagian dibangun</1> Identitas PoEF yang diusulkan<2>Nama dan lambang PoEF dipakai di halaman PoEF; slogannya masih usulan.</2>
+1p6vdge Platform dan bagian-bagiannya
+1qj36io Beranda Landing Pad, konsep desktop
+1qm272e Cara kerja pasar yang adil
+1rxpq3c Identitas PoEF
+1slt2ti <1>Konsep saja</1> Melampaui launchpad<2>Sebuah arah, bukan produk.</2>
+1u8usiq <1>Sebagian dibangun</1> Landing Pad, didukung PoEF<2>Landing Pad menautkan ke PoEF hari ini; slogannya masih usulan.</2>
+1wmnnx6 44 desain konsep yang dibuat saat merencanakan PoEF dan Landing Pad, digambar ulang dalam bahasa Inggris dan disusun berurutan. Masing-masing ditandai dibandingkan dengan yang ada hari ini: 6 dibangun (di jaringan uji), 17 sebagian dibangun, 21 konsep saja. Skor, lencana, dan angka di dalam desain adalah ilustrasi, bukan hasil.
+1yb50sw <1>Sebagian dibangun</1> PoEF sebagai standar lintas rantai<2>Aturan PoEF berjalan di Sepolia dan Solana devnet; belum ada launchpad, bursa, atau dompet luar yang memakainya.</2>
+1yo2kal <1>Sebagian dibangun</1> Indeks keadilan pasar<2>Indeks keadilan versi 0.1 berjalan di halaman PoEF. Angka-angka ini ilustrasi.</2>
+6c3hni <1>Konsep saja</1> Mesin evolusi pasar<2>Belum dibangun.</2>
+782vfw <1>Sebagian dibangun</1> Jaringan dompet dari kemungkinan penipuan<2>Halaman setiap koin mengelompokkan 100 pembeli pertamanya berdasarkan sumber dana yang sama dan menunjukkan kaitan dengan pembuat. Tidak ada mesin probabilitas dan tidak ada AI.</2>
+7d2ehw <1>Sebagian dibangun</1> Layar pasar meme yang terlindungi<2>Koin Landing Pad punya lantai yang dibayar di muka dan selalu bisa dijual kembali ke sana; kunci pembuat kini berlaku. Tidak ada tombol bakar dan tebus serta tidak ada skor risiko.</2>
+8q09st <1>Konsep saja</1> Indeks keadilan per kategori<2>Varian dari skor sebelumnya.</2>
+91n1c5 <1>Konsep saja</1> Rekayasa ekonomi genetik<2>Belum dibangun.</2>
+94rb1 <1>Konsep saja</1> PoEF.io: lahirnya standar ekonomi baru<2>PoEF.io belum diluncurkan.</2>
+9ljalz <1>Sebagian dibangun</1> Dua platform, satu teknologi<2>Landing Pad dan halaman PoEF berjalan di landingpad.fun; PoEF.io belum diluncurkan.</2>
+a31eax <1>Sebagian dibangun</1> PoEF.io dan bagian-bagiannya<2>Landing Pad, aturan inti PoEF, dan halaman verifikasi PoEF ada di jaringan uji; Quant Lab baru sebagian.</2>
+cfn6zg <1>Sebagian dibangun</1> Kartu bukti keadilan untuk setiap koin<2>Halaman koin membaca dari rantai jumlah pasokan, wewenang yang dicabut, cakupan lantai, dan kunci pembuat. Tidak ada sertifikat.</2>
+ds2arj <1>Konsep saja</1> PoEF: buktikan keadilan pasar<2>Varian slogan.</2>
+et77pz <1>Sebagian dibangun</1> Sertifikat langsung untuk satu batch<2>Layanan PoEF menyimpan catatan setiap batch uji final, ditandai TESTNET. Itu catatan, bukan sertifikat.</2>
+f7f3m6 <1>Sebagian dibangun</1> Dasbor lab kuantitatif<2>Sebagian sudah ada: simulasi besar, bot serangan, dan pemeriksaan invarian. Mesin evolusinya belum.</2>
+fc854o <1>Konsep saja</1> Struktur bisnis dan teknologi<2>Struktur yang diusulkan.</2>
+frn8ws <1>Konsep saja</1> Konsep situs PoEF.io<2>PoEF.io belum diluncurkan; PoEF ada di halaman PoEF di landingpad.fun.</2>
+fvg314 Siapa menang dan siapa kalah di pasar yang berbeda
+hycy92 Desain layar
+iyvu1m Laboratorium riset
+j1auvj Gagasannya
+kkqh60 Bukti dan sertifikat
+pomifr <1>Sebagian dibangun</1> Aturan yang diterima pengembang untuk meluncurkan koin<2>Berlaku di kedua rantai mulai hari ini: paling banyak 5%, tidak ada penjualan selama 90 hari, pelepasan merata hingga hari ke-365, tidak ada transfer sebelum itu, dan tidak ada wewenang mencetak, membekukan, mengubah aturan, atau menarik cadangan. Jaminan keuangan belum dibangun.</2>
+so2xez <1>Konsep saja</1> Sertifikat keadilan, prototipe<2>Tata letak prototipe.</2>
+tdgec2 <1>Konsep saja</1> Skor keadilan ekonomi<2>Usulan sekumpulan sub-skor.</2>
+tv5hbx <1>Sebagian dibangun</1> PoEF versi 5: penemuan mandiri<2>Konstitusi versi 5 sudah ditulis; mesin mandirinya belum dibangun.</2>
+us3mrr <1>Konsep saja</1> Beranda Landing Pad, konsep desktop<2>Beranda yang sekarang disusun berbeda.</2>
+w9i2s6 Landing Pad, didukung PoEF
+wqkf3u <1>Sebagian dibangun</1> Ekosistem PoEF.io<2>Layanan PoEF hanya-baca menjawab di landingpad.fun/poef-api/v1; belum ada rilis SDK publik.</2>
+xdbm5g PoEF.io: lahirnya standar ekonomi baru
+y7t269 <1>Konsep saja</1> Beranda Landing Pad, konsep ponsel<2>Beranda yang sekarang berbeda dan tidak menampilkan skor keadilan.</2>
+z3y6ro <1>Dibangun</1> Prompt induk terpadu, versi 4<2>Dokumennya ada dan dijaga privat selama tinjauan kekayaan intelektual.</2>

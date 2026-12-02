@@ -187,7 +187,7 @@ const types = { ".html": "text/html", ".css": "text/css", ".js": "application/ja
     await click("[data-act=tab][data-v=buy]");
     await fill("#buyAmt", "5000");
     await has("#quote", "Limited to the 2.5%");
-    assert((await text("#quote")).includes("25.00M"));
+    assert((await text("#quote")).includes("15.50M"), "the creator still holds 9.5M, so 15.5M more reach the 2.5%: " + (await text("#quote")));
     await click("nav [data-v=board]");
     await has("#rows", "Camel Cash");
     assert.equal(await page.$$eval("#rows .row", (r) => r.length), 1);

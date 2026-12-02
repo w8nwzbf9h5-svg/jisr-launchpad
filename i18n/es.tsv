@@ -480,7 +480,6 @@ lrcjli Simulación
 11ouvne	Contratos en Solidity sobre OpenZeppelin 5.1: la moneda, su mercado y la fábrica que lanza monedas.
 11yr7qe	Una capa de verificación de la equidad económica
 12e8ibq	Una puntuación de equidad económica
-12w5pxc	Quién gana y quién pierde en distintos mercados
 13vi7yh	Una tarjeta de prueba de equidad para cada moneda
 14v7b9p	0 reglas rotas
 168uek	Slither, un escáner de seguridad, hizo 102 comprobaciones en los contratos. Sus avisos se leyeron uno por uno.
@@ -515,7 +514,6 @@ lrcjli Simulación
 1rklruj	La tecnología en pocas líneas y, después, cada comprobación hecha hasta ahora, en palabras sencillas, incluido lo que falló y lo que falta.
 1t96z9v	Cada umbral se guardó antes de las ejecuciones. Un umbral cambiado después se marca como cambiado, y el primer resultado queda registrado.
 1tv3x7q	Independencia del orden: el orden de las órdenes no debe cambiar el resultado
-1ucm4bg	Inicio de Landing Pad, segundo concepto
 1ui4l7a	Ingeniería económica genética
 1vtcsuk	Errores plantados
 1waasta	PoEF.io y sus partes
@@ -525,7 +523,6 @@ lrcjli Simulación
 2t6vyy	Escaneo automático del código
 38wd46	Menú de Landing Pad con PoEF
 3qwde6	Más de 60 mercados simulados: hasta 100.000 carteras, millones de operaciones, personas con información privilegiada, ballenas, pánicos y una caída del precio del 99,99%.
-3rzkhf	Índice de equidad por categoría
 3s6zxo	Números muy grandes
 46g1gv	Cómo se construyó y se probó
 46r0vn	Dos plataformas, una tecnología
@@ -533,7 +530,6 @@ lrcjli Simulación
 5ctgdg	Cómo se imaginó PoEF
 86sgdg	Operaciones aleatorias en los contratos reales
 9p44hn	PoEF
-9r8hqm	Con la tecnología de PoEF
 a2rwew	Reglas que acepta un desarrollador para lanzar
 by5p6w	150 carteras enviaron 4.678 transacciones en Solana devnet. El mercado se comprobó desde la cadena 32 veces; al final todos lo vendieron todo.
 cauu3t	Dentro de 8 unidades
@@ -554,14 +550,12 @@ jqpfwg	Un panel del laboratorio cuantitativo
 k75bhl	Un índice de equidad del mercado
 khxmok	Un certificado de equidad, prototipo
 kwkrl5	Sin servidor
-m358si	PoEF: verifica la equidad del mercado
 maggjz	Red de prueba pública, muchas carteras
 mbw2oo	Once reglas que el mercado nunca debe romper, por ejemplo: la reserva siempre puede recomprar cada moneda al precio suelo, y el precio suelo nunca baja.
 n6hn1l	Abierto
 nwnz5i	PoEF como estándar entre cadenas
 odtods	Redes compatibles con Ethereum
 ptw3bz	Un cortafuegos económico antes de la liquidación
-pzy874	44 diseños conceptuales hechos al planificar PoEF y Landing Pad. Muestran ideas. Las puntuaciones, insignias y cifras que aparecen son ilustraciones, no resultados.
 q0731i	58 pruebas en los contratos de Ethereum, 17 en el programa de Solana y sus matemáticas, y 24 pasos que ejecutan el programa, la página y el script real de despliegue en una red local.
 s5w18x	Vista de grafo de carteras de un probable rug pull
 szk0oh	Solana
@@ -571,3 +565,61 @@ w6xsng	Un revisor que no había visto el trabajo leyó el código de ambas caden
 y3x7xu	Los ocho motores de prueba
 ziys7w	El ecosistema PoEF.io
 1u0tq0h	Manifiesto
+18eezoa <1>Solo concepto</1> Landing Pad con PoEF, móvil<2>Las páginas móviles actuales son distintas.</2>
+18iaay1 <1>Solo concepto</1> Una puntuación de riesgo de estafa en vivo<2>Las páginas de las monedas dan un nivel (ninguno, bajo, medio, alto) a partir de los primeros 100 compradores, no una puntuación.</2>
+18xc9qg <1>Construido en parte</1> El laboratorio de investigación de PoEF<2>Se han hecho simulaciones con hasta 100.000 billeteras y más de 60 mercados. El laboratorio de un millón de traders y la etapa de optimización no están construidos.</2>
+19zmzgo <1>Solo concepto</1> Una insignia «PoEF certificado»<2>Ninguna moneda está certificada. Los registros de prueba se marcan TESTNET, nunca VERIFIED.</2>
+1a4sk67 <1>Construido</1> El manifiesto de PoEF<2>Publicado completo en la página de PoEF.</2>
+1bhwx5i <1>Construido</1> Una subasta por lotes justa en lugar de «el primero gana»<2>El mercado por lotes de PoEF funciona en Sepolia y Solana devnet (redes de prueba).</2>
+1c28ao0 <1>Construido en parte</1> Una capa de verificación de la equidad económica<2>Estas seis pruebas se convirtieron en los ocho motores de prueba (siguiente diseño).</2>
+1cww61a <1>Construido en parte</1> El ciclo de desarrollo continuo<2>Las pruebas registradas de antemano, los bots de ataque y las pruebas con errores sembrados siguen este ciclo; aún no hay prueba formal.</2>
+1fqdezw <1>Solo concepto</1> Arquitectura fundacional: EFIT, SAN, CEV, EFW, DEPC<2>Nombres de áreas de investigación; la idea del cortafuegos (EFW) es la parte que funciona hoy.</2>
+1j5c300 <1>Solo concepto</1> Selección de diseños de mercado candidatos<2>No construido.</2>
+1j5owbq <1>Construido</1> Los ocho motores de prueba<2>Los ocho funcionan sobre un lote de prueba real en la página de PoEF.</2>
+1jbjwjm Índice de equidad por categoría
+1k3b88a <1>Construido</1> Independencia del orden: el orden de las órdenes no debe cambiar el resultado<2>Probado en el motor de liquidación y en el verificador de repetición; no dice nada de órdenes que nunca se aceptaron.</2>
+1k76ds2 <1>Construido</1> Un cortafuegos económico antes de liquidar<2>En las redes de prueba el contrato de lotes rechaza cualquier liquidación que las reglas no den.</2>
+1ky1pv3 <1>Solo concepto</1> Menú de Landing Pad con PoEF<2>El menú actual es distinto.</2>
+1kz6q3p <1>Solo concepto</1> Quién gana y quién pierde en distintos mercados<2>Objetivos de investigación, no estadísticas de mercado ni resultados de simulación.</2>
+1lfwlk0 <1>Solo concepto</1> Probar la equidad económica<2>La idea fundacional de PoEF.</2>
+1lpoed Medir la equidad
+1myyp7j <1>Solo concepto</1> Ganancia legítima frente a extracción injusta<2>El principio detrás de las reglas; no es una función por sí mismo.</2>
+1opgbk5 <1>Construido en parte</1> La identidad propuesta de PoEF<2>El nombre y el emblema de PoEF se usan en la página de PoEF; el lema es una propuesta.</2>
+1p6vdge La plataforma y sus partes
+1qj36io Inicio de Landing Pad, concepto de escritorio
+1qm272e Cómo funciona un mercado justo
+1rxpq3c La identidad de PoEF
+1slt2ti <1>Solo concepto</1> Más allá de la plataforma de lanzamiento<2>Una dirección, no un producto.</2>
+1u8usiq <1>Construido en parte</1> Landing Pad, impulsado por PoEF<2>Landing Pad enlaza hoy con PoEF; el lema es una propuesta.</2>
+1wmnnx6 44 diseños conceptuales hechos al planear PoEF y Landing Pad, redibujados en inglés y ordenados. Cada uno está marcado frente a lo que existe hoy: 6 construidos (en redes de prueba), 17 construidos en parte, 21 solo concepto. Las puntuaciones, insignias y cifras dentro de los diseños son ilustraciones, no resultados.
+1yb50sw <1>Construido en parte</1> PoEF como estándar entre cadenas<2>Las reglas de PoEF funcionan en Sepolia y Solana devnet; ninguna plataforma de lanzamiento, exchange o billetera externa las usa.</2>
+1yo2kal <1>Construido en parte</1> Un índice de equidad del mercado<2>Un índice de equidad, versión 0.1, funciona en la página de PoEF. Estas cifras son ilustraciones.</2>
+6c3hni <1>Solo concepto</1> Un motor de evolución del mercado<2>No construido.</2>
+782vfw <1>Construido en parte</1> Red de billeteras de una probable estafa<2>La página de cada moneda agrupa a sus primeros 100 compradores por financiación común y muestra los vínculos con el creador. No hay motor de probabilidad ni IA.</2>
+7d2ehw <1>Construido en parte</1> Pantalla de un mercado meme protegido<2>Las monedas de Landing Pad tienen un piso pagado de antemano y siempre se pueden vender a él; el bloqueo del creador ya se aplica. No hay botón de quemar y canjear ni puntuación de riesgo.</2>
+8q09st <1>Solo concepto</1> Un índice de equidad por categoría<2>Una variante de la puntuación anterior.</2>
+91n1c5 <1>Solo concepto</1> Ingeniería económica genética<2>No construido.</2>
+94rb1 <1>Solo concepto</1> PoEF.io: el origen de un nuevo estándar económico<2>PoEF.io no se ha lanzado.</2>
+9ljalz <1>Construido en parte</1> Dos plataformas, una tecnología<2>Landing Pad y la página de PoEF funcionan en landingpad.fun; PoEF.io no se ha lanzado.</2>
+a31eax <1>Construido en parte</1> PoEF.io y sus partes<2>Landing Pad, las reglas centrales de PoEF y la página de verificación de PoEF existen en redes de prueba; el Quant Lab es parcial.</2>
+cfn6zg <1>Construido en parte</1> Una tarjeta de prueba de equidad para cada moneda<2>Las páginas de las monedas leen de la cadena el suministro, los poderes eliminados, la cobertura del piso y el bloqueo del creador. No hay certificado.</2>
+ds2arj <1>Solo concepto</1> PoEF: prueba la equidad del mercado<2>Una variante del lema.</2>
+et77pz <1>Construido en parte</1> Un certificado en vivo de un lote<2>El servicio de PoEF guarda un registro de cada lote de prueba final, marcado TESTNET. Es un registro, no un certificado.</2>
+f7f3m6 <1>Construido en parte</1> Un panel de laboratorio cuantitativo<2>Existen partes: la gran simulación, los bots de ataque y las comprobaciones de invariantes. El motor de evolución no.</2>
+fc854o <1>Solo concepto</1> La estructura comercial y técnica<2>Una estructura propuesta.</2>
+frn8ws <1>Solo concepto</1> Concepto del sitio PoEF.io<2>PoEF.io no se ha lanzado; PoEF vive en la página de PoEF de landingpad.fun.</2>
+fvg314 Quién gana y quién pierde en distintos mercados
+hycy92 Diseños de pantallas
+iyvu1m El laboratorio de investigación
+j1auvj La idea
+kkqh60 Prueba y certificados
+pomifr <1>Construido en parte</1> Reglas que acepta un desarrollador para lanzar<2>Aplicadas en las dos cadenas desde hoy: 5% como máximo, ninguna venta durante 90 días, liberación pareja hasta el día 365, ninguna transferencia antes, y ningún poder de emitir, congelar, cambiar reglas o retirar la reserva. La garantía financiera aún no está construida.</2>
+so2xez <1>Solo concepto</1> Un certificado de equidad, prototipo<2>Un diseño de prototipo.</2>
+tdgec2 <1>Solo concepto</1> Una puntuación de equidad económica<2>Un conjunto propuesto de subpuntuaciones.</2>
+tv5hbx <1>Construido en parte</1> PoEF versión 5: descubrimiento autónomo<2>La constitución de la versión 5 está escrita; el motor autónomo no está construido.</2>
+us3mrr <1>Solo concepto</1> Inicio de Landing Pad, concepto de escritorio<2>La página de inicio actual está organizada de otra forma.</2>
+w9i2s6 Landing Pad, impulsado por PoEF
+wqkf3u <1>Construido en parte</1> El ecosistema PoEF.io<2>Un servicio de PoEF de solo lectura responde en landingpad.fun/poef-api/v1; no hay una versión pública del SDK.</2>
+xdbm5g PoEF.io: el origen de un nuevo estándar económico
+y7t269 <1>Solo concepto</1> Inicio de Landing Pad, concepto móvil<2>La página de inicio actual es distinta y no muestra ninguna puntuación de equidad.</2>
+z3y6ro <1>Construido</1> El prompt maestro unificado, versión 4<2>El documento existe y se mantiene privado mientras se revisa la propiedad intelectual.</2>

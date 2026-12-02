@@ -480,7 +480,6 @@ lrcjli Simülasyon
 11ouvne	OpenZeppelin 5.1 üzerinde Solidity ile yazılmış sözleşmeler: coin, onun piyasası ve coin çıkaran fabrika.
 11yr7qe	Bir ekonomik adalet doğrulama katmanı
 12e8ibq	Bir ekonomik adalet puanı
-12w5pxc	Farklı piyasalarda kim kazanır, kim kaybeder
 13vi7yh	Her coin için bir adalet kanıtı kartı
 14v7b9p	0 kural çiğnendi
 168uek	Bir güvenlik tarayıcısı olan Slither sözleşmelerde 102 kontrol yaptı. Uyarıları tek tek okundu.
@@ -515,7 +514,6 @@ lrcjli Simülasyon
 1rklruj	Birkaç satırda teknoloji, ardından şimdiye kadar yapılan her kontrol, sade bir dille; başarısız olanlar ve yapılmayanlar dahil.
 1t96z9v	Her eşik çalıştırmalardan önce kaydedildi. Sonradan değişen bir eşik değişmiş olarak işaretlenir ve ilk sonuç kayıtta kalır.
 1tv3x7q	Sıra bağımsızlığı: emirlerin sırası sonucu değiştirmemeli
-1ucm4bg	Landing Pad ana sayfa, ikinci konsept
 1ui4l7a	Genetik ekonomi mühendisliği
 1vtcsuk	Bilerek eklenen hatalar
 1waasta	PoEF.io ve parçaları
@@ -525,7 +523,6 @@ lrcjli Simülasyon
 2t6vyy	Otomatik kod taraması
 38wd46	PoEF ile Landing Pad menüsü
 3qwde6	60'tan fazla simüle piyasa: 100.000'e kadar cüzdan, milyonlarca işlem, içeridekiler, balinalar, panikler ve %99,99'luk bir fiyat düşüşü.
-3rzkhf	Kategoriye göre adalet endeksi
 3s6zxo	Çok büyük sayılar
 46g1gv	Nasıl inşa edildi ve test edildi
 46r0vn	İki platform, tek teknoloji
@@ -533,7 +530,6 @@ lrcjli Simülasyon
 5ctgdg	PoEF nasıl tasarlandı
 86sgdg	Gerçek sözleşmelerde rastgele işlemler
 9p44hn	PoEF
-9r8hqm	PoEF ile güçlendirildi
 a2rwew	Bir geliştiricinin lansman için kabul ettiği kurallar
 by5p6w	150 cüzdan Solana devnet'te 4.678 işlem gönderdi. Piyasa zincirden 32 kez kontrol edildi; sonunda herkes her şeyini sattı.
 cauu3t	8 birim içinde
@@ -554,14 +550,12 @@ jqpfwg	Bir nicel laboratuvar paneli
 k75bhl	Bir piyasa adaleti endeksi
 khxmok	Bir adalet sertifikası, prototip
 kwkrl5	Sunucu yok
-m358si	PoEF: piyasanın adaletini doğrula
 maggjz	Herkese açık test ağı, çok sayıda cüzdan
 mbw2oo	Piyasanın asla çiğnememesi gereken on bir kural; örneğin: rezerv her coini her zaman taban fiyattan geri alabilir ve taban fiyat asla düşmez.
 n6hn1l	Açık
 nwnz5i	Zincirler arası bir standart olarak PoEF
 odtods	Ethereum uyumlu ağlar
 ptw3bz	Sonuçlandırmadan önce ekonomik bir güvenlik duvarı
-pzy874	PoEF ve Landing Pad planlanırken yapılmış 44 konsept tasarım. Fikirleri gösterirler. İçlerindeki puanlar, rozetler ve rakamlar örnektir, sonuç değildir.
 q0731i	Ethereum sözleşmelerinde 58 test, Solana programı ve matematiğinde 17 test ve programı, sayfayı ve gerçek dağıtım betiğini yerel bir ağda çalıştıran 24 adım.
 s5w18x	Olası bir rug pull'un cüzdan grafiği
 szk0oh	Solana
@@ -571,3 +565,61 @@ w6xsng	İşi görmemiş bir gözden geçiren her iki zincirin kodunu okudu. Krit
 y3x7xu	Sekiz kanıt motoru
 ziys7w	PoEF.io ekosistemi
 1u0tq0h	Manifesto
+18eezoa <1>Yalnızca konsept</1> PoEF ile Landing Pad, mobil<2>Şu anki mobil sayfalar farklı.</2>
+18iaay1 <1>Yalnızca konsept</1> Canlı dolandırıcılık riski puanı<2>Coin sayfaları ilk 100 alıcıya göre bir düzey verir (yok, düşük, orta, yüksek), puan vermez.</2>
+18xc9qg <1>Kısmen yapıldı</1> PoEF araştırma laboratuvarı<2>100.000 cüzdana kadar ve 60'tan fazla piyasayla simülasyonlar çalıştırıldı. Bir milyon trader'lık laboratuvar ve optimizasyon aşaması yapılmadı.</2>
+19zmzgo <1>Yalnızca konsept</1> «PoEF onaylı» rozeti<2>Hiçbir coin onaylı değil. Test kayıtları TESTNET olarak işaretlenir, asla VERIFIED değil.</2>
+1a4sk67 <1>Yapıldı</1> PoEF manifestosu<2>PoEF sayfasında tam olarak yayımlandı.</2>
+1bhwx5i <1>Yapıldı</1> «İlk gelen kazanır» yerine adil toplu açık artırma<2>PoEF toplu piyasası Sepolia ve Solana devnet üzerinde çalışıyor (test ağları).</2>
+1c28ao0 <1>Kısmen yapıldı</1> Ekonomik adalet doğrulama katmanı<2>Bu altı kanıt, sekiz kanıt motoruna dönüştü (sonraki tasarım).</2>
+1cww61a <1>Kısmen yapıldı</1> Sürekli geliştirme döngüsü<2>Önceden kaydedilen testler, saldırı botları ve yerleştirilmiş hata testleri bu döngüyü izliyor; henüz biçimsel kanıt yok.</2>
+1fqdezw <1>Yalnızca konsept</1> Temel mimari: EFIT, SAN, CEV, EFW, DEPC<2>Araştırma alanlarının adları; bugün çalışan kısım ekonomik güvenlik duvarı (EFW) fikri.</2>
+1j5c300 <1>Yalnızca konsept</1> Aday piyasa tasarımlarının seçimi<2>Yapılmadı.</2>
+1j5owbq <1>Yapıldı</1> Sekiz kanıt motoru<2>Sekizi de PoEF sayfasında gerçek bir test partisi üzerinde çalışıyor.</2>
+1jbjwjm Kategoriye göre adalet endeksi
+1k3b88a <1>Yapıldı</1> Sıra bağımsızlığı: emirlerin sırası sonucu değiştirmemeli<2>Takas motorunda ve tekrar denetleyicisinde test edildi; hiç kabul edilmemiş emirler hakkında bir şey söylemez.</2>
+1k76ds2 <1>Yapıldı</1> Takastan önce ekonomik güvenlik duvarı<2>Test ağlarında toplu işlem sözleşmesi kuralların vermediği her takası reddeder.</2>
+1ky1pv3 <1>Yalnızca konsept</1> PoEF ile Landing Pad menüsü<2>Şu anki menü farklı.</2>
+1kz6q3p <1>Yalnızca konsept</1> Farklı piyasalarda kim kazanıyor, kim kaybediyor<2>Araştırma hedefleri; piyasa istatistiği veya simülasyon sonucu değil.</2>
+1lfwlk0 <1>Yalnızca konsept</1> Ekonomik adaleti kanıtlamak<2>PoEF'in kurucu fikri.</2>
+1lpoed Adaleti ölçmek
+1myyp7j <1>Yalnızca konsept</1> Meşru kâra karşı haksız kazanç<2>Kuralların arkasındaki ilke; tek başına bir özellik değil.</2>
+1opgbk5 <1>Kısmen yapıldı</1> PoEF için önerilen kimlik<2>PoEF adı ve amblemi PoEF sayfasında kullanılıyor; slogan bir öneri.</2>
+1p6vdge Platform ve parçaları
+1qj36io Landing Pad ana sayfası, masaüstü konsepti
+1qm272e Adil bir piyasa nasıl çalışır
+1rxpq3c PoEF kimliği
+1slt2ti <1>Yalnızca konsept</1> Launchpad'in ötesi<2>Bir yön, ürün değil.</2>
+1u8usiq <1>Kısmen yapıldı</1> PoEF destekli Landing Pad<2>Landing Pad bugün PoEF'e bağlantı veriyor; slogan bir öneri.</2>
+1wmnnx6 PoEF ve Landing Pad planlanırken yapılan 44 konsept tasarım, İngilizce olarak yeniden çizildi ve sıraya kondu. Her biri bugün var olanla karşılaştırılarak işaretlendi: 6 yapıldı (test ağlarında), 17 kısmen yapıldı, 21 yalnızca konsept. Tasarımların içindeki puanlar, rozetler ve rakamlar örnektir, sonuç değildir.
+1yb50sw <1>Kısmen yapıldı</1> Zincirler arası bir standart olarak PoEF<2>PoEF kuralları Sepolia ve Solana devnet üzerinde çalışıyor; dışarıdan hiçbir launchpad, borsa veya cüzdan bunları kullanmıyor.</2>
+1yo2kal <1>Kısmen yapıldı</1> Piyasa adalet endeksi<2>0.1 sürümlü bir adalet endeksi PoEF sayfasında çalışıyor. Bu rakamlar örnektir.</2>
+6c3hni <1>Yalnızca konsept</1> Piyasa evrim motoru<2>Yapılmadı.</2>
+782vfw <1>Kısmen yapıldı</1> Olası bir dolandırıcılığın cüzdan ağı<2>Her coin sayfası ilk 100 alıcısını ortak fon kaynağına göre gruplar ve oluşturanla bağlantıları gösterir. Olasılık motoru ve yapay zekâ yok.</2>
+7d2ehw <1>Kısmen yapıldı</1> Korumalı bir meme piyasası ekranı<2>Landing Pad coinlerinin önceden ödenmiş bir tabanı var ve her zaman bu tabana satılabilir; oluşturan kilidi artık geçerli. Yak-ve-geri-al düğmesi ve risk puanı yok.</2>
+8q09st <1>Yalnızca konsept</1> Kategoriye göre adalet endeksi<2>Önceki puanın bir çeşidi.</2>
+91n1c5 <1>Yalnızca konsept</1> Genetik ekonomi mühendisliği<2>Yapılmadı.</2>
+94rb1 <1>Yalnızca konsept</1> PoEF.io: yeni bir ekonomik standardın doğuşu<2>PoEF.io başlatılmadı.</2>
+9ljalz <1>Kısmen yapıldı</1> İki platform, tek teknoloji<2>Landing Pad ve PoEF sayfası landingpad.fun üzerinde çalışıyor; PoEF.io başlatılmadı.</2>
+a31eax <1>Kısmen yapıldı</1> PoEF.io ve parçaları<2>Landing Pad, PoEF temel kuralları ve PoEF doğrulama sayfası test ağlarında var; Quant Lab kısmen var.</2>
+cfn6zg <1>Kısmen yapıldı</1> Her coin için bir adalet kanıtı kartı<2>Coin sayfaları arzı, kaldırılmış yetkileri, taban karşılığını ve oluşturan kilidini zincirden okur. Sertifika yok.</2>
+ds2arj <1>Yalnızca konsept</1> PoEF: piyasanın adaletini kanıtla<2>Sloganın bir çeşidi.</2>
+et77pz <1>Kısmen yapıldı</1> Tek bir parti için canlı sertifika<2>PoEF hizmeti her kesinleşmiş test partisinin kaydını TESTNET işaretiyle tutar. Bu bir kayıttır, sertifika değil.</2>
+f7f3m6 <1>Kısmen yapıldı</1> Nicel laboratuvar paneli<2>Bazı parçalar var: büyük simülasyon, saldırı botları ve değişmez kontrolleri. Evrim motoru yok.</2>
+fc854o <1>Yalnızca konsept</1> Ticari ve teknik yapı<2>Önerilen bir yapı.</2>
+frn8ws <1>Yalnızca konsept</1> PoEF.io web sitesi konsepti<2>PoEF.io başlatılmadı; PoEF, landingpad.fun üzerindeki PoEF sayfasında yer alıyor.</2>
+fvg314 Farklı piyasalarda kim kazanıyor, kim kaybediyor
+hycy92 Ekran tasarımları
+iyvu1m Araştırma laboratuvarı
+j1auvj Fikir
+kkqh60 Kanıt ve sertifikalar
+pomifr <1>Kısmen yapıldı</1> Bir geliştiricinin coin çıkarmak için kabul ettiği kurallar<2>Bugünden itibaren iki zincirde de uygulanıyor: en fazla %5, 90 gün satış yok, 365. güne kadar eşit serbest kalma, o zamana dek transfer yok; basma, dondurma, kural değiştirme veya rezerv çekme yetkisi yok. Finansal teminat henüz yapılmadı.</2>
+so2xez <1>Yalnızca konsept</1> Adalet sertifikası, prototip<2>Bir prototip düzeni.</2>
+tdgec2 <1>Yalnızca konsept</1> Ekonomik adalet puanı<2>Önerilen bir alt puan kümesi.</2>
+tv5hbx <1>Kısmen yapıldı</1> PoEF sürüm 5: özerk keşif<2>Sürüm 5 anayasası yazıldı; özerk motor yapılmadı.</2>
+us3mrr <1>Yalnızca konsept</1> Landing Pad ana sayfası, masaüstü konsepti<2>Şu anki ana sayfa farklı düzenlenmiş.</2>
+w9i2s6 PoEF destekli Landing Pad
+wqkf3u <1>Kısmen yapıldı</1> PoEF.io ekosistemi<2>Salt okunur bir PoEF hizmeti landingpad.fun/poef-api/v1 adresinde yanıt veriyor; herkese açık bir SDK sürümü yok.</2>
+xdbm5g PoEF.io: yeni bir ekonomik standardın doğuşu
+y7t269 <1>Yalnızca konsept</1> Landing Pad ana sayfası, mobil konsept<2>Şu anki ana sayfa farklı ve hiçbir adalet puanı göstermiyor.</2>
+z3y6ro <1>Yapıldı</1> Birleşik ana istem, sürüm 4<2>Belge mevcut ve fikri mülkiyet incelemesi sürerken gizli tutuluyor.</2>
