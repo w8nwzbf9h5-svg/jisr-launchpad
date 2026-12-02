@@ -43,6 +43,7 @@ const types = { ".html": "text/html", ".css": "text/css", ".js": "application/ja
     const sig = await conn.sendRawTransaction(tx.serialize());
     const res = await conn.confirmTransaction({ signature: sig, blockhash: bh.blockhash, lastValidBlockHeight: bh.lastValidBlockHeight }, "confirmed");
     if (res.value.err) throw new Error("transaction failed: " + JSON.stringify(res.value.err));
+    for (let i = 0; i < 15 && (await conn.getSlot("confirmed")) <= res.context.slot; i++) await new Promise((r) => setTimeout(r, 200)); // R-20: the next transaction lands in a later slot
   };
 
   const server = http.createServer((req, res) => {

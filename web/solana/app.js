@@ -102,7 +102,13 @@
     const sig = await S.conn.sendRawTransaction(signed.serialize());
     const res = await S.conn.confirmTransaction({ signature: sig, blockhash: bh.blockhash, lastValidBlockHeight: bh.lastValidBlockHeight }, "confirmed");
     if (res.value.err) throw new Error(JSON.stringify(res.value.err));
+    await nextSlot(S.conn, res.context.slot);
     return sig;
+  }
+  /* A wallet cannot sell or send a coin in the slot it bought it (R-20): wait until the network is past the slot
+     of the last transaction, about half a second, so the next one is not refused for that. */
+  async function nextSlot(conn, slot) {
+    for (let i = 0; i < 15; i++) { try { if ((await conn.getSlot("confirmed")) > slot) return; } catch (_) { return; } await new Promise((r) => setTimeout(r, 200)); }
   }
   async function run(label, fn) {
     if (S.busy) return;
