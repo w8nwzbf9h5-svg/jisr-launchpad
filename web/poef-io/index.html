@@ -118,7 +118,7 @@ footer a{color:var(--muted)}
       <li class="mid"><b>Fair Inclusion</b><em>Partly built</em><p>Admission rule for a full side of the book.</p></li>
       <li class="mid"><b>Fair Exit</b><em>Partly built</em><p>Every holder can leave on the published terms.</p></li>
       <li class="mid"><b>Solvency</b><em>Partly built</em><p>What a market holds against what it owes.</p></li>
-      <li class="sim"><b>Anti-Extraction</b><em>Simulation only</em><p>Measures value taken by ordering or by insiders.</p></li>
+      <li class="mid"><b>Anti-Extraction</b><em>Partly built</em><p>Runs on every recorded test batch: one price, same fills in any arrival order. Strategies across batches are not covered.</p></li>
     </ul>
     <p class="fine" style="margin-top:16px">Every engine runs on real test batches on the <a href="https://landingpad.fun/poef.html#engines">engines page</a>.</p>
   </section>
@@ -166,6 +166,7 @@ PoEF.display(result);
 // { badge: "PoEF integration in development",
 //   status: "NOT VERIFIED", text: "TESTNET RECORD" }
 &lt;/script&gt;</code></pre>
+        <p class="fine">Run your own PoEF market? Register it: <code class="mono">POST /v1/registrations</code> with <code class="mono">{"address": "0x…"}</code>. It is accepted only if the contract commits to the published rules, and is then read, replayed and recorded like ours.</p>
         <p class="fine">Node 18 or newer: download the file, then <code class="mono">const PoEF = require("./poef.js")</code>. No dependencies.</p>
         <div class="acts" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
           <a class="btn solid" href="sdk/poef.js" download>Download poef.js 0.1.0</a>
