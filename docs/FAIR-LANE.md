@@ -51,6 +51,19 @@ Decision: the trading page sets a 2% tolerance on lane orders by default and war
 Not solved, stated plainly: anyone who buys before promoting a coin profits from the buyers who follow,
 in any market. No mechanism stops that.
 
+## Solana
+
+The same rules, in the main program (`solana/programs/jisr/src/lane.rs`, maths in `jisr-math`):
+`lane_order_buy`, `lane_order_sell`, `lane_settle`, `lane_claim`, `lane_withdraw`.
+
+- Buyers' deposits sit in the coin's lane vault, a stablecoin account owned by the market and separate from
+  its own vault, so `reinforce` never counts them. Sellers' coins sit in the market's coin vault.
+- Settlement only records the batch price and which orders were filled. Each order then claims its own
+  result, so a batch never needs every trader's accounts in one transaction.
+- Coins taken from the lane count against the 2.5% wallet limit and wait the usual 10 slots before they can
+  be sold or sent on, like any buy. A sell order can be placed only 10 slots after the seller's last buy.
+- A batch is a zero-copy account (about 2.5 KB); the first order of a batch pays its rent (about 0.018 SOL).
+
 ## Limits of this build
 
 - At most 25 orders per side and batch; a larger order replaces the smallest one, which is refunded at once.
