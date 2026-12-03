@@ -253,6 +253,12 @@ p{margin:0 0 14px;max-width:62ch}.lede{color:#B4BCCD;font-size:19px;margin-top:1
       if (c === "solana") freeSummary(d.address);
     }).catch(function () { out.innerHTML = '<p class="hint">The check did not run. Try again in a minute.</p>'; });
   });
+  var qp = new URLSearchParams(location.search);
+  if (qp.get("ca")) {
+    document.getElementById("ca").value = qp.get("ca").trim();
+    if (qp.get("chain")) document.getElementById("chain").value = qp.get("chain");
+    setTimeout(function () { var f = document.getElementById("tryForm"); if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event("submit", { cancelable: true })); f.scrollIntoView({ block: "start" }); }, 0);
+  }
   function freeSummary(addr) {
     var box = function () { return document.getElementById("freeOut"); };
     var p = function (n) { return n == null ? "–" : Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 }) + "%"; };

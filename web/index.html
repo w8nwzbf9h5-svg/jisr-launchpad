@@ -18,7 +18,7 @@
 /* Addresses of the launchpad that used to live here (#board, #coin-0x…, #launch) now belong to app.html. */
 if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html" + location.hash);
 </script>
-<script src="i18n.js?v=0be7f3e9"></script>
+<script src="i18n.js?v=8e16ed86"></script>
 <script src="runway.js?v=4e161fe8" defer></script>
 <script src="robot.js?v=39372c41" defer></script>
 <script src="ticker.js?v=c2519743" defer></script>
@@ -28,7 +28,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=867d74d8">
-<link rel="stylesheet" href="home.css?v=93c13497">
+<link rel="stylesheet" href="home.css?v=f07d1ace">
 <link rel="canonical" href="https://landingpad.fun/">
 <meta property="og:url" content="https://landingpad.fun/">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "Landing Pad", "url": "https://landingpad.fun/", "logo": "https://landingpad.fun/press/landing-pad-icon-512.png", "sameAs": ["https://x.com/landingpadfun", "https://t.me/landingpadfun", "https://www.youtube.com/@landingpadfun", "https://www.tiktok.com/@landingpadfun", "https://github.com/w8nwzbf9h5-svg/jisr-launchpad"]}, {"@context": "https://schema.org", "@type": "WebSite", "name": "Landing Pad", "url": "https://landingpad.fun/", "description": "Landing Pad sells each coin at one fixed price and keeps the money in a reserve nobody can withdraw. Operate the model yourself and read the proof live from the chain. Public test on Solana devnet and Ethereum Sepolia."}]</script>
@@ -127,6 +127,14 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
           </div>
         </article>
       </div>
+      <form class="h-check" action="check.html" method="get" role="search" aria-labelledby="hCheckT">
+        <label id="hCheckT" for="hCheckCa"><b>Check any token for free</b><span>Contract, holders, dev, bundlers, snipers and insiders, read from the chain.</span></label>
+        <div class="h-check-row">
+          <select name="chain" aria-label="Chain"><option value="solana">Solana</option><option value="ethereum">Ethereum</option><option value="base">Base</option><option value="bnb">BNB Chain</option><option value="arbitrum">Arbitrum</option></select>
+          <input id="hCheckCa" name="ca" placeholder="Paste a token address" autocomplete="off" spellcheck="false" required>
+          <button class="btn primary" type="submit">Check token</button>
+        </div>
+      </form>
             <div class="h-stats" aria-label="Live numbers">
         <a class="h-stat" href="markets.html"><span class="t-name">Coins launched</span><b data-mirror="rCoins">–</b></a>
         <a class="h-stat" href="#numbers"><span class="t-name">Visits to the site</span><b data-mirror="rVisits">–</b></a>

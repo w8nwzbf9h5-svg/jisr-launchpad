@@ -852,3 +852,12 @@ body[data-page=home] .open>.machine{display:none}
 .v-tbl th{color:var(--muted);font-weight:600}
 .v-tbl td:not(:first-child){font-variant-numeric:tabular-nums}
 .v-core:hover{transform:none}
+
+/* the free token check in the opening */
+.h-check{position:relative;z-index:2;margin:22px auto 6px;max-width:860px;padding:16px 18px;border:1px solid rgba(212,175,55,.5);border-radius:16px;background:linear-gradient(180deg,rgba(212,175,55,.08),rgba(212,175,55,.02)),rgba(10,13,20,.85)}
+.h-check label{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:0 0 10px}
+.h-check label b{font-size:17px;color:#F1D77A}.h-check label span{color:var(--muted);font-size:14px}
+.h-check-row{display:flex;flex-wrap:wrap;gap:8px}
+.h-check select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 10px;min-height:46px;font:inherit}
+.h-check input{flex:1 1 300px;min-width:0;min-height:46px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 14px;font:500 14px var(--mono,monospace)}
+.h-check .btn{min-height:46px;padding:0 20px}
