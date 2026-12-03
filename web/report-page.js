@@ -187,7 +187,7 @@
     let h = "";
     if (d.exit) { const e = d.exit, t = e.sell_1k_impact_pct >= 10 ? "fail" : e.sell_10k_impact_pct >= 10 ? "warn" : "pass";
       h += row(t, "Getting out: selling $1,000 moves the price about " + e.sell_1k_impact_pct + "%, $10,000 about " + e.sell_10k_impact_pct + "%, $50,000 about " + e.sell_50k_impact_pct + "%",
-        "The deepest pool holds " + usd(e.main_pool_liquidity_usd) + "; all pools " + usd(e.all_pools_liquidity_usd) + (e.liquidity_to_market_value_pct != null ? ", which is " + e.liquidity_to_market_value_pct + "% of the market value" : "") + ". " + esc(e.rule) + "."); }
+        "The deepest pool holds " + usd(e.main_pool_liquidity_usd) + "; all pools " + usd(e.all_pools_liquidity_usd) + (e.liquidity_to_market_value_pct != null ? ", which is " + e.liquidity_to_market_value_pct + "% of the market value" : "") + ". " + esc(e.rule.charAt(0).toUpperCase() + e.rule.slice(1)) + "."); }
     if (d.links && !d.links.error) { const k = d.links, t = k.count === 0 ? "fail" : k.x_kind && k.x_kind !== "an account" ? "warn" : "pass";
       const lk = (u, n) => (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener nofollow">' + n + "</a>" : '<span class="muted">no ' + n + "</span>");
       h += row(t, k.count ? "Published links: " + k.count + " of 3" : "No website, X account or Telegram published", lk(k.website, "website") + " · " + lk(k.x, "X") + (k.x_kind && k.x_kind !== "an account" ? " (points to " + k.x_kind + ", not to an account)" : "") + " · " + lk(k.telegram, "Telegram") + ". Open them before you buy: a link only shows what the creator chose to publish."); }
