@@ -541,7 +541,7 @@
     if (!box || typeof box.showModal !== "function") { if (again) again.hidden = true; return; }
     const KEY = "jisr.welcomed.v3"; // renamed when the window gains news, so every visitor sees it once more
     const seen = () => { try { return localStorage.getItem(KEY) === "1"; } catch (_) { return false; } };
-    const open = () => { if (!box.open) box.showModal(); };
+    const open = () => { if (box.open) return; box.showModal(); box.scrollTop = 0; const f = $("#wCheckCa"); if (f) f.focus({ preventScroll: true }); box.scrollTop = 0; };
     box.addEventListener("close", () => { try { localStorage.setItem(KEY, "1"); } catch (_) {} });
     // a click on the dimmed page around the window closes it
     box.addEventListener("click", (e) => { const r = box.getBoundingClientRect(); if (e.target === box && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) box.close(); });
