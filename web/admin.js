@@ -42,7 +42,7 @@
     $("aDeploy").disabled = !ready || !S.checked || (!n.test && !$("aAck").checked);
     $("aLoad").disabled = !on;
     $("aSetWallet").disabled = !on || !S.factory;
-    ["aPause", "aResume", "aSetLimits"].forEach((id) => { $(id).disabled = !on || !S.factory; });
+    ["aSetFees", "aSetPromo"].forEach((id) => { $(id).disabled = !on || !S.factory; });
     $("aBrDeploy").disabled = !on;
     $("aAckWrap").hidden = !S.signer || n.test;
     if (S.signer) $("aNet").textContent = (n.name || "شبكة غير معرّفة") + " (" + S.chainId + ")" + (n.test ? " · تجريبية" : " · شبكة حقيقية");
@@ -268,10 +268,10 @@
       const f = new ethers.Contract(val("aFactory"), ART.LaunchpadFactory.abi, S.provider);
       let d;
       try { d = await Promise.all([f.stable(), f.router(), f.platformWallet(), f.owner(), f.coinCount()]); } catch (_) { throw new Error("هذا العنوان ليس مصنعاً على هذه الشبكة."); }
-      const lim = await Promise.all([f.buysPaused(), f.maxBuy(), f.maxReserve()]).catch(() => null);
+      const fee = await f.currentFees().catch(() => null);
       const row = (k, v) => '<div class="kv"><span>' + k + '</span><b class="ltr">' + esc(v) + "</b></div>";
       $("aInfo").innerHTML = row("عملة الاحتياط", d[0]) + row("محوّل العملات", d[1] === ethers.ZeroAddress ? "بدون" : d[1]) + row("محفظة المنصة", d[2]) + row("المالك", d[3]) + row("عدد العملات المُطلقة", d[4].toString()) +
-        (lim ? row("الشراء", lim[0] ? "موقوف" : "مفتوح") + row("سقف الشراء الواحد (وحدات أساسية)", lim[1] === 0n ? "بلا سقف" : lim[1].toString()) + row("سقف احتياطي العملة (وحدات أساسية)", lim[2] === 0n ? "بلا سقف" : lim[2].toString()) : row("الإطلاق المحدود", "غير مدعوم في هذا المصنع"));
+        (fee ? row("الرسوم الآن (مطوّر / منصة / أرضية)", fee.map((x) => (Number(x) / 100).toFixed(2) + "%").join(" / ")) : row("الرسوم", "ثابتة في هذا المصنع"));
       S.factory = val("aFactory");
       status(d[3].toLowerCase() === S.account.toLowerCase() ? "أنت مالك هذا المصنع." : "هذه المحفظة ليست مالك هذا المصنع، فلا تستطيع تغيير محفظة المنصة.", "good");
     });
@@ -306,12 +306,12 @@
     });
     if ($("aStatus").classList.contains("good")) await load();
   }
-  $("aPause").addEventListener("click", () => ownerCall("إيقاف الشراء…", (f) => f.setBuysPaused(true)));
-  $("aResume").addEventListener("click", () => ownerCall("إعادة فتح الشراء…", (f) => f.setBuysPaused(false)));
-  $("aSetLimits").addEventListener("click", () => ownerCall("تثبيت السقوف…", async (f) => {
-    const dec = await new ethers.Contract(await f.stable(), ["function decimals() view returns (uint8)"], S.provider).decimals();
-    const toUnits = (id) => { const v = val(id) || "0"; if (!/^\d+(\.\d+)?$/.test(v)) throw new Error("اكتب رقماً صحيحاً."); return ethers.parseUnits(v, dec); };
-    return f.setLimits(toUnits("aMaxBuy"), toUnits("aMaxRes"));
+  const bps = (id) => { const v = val(id) || "0"; if (!/^\d+(\.\d{1,2})?$/.test(v)) throw new Error("اكتب النسبة رقماً، مثل 0.30"); return Math.round(Number(v) * 100); };
+  $("aSetFees").addEventListener("click", () => ownerCall("تثبيت الرسوم…", async (f) => f.setFees(bps("aFeeC"), bps("aFeeP"), bps("aFeeR"))));
+  $("aSetPromo").addEventListener("click", () => ownerCall("تشغيل العرض…", async (f) => {
+    const d = Number(val("aPromoDays") || "0"); if (!(d >= 0 && d <= 90)) throw new Error("المدة بين 0 و90 يوماً.");
+    const ends = d === 0 ? 0 : Math.floor(Date.now() / 1000) + Math.round(d * 86400);
+    return f.setPromotion(bps("aFeeC"), bps("aFeeP"), bps("aFeeR"), ends);
   }));
   $("aRpc").addEventListener("input", writeSnippet);
   $("aReplace").addEventListener("change", writeSnippet);

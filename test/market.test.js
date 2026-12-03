@@ -463,7 +463,7 @@ describe("No admin powers", function () {
     expect(coinNames).to.deep.equal(["approve", "initialize", "transfer", "transferFrom"]);
     const factory = await ethers.getContractFactory("LaunchpadFactory");
     const factoryNames = factory.interface.fragments.filter((f) => f.type === "function" && !["view", "pure"].includes(f.stateMutability)).map((f) => f.name).sort();
-    expect(factoryNames).to.deep.equal(["acceptOwnership", "createCoin", "renounceOwnership", "setBuysPaused", "setLimits", "setPlatformWallet", "transferOwnership"] /* setBuysPaused and setLimits: limited launch, buying only (see launch-limits.test.js) */);
+    expect(factoryNames).to.deep.equal(["acceptOwnership", "createCoin", "renounceOwnership", "setFees", "setPlatformWallet", "setPromotion", "transferOwnership"] /* setFees and setPromotion: the fee, never above 2% (see fees.test.js) */);
   });
 
   it("cannot be initialized twice, and the templates cannot be initialized at all", async function () {

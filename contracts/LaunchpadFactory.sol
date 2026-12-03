@@ -24,11 +24,11 @@ interface IWrappedNativeSource {
 ///         The swap router is optional. Without one, coins trade in the reserve token only and the
 ///         native-currency functions are switched off.
 ///
-///         The owner of this factory can choose the platform wallet that receives the launchpad's 0.50% fee,
-///         and run a limited launch: pause new buys and new coins (selling to the floor is never paused),
-///         and set a cap on each buy and on each coin's reserve. Caps can be set freely until the first
-///         coin is launched; after that they can only be raised or removed, never lowered. The owner
-///         cannot touch any coin, any market or any reserve, and cannot stop anyone from selling.
+///         The owner of this factory can do two things: choose the platform wallet that receives the launchpad's
+///         part of the fee, and set the trading fee (its creator, launchpad and floor-reserve parts), including a
+///         time-limited promotional fee. The total fee can never pass MAX_FEE_BPS (2%). The owner cannot pause
+///         or freeze anything, cannot touch any coin, market or reserve, and cannot change any contract's code:
+///         a security fix ships as a new factory, and holders of the old one can always sell to its floor.
 contract LaunchpadFactory is Ownable2Step {
     address public immutable coinTemplate;
     address public immutable marketTemplate;
@@ -43,28 +43,36 @@ contract LaunchpadFactory is Ownable2Step {
 
     address public platformWallet;
 
-    /// Limited launch. While true, nobody can buy or launch a coin; selling is never affected.
-    bool public buysPaused;
-    /// Most one buy may cost, fees included, in reserve-token base units. 0 means no cap.
-    uint256 public maxBuy;
-    /// Most one coin's reserves (floor plus premium) may hold after a buy. 0 means no cap.
-    uint256 public maxReserve;
+    /// The highest the total trading fee can ever be: 2%. Fixed in the code.
+    uint256 public constant MAX_FEE_BPS = 200;
+    /// The longest one promotion can run.
+    uint256 public constant MAX_PROMOTION = 90 days;
+
+    struct Fees {
+        uint16 creatorBps;
+        uint16 platformBps;
+        uint16 reserveBps;
+    }
+
+    /// The fee outside promotions: 1.25% at launch, the same as pump.fun.
+    Fees public baseFees = Fees(30, 50, 45);
+    /// A promotional fee and the time it ends; used instead of baseFees until then.
+    Fees public promotionFees;
+    uint256 public promotionEnds;
 
     address[] public coins;
     mapping(address coin => address market) public marketOf;
 
     event CoinCreated(address indexed creator, address indexed coin, address indexed market, string name, string symbol, string metadataURI);
     event PlatformWalletChanged(address indexed previousWallet, address indexed newWallet);
-    event BuysPaused(bool paused);
-    event LimitsChanged(uint256 maxBuy, uint256 maxReserve);
+    event FeesChanged(uint256 creatorBps, uint256 platformBps, uint256 reserveBps);
+    event PromotionSet(uint256 creatorBps, uint256 platformBps, uint256 reserveBps, uint256 ends);
 
     error ZeroAddress();
     error BadName();
     error BadMarketCap();
-    error BuyingPaused();
-    error BuyTooLarge();
-    error ReserveFull();
-    error LimitsOnlyRise();
+    error FeeTooHigh();
+    error BadPromotion();
 
     /// @param stable_ the reserve token
     /// @param router_ a Uniswap V2 style router with native/reserve-token liquidity, or address(0) for none
@@ -87,13 +95,12 @@ contract LaunchpadFactory is Ownable2Step {
         marketTemplate = address(new CoinMarket());
     }
 
-    /// @notice Launch a coin. The caller becomes its creator and receives the 0.30% creator fee.
+    /// @notice Launch a coin. The caller becomes its creator and receives the creator's part of the fee (0.30% at launch).
     ///         The creator gets no coins and no special rights.
     function createCoin(string calldata name, string calldata symbol, string calldata metadataURI)
         external
         returns (address coin, address market)
     {
-        if (buysPaused) revert BuyingPaused();
         uint256 n = bytes(name).length;
         uint256 s = bytes(symbol).length;
         if (n < 2 || n > 32 || s < 2 || s > 10 || bytes(metadataURI).length > 16_384) revert BadName();
@@ -108,38 +115,33 @@ contract LaunchpadFactory is Ownable2Step {
         emit CoinCreated(msg.sender, coin, market, name, symbol, metadataURI);
     }
 
-    /// @notice Change the wallet that receives the launchpad's 0.50% fee.
+    /// @notice Change the wallet that receives the launchpad's part of the fee.
     function setPlatformWallet(address newWallet) external onlyOwner {
         if (newWallet == address(0)) revert ZeroAddress();
         emit PlatformWalletChanged(platformWallet, newWallet);
         platformWallet = newWallet;
     }
 
-    /// @notice Pause or resume buying and launching on every coin of this factory. Selling is never paused.
-    function setBuysPaused(bool paused) external onlyOwner {
-        buysPaused = paused;
-        emit BuysPaused(paused);
+    /// @notice Set the trading fee outside promotions. The total can never pass 2%.
+    function setFees(uint16 creatorBps, uint16 platformBps, uint16 reserveBps) external onlyOwner {
+        if (uint256(creatorBps) + platformBps + reserveBps > MAX_FEE_BPS) revert FeeTooHigh();
+        baseFees = Fees(creatorBps, platformBps, reserveBps);
+        emit FeesChanged(creatorBps, platformBps, reserveBps);
     }
 
-    /// @notice Set the caps (0 = no cap). Before the first coin any values; after it, each cap may only be
-    ///         raised or removed, so nobody who bought under a cap can find a lower one later.
-    function setLimits(uint256 newMaxBuy, uint256 newMaxReserve) external onlyOwner {
-        if (coins.length > 0 && (!_rises(maxBuy, newMaxBuy) || !_rises(maxReserve, newMaxReserve))) revert LimitsOnlyRise();
-        maxBuy = newMaxBuy;
-        maxReserve = newMaxReserve;
-        emit LimitsChanged(newMaxBuy, newMaxReserve);
+    /// @notice Run a promotional fee until `ends` (at most 90 days from now). `ends` in the past ends it now.
+    function setPromotion(uint16 creatorBps, uint16 platformBps, uint16 reserveBps, uint256 ends) external onlyOwner {
+        if (uint256(creatorBps) + platformBps + reserveBps > MAX_FEE_BPS) revert FeeTooHigh();
+        if (ends > block.timestamp + MAX_PROMOTION) revert BadPromotion();
+        promotionFees = Fees(creatorBps, platformBps, reserveBps);
+        promotionEnds = ends;
+        emit PromotionSet(creatorBps, platformBps, reserveBps, ends);
     }
 
-    function _rises(uint256 oldCap, uint256 newCap) private pure returns (bool) {
-        if (newCap == 0) return true; // removing a cap
-        return oldCap != 0 && newCap >= oldCap;
-    }
-
-    /// @notice Called by this factory's markets on every buy. Reverts when buying is paused or a cap is passed.
-    function checkBuy(uint256 paid, uint256 reserveAfter) external view {
-        if (buysPaused) revert BuyingPaused();
-        if (maxBuy != 0 && paid > maxBuy) revert BuyTooLarge();
-        if (maxReserve != 0 && reserveAfter > maxReserve) revert ReserveFull();
+    /// @notice The fee in force now, read by every market of this factory on every trade.
+    function currentFees() external view returns (uint256 creatorBps, uint256 platformBps, uint256 reserveBps) {
+        Fees memory f = block.timestamp < promotionEnds ? promotionFees : baseFees;
+        return (f.creatorBps, f.platformBps, f.reserveBps);
     }
 
     function coinCount() external view returns (uint256) {

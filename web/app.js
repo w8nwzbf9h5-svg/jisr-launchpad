@@ -24,8 +24,7 @@
     "function saleMarketCap() view returns (uint256)",
     "function createCoin(string name, string symbol, string metadataURI) returns (address coin, address market)",
     "event CoinCreated(address indexed creator, address indexed coin, address indexed market, string name, string symbol, string metadataURI)",
-    "error BadName()", "error BuyingPaused()",
-    "function buysPaused() view returns (bool)", "function maxBuy() view returns (uint256)", "function maxReserve() view returns (uint256)"
+    "error BadName()"
   ];
   const MARKET_ABI = [
     "function creator() view returns (address)",
@@ -59,7 +58,7 @@
     "event Sold(address indexed seller, address indexed to, uint256 coins, uint256 stableOut, bool paidInNative)",
     "error ZeroAmount()", "error Expired()", "error Slippage()", "error SoldOut()", "error NotOutstanding()",
     "error ShortPayment()", "error RefundFailed()", "error OnlyRouter()", "error WalletLimit()", "error NativeNotSupported()", "error BadProtection()",
-    "error CreatorLocked()", "error CreatorCap()", "error SameBlock()", "error BuyingPaused()", "error BuyTooLarge()", "error ReserveFull()"
+    "error CreatorLocked()", "error CreatorCap()", "error SameBlock()"
   ];
   const COIN_ABI = [
     "function name() view returns (string)",
@@ -90,9 +89,6 @@
   ];
   const ERRORS = {
     WalletLimit: "One wallet can hold 2.5% of a coin's supply at most.",
-    BuyingPaused: "Buying and launching are paused on this network for now. Selling to the floor is always open.",
-    BuyTooLarge: "This is a limited launch: one buy can cost at most the cap shown on the page. Buy a smaller amount.",
-    ReserveFull: "This is a limited launch: this coin's reserve has reached its cap for now. You can still sell, and buying opens again when others sell or the cap is raised.",
     CreatorCap: "The creator's wallet can hold 5% of the supply at most.",
     CreatorLocked: "The creator's coins are locked: nothing can be sold for 30 days after launch, then 3% of what was bought unlocks each day, and nothing can be sent to another wallet until day 64.",
     SameBlock: "You bought this coin a moment ago. A wallet cannot sell or send a coin in the same block it bought it; wait for the next block and try again.",
@@ -335,8 +331,11 @@
         const absent = e => { if (e && (e.code === "CALL_EXCEPTION" || e.code === "BAD_DATA")) return null; throw e; };
         const tpl = await new ethers.Contract(factory, ["function marketTemplate() view returns (address)"], ro).marketTemplate();
         const t = new ethers.Contract(tpl, ["function CURVE_VERSION() view returns (uint256)", "function FEE_BPS() view returns (uint256)", "function protectedTotal() view returns (uint256)", "function uncappedOf(address) view returns (uint256)"], ro);
-        const [ver, prot, unc, fee] = await Promise.all([t.CURVE_VERSION().catch(absent), t.protectedTotal().catch(absent), t.uncappedOf(ethers.ZeroAddress).catch(absent), t.FEE_BPS().catch(absent)]);
-        const f = { protection: prot !== null, noCap: prot !== null && unc !== null, plan3: ver === 3n, feeBps: fee === null ? 500 : Number(fee) };
+        const fs = new ethers.Contract(factory, ["function currentFees() view returns (uint256, uint256, uint256)"], ro);
+        const [ver, prot, unc, fee, cur] = await Promise.all([t.CURVE_VERSION().catch(absent), t.protectedTotal().catch(absent), t.uncappedOf(ethers.ZeroAddress).catch(absent), t.FEE_BPS().catch(absent), fs.currentFees().catch(absent)]);
+        // factories from 3 December 2026 on set the fee themselves (at most 2%); before, it was fixed in the market
+        const parts = cur ? cur.map(Number) : fee !== null && Number(fee) === 125 ? [30, 50, 45] : [100, 200, 200];
+        const f = { protection: prot !== null, noCap: prot !== null && unc !== null, plan3: ver === 3n, feeBps: parts[0] + parts[1] + parts[2], feeParts: parts };
         featNow.set(key, f); return f;
       } catch (_) { featAsked.delete(key); return featListed(id, factory); } // the network did not answer: ask again next time
     })());
@@ -368,18 +367,14 @@
     $("#specNet").textContent = "On " + S.cfg.name;
     $("#tPrice").textContent = fPrice(cap * 10n ** 9n);
     $("#tCap").textContent = fUsd(cap);
-    const lo = Number(cfg.feeBps || 500) === 125, pc = (v) => v + "%";
-    [["#tFee", lo ? "1.25" : "5"], ["#tFeeCreator", lo ? "0.30" : "1"], ["#tFeeReserve", lo ? "0.45" : "2"], ["#tFeePlatform", lo ? "0.50" : "2"]].forEach(([id, v]) => { const e = $(id); if (e) e.textContent = id === "#tFeeCreator" ? tr("{p}% of every trade", { p: v }) : pc(v); });
+    const fp = cfg.feeParts || [100, 200, 200], pct = (b) => (b / 100).toFixed(2).replace(/0$/, "").replace(/\.0$/, "");
+    [["#tFee", fp[0] + fp[1] + fp[2]], ["#tFeeCreator", fp[0]], ["#tFeeReserve", fp[2]], ["#tFeePlatform", fp[1]]].forEach(([id, b]) => { const e = $(id); if (e) e.textContent = id === "#tFeeCreator" ? tr("{p}% of every trade", { p: pct(b) }) : pct(b) + "%"; });
     setLabel(S.marketKey, S.cfg.name + " · " + symbol);
     $("#lNet").value = S.marketKey; $("#netSel").value = S.marketKey;
     $("#lNetHint").textContent = "This coin will live on " + S.cfg.name + " only, priced and reserved in " + symbol + "." +
       (S.stable.isUsd ? "" : " " + symbol + " is not a dollar stablecoin: the floor is a number of " + symbol + ", so its dollar value moves with it.");
     if (S.account) await bindSigner();
-    const lim = await Promise.all([S.factory.buysPaused(), S.factory.maxBuy(), S.factory.maxReserve()]).catch(() => null);
-    S.limits = lim ? { paused: lim[0], maxBuy: lim[1], maxReserve: lim[2] } : null;
-    const limTxt = !S.limits ? "" : S.limits.paused ? " Buying and launching are paused for now; selling to the floor is open." :
-      (S.limits.maxBuy > 0n || S.limits.maxReserve > 0n) ? " Limited launch: " + [S.limits.maxBuy > 0n ? "at most " + fUsd(S.limits.maxBuy) + " per buy" : "", S.limits.maxReserve > 0n ? "at most " + fUsd(S.limits.maxReserve) + " in each coin's reserve" : ""].filter(Boolean).join(", ") + "." : "";
-    strip((S.cfg.test ? "Test network. Coins and money here have no value." : "") + limTxt);
+    strip(S.cfg.test ? "Test network. Coins and money here have no value." : "");
     await refresh();
   }
   // when one network has several factories, say which rules each one has, so the choices can be told apart

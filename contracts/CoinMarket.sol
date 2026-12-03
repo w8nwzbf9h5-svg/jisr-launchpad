@@ -27,10 +27,10 @@ interface IPlatformWallet {
     function platformWallet() external view returns (address);
 }
 
-/// The launch limits of the factory that made this market (limited real-network launch). The factory
-/// reverts if buying is paused or a limit would be passed. It can never stop a sale.
-interface ILaunchLimits {
-    function checkBuy(uint256 paid, uint256 reserveAfter) external view;
+/// The trading fee in force, set on the factory that made this market: the creator's, the launchpad's and the
+/// floor reserve's parts, in basis points. The factory never lets their sum pass 2%.
+interface IFeeSource {
+    function currentFees() external view returns (uint256 creatorBps, uint256 platformBps, uint256 reserveBps);
 }
 
 /// @title CoinMarket
@@ -68,9 +68,20 @@ contract CoinMarket is Initializable, ReentrancyGuard {
     uint256 private constant PHASE_TWO = CURVE_SUPPLY - PHASE_ONE; // 100M coins, also the pool's virtual coin reserve
 
     uint256 public constant BPS = 10_000;
-    uint256 public constant FEE_BPS = 125; // 1.25% of every trade, the same as pump.fun
-    uint256 public constant CREATOR_BPS = 30; // 0.30% to the creator
-    uint256 public constant PLATFORM_BPS = 50; // 0.50% to the launchpad; the remaining 0.45% stays in the floor reserve
+    // The fee is set on the factory (1.25% at launch: 0.30% creator, 0.50% launchpad, 0.45% floor reserve)
+    // and can never pass 2% in total. These read the fee in force now.
+    function FEE_BPS() public view returns (uint256) {
+        (uint256 c, uint256 p, uint256 r) = IFeeSource(factory).currentFees();
+        return c + p + r;
+    }
+
+    function CREATOR_BPS() public view returns (uint256 c) {
+        (c,,) = IFeeSource(factory).currentFees();
+    }
+
+    function PLATFORM_BPS() public view returns (uint256 p) {
+        (, p,) = IFeeSource(factory).currentFees();
+    }
 
     /// Prices are stablecoin base units per whole coin (1e18 coin units), scaled by 1e18.
     uint256 private constant PRICE_SCALE = 1e36;
@@ -233,8 +244,9 @@ contract CoinMarket is Initializable, ReentrancyGuard {
         if (protectedAmount > 0) {
             // the fees are taken on the whole amount paid, the set-aside part included
             q.total = total;
-            q.creatorFee = (total * CREATOR_BPS) / BPS;
-            q.platformFee = (total * PLATFORM_BPS) / BPS;
+            (uint256 cb, uint256 pb,) = IFeeSource(factory).currentFees();
+            q.creatorFee = (total * cb) / BPS;
+            q.platformFee = (total * pb) / BPS;
             q.communityFee = total - q.floorPart - q.premiumPart - protectedAmount - q.creatorFee - q.platformFee;
             protectedOf[msg.sender] += protectedAmount;
             protectedTotal += protectedAmount;
@@ -447,12 +459,12 @@ contract CoinMarket is Initializable, ReentrancyGuard {
 
     // ------------------------------------------------------------------ internals
 
-    function _withProtection(BuyQuote memory q, uint256 bps) private pure returns (uint256 total, uint256 kept) {
+    function _withProtection(BuyQuote memory q, uint256 bps) private view returns (uint256 total, uint256 kept) {
         if (bps != 0 && bps != 3_000 && bps != 5_000 && bps != MAX_PROTECT_BPS) revert BadProtection();
         if (bps == 0 || q.fromCurve == 0) return (q.total, 0);
         uint256 base = q.floorPart + q.premiumPart;
         kept = Math.mulDiv(base, bps, BPS - bps);
-        total = Math.mulDiv(base + kept, BPS, BPS - FEE_BPS, Math.Rounding.Ceil);
+        total = Math.mulDiv(base + kept, BPS, BPS - FEE_BPS(), Math.Rounding.Ceil);
     }
 
     /// @notice How many of the coins the creator bought may have been sold by now:
@@ -519,9 +531,10 @@ contract CoinMarket is Initializable, ReentrancyGuard {
                 _premium(curveOut + q.fromCurve, Math.Rounding.Ceil) - _premium(curveOut, Math.Rounding.Floor);
         }
         uint256 base = q.floorPart + q.premiumPart;
-        q.total = Math.mulDiv(base, BPS, BPS - FEE_BPS, Math.Rounding.Ceil);
-        q.creatorFee = (q.total * CREATOR_BPS) / BPS;
-        q.platformFee = (q.total * PLATFORM_BPS) / BPS;
+        (uint256 cb, uint256 pb, uint256 rb) = IFeeSource(factory).currentFees();
+        q.total = Math.mulDiv(base, BPS, BPS - (cb + pb + rb), Math.Rounding.Ceil);
+        q.creatorFee = (q.total * cb) / BPS;
+        q.platformFee = (q.total * pb) / BPS;
         q.communityFee = q.total - base - q.creatorFee - q.platformFee;
     }
 
@@ -540,9 +553,10 @@ contract CoinMarket is Initializable, ReentrancyGuard {
             if (q.premiumPart > premiumReserve) q.premiumPart = premiumReserve;
         }
         q.gross = q.floorPart + q.premiumPart;
-        q.creatorFee = (q.gross * CREATOR_BPS) / BPS;
-        q.platformFee = (q.gross * PLATFORM_BPS) / BPS;
-        q.communityFee = (q.gross * (FEE_BPS - CREATOR_BPS - PLATFORM_BPS)) / BPS;
+        (uint256 cb, uint256 pb, uint256 rb) = IFeeSource(factory).currentFees();
+        q.creatorFee = (q.gross * cb) / BPS;
+        q.platformFee = (q.gross * pb) / BPS;
+        q.communityFee = (q.gross * rb) / BPS;
         q.net = q.gross - q.creatorFee - q.platformFee - q.communityFee;
     }
 
@@ -558,8 +572,6 @@ contract CoinMarket is Initializable, ReentrancyGuard {
             emit Graduated(floorReserve);
         }
         _raiseFloor();
-        // buying only: limits and the pause never apply to selling or to the reserve
-        ILaunchLimits(factory).checkBuy(q.total, floorReserve + premiumReserve);
     }
 
     function _applySell(SellQuote memory q) private {

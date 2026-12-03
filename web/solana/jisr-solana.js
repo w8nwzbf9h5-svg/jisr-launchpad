@@ -38,6 +38,9 @@
   // repository; deployments made before 3 December 2026 charge 5% (1%, 2%, 2%). Pages set it per deployment.
   let FEE_BPS = 125n, CREATOR_BPS = 30n, PLATFORM_BPS = 50n;
   const setFees = (bps) => { if (Number(bps) === 500) { FEE_BPS = 500n; CREATOR_BPS = 100n; PLATFORM_BPS = 200n; } else { FEE_BPS = 125n; CREATOR_BPS = 30n; PLATFORM_BPS = 50n; } };
+  /* The fee in force from a program's settings (deployment 15 on): the promotion until it ends, else the base fee. */
+  const feesFromConfig = (cfg, nowSec) => { if (!cfg || !cfg.fees) return null; const f = cfg.promo && (nowSec || Math.floor(Date.now() / 1000)) < cfg.promo.ends ? cfg.promo : cfg.fees; return f; };
+  const setFeeParts = (c, p, r) => { CREATOR_BPS = BigInt(c); PLATFORM_BPS = BigInt(p); FEE_BPS = BigInt(c + p + r); };
   const feeBps = () => Number(FEE_BPS);
   const U64_MAX = 2n ** 64n - 1n;
   const mulDiv = (a, b, d, up) => { const p = a * b, q = p / d; return up && p % d !== 0n ? q + 1n : q; };
@@ -176,7 +179,7 @@
   /* ---------- reading accounts ---------- */
   const DISC = {
     initialize: [175, 175, 109, 31, 13, 152, 155, 237], set_platform_wallet: [148, 153, 158, 72, 12, 69, 43, 12],
-    propose_admin: [121, 214, 199, 212, 87, 39, 117, 234], set_buys_paused: [198, 216, 178, 80, 242, 57, 217, 40], set_limits: [207, 50, 250, 67, 211, 33, 70, 91], accept_admin: [112, 42, 45, 90, 116, 181, 13, 170],
+    propose_admin: [121, 214, 199, 212, 87, 39, 117, 234], set_fees: [137, 178, 49, 58, 0, 245, 242, 190], set_promotion: [143, 85, 122, 50, 110, 153, 239, 102], accept_admin: [112, 42, 45, 90, 116, 181, 13, 170],
     create_coin: [208, 85, 34, 37, 235, 182, 111, 78], buy: [102, 6, 61, 18, 1, 218, 235, 234], sell: [51, 230, 133, 164, 1, 127, 131, 173],
     claim_creator_fees: [0, 23, 125, 234, 156, 118, 134, 89], sweep_platform_fees: [190, 168, 25, 182, 75, 123, 135, 189], reinforce: [254, 170, 163, 213, 240, 38, 189, 205],
     buy_protected: [7, 97, 46, 240, 88, 144, 191, 88], sell_protected: [33, 1, 6, 27, 110, 5, 98, 127], reclaim_protection: [64, 14, 172, 171, 78, 11, 194, 60],
@@ -200,10 +203,12 @@
   function decodeConfig(data) {
     const r = reader(data, "Config");
     const c = { admin: r.key(), pendingAdmin: r.key(), platformWallet: r.key(), stableMint: r.key(), salePrice: r.u128(), coinCount: r.u64(), bump: r.u8() };
-    // limited launch (programs from deployment 15 on); older configs end before it
-    c.buysPaused = r.left() >= 1 ? r.u8() !== 0 : false;
-    c.maxBuy = r.left() >= 8 ? r.u64() : 0n;
-    c.maxReserve = r.left() >= 8 ? r.u64() : 0n;
+    // the fee set by the admin (programs from deployment 15 on); older configs end before it
+    if (r.left() >= 6 + 6 + 8) {
+      const u16 = () => Number(r.u8()) | (Number(r.u8()) << 8);
+      c.fees = { creator: u16(), platform: u16(), reserve: u16() };
+      c.promo = { creator: u16(), platform: u16(), reserve: u16(), ends: Number(r.i64()) };
+    }
     return c;
   }
   function decodeMarket(data) {
@@ -321,12 +326,13 @@
   function initializeIx(programId, admin, stableMint, platformWallet) {
     return ix(programId, "initialize", [meta(admin, true, true), meta(configAddress(programId), true), meta(stableMint), meta(SystemProgram.programId)], [platformWallet.toBytes()]);
   }
-  /* Limited launch, admin only: pause buying and launching (never selling), and set the caps (0 = none). */
-  function setBuysPausedIx(programId, admin, paused) {
-    return ix(programId, "set_buys_paused", [meta(admin, false, true), meta(configAddress(programId), true)], [Uint8Array.of(paused ? 1 : 0)]);
+  /* Admin only: the fee (creator, launchpad, floor reserve, in basis points; never above 2% in total), and a promotion until `ends`. */
+  const le2 = (v) => Uint8Array.of(v & 255, (v >> 8) & 255);
+  function setFeesIx(programId, admin, c, p, r) {
+    return ix(programId, "set_fees", [meta(admin, false, true), meta(configAddress(programId), true)], [le2(c), le2(p), le2(r)]);
   }
-  function setLimitsIx(programId, admin, maxBuy, maxReserve) {
-    return ix(programId, "set_limits", [meta(admin, false, true), meta(configAddress(programId), true)], [le8(maxBuy), le8(maxReserve)]);
+  function setPromotionIx(programId, admin, c, p, r, ends) {
+    return ix(programId, "set_promotion", [meta(admin, false, true), meta(configAddress(programId), true)], [le2(c), le2(p), le2(r), le8(BigInt.asUintN(64, BigInt(ends)))]);
   }
   function setPlatformWalletIx(programId, admin, newWallet) {
     return ix(programId, "set_platform_wallet", [meta(admin, false, true), meta(configAddress(programId), true)], [newWallet.toBytes()]);
@@ -509,7 +515,7 @@
     quoteBuy, quoteBuyProtected, protectionReturn, buyImpact, safeParts, quoteSell, coinsForBudget, currentPrice, marketCap, outstanding,
     configAddress, coinMintAddress, marketAddress, protectionAddress, getProtection, decodeProtection, metadataAddress, metadataUri, ata,
     decodeConfig, decodeMarket, decodeMint, decodeMetadata, tokenAmount, getConfig, getMarkets, getMarket, getBalances,
-    ensureAtaIx, initializeIx, setPlatformWalletIx, setBuysPausedIx, setLimitsIx, proposeAdminIx, acceptAdminIx, createCoinIxs, buyIxs, sellIxs, buyProtectedIxs, sellProtectedIxs, reclaimProtectionIxs, claimCreatorFeesIxs, sweepPlatformFeesIxs, readyPayoutIxs, reinforceIx,
-    TEST_DOLLAR, createTestDollarIxs, testDollarFaucetIxs, packMeta, unpackMeta, photoUrl, byteLength, setCurveVersion, curveMax, setFees, feeBps
+    ensureAtaIx, initializeIx, setPlatformWalletIx, setFeesIx, setPromotionIx, proposeAdminIx, acceptAdminIx, createCoinIxs, buyIxs, sellIxs, buyProtectedIxs, sellProtectedIxs, reclaimProtectionIxs, claimCreatorFeesIxs, sweepPlatformFeesIxs, readyPayoutIxs, reinforceIx,
+    TEST_DOLLAR, createTestDollarIxs, testDollarFaucetIxs, packMeta, unpackMeta, photoUrl, byteLength, setCurveVersion, curveMax, setFees, feeBps, setFeeParts, feesFromConfig
   };
 });

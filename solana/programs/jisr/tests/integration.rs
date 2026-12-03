@@ -770,7 +770,7 @@ async fn no_sell_or_send_in_the_slot_of_a_buy() {
 }
 
 #[tokio::test]
-async fn limited_launch_pauses_buying_and_caps_buys_never_sales() {
+async fn the_admin_sets_the_fee_within_two_percent_and_runs_promotions() {
     let mut env = Env::new().await;
     let admin = env.user(0).await;
     let platform = Keypair::new();
@@ -780,38 +780,33 @@ async fn limited_launch_pauses_buying_and_caps_buys_never_sales() {
         accounts: jisr::accounts::AdminOnly { admin: signer, config: env.config }.to_account_metas(None),
         data,
     };
-    let limits = |b: u64, r: u64| jisr::instruction::SetLimits { max_buy: b, max_reserve: r }.data();
-    let pause = |p: bool| jisr::instruction::SetBuysPaused { paused: p }.data();
-    // caps are free before the first coin: $500 a buy, $2,000 a coin's reserve
-    env.send(vec![admin_ix(limits(1_000 * USD, 50_000 * USD), admin.pubkey(), &env)], &[&admin]).await.unwrap();
-    env.send(vec![admin_ix(limits(500 * USD, 2_000 * USD), admin.pubkey(), &env)], &[&admin]).await.unwrap();
-    let stranger = env.user(0).await;
-    assert!(env.send(vec![admin_ix(limits(0, 0), stranger.pubkey(), &env)], &[&stranger]).await.is_err(), "only the admin sets caps");
-
+    let fees = |c: u16, p: u16, r: u16| jisr::instruction::SetFees { creator_bps: c, platform_bps: p, reserve_bps: r }.data();
     let creator = env.user(0).await;
-    let coin = env.create_coin(&creator, "Cap Coin", "CAP").await.unwrap();
-    let buyers = [env.user(10_000).await, env.user(10_000).await, env.user(10_000).await, env.user(10_000).await, env.user(10_000).await];
-    let lot = 4_937_500 * COIN; // $500 with the 1.25% fee: exactly the cap
-    assert!(env.buy(&coin, &buyers[0], lot + COIN, u64::MAX).await.is_err(), "a buy above the cap is refused");
-    for b in buyers.iter().take(4) {
-        env.buy(&coin, b, lot, u64::MAX).await.unwrap();
-    }
-    assert!(env.buy(&coin, &buyers[4], lot, u64::MAX).await.is_err(), "the fifth $500 buy would pass the $2,000 reserve cap");
-    // a sale is never capped, and frees room for the next buyer
-    env.sell(&coin, &buyers[0], lot).await.unwrap();
-    env.buy(&coin, &buyers[4], lot, u64::MAX).await.unwrap();
+    let coin = env.create_coin(&creator, "Fee Coin", "FEE").await.unwrap();
+    let a = env.user(10_000).await;
 
-    // once a coin exists, caps only rise or go
-    assert!(env.send(vec![admin_ix(limits(400 * USD, 2_000 * USD), admin.pubkey(), &env)], &[&admin]).await.is_err(), "a lower cap is refused");
-    env.send(vec![admin_ix(limits(1_000 * USD, 0), admin.pubkey(), &env)], &[&admin]).await.unwrap();
-    assert!(env.send(vec![admin_ix(limits(1_000 * USD, 90_000 * USD), admin.pubkey(), &env)], &[&admin]).await.is_err(), "a removed cap does not come back");
+    let stranger = env.user(0).await;
+    assert!(env.send(vec![admin_ix(fees(0, 0, 0), stranger.pubkey(), &env)], &[&stranger]).await.is_err(), "only the admin sets the fee");
+    assert!(env.send(vec![admin_ix(fees(100, 50, 51), admin.pubkey(), &env)], &[&admin]).await.is_err(), "never above 2%");
+    // 2%: $1,000 buys 9.8M coins, and the market keeps $980 plus the 0.50% reserve part
+    env.send(vec![admin_ix(fees(50, 100, 50), admin.pubkey(), &env)], &[&admin]).await.unwrap();
+    env.buy(&coin, &a, 9_800_000 * COIN, 1000 * USD).await.unwrap();
+    assert_eq!(env.stable_of(&a.pubkey()).await, 9_000 * USD);
+    let m = env.check(&coin).await;
+    assert_eq!((m.floor_reserve, m.creator_fees, m.platform_fees), (985 * USD, 5 * USD, 10 * USD));
+    // no fee at all: selling back returns the full floor value
+    env.send(vec![admin_ix(fees(0, 0, 0), admin.pubkey(), &env)], &[&admin]).await.unwrap();
+    env.sell(&coin, &a, 9_800_000 * COIN).await.unwrap();
+    assert_eq!(env.stable_of(&a.pubkey()).await, 9_000 * USD + 980 * USD);
 
-    // the pause stops buying and launching, never selling
-    env.send(vec![admin_ix(pause(true), admin.pubkey(), &env)], &[&admin]).await.unwrap();
-    assert!(env.buy(&coin, &buyers[1], COIN, u64::MAX).await.is_err(), "no buys while paused");
-    assert!(env.create_coin(&creator, "Second", "TWO").await.is_err(), "no launches while paused");
-    env.sell(&coin, &buyers[1], lot).await.unwrap();
-    env.send(vec![admin_ix(pause(false), admin.pubkey(), &env)], &[&admin]).await.unwrap();
-    env.buy(&coin, &buyers[1], COIN, u64::MAX).await.unwrap();
+    // a promotion runs until its end, 90 days at most
+    let promo = |ends: i64| jisr::instruction::SetPromotion { creator_bps: 0, platform_bps: 25, reserve_bps: 25, ends }.data();
+    let now: i64 = env.banks.get_sysvar::<solana_sdk::clock::Clock>().await.unwrap().unix_timestamp;
+    assert!(env.send(vec![admin_ix(promo(now + 91 * 86_400), admin.pubkey(), &env)], &[&admin]).await.is_err(), "90 days at most");
+    env.send(vec![admin_ix(fees(30, 50, 45), admin.pubkey(), &env)], &[&admin]).await.unwrap();
+    env.send(vec![admin_ix(promo(now + 7 * 86_400), admin.pubkey(), &env)], &[&admin]).await.unwrap();
+    let cfg: jisr::Config = env.load(env.config).await;
+    assert_eq!(cfg.fees_now_at(now), jisr_math::Fees { creator_bps: 0, platform_bps: 25, reserve_bps: 25 });
+    assert_eq!(cfg.fees_now_at(now + 8 * 86_400), jisr_math::Fees::default());
     env.check(&coin).await;
 }

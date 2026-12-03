@@ -15,4 +15,4 @@ deployment 11: 2026-12-02, launch rules for the creator's wallet (5% cap, 30-day
 deployment 12: 2026-12-02, R-20 same-slot rule: a wallet cannot sell or send a coin in the slot it bought it (program and transfer check)
 deployment 13: 2026-12-02, R-20 hold window: a wallet can sell or send a coin only 10 slots (about 4 s) after buying it, kept in a per-wallet stamp checked by the program and the transfer check
 deployment 14: 2026-12-03, trading fee 1.25% (0.30% creator, 0.50% launchpad, 0.45% reserve), the same as pump.fun
-deployment 15: 2026-12-03, limited launch: the admin can pause buying and launching (never selling) and cap each buy and each coin's reserve; caps only rise once a coin exists
+deployment 15: 2026-12-03, the admin sets the trading fee (never above 2% in total) and time-limited promotions; no pause, no freeze, no caps

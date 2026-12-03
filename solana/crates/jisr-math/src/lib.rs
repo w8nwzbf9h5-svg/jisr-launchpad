@@ -41,6 +41,27 @@ pub const FEE_BPS: u64 = 125;
 pub const CREATOR_BPS: u64 = 30;
 /// 0.50% to the launchpad. The remaining 0.45% stays in the floor reserve.
 pub const PLATFORM_BPS: u64 = 50;
+/// The highest the total fee can ever be set to: 2%.
+pub const MAX_FEE_BPS: u64 = 200;
+
+/// The fee in force: the creator's, the launchpad's and the floor reserve's parts, in basis points.
+/// Set by the admin within MAX_FEE_BPS; 1.25% (30 / 50 / 45) at launch.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Fees {
+    pub creator_bps: u64,
+    pub platform_bps: u64,
+    pub reserve_bps: u64,
+}
+impl Default for Fees {
+    fn default() -> Self {
+        Fees { creator_bps: CREATOR_BPS, platform_bps: PLATFORM_BPS, reserve_bps: FEE_BPS - CREATOR_BPS - PLATFORM_BPS }
+    }
+}
+impl Fees {
+    pub fn total(&self) -> u64 {
+        self.creator_bps + self.platform_bps + self.reserve_bps
+    }
+}
 
 /// Prices are stablecoin base units per coin base unit, scaled by 1e18.
 pub const PRICE_SCALE: u128 = 1_000_000_000_000_000_000;
@@ -115,6 +136,8 @@ pub struct Market {
     /// Money set aside by buyers who chose protection (draft proposal). Held in the vault in their
     /// names; part of neither reserve and never used to price or back a coin.
     pub protected_total: u64,
+    /// The fee in force for this trade (not stored on the market; taken from the program's settings).
+    pub fees: Fees,
 }
 
 /// Protection levels a buyer may choose, in basis points: none, 30%, 50% or 70%.
@@ -260,11 +283,11 @@ impl Market {
         }
         let base = q.floor_part as u128 + q.premium_part as u128;
         let kept = mul_div(base, bps as u128, (BPS - bps) as u128, false)?;
-        let total = to_u64(mul_div(base + kept, BPS as u128, (BPS - FEE_BPS) as u128, true)?)?;
+        let total = to_u64(mul_div(base + kept, BPS as u128, (BPS - self.fees.total()) as u128, true)?)?;
         let kept = to_u64(kept)?;
         q.total = total;
-        q.creator_fee = to_u64(total as u128 * CREATOR_BPS as u128 / BPS as u128)?;
-        q.platform_fee = to_u64(total as u128 * PLATFORM_BPS as u128 / BPS as u128)?;
+        q.creator_fee = to_u64(total as u128 * self.fees.creator_bps as u128 / BPS as u128)?;
+        q.platform_fee = to_u64(total as u128 * self.fees.platform_bps as u128 / BPS as u128)?;
         q.community_fee = total - to_u64(base)? - kept - q.creator_fee - q.platform_fee;
         Ok((q, kept))
     }
@@ -299,9 +322,9 @@ impl Market {
         let floor_part = self.floor_value(coins_out, true)?;
         let premium_part = if from_curve > 0 { self.premium(new_curve, true)? - self.premium(self.curve_out, false)? } else { 0 };
         let base = floor_part as u128 + premium_part as u128;
-        let total = to_u64(mul_div(base, BPS as u128, (BPS - FEE_BPS) as u128, true)?)?;
-        let creator_fee = to_u64(total as u128 * CREATOR_BPS as u128 / BPS as u128)?;
-        let platform_fee = to_u64(total as u128 * PLATFORM_BPS as u128 / BPS as u128)?;
+        let total = to_u64(mul_div(base, BPS as u128, (BPS - self.fees.total()) as u128, true)?)?;
+        let creator_fee = to_u64(total as u128 * self.fees.creator_bps as u128 / BPS as u128)?;
+        let platform_fee = to_u64(total as u128 * self.fees.platform_bps as u128 / BPS as u128)?;
         let community_fee = total - to_u64(base)? - creator_fee - platform_fee;
         Ok(BuyQuote { from_floor, from_curve, floor_part, premium_part, total, creator_fee, platform_fee, community_fee })
     }
@@ -324,9 +347,9 @@ impl Market {
             premium_part = high.saturating_sub(low).min(self.premium_reserve);
         }
         let gross = floor_part.checked_add(premium_part).ok_or(MathError::Overflow)?;
-        let creator_fee = to_u64(gross as u128 * CREATOR_BPS as u128 / BPS as u128)?;
-        let platform_fee = to_u64(gross as u128 * PLATFORM_BPS as u128 / BPS as u128)?;
-        let community_fee = to_u64(gross as u128 * (FEE_BPS - CREATOR_BPS - PLATFORM_BPS) as u128 / BPS as u128)?;
+        let creator_fee = to_u64(gross as u128 * self.fees.creator_bps as u128 / BPS as u128)?;
+        let platform_fee = to_u64(gross as u128 * self.fees.platform_bps as u128 / BPS as u128)?;
+        let community_fee = to_u64(gross as u128 * self.fees.reserve_bps as u128 / BPS as u128)?;
         let net = gross - creator_fee - platform_fee - community_fee;
         Ok(SellQuote { from_curve, from_floor, floor_part, premium_part, gross, creator_fee, platform_fee, community_fee, net })
     }

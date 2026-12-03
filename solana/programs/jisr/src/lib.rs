@@ -73,9 +73,14 @@ pub mod jisr {
         config.sale_price = sale_price;
         config.coin_count = 0;
         config.bump = ctx.bumps.config;
-        config.buys_paused = false;
-        config.max_buy = 0;
-        config.max_reserve = 0;
+        let f = jisr_math::Fees::default();
+        config.fee_creator_bps = f.creator_bps as u16;
+        config.fee_platform_bps = f.platform_bps as u16;
+        config.fee_reserve_bps = f.reserve_bps as u16;
+        config.promo_creator_bps = 0;
+        config.promo_platform_bps = 0;
+        config.promo_reserve_bps = 0;
+        config.promo_ends = 0;
         Ok(())
     }
 
@@ -86,22 +91,27 @@ pub mod jisr {
         Ok(())
     }
 
-    /// Limited launch: pause or resume buying and launching. Selling is never paused. Admin only.
-    pub fn set_buys_paused(ctx: Context<AdminOnly>, paused: bool) -> Result<()> {
-        ctx.accounts.config.buys_paused = paused;
-        emit!(BuysPaused { paused });
+    /// Set the trading fee outside promotions (creator, launchpad, floor reserve). Never above 2% in total. Admin only.
+    pub fn set_fees(ctx: Context<AdminOnly>, creator_bps: u16, platform_bps: u16, reserve_bps: u16) -> Result<()> {
+        require!((creator_bps as u64 + platform_bps as u64 + reserve_bps as u64) <= jisr_math::MAX_FEE_BPS, JisrError::FeeTooHigh);
+        let c = &mut ctx.accounts.config;
+        c.fee_creator_bps = creator_bps;
+        c.fee_platform_bps = platform_bps;
+        c.fee_reserve_bps = reserve_bps;
+        emit!(FeesChanged { creator_bps, platform_bps, reserve_bps });
         Ok(())
     }
 
-    /// Limited launch: cap each buy and each coin's reserve (0 = no cap). Any values before the first coin;
-    /// after it each cap can only be raised or removed, never lowered. Admin only.
-    pub fn set_limits(ctx: Context<AdminOnly>, max_buy: u64, max_reserve: u64) -> Result<()> {
-        let config = &mut ctx.accounts.config;
-        let rises = |old: u64, new: u64| new == 0 || (old != 0 && new >= old);
-        require!(config.coin_count == 0 || (rises(config.max_buy, max_buy) && rises(config.max_reserve, max_reserve)), JisrError::LimitsOnlyRise);
-        config.max_buy = max_buy;
-        config.max_reserve = max_reserve;
-        emit!(LimitsChanged { max_buy, max_reserve });
+    /// Run a promotional fee until `ends` (unix time, at most 90 days ahead; a past time ends it). Admin only.
+    pub fn set_promotion(ctx: Context<AdminOnly>, creator_bps: u16, platform_bps: u16, reserve_bps: u16, ends: i64) -> Result<()> {
+        require!((creator_bps as u64 + platform_bps as u64 + reserve_bps as u64) <= jisr_math::MAX_FEE_BPS, JisrError::FeeTooHigh);
+        require!(ends <= Clock::get()?.unix_timestamp + 90 * 86_400, JisrError::BadPromotion);
+        let c = &mut ctx.accounts.config;
+        c.promo_creator_bps = creator_bps;
+        c.promo_platform_bps = platform_bps;
+        c.promo_reserve_bps = reserve_bps;
+        c.promo_ends = ends;
+        emit!(PromotionSet { creator_bps, platform_bps, reserve_bps, ends });
         Ok(())
     }
 
@@ -129,7 +139,6 @@ pub mod jisr {
     /// someone else and can be changed by them; this program cannot be changed. If that program ever stops
     /// accepting this call, coins can still be launched without it, and trading never depends on it.
     pub fn create_coin(ctx: Context<CreateCoin>, name: String, symbol: String, uri: String, metadata_uri: Option<String>) -> Result<()> {
-        require!(!ctx.accounts.config.buys_paused, JisrError::BuyingPaused);
         require!(
             (2..=32).contains(&name.len())
                 && (2..=10).contains(&symbol.len())
@@ -252,6 +261,7 @@ pub mod jisr {
     /// Buy exactly `coins_out` coins. `max_stable_in` is the most the buyer agrees to pay, fees included.
     pub fn buy(ctx: Context<Buy>, coins_out: u64, max_stable_in: u64) -> Result<()> {
         let mut m = ctx.accounts.market.math();
+        m.fees = ctx.accounts.config.fees_now()?;
         let q = m.quote_buy(coins_out).map_err(JisrError::from)?;
         require!(q.total <= max_stable_in, JisrError::Slippage);
         let held_after = ctx.accounts.buyer_coin.amount.checked_add(coins_out).ok_or(JisrError::Overflow)?;
@@ -270,7 +280,6 @@ pub mod jisr {
         let floor_before = m.floor_price;
         let graduated_now = m.apply_buy(&q).map_err(JisrError::from)?;
         ctx.accounts.market.store(&m);
-        check_buy(&ctx.accounts.config, q.total, m.floor_reserve, m.premium_reserve)?;
 
         let coin_mint = ctx.accounts.market.coin_mint;
         let bump = [ctx.accounts.market.bump];
@@ -299,6 +308,7 @@ pub mod jisr {
     /// Sell `coins_in` coins. The stablecoin is paid to `recipient_stable`, which may belong to anyone.
     pub fn sell(ctx: Context<Sell>, coins_in: u64, min_stable_out: u64) -> Result<()> {
         let mut m = ctx.accounts.market.math();
+        m.fees = ctx.accounts.config.fees_now()?;
         let q = m.quote_sell(coins_in).map_err(JisrError::from)?;
         require!(q.net >= min_stable_out, JisrError::Slippage);
         held_long_enough(&ctx.accounts.stamp)?;
@@ -343,6 +353,7 @@ pub mod jisr {
     /// comes back, with no fee, through `sell_protected` or `reclaim_protection`.
     pub fn buy_protected(ctx: Context<BuyProtected>, coins_out: u64, protect_bps: u64, max_stable_in: u64) -> Result<()> {
         let mut m = ctx.accounts.market.math();
+        m.fees = ctx.accounts.config.fees_now()?;
         let (q, kept) = m.quote_buy_protected(coins_out, protect_bps).map_err(JisrError::from)?;
         require!(q.total <= max_stable_in, JisrError::Slippage);
         // a buy that sets money aside is outside the 2.5% wallet limit; one that sets nothing aside is not
@@ -362,7 +373,6 @@ pub mod jisr {
         let floor_before = m.floor_price;
         let graduated_now = m.apply_buy_protected(&q, kept).map_err(JisrError::from)?;
         ctx.accounts.market.store(&m);
-        check_buy(&ctx.accounts.config, q.total, m.floor_reserve, m.premium_reserve)?;
         let p = &mut ctx.accounts.protection;
         p.owner = ctx.accounts.buyer.key();
         p.market = ctx.accounts.market.key();
@@ -400,6 +410,7 @@ pub mod jisr {
     /// seller's name as the share of their coins they sell (draft proposal).
     pub fn sell_protected(ctx: Context<SellProtected>, coins_in: u64, min_stable_out: u64) -> Result<()> {
         let mut m = ctx.accounts.market.math();
+        m.fees = ctx.accounts.config.fees_now()?;
         let q = m.quote_sell(coins_in).map_err(JisrError::from)?;
         let back = jisr_math::protection_return(ctx.accounts.protection.amount, coins_in, ctx.accounts.seller_coin.amount).map_err(JisrError::from)?;
         let out = q.net.checked_add(back).ok_or(JisrError::Overflow)?;
@@ -595,12 +606,28 @@ pub struct Config {
     pub sale_price: u128,
     pub coin_count: u64,
     pub bump: u8,
-    /// Limited launch. While true, nobody can buy or launch a coin; selling is never affected.
-    pub buys_paused: bool,
-    /// Most one buy may cost, fees included, in stablecoin base units. 0 means no cap.
-    pub max_buy: u64,
-    /// Most one coin's reserves (floor plus premium) may hold after a buy. 0 means no cap.
-    pub max_reserve: u64,
+    /// The trading fee outside promotions, in basis points: creator, launchpad, floor reserve. Never above 2% in total.
+    pub fee_creator_bps: u16,
+    pub fee_platform_bps: u16,
+    pub fee_reserve_bps: u16,
+    /// A promotional fee, used instead until `promo_ends` (unix time).
+    pub promo_creator_bps: u16,
+    pub promo_platform_bps: u16,
+    pub promo_reserve_bps: u16,
+    pub promo_ends: i64,
+}
+
+impl Config {
+    /// The fee in force now.
+    pub fn fees_now(&self) -> Result<jisr_math::Fees> {
+        Ok(self.fees_now_at(Clock::get()?.unix_timestamp))
+    }
+
+    /// The fee in force at unix time `now`.
+    pub fn fees_now_at(&self, now: i64) -> jisr_math::Fees {
+        let (c, p, r) = if now < self.promo_ends { (self.promo_creator_bps, self.promo_platform_bps, self.promo_reserve_bps) } else { (self.fee_creator_bps, self.fee_platform_bps, self.fee_reserve_bps) };
+        jisr_math::Fees { creator_bps: c as u64, platform_bps: p as u64, reserve_bps: r as u64 }
+    }
 }
 
 #[account]
@@ -664,6 +691,7 @@ impl Market {
             platform_fees: self.platform_fees,
             graduated: self.graduated,
             protected_total: self.protected_total,
+            fees: jisr_math::Fees::default(),
         }
     }
 
@@ -1011,14 +1039,18 @@ pub struct PlatformWalletChanged {
 }
 
 #[event]
-pub struct BuysPaused {
-    pub paused: bool,
+pub struct FeesChanged {
+    pub creator_bps: u16,
+    pub platform_bps: u16,
+    pub reserve_bps: u16,
 }
 
 #[event]
-pub struct LimitsChanged {
-    pub max_buy: u64,
-    pub max_reserve: u64,
+pub struct PromotionSet {
+    pub creator_bps: u16,
+    pub platform_bps: u16,
+    pub reserve_bps: u16,
+    pub ends: i64,
 }
 
 #[error_code]
@@ -1051,24 +1083,13 @@ pub enum JisrError {
     CreatorLocked,
     #[msg("A wallet can sell or send a coin only about 4 seconds (10 slots) after buying it")]
     SameSlot,
-    #[msg("Buying and launching are paused for now; selling is open")]
-    BuyingPaused,
-    #[msg("Limited launch: this buy is above the cap per buy")]
-    BuyTooLarge,
-    #[msg("Limited launch: this coin's reserve has reached its cap")]
-    ReserveFull,
-    #[msg("Caps can only be raised or removed once a coin exists")]
-    LimitsOnlyRise,
+    #[msg("The total fee can never pass 2%")]
+    FeeTooHigh,
+    #[msg("A promotion can run 90 days at most")]
+    BadPromotion,
 }
 
-/// Limited launch: refuse a buy while buying is paused or when it passes a cap. Never used on a sale.
-fn check_buy(config: &Config, paid: u64, floor_reserve: u64, premium_reserve: u64) -> Result<()> {
-    require!(!config.buys_paused, JisrError::BuyingPaused);
-    require!(config.max_buy == 0 || paid <= config.max_buy, JisrError::BuyTooLarge);
-    let reserve = floor_reserve.checked_add(premium_reserve).ok_or(JisrError::Overflow)?;
-    require!(config.max_reserve == 0 || reserve <= config.max_reserve, JisrError::ReserveFull);
-    Ok(())
-}
+
 
 impl From<MathError> for JisrError {
     fn from(e: MathError) -> Self {
