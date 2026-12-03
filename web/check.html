@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PoEF Check: what a token contract can do to its holders</title>
-<meta name="description" content="PoEF Check reads a token's contracts on any chain and reports what they let anyone do to holders: mint, freeze, change fees, block sells, drain liquidity. A free check, a full paid report, and a certificate for teams that pass a review before launch. In design, not live yet.">
+<meta name="description" content="PoEF Check reads a token's contracts on any chain and reports what they let anyone do to holders: mint, freeze, change fees, block sells, drain liquidity. A free check, a full paid report, and a certificate for teams that pass a review before launch. ">
 <link rel="icon" href="poef-mark.svg" type="image/svg+xml">
 <link rel="canonical" href="https://landingpad.fun/check">
 <meta property="og:type" content="website">
 <meta property="og:title" content="PoEF Check: what a token contract can do to its holders">
-<meta property="og:description" content="A free check, a full paid report, and a certificate for teams that pass a review before launch. In design, not live yet.">
+<meta property="og:description" content="A free check, a full paid report, and a certificate for teams that pass a review before launch. ">
 <meta property="og:url" content="https://landingpad.fun/check">
 <meta property="og:image" content="https://landingpad.fun/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -64,11 +64,11 @@ p{margin:0 0 14px;max-width:62ch}.lede{color:#B4BCCD;font-size:19px;margin-top:1
 </style>
 </head>
 <body>
-<script src="site-header.js"></script>
+<script src="site-header.js?v=4c5151eb"></script>
 <main>
 <a class="back" href="./"><img src="favicon.svg" width="24" height="24" alt="" style="vertical-align:-6px;margin-right:8px">Back to Landing Pad</a>
 
-<span class="status">The free check is live (rule set 0.1). Full reports and certificates are coming.</span>
+<span class="status">The free check and paid Solana reports are live (rule set 0.1). Certificates are coming.</span>
 <h1>What can this token's contract do to you?</h1>
 <p class="lede">PoEF Check reads a token's contracts on any chain and tells you, in plain words, what they let anyone do to holders: mint more, freeze wallets, raise the sell fee, block sells, or pull the liquidity. It checks the code and the chain, not the chart.</p>
 
@@ -99,12 +99,14 @@ p{margin:0 0 14px;max-width:62ch}.lede{color:#B4BCCD;font-size:19px;margin-top:1
     <div class="who">For traders, before a buy</div>
     <div class="price">$5 per token</div>
     <ul>
-      <li>Every contract check, each with its evidence: the function, the transaction or the account</li>
-      <li>The 100 largest holders, and which are pools, exchanges or the creator</li>
-      <li>A sell test: whether a holder could sell at the moment of the check</li>
-      <li>A PDF and a link you can share, stamped with the block it was read at</li>
+      <li>Every contract check, each with its evidence: the account or the transaction</li>
+      <li>The 100 largest holders, with pools, bonding curves and the creator marked</li>
+      <li>The launch: the bundle in the creation block and the snipers after it, and what they still hold</li>
+      <li>Market: price, liquidity, volume, pools and price history</li>
+      <li>A PDF and a link you can share, stamped with when it was read</li>
     </ul>
-    <div class="limit">A report describes the token at one block. Contracts and holders can change after it.</div>
+    <a class="btn ghost" href="report.html" style="margin:4px 0 6px;text-align:center">Get a standard report</a>
+    <div class="limit">Solana tokens for now. A report describes the token when it was read. Contracts and holders can change after it.</div>
   </article>
   <article class="tier">
     <h3>Full investigation</h3>
@@ -112,13 +114,14 @@ p{margin:0 0 14px;max-width:62ch}.lede{color:#B4BCCD;font-size:19px;margin-top:1
     <div class="price">$25 per token</div>
     <ul>
       <li>Everything in the standard report</li>
-      <li>Bundles and snipers at launch, wallets funded from one source, fresh wallets</li>
-      <li>The creator's wallet: what it holds, what it sold, and the tokens it launched before</li>
-      <li>Price, volume and trading history since launch: highs, drawdown, average buy price of the largest holders</li>
-      <li>Manipulation signals: wash trading, wallets that sell and buy back, coins circling between linked wallets, volume bots, coordinated pump and dump</li>
-      <li>How much of the volume is real, and a score out of 100 with every point explained</li>
+      <li>Largest holders funded from one source, and fresh wallets</li>
+      <li>The creator's wallet: the tokens it launched, how many graduated, how many were still traded a day later, and what it launched after this one</li>
+      <li>Trading: wallets that sell and buy back, bots trading one size, how much of the volume is neither, average and median trade</li>
+      <li>Price history: the high, the drawdown, and revival pumps on dead coins</li>
+      <li>A score out of 100 with every point explained</li>
     </ul>
-    <div class="limit">Paid in USDC by QR code. The report opens on this page as soon as the payment is confirmed, with a PDF, or by email.</div>
+    <a class="btn" href="report.html" style="margin:4px 0 6px;text-align:center">Get a full investigation</a>
+    <div class="limit">Paid in USDC on Solana by QR code or from Phantom. The report opens as soon as the payment is confirmed on the chain, with a PDF to save and a link to share.</div>
   </article>
   <article class="tier cert">
     <h3>PoEF certificate</h3>
@@ -236,7 +239,7 @@ p{margin:0 0 14px;max-width:62ch}.lede{color:#B4BCCD;font-size:19px;margin-top:1
   <li><b>Our own tokens are reviewed by someone else.</b> We do not certify LPAD or coins launched on Landing Pad ourselves.</li>
 </ol>
 
-<div class="note">The free check runs today, on rule set 0.1. Full reports and certificates are not on sale yet; nothing can be bought here today. The sample above is for a made-up token. The prices are what we plan to charge at launch, paid in USDC, and may change before then. Tell us what you would check first through the <a href="./#contact">contact form</a>.</div>
+<div class="note">The free check and the paid reports for Solana tokens run today, on rule set 0.1. Certificates are not on sale yet. The sample above is for a made-up token. Reports are paid in USDC on Solana to Landing Pad's wallet, and open when the payment is confirmed on the chain. Tell us what you would check first through the <a href="./#contact">contact form</a>.</div>
 </main>
 <script>
 (function () {
@@ -254,7 +257,8 @@ p{margin:0 0 14px;max-width:62ch}.lede{color:#B4BCCD;font-size:19px;margin-top:1
       var read = d.read_at && (d.read_at.slot ? "slot " + Number(d.read_at.slot).toLocaleString("en-US") : d.read_at.block ? "block " + Number(d.read_at.block).toLocaleString("en-US") : "");
       out.innerHTML = '<div class="card" style="margin-top:14px;max-width:720px"><div class="head"><h3>Free check</h3><span class="tag ' + esc(d.result) + '">' + esc(LABEL[d.result]) + "</span></div>" +
         '<div class="mono">' + esc(c) + " · " + esc(d.address) + (read ? " · read at " + esc(read) : "") + " · rule set " + esc(d.rule_set) + "</div>" + rows +
-        (d.more ? '<div class="row locked"><span class="tag lock">+ ' + d.more + "</span><div><b>" + d.more + " more check" + (d.more > 1 ? "s" : "") + " ran, " + Math.max(0, d.flags - d.findings.filter(function (x) { return x.severity === "fail" || x.severity === "caution"; }).length) + " more raised a flag</b><small>Details will be in the full report.</small></div></div>" : "") +
+        (d.more ? '<div class="row locked"><span class="tag lock">+ ' + d.more + "</span><div><b>" + d.more + " more check" + (d.more > 1 ? "s" : "") + " ran, " + Math.max(0, d.flags - d.findings.filter(function (x) { return x.severity === "fail" || x.severity === "caution"; }).length) + " more raised a flag</b><small>Details are in the paid report.</small></div></div>" : "") +
+        (c === "solana" ? '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px"><a class="btn" href="report.html?address=' + encodeURIComponent(d.address) + '">Full investigation · $25</a><a class="btn ghost" href="report.html?address=' + encodeURIComponent(d.address) + '">Standard report · $5</a></div>' : "") +
         '<p class="hint" style="margin-top:10px">' + esc(d.notice) + "</p></div>";
     }).catch(function () { out.innerHTML = '<p class="hint">The check did not run. Try again in a minute.</p>'; });
   });
