@@ -19,7 +19,8 @@
     conn: null, programId: null, cfg: null, dec: 6, stableReady: false,
     provider: null, wallet: null, sol: 0n, stable: 0n,
     view: "board", markets: [], cur: null, m: null, held: 0n,
-    tab: "buy", protect: 0, kept: 0n, buyAmt: "", sellAmt: "", busy: false, loaded: false, loadError: ""
+    tab: "buy", protect: 0, kept: 0n, buyAmt: "", sellAmt: "", busy: false, loaded: false, loadError: "",
+    mode: "instant", laneTol: 200, lane: [], laneOwed: null
   };
 
   /* ---------- formatting ---------- */
@@ -261,8 +262,9 @@
           '<div class="kv"><span>For the creator</span><b class="num">' + fUsd(m.creatorFees) + (m.creatorFees > 0n ? ' <button class="chip sm" data-act="payCreator">Pay the creator</button>' : "") + "</b></div>" +
           '<div class="kv"><span>For the launchpad</span><b class="num">' + fUsd(m.platformFees) + (m.platformFees > 0n ? ' <button class="chip sm" data-act="payPlatform">Pay the launchpad</button>' : "") + "</b></div>" +
           '<p class="hint">Fees are paid out automatically with every trade made on this page. A fee waits here only when its wallet could not receive it at that moment; then anyone can press Pay, and the money goes only to the creator and to the launchpad\'s wallet.</p></div></div>' +
-      '</div><div class="side"><div class="card" id="trade"></div></div></div>';
+      '</div><div class="side"><div class="card" id="trade"></div>' + (C.lane ? '<div class="card" id="laneCard"></div>' : "") + "</div></div>";
     renderTrade();
+    renderLane().catch(() => {});
     renderFair(m, null);
     loadLaunchReport(m.coinMint.toBase58());
   }
@@ -322,9 +324,16 @@
     const buy = S.tab === "buy";
     el.innerHTML =
       '<div class="tabs" role="tablist"><button role="tab" data-act="tab" data-v="buy" aria-selected="' + buy + '">Buy</button><button role="tab" data-act="tab" data-v="sell" aria-selected="' + !buy + '">Sell</button></div>' +
+      (C.lane ? '<div class="field"><div class="chips" role="group" aria-label="How to trade">' +
+        [["instant", "Instant"], ["batch", "Fair batch"]].map(([v, l]) => '<button class="chip" data-act="mode" data-v="' + v + '" aria-pressed="' + (S.mode === v) + '">' + l + "</button>").join("") +
+        '</div><div class="hint">' + (S.mode === "batch"
+          ? "Orders are collected for 2 minutes. Buys and sells in the batch are matched first, and everyone in it gets one price. Nobody can trade between two orders of the same batch."
+          : "Your trade goes through now, at the price of this moment.") + "</div>" +
+        (S.mode === "batch" ? '<div class="chips" role="group" aria-label="Price tolerance">' + [[100, "1%"], [200, "2%"], [500, "5%"], [1000, "10%"]].map(([v, l]) => '<button class="chip sm" data-act="laneTol" data-v="' + v + '" aria-pressed="' + (S.laneTol === v) + '">' + l + "</button>").join("") +
+          '</div><div class="hint">How far the batch price may be from this quote. If it lands further away, your order is left out and you get everything back.' + (S.laneTol > 500 ? " <b>Above 5%, a bot that trades just before the batch could take part of the difference.</b>" : "") + "</div>" : "") + "</div>" : "") +
       (buy
         ? '<div class="field"><label for="buyAmt">You pay</label><div class="amt-in"><input id="buyAmt" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(S.buyAmt) + '"><span>' + esc(CUR) + "</span></div>" + '<div class="hint">Your balance: ' + fUsd(S.stable) + "</div></div>" +
-          (C.protection ? '<div class="field"><label>Protect part of this buy</label><div class="chips" role="group" aria-label="Protect part of this buy">' +
+          (C.protection && S.mode !== "batch" ? '<div class="field"><label>Protect part of this buy</label><div class="chips" role="group" aria-label="Protect part of this buy">' +
             [[0, "None"], [3000, "30%"], [5000, "50%"], [7000, "70%"]].map(([v, l]) => '<button class="chip" data-act="protect" data-v="' + v + '" aria-pressed="' + (S.protect === v) + '">' + l + "</button>").join("") +
             '</div><div class="hint">The protected part buys no coins and does not move the price. It is kept in your name and comes back, with no fee, when you sell. A protected buy has no 2.5% wallet limit.</div></div>' : "")
         : (S.kept > 0n && S.held === 0n ? '<div class="flag">' + fUsd(S.kept) + ' is still kept in your name on this coin. <button class="linkbtn" data-act="reclaim">Take it back</button></div>' : "") +
@@ -340,11 +349,20 @@
         const budget = parseAmount(S.buyAmt, S.dec);
         if (!budget) return { html: "" };
         if (S.held >= J.MAX_WALLET && !(C.protection && S.protect)) return { html: '<div class="warn">Your wallet already holds the most one wallet may hold without protection: 2.5% of the supply. A protected buy has no wallet limit.</div>' };
-        const bps = C.protection ? S.protect : 0;
+        const batch = C.lane && S.mode === "batch", bps = C.protection && !batch ? S.protect : 0;
         const coins = J.coinsForBudget(m, budget, S.held, bps);
         if (coins === 0n) return { html: '<div class="warn">That amount is too small to buy a coin, or the coin is sold out.</div>' };
         const q = bps ? J.quoteBuyProtected(m, coins, bps) : J.quoteBuy(m, coins), capped = coins === J.MAX_WALLET - S.held && q.total < budget - unit() / 100n;
         const move = J.buyImpact(m, coins), big = move > BIG_MOVE, parts = big ? J.safeParts(m, coins, BIG_MOVE) : 1;
+        if (batch) {
+          const most = q.total + q.total * BigInt(S.laneTol) / 10000n;
+          return { ok: true, kind: "buy", coins, q, bps: 0, batch: true, most, html:
+            '<div class="kv"><span>Coins you receive</span><b>' + fTok(coins) + " $" + esc(m.symbol) + "</b></div>" +
+            '<div class="kv"><span>Price now, fee included</span><b>' + fUsd(q.total) + "</b></div>" +
+            '<div class="kv big"><span>You deposit, at most</span><b>' + fUsd(most) + "</b></div>" +
+            '<div class="sub">The batch closes in ' + laneLeft() + ". You pay the batch price, the same for every buyer in it, and the rest of your deposit comes back when you collect.</div>" +
+            (S.wallet && most > S.stable ? '<div class="warn">You have ' + fUsd(S.stable) + ".</div>" : "") };
+        }
         return { ok: true, kind: "buy", coins, q, bps, slip: big ? TIGHT_SLIP_BPS : SLIP_BPS, html:
           '<div class="kv"><span>Coins you receive</span><b>' + fTok(coins) + " $" + esc(m.symbol) + "</b></div>" +
           (q.kept > 0n ? '<div class="kv"><span>Kept in your name, back when you sell</span><b>' + fUsd(q.kept) + "</b></div>" : "") +
@@ -359,6 +377,14 @@
       if (!coins) return { html: "" };
       if (S.wallet && coins > S.held) return { html: '<div class="warn">You hold ' + fTok(S.held) + " $" + esc(m.symbol) + ".</div>" };
       const q = J.quoteSell(m, coins), back = J.protectionReturn(S.kept, coins, S.held);
+      if (C.lane && S.mode === "batch") {
+        if (S.kept > 0n) return { html: '<div class="warn">Coins bought with protection are sold instantly, so their kept money comes back with the sale.</div>' };
+        const least = q.net - q.net * BigInt(S.laneTol) / 10000n;
+        return { ok: true, kind: "sell", coins, q, back: 0n, batch: true, least, html:
+          '<div class="kv"><span>Price now, after the fee</span><b>' + fUsd(q.net) + "</b></div>" +
+          '<div class="kv big"><span>You receive, at least</span><b>' + fUsd(least) + "</b></div>" +
+          '<div class="sub">The batch closes in ' + laneLeft() + ". Every seller in it gets the same price. Your coins are held for the batch, and come back if your order is left out.</div>" };
+      }
       return { ok: true, kind: "sell", coins, q, back, html:
         '<div class="kv"><span>Sale value</span><b>' + fUsd(q.gross) + "</b></div>" +
         '<div class="kv"><span>' + esc(tr("Fee ({p}%)", { p: String(J.feeBps() / 100) })) + '</span><b>' + fUsd(q.fee) + "</b></div>" +
@@ -401,9 +427,64 @@
     try { return await J.readyPayoutIxs(S.conn, S.programId, S.cfg.stableMint, mk(), S.m.creator, S.cfg.platformWallet, q.creatorFee > 0n, q.platformFee > 0n); }
     catch (_) { return []; }
   }
+  /* ---------- the fair lane ---------- */
+  const laneKey = () => "jisr.lane:" + C.programId + ":" + (S.wallet ? S.wallet.toBase58() : "") + ":" + (S.m ? S.m.coinMint.toBase58() : "");
+  const laneIds = () => { try { return JSON.parse(localStorage.getItem(laneKey()) || "[]"); } catch (_) { return []; } };
+  const laneRemember = (id) => { try { const l = laneIds().filter((x) => x !== id).concat([id]).slice(-30); localStorage.setItem(laneKey(), JSON.stringify(l)); } catch (_) {} };
+  const laneForget = (id) => { try { localStorage.setItem(laneKey(), JSON.stringify(laneIds().filter((x) => x !== id))); } catch (_) {} };
+  const laneNow = () => Math.floor(Date.now() / 1000);
+  function laneLeft() { const s = J.LANE_WINDOW - (laneNow() % J.LANE_WINDOW); return s + " seconds"; }
+  async function laneOrder(p, buy) {
+    const id = J.laneBatchNow(laneNow()), mkt = J.marketAddress(S.programId, mk());
+    const info = await S.conn.getAccountInfo(J.laneBatchAddress(S.programId, mkt, id));
+    const batch = info ? J.decodeLaneBatch(info.data) : null, displaced = J.laneDisplaced(batch, buy, S.wallet);
+    await send(buy ? J.laneOrderBuyIxs(S.programId, S.wallet, S.cfg.stableMint, mk(), id, p.coins, p.most, displaced)
+      : J.laneOrderSellIxs(S.programId, S.wallet, mk(), id, p.coins, p.least, displaced));
+    laneRemember(id);
+  }
+  /* The wallet's batch orders on this coin: open, waiting to be settled, or ready to collect. */
+  async function renderLane() {
+    const el = $("#laneCard"); if (!el || !C.lane || !S.m) return;
+    if (!S.wallet) { el.innerHTML = '<span class="label">Your batch orders</span><p class="note">Connect a wallet to see them.</p>'; return; }
+    const mkt = J.marketAddress(S.programId, mk()), rows = [];
+    for (const id of laneIds()) {
+      const info = await S.conn.getAccountInfo(J.laneBatchAddress(S.programId, mkt, id)).catch(() => null);
+      if (!info) continue;
+      const b = J.decodeLaneBatch(info.data), me = S.wallet.toBase58();
+      const mine = [];
+      b.buys.forEach((o, i) => { if (o.owner.toBase58() === me) mine.push({ buy: true, i, o, claimed: (b.claimedBuys >> i) & 1, filled: (b.filledBuys >> i) & 1 }); });
+      b.sells.forEach((o, i) => { if (o.owner.toBase58() === me) mine.push({ buy: false, i, o, claimed: (b.claimedSells >> i) & 1, filled: (b.filledSells >> i) & 1 }); });
+      const open = mine.filter((x) => !x.claimed);
+      if (!open.length) { laneForget(id); continue; }
+      const closed = laneNow() >= (id + 1) * J.LANE_WINDOW;
+      for (const x of open) {
+        const what = (x.buy ? "Buy " : "Sell ") + fTok(x.o.coins) + " $" + esc(S.m.symbol);
+        const state = !b.settled ? (closed ? '<button class="chip sm" data-act="laneSettle" data-v="' + id + '">Settle the batch</button>' : "Collecting orders, " + ((id + 1) * J.LANE_WINDOW - laneNow()) + " s left")
+          : '<button class="chip sm" data-act="laneClaim" data-v="' + id + ":" + (x.buy ? 1 : 0) + ":" + x.i + '">' + (x.filled ? "Collect" : "Left out: take it back") + "</button>";
+        rows.push('<div class="kv"><span>' + what + "</span><b>" + state + "</b></div>");
+      }
+    }
+    const acct = await S.conn.getAccountInfo(J.laneAccountAddress(S.programId, mkt, S.wallet)).catch(() => null);
+    const owed = acct ? J.decodeLaneAccount(acct.data) : null;
+    if (owed && (owed.stableOwed > 0n || owed.coinsOwed > 0n)) rows.push('<div class="kv"><span>Orders pushed out by larger ones: ' + (owed.stableOwed > 0n ? fUsd(owed.stableOwed) : "") + (owed.coinsOwed > 0n ? " " + fTok(owed.coinsOwed) + " $" + esc(S.m.symbol) : "") + '</span><b><button class="chip sm" data-act="laneWithdraw">Take it back</button></b></div>');
+    el.innerHTML = '<span class="label">Your batch orders</span>' + (rows.length ? '<div class="wallbox">' + rows.join("") + "</div>" : '<p class="note">None open on this coin.</p>') +
+      '<p class="hint">Anyone may settle a closed batch; each order is then collected by its owner.</p>';
+  }
+  async function doLaneSettle(id) {
+    await run("Confirm in your wallet…", async () => { await send(J.laneSettleIxs(S.programId, S.cfg.stableMint, mk(), Number(id))); toast("The batch is settled. Collect your order."); });
+  }
+  async function doLaneClaim(v) {
+    const [id, buy, i] = v.split(":").map(Number);
+    await run("Confirm in your wallet…", async () => { await send(J.laneClaimIxs(S.programId, S.wallet, S.cfg.stableMint, mk(), id, buy === 1, i)); toast("Collected."); });
+  }
+  async function doLaneWithdraw() {
+    await run("Confirm in your wallet…", async () => { await send(J.laneWithdrawIxs(S.programId, S.wallet, S.cfg.stableMint, mk())); toast("Back in your wallet."); });
+  }
+
   async function doBuy() {
     await run("Confirm the purchase in your wallet…", async () => {
       await refresh(); const p = plan(); if (!p.ok || p.kind !== "buy") return;
+      if (p.batch) { await laneOrder(p, true); S.buyAmt = ""; toast("Your order is in the batch. Collect your coins after it closes."); return; }
       const maxIn = p.q.total + p.q.total * (p.slip || SLIP_BPS) / 10000n;
       await send((p.bps ? J.buyProtectedIxs(S.programId, S.wallet, S.cfg.stableMint, mk(), p.coins, p.bps, maxIn) : J.buyIxs(S.programId, S.wallet, S.cfg.stableMint, mk(), p.coins, maxIn)).concat(await payouts(p.q)));
       S.buyAmt = ""; toast("Bought " + fTok(p.coins) + " $" + S.m.symbol + ".");
@@ -412,6 +493,7 @@
   async function doSell() {
     await run("Confirm the sale in your wallet…", async () => {
       await refresh(); const p = plan(); if (!p.ok || p.kind !== "sell") return;
+      if (p.batch) { await laneOrder(p, false); S.sellAmt = ""; toast("Your order is in the batch. Collect your money after it closes."); return; }
       const minOut = p.q.net - p.q.net * SLIP_BPS / 10000n + p.back;
       const ixs = (p.back > 0n ? J.sellProtectedIxs(S.programId, S.wallet, S.cfg.stableMint, mk(), p.coins, minOut) : J.sellIxs(S.programId, S.wallet, S.cfg.stableMint, mk(), p.coins, minOut)).concat(await payouts(p.q));
       // a sale within about 4 seconds of a buy is refused (R-20): wait out the rest of the hold once and send again
@@ -622,6 +704,11 @@
     else if (a === "buy") doBuy();
     else if (a === "sell") doSell();
     else if (a === "protect") { S.protect = Number(v); renderTrade(); }
+    else if (a === "mode") { S.mode = v; renderTrade(); }
+    else if (a === "laneTol") { S.laneTol = Number(v); renderTrade(); }
+    else if (a === "laneSettle") doLaneSettle(v);
+    else if (a === "laneClaim") doLaneClaim(v);
+    else if (a === "laneWithdraw") doLaneWithdraw();
     else if (a === "reclaim") run("Confirm in your wallet…", async () => { await send(J.reclaimProtectionIxs(S.programId, S.wallet, S.cfg.stableMint, mk())); toast("Your protected money is back in your wallet."); });
     else if (a === "launch") doLaunch();
     else if (a === "clearPhoto") { $("#lImgFile").value = ""; S.photoImg = null; showPhoto(); }
