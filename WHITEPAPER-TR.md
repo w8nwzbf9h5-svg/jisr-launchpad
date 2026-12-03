@@ -189,7 +189,7 @@ Sepolia test piyasasında 8 numaralı toplu işlem yedi motordan geçti; Account
 Sepolia'daki test kurulumu:
 
 - Platform fabrikası: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x556c50F2531088Ad9346a17Df325fdC792B098ac` (en yeni, aynı blok kuralıyla)
-- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3), `8uAFoyVEg86TBust7virbEXh7dDHaxffUGiMY2a2gtVr` (en yeni: 10 slot beklemeli Token-2022)
+- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3), `6bvnGVQJxHsXz1HE3hW97mxXAKk2bL5R7zyWXrjbsmDi` (en yeni: 10 slot beklemeli Token-2022)
 - Site: https://landingpad.fun/
 - Kod: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 

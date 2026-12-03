@@ -189,7 +189,7 @@ Sepolia टेस्ट बाज़ार पर बैच 8 ने सात �
 Sepolia पर टेस्ट डिप्लॉयमेंट:
 
 - प्लेटफ़ॉर्म फ़ैक्टरी: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x556c50F2531088Ad9346a17Df325fdC792B098ac` (सबसे नया, एक-ब्लॉक नियम के साथ)
-- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3), `8uAFoyVEg86TBust7virbEXh7dDHaxffUGiMY2a2gtVr` (सबसे नया: 10 स्लॉट की रोक वाला Token-2022)
+- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3), `6bvnGVQJxHsXz1HE3hW97mxXAKk2bL5R7zyWXrjbsmDi` (सबसे नया: 10 स्लॉट की रोक वाला Token-2022)
 - साइट: https://landingpad.fun/
 - कोड: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 

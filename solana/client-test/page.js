@@ -58,7 +58,7 @@ const types = { ".html": "text/html", ".css": "text/css", ".js": "application/ja
     page.on("pageerror", (e) => errors.push(String(e)));
     await page.setViewport({ width: 393, height: 852, isMobile: true });
     // the page's settings, pointed at the local node
-    const settings = { name: "Local Solana node", rpcUrl: RPC, explorer: "https://explorer.solana.com", clusterParam: "?cluster=custom", programId: programId.toBase58(), feeHelperSeed: helperSeed, metadataBase: "https://meta.example", protection: true, curveVersion: 3, hookProgramId: process.env.HOOK_PROGRAM_ID || "", stamps: true };
+    const settings = { name: "Local Solana node", rpcUrl: RPC, explorer: "https://explorer.solana.com", clusterParam: "?cluster=custom", programId: programId.toBase58(), feeHelperSeed: helperSeed, metadataBase: "https://meta.example", protection: true, curveVersion: 3, hookProgramId: process.env.HOOK_PROGRAM_ID || "", stamps: true, feeBps: 125 };
     await page.setRequestInterception(true);
     page.on("request", (req) => {
       if (new URL(req.url()).pathname.endsWith("/solana/config.js")) {
@@ -139,23 +139,23 @@ const types = { ".html": "text/html", ".css": "text/css", ".js": "application/ja
     assert.deepEqual([md.name, md.symbol, md.uri, md.isMutable], ["Camel Cash", "CAMEL", "https://meta.example/" + m0.address.toBase58() + ".json", false], "what wallets will show: the name, the ticker and the link to the metadata service");
     step("launch from the page: the coin is on the network with its picture, description and links, and with its name for wallets");
 
-    // 4. buy: $1,000 for 9.5M coins
+    // 4. buy: $1,000 for about 9.875M coins (1.25% fee)
     await fill("#buyAmt", "1000");
-    await has("#quote", "9.50M");
-    assert((await text("#quote")).includes("$1,000.00") && (await text("#quote")).includes("$50.00"), "quote: " + (await text("#quote")));
-    await click("#goBtn"); await toast("Bought 9.50M $CAMEL"); await idle();
+    await has("#quote", "9.8");
+    assert((await text("#quote")).includes("$1,000.00") && (await text("#quote")).includes("$12.50"), "quote: " + (await text("#quote")));
+    await click("#goBtn"); await toast("Bought 9.8"); await idle();
     // This wallet is also the coin's creator and the launchpad's wallet, so the fees of its own trade come
-    // straight back in the same transaction: $10 for the creator and $20 for the launchpad.
-    await has("#walletTxt", "$9,030.00");
-    await has("#v-coin .stats", "9.50M");
+    // straight back in the same transaction: $3 for the creator and $5 for the launchpad.
+    await has("#walletTxt", "$9,008.");
+    await has("#v-coin .stats", "9.8");
     let paid = await J.getMarket(conn, programId, m0.coinMint);
-    assert.deepEqual([paid.creatorFees, paid.platformFees, paid.floorReserve].map(String), ["0", "0", "970000000"], "the fees were paid out with the trade; the reserve holds the floor value and its 2%");
+    assert.deepEqual([paid.creatorFees, paid.platformFees, paid.floorReserve].map(String), ["0", "0", "992000000"], "the fees were paid out with the trade; the reserve holds the floor value and its 0.45%");
     assert.equal(await page.$("[data-act=payCreator]"), null, "nothing is left waiting, so there is nothing to press");
-    step("buy from the page: $1,000 buys 9.5M coins, and the fees are paid out in the same transaction");
+    step("buy from the page: $1,000 buys 9.875M coins, and the fees are paid out in the same transaction");
 
     // 5. this wallet launched the coin, so the launch rules hold its coins: no sale in the first 30 days
     await click("[data-act=tab][data-v=sell]"); await click("[data-act=sellMax]");
-    await has("#quote", "$902.50");
+    await has("#quote", "$975.1");
     await click("#goBtn"); await toast("The creator's coins are locked"); await idle();
     await has("#v-coin", "Creator's wallet");
     paid = await J.getMarket(conn, programId, m0.coinMint);
@@ -188,7 +188,7 @@ const types = { ".html": "text/html", ".css": "text/css", ".js": "application/ja
     await click("[data-act=tab][data-v=buy]");
     await fill("#buyAmt", "5000");
     await has("#quote", "Limited to the 2.5%");
-    assert((await text("#quote")).includes("15.50M"), "the creator still holds 9.5M, so 15.5M more reach the 2.5%: " + (await text("#quote")));
+    assert((await text("#quote")).includes("15.1"), "the creator still holds 9.875M, so about 15.1M more reach the 2.5%: " + (await text("#quote")));
     await click("nav [data-v=board]");
     await has("#rows", "Camel Cash");
     assert.equal(await page.$$eval("#rows .row", (r) => r.length), 1);

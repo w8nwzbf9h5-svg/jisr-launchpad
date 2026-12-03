@@ -42,11 +42,12 @@
       metadataBase: "https://landingpad.fun/meta",
       feeHelperSeed: "064291e20f163c014a27b8e346d730d9d73d4d8c55365839b7b563c6f602c19f"
     },
-    // the newest build: deployment 11 plus R-20: a wallet can sell or send a coin only 10 slots (about 4 seconds)
-    // after its last buy, kept in a per-wallet stamp. Deployment 13 (it replaces 12, which held one slot).
+    // the newest build: deployment 11 plus R-20 (a wallet can sell or send a coin only 10 slots, about 4 seconds,
+    // after its last buy) and the 1.25% fee of pump.fun (0.30% creator, 0.50% launchpad, 0.45% reserve).
+    // Deployment 14 (it replaces 13, which charged 5%).
     devnet5: {
       name: "Solana devnet · newest build", rpcUrl: "https://api.devnet.solana.com", readCache: true, explorer: "https://explorer.solana.com", clusterParam: "?cluster=devnet",
-      programId: "8uAFoyVEg86TBust7virbEXh7dDHaxffUGiMY2a2gtVr", hookProgramId: "Hgb4kfnpmkUM7ydx7L344n9qub1Uf5usXzTQAKKsfdZK", test: true, feeBps: 500, protection: true, curveVersion: 3, stamps: true,
+      programId: "6bvnGVQJxHsXz1HE3hW97mxXAKk2bL5R7zyWXrjbsmDi", hookProgramId: "HSvBLaHJGeuRuuDhgo56KEfF8UiBqdphB5CvtpcNCYGD", test: true, feeBps: 125, protection: true, curveVersion: 3, stamps: true,
       metadataBase: "https://landingpad.fun/meta",
       feeHelperSeed: "064291e20f163c014a27b8e346d730d9d73d4d8c55365839b7b563c6f602c19f"
     },

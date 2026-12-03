@@ -144,11 +144,12 @@ function raise(n) {
   assert.deepEqual([b.stable, b.coin], [4000n * U + 975156250n, 0n]);
   predicted = afterSell(m, q); m = await market(coin);
   assert.deepEqual(state(m), state(predicted));
-  step("trade: $1,000 buys 9.5M coins and sells back for $902.50, to the cent");
+  step("trade: $1,000 buys 9.875M coins and sells back for $975.16, to the cent");
 
   // 4. fees are paid out only to the creator and the platform wallet, whoever sends the transaction
   const creatorDue = m.creatorFees, platformDue = m.platformFees;
-  assert(creatorDue > 0n && platformDue === creatorDue * 2n);
+  const gap = platformDue * 3n - creatorDue * 5n; // 0.50% and 0.30% of the same trades, rounded per trade
+  assert(creatorDue > 0n && (gap < 0n ? -gap : gap) <= 8n);
   await send(J.claimCreatorFeesIxs(programId, bob.publicKey, stableMint, coin, creator.publicKey), bob);
   await send(J.sweepPlatformFeesIxs(programId, bob.publicKey, stableMint, coin, platform.publicKey), bob);
   assert.equal((await bal(creator)).stable, creatorDue);
