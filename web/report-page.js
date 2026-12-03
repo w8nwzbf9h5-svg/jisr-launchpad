@@ -40,7 +40,7 @@
     const d = r.body, tag = d.result === "fail" ? "fail" : d.result === "caution" ? "warn" : "pass";
     out.innerHTML = '<div class="panel"><div class="row"><span class="tag ' + tag + '">' + esc(d.result) + "</span><div><b>Free check: " + esc(d.checks_run) + " contract checks, " + esc(d.flags) + " raised a flag</b><small>" + esc((d.token && d.token.program) || "") + " · supply " + num(d.token && d.token.supply) + '</small></div></div>' +
       '<div id="free"><p class="loading">Reading holders, the dev, bundlers, snipers and insiders…</p></div>' +
-      '<div class="tier full" style="margin-top:16px"><h3>Full investigation</h3><div class="price">$25</div><ul><li>Every contract check with its evidence</li><li>The 100 largest holders, and every bundle, sniper and insider wallet</li><li>Market data and price history</li><li>The creator\'s wallet: tokens it launched, how many graduated, how many still traded after a day</li><li>Trading: wallets that sell and buy back, bots, real volume share, average and median trade</li><li>Wallets: holders funded from one source, fresh wallets</li><li>A score out of 100, every point explained</li></ul><div id="trialbox"></div><button class="btn" data-tier="full">Buy the full investigation · $25</button></div>' +
+      '<div class="tier full" style="margin-top:16px"><h3>Full investigation</h3><div class="price">$25</div><ul><li>Every contract check with its evidence</li><li>The 100 largest holders, and every bundle, sniper and insider wallet</li><li>Market data and price history</li><li>The creator\'s wallet: tokens it launched, how many graduated, how many still traded after a day</li><li>Pumps: when they happened, how much money came in, whether the buyers still hold, and whether they are long-term holders or hot money</li><li>Trading: wallets that sell and buy back, bots, real volume share, average and median trade</li><li>Wallets: holders funded from one source, fresh wallets</li><li>A score out of 100, every point explained</li></ul><div id="trialbox"></div><button class="btn" data-tier="full">Buy the full investigation · $25</button></div>' +
       "</div>";
     freeSummary(ca); trialOffer(ca);
     out.querySelectorAll("button[data-tier]").forEach((b) => b.addEventListener("click", () => order(ca, b.dataset.tier, b)));
@@ -136,8 +136,8 @@
   }
 
   // ---------- step 3: the report ----------
-  const SECTIONS = [["summary", "Score"], ["contract", "Contract"], ["market", "Market and price history"], ["holders", "The 100 largest holders"], ["launch", "The launch"], ["creator", "The creator's past tokens"], ["trading", "Trading patterns"], ["wallets", "Linked and fresh wallets"]];
-  const FULL_ONLY = { creator: 1, trading: 1, wallets: 1 };
+  const SECTIONS = [["summary", "Score"], ["contract", "Contract"], ["market", "Market and price history"], ["holders", "The 100 largest holders"], ["launch", "The launch"], ["creator", "The creator's past tokens"], ["pumps", "Pumps: when, how much money, and who"], ["trading", "Trading patterns"], ["wallets", "Linked and fresh wallets"]];
+  const FULL_ONLY = { creator: 1, trading: 1, wallets: 1, pumps: 1 };
   function sec(id) { return $("s-" + id); }
   async function part(o, p) {
     for (let i = 0; i < 3; i++) {
@@ -160,7 +160,8 @@
     if (!full) return;
     const fill = (id, fn) => part(o, id).then(fn).catch((e) => { sec(id).querySelector(".loading").outerHTML = '<p class="err">' + esc(e.message) + "</p>"; });
     // one part after another: the data provider allows a few requests a second
-    await fill("creator", (d) => creator(d.creator, core)); await fill("trading", (d) => trading(d.trading)); await fill("wallets", (d) => wallets(d.wallets));
+    await fill("creator", (d) => creator(d.creator, core)); await fill("pumps", async (d) => { let who = null; try { who = (await part(o, "pumpers")).pumpers; } catch (e) { /* shown without profiles */ } pumpsView(d.pumps, who); });
+    await fill("trading", (d) => trading(d.trading)); await fill("wallets", (d) => wallets(d.wallets));
     try { const s = await part(o, "score"); hero(o, core, s.score); } catch (e) { /* the parts are shown */ }
   }
   function body(id, html) { const s = sec(id); s.querySelectorAll(".loading,.err,.content").forEach((x) => x.remove()); s.insertAdjacentHTML("beforeend", '<div class="content">' + html + "</div>"); }
@@ -230,6 +231,30 @@
       '<div class="scroll" style="margin-top:12px"><table><thead><tr><th>Token</th><th>Created</th><th>Graduated</th><th>Last activity</th></tr></thead><tbody>' +
       cr.coins.map((x) => '<tr><td><span class="coin">' + (x.image ? '<img src="' + esc(x.image) + '" width="28" height="28" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '<i class="noimg"></i>') +
         "<span>" + (x.name ? "<b>" + esc(x.name) + "</b>" + (x.symbol ? ' <span class="muted">' + esc(x.symbol) + "</span>" : "") + "<br>" : "") + tok(x.mint) + "</span></span>" + (x.mint === core.address ? ' <span class="tag gold">this token</span>' : "") + "</td><td>" + date(x.created) + "</td><td>" + (x.graduated === true ? '<span class="ok">yes</span>' : x.graduated === false ? "no" : "–") + "</td><td>" + (x.last_activity ? date(x.last_activity) : "–") + "</td></tr>").join("") + "</tbody></table></div>");
+  }
+  function pumpsView(p, who) {
+    if (!p || !p.available) { body("pumps", unavailable(p)); return; }
+    if (!p.pumps.length) { body("pumps", '<p class="muted">No pump found in the ' + num(p.hours_read) + " hours of hourly prices read (since " + date(p.from) + "): the price never doubled within 48 hours.</p>"); return; }
+    const m = p.main, prof = {}; if (who && who.available) who.rows.forEach((r) => { prof[r.wallet] = r; });
+    const tag = (k) => (k === "hot money" ? '<span class="tag fail">hot money</span>' : k === "holder" ? '<span class="tag pass">holder</span>' : k === "took profit" ? '<span class="tag warn">took profit</span>' : '<span class="tag gold">partly sold</span>');
+    let h = '<p class="small muted">A pump here is a rise where the price at least doubled within 48 hours, found in ' + num(p.hours_read) + " hours of hourly prices (since " + date(p.from) + ").</p>" +
+      '<table><thead><tr><th>Started</th><th>Peak</th><th class="r">Rise</th><th class="r">Hours</th><th class="r">Traded in it</th><th class="r">24 hours after the peak</th></tr></thead><tbody>' +
+      p.pumps.map((x) => "<tr><td>" + date(x.start) + "</td><td>" + date(x.peak) + '</td><td class="r">+' + num(x.gain_pct) + '%</td><td class="r">' + x.hours + '</td><td class="r">' + usd(x.volume_usd) + '</td><td class="r">' + (x.after_24h_pct == null ? "not yet" : x.after_24h_pct + "%") + "</td></tr>").join("") + "</tbody></table>";
+    if (m) {
+      const lt = m.large_trades;
+      h += '<h3 style="margin-top:18px">The biggest pump: +' + num(m.gain_pct) + "% from " + date(m.start) + " to " + date(m.peak) + "</h3>" +
+        '<div class="stats" style="margin-top:10px">' + stat(usd(m.volume_usd), "traded during the pump (all pools)") +
+        (lt ? stat(usd(lt.buy_usd), "bought in trades over $300") + stat(usd(lt.sell_usd), "sold in trades over $300") + stat((lt.net_usd >= 0 ? "+" : "−") + usd(Math.abs(lt.net_usd)), "net money in (+) or out (−)") : stat(usd(m.sampled_buy_usd), "bought in the swaps read")) +
+        stat(num(m.buyers), "wallets that bought") + (m.top_buyers_still_hold ? stat(m.top_buyers_still_hold.held + " / " + m.top_buyers_still_hold.partly + " / " + m.top_buyers_still_hold.all_sold, "largest buyers: still hold / partly sold / sold all") : "") + "</div>";
+      if (who && who.available) {
+        h += '<div class="stats" style="margin-top:10px">' + who.kinds.map((k) => stat(k.bought_pct + "%", k.kind + ": " + k.wallets + " wallets, share of the money the largest buyers put in")).join("") + (who.new_wallets.wallets ? stat(num(who.new_wallets.wallets), "wallets created in the last 3 days, buying " + usd(who.new_wallets.bought_usd)) : "") + "</div>" +
+          '<p class="small muted" style="margin-top:8px">' + esc(who.rule) + ".</p>";
+      }
+      h += '<div class="scroll" style="margin-top:12px"><table><thead><tr><th>Wallet</th><th class="r">Bought</th><th class="r">Sold</th><th class="r">Still holds</th><th>Trader</th><th class="r">Tokens in last 100 tx</th><th class="r">Wallet age</th></tr></thead><tbody>' +
+        m.top_buyers.map((b) => { const r = prof[b.wallet]; return "<tr><td>" + acct(b.wallet) + '</td><td class="r">' + usd(b.bought_usd) + '</td><td class="r">' + (b.sold_usd != null ? usd(b.sold_usd) : "–") + '</td><td class="r">' + (b.kept_pct == null ? "–" : b.kept_pct + "%") + "</td><td>" + (r ? tag(r.kind) + (r.new_wallet ? ' <span class="tag warn">new wallet</span>' : "") : "–") + '</td><td class="r">' + (r ? num(r.tokens_traded_recently) : "–") + '</td><td class="r">' + (r && r.wallet_age_days != null ? num(r.wallet_age_days) + " days" : "–") + "</td></tr>"; }).join("") + "</tbody></table></div>" +
+        '<p class="small muted" style="margin-top:8px">Read from: ' + esc(m.source) + ". " + esc(m.note) + "</p>";
+    }
+    body("pumps", h);
   }
   function trading(t) {
     if (!t || !t.available) { body("trading", unavailable(t)); return; }
