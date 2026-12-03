@@ -24,8 +24,11 @@ interface IWrappedNativeSource {
 ///         The swap router is optional. Without one, coins trade in the reserve token only and the
 ///         native-currency functions are switched off.
 ///
-///         The owner of this factory can do exactly one thing: choose the platform wallet that receives
-///         the launchpad's 2% fee. The owner cannot touch any coin, any market or any reserve.
+///         The owner of this factory can choose the platform wallet that receives the launchpad's 0.50% fee,
+///         and run a limited launch: pause new buys and new coins (selling to the floor is never paused),
+///         and set a cap on each buy and on each coin's reserve. Caps can be set freely until the first
+///         coin is launched; after that they can only be raised or removed, never lowered. The owner
+///         cannot touch any coin, any market or any reserve, and cannot stop anyone from selling.
 contract LaunchpadFactory is Ownable2Step {
     address public immutable coinTemplate;
     address public immutable marketTemplate;
@@ -40,15 +43,28 @@ contract LaunchpadFactory is Ownable2Step {
 
     address public platformWallet;
 
+    /// Limited launch. While true, nobody can buy or launch a coin; selling is never affected.
+    bool public buysPaused;
+    /// Most one buy may cost, fees included, in reserve-token base units. 0 means no cap.
+    uint256 public maxBuy;
+    /// Most one coin's reserves (floor plus premium) may hold after a buy. 0 means no cap.
+    uint256 public maxReserve;
+
     address[] public coins;
     mapping(address coin => address market) public marketOf;
 
     event CoinCreated(address indexed creator, address indexed coin, address indexed market, string name, string symbol, string metadataURI);
     event PlatformWalletChanged(address indexed previousWallet, address indexed newWallet);
+    event BuysPaused(bool paused);
+    event LimitsChanged(uint256 maxBuy, uint256 maxReserve);
 
     error ZeroAddress();
     error BadName();
     error BadMarketCap();
+    error BuyingPaused();
+    error BuyTooLarge();
+    error ReserveFull();
+    error LimitsOnlyRise();
 
     /// @param stable_ the reserve token
     /// @param router_ a Uniswap V2 style router with native/reserve-token liquidity, or address(0) for none
@@ -71,12 +87,13 @@ contract LaunchpadFactory is Ownable2Step {
         marketTemplate = address(new CoinMarket());
     }
 
-    /// @notice Launch a coin. The caller becomes its creator and receives the 1% creator fee.
+    /// @notice Launch a coin. The caller becomes its creator and receives the 0.30% creator fee.
     ///         The creator gets no coins and no special rights.
     function createCoin(string calldata name, string calldata symbol, string calldata metadataURI)
         external
         returns (address coin, address market)
     {
+        if (buysPaused) revert BuyingPaused();
         uint256 n = bytes(name).length;
         uint256 s = bytes(symbol).length;
         if (n < 2 || n > 32 || s < 2 || s > 10 || bytes(metadataURI).length > 16_384) revert BadName();
@@ -91,11 +108,38 @@ contract LaunchpadFactory is Ownable2Step {
         emit CoinCreated(msg.sender, coin, market, name, symbol, metadataURI);
     }
 
-    /// @notice Change the wallet that receives the launchpad's 2% fee.
+    /// @notice Change the wallet that receives the launchpad's 0.50% fee.
     function setPlatformWallet(address newWallet) external onlyOwner {
         if (newWallet == address(0)) revert ZeroAddress();
         emit PlatformWalletChanged(platformWallet, newWallet);
         platformWallet = newWallet;
+    }
+
+    /// @notice Pause or resume buying and launching on every coin of this factory. Selling is never paused.
+    function setBuysPaused(bool paused) external onlyOwner {
+        buysPaused = paused;
+        emit BuysPaused(paused);
+    }
+
+    /// @notice Set the caps (0 = no cap). Before the first coin any values; after it, each cap may only be
+    ///         raised or removed, so nobody who bought under a cap can find a lower one later.
+    function setLimits(uint256 newMaxBuy, uint256 newMaxReserve) external onlyOwner {
+        if (coins.length > 0 && (!_rises(maxBuy, newMaxBuy) || !_rises(maxReserve, newMaxReserve))) revert LimitsOnlyRise();
+        maxBuy = newMaxBuy;
+        maxReserve = newMaxReserve;
+        emit LimitsChanged(newMaxBuy, newMaxReserve);
+    }
+
+    function _rises(uint256 oldCap, uint256 newCap) private pure returns (bool) {
+        if (newCap == 0) return true; // removing a cap
+        return oldCap != 0 && newCap >= oldCap;
+    }
+
+    /// @notice Called by this factory's markets on every buy. Reverts when buying is paused or a cap is passed.
+    function checkBuy(uint256 paid, uint256 reserveAfter) external view {
+        if (buysPaused) revert BuyingPaused();
+        if (maxBuy != 0 && paid > maxBuy) revert BuyTooLarge();
+        if (maxReserve != 0 && reserveAfter > maxReserve) revert ReserveFull();
     }
 
     function coinCount() external view returns (uint256) {

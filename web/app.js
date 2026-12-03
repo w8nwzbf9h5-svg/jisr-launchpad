@@ -24,7 +24,8 @@
     "function saleMarketCap() view returns (uint256)",
     "function createCoin(string name, string symbol, string metadataURI) returns (address coin, address market)",
     "event CoinCreated(address indexed creator, address indexed coin, address indexed market, string name, string symbol, string metadataURI)",
-    "error BadName()"
+    "error BadName()", "error BuyingPaused()",
+    "function buysPaused() view returns (bool)", "function maxBuy() view returns (uint256)", "function maxReserve() view returns (uint256)"
   ];
   const MARKET_ABI = [
     "function creator() view returns (address)",
@@ -58,7 +59,7 @@
     "event Sold(address indexed seller, address indexed to, uint256 coins, uint256 stableOut, bool paidInNative)",
     "error ZeroAmount()", "error Expired()", "error Slippage()", "error SoldOut()", "error NotOutstanding()",
     "error ShortPayment()", "error RefundFailed()", "error OnlyRouter()", "error WalletLimit()", "error NativeNotSupported()", "error BadProtection()",
-    "error CreatorLocked()", "error CreatorCap()", "error SameBlock()"
+    "error CreatorLocked()", "error CreatorCap()", "error SameBlock()", "error BuyingPaused()", "error BuyTooLarge()", "error ReserveFull()"
   ];
   const COIN_ABI = [
     "function name() view returns (string)",
@@ -89,6 +90,9 @@
   ];
   const ERRORS = {
     WalletLimit: "One wallet can hold 2.5% of a coin's supply at most.",
+    BuyingPaused: "Buying and launching are paused on this network for now. Selling to the floor is always open.",
+    BuyTooLarge: "This is a limited launch: one buy can cost at most the cap shown on the page. Buy a smaller amount.",
+    ReserveFull: "This is a limited launch: this coin's reserve has reached its cap for now. You can still sell, and buying opens again when others sell or the cap is raised.",
     CreatorCap: "The creator's wallet can hold 5% of the supply at most.",
     CreatorLocked: "The creator's coins are locked: nothing can be sold for 30 days after launch, then 3% of what was bought unlocks each day, and nothing can be sent to another wallet until day 64.",
     SameBlock: "You bought this coin a moment ago. A wallet cannot sell or send a coin in the same block it bought it; wait for the next block and try again.",
@@ -371,7 +375,11 @@
     $("#lNetHint").textContent = "This coin will live on " + S.cfg.name + " only, priced and reserved in " + symbol + "." +
       (S.stable.isUsd ? "" : " " + symbol + " is not a dollar stablecoin: the floor is a number of " + symbol + ", so its dollar value moves with it.");
     if (S.account) await bindSigner();
-    strip(S.cfg.test ? "Test network. Coins and money here have no value." : "");
+    const lim = await Promise.all([S.factory.buysPaused(), S.factory.maxBuy(), S.factory.maxReserve()]).catch(() => null);
+    S.limits = lim ? { paused: lim[0], maxBuy: lim[1], maxReserve: lim[2] } : null;
+    const limTxt = !S.limits ? "" : S.limits.paused ? " Buying and launching are paused for now; selling to the floor is open." :
+      (S.limits.maxBuy > 0n || S.limits.maxReserve > 0n) ? " Limited launch: " + [S.limits.maxBuy > 0n ? "at most " + fUsd(S.limits.maxBuy) + " per buy" : "", S.limits.maxReserve > 0n ? "at most " + fUsd(S.limits.maxReserve) + " in each coin's reserve" : ""].filter(Boolean).join(", ") + "." : "";
+    strip((S.cfg.test ? "Test network. Coins and money here have no value." : "") + limTxt);
     await refresh();
   }
   // when one network has several factories, say which rules each one has, so the choices can be told apart

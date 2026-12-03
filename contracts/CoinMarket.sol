@@ -27,6 +27,12 @@ interface IPlatformWallet {
     function platformWallet() external view returns (address);
 }
 
+/// The launch limits of the factory that made this market (limited real-network launch). The factory
+/// reverts if buying is paused or a limit would be passed. It can never stop a sale.
+interface ILaunchLimits {
+    function checkBuy(uint256 paid, uint256 reserveAfter) external view;
+}
+
 /// @title CoinMarket
 /// @notice The only place a launchpad coin is sold and bought back. It holds the coin's reserve.
 ///         "Stablecoin" below means the factory's reserve token: normally a dollar stablecoin, possibly
@@ -552,6 +558,8 @@ contract CoinMarket is Initializable, ReentrancyGuard {
             emit Graduated(floorReserve);
         }
         _raiseFloor();
+        // buying only: limits and the pause never apply to selling or to the reserve
+        ILaunchLimits(factory).checkBuy(q.total, floorReserve + premiumReserve);
     }
 
     function _applySell(SellQuote memory q) private {

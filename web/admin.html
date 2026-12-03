@@ -115,7 +115,15 @@ body{font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahom
     <label for="aNewWallet">محفظة منصة جديدة</label>
     <input type="text" id="aNewWallet" placeholder="0x…" autocomplete="off">
     <div class="row2"><button class="btn" id="aSetWallet" disabled>غيّر محفظة المنصة</button></div>
-    <p class="muted" style="margin-top:8px">هذه هي الصلاحية الوحيدة للمالك. لا يستطيع المالك لمس أي عملة أو أي احتياطي.</p>
+    <h3 style="margin-top:18px">الإطلاق المحدود</h3>
+    <p class="muted">إيقاف الشراء وإطلاق العملات مؤقتاً (البيع للأرضية لا يتوقف أبداً)، وسقف لكل عملية شراء ولاحتياطي كل عملة. قبل إطلاق أول عملة تستطيع وضع أي سقف؛ بعدها يمكن رفع السقف أو إلغاؤه فقط، ولا يمكن خفضه.</p>
+    <div class="row2"><button class="btn" id="aPause" disabled>أوقف الشراء</button><button class="btn" id="aResume" disabled>أعد فتح الشراء</button></div>
+    <label for="aMaxBuy">أقصى مبلغ لعملية شراء واحدة، بوحدات عملة الاحتياط (0 = بلا سقف)</label>
+    <input type="text" id="aMaxBuy" value="500" inputmode="decimal" autocomplete="off">
+    <label for="aMaxRes">أقصى احتياطي لكل عملة، بوحدات عملة الاحتياط (0 = بلا سقف)</label>
+    <input type="text" id="aMaxRes" value="50000" inputmode="decimal" autocomplete="off">
+    <div class="row2"><button class="btn" id="aSetLimits" disabled>ثبّت السقوف</button></div>
+    <p class="muted" style="margin-top:8px">لا يستطيع المالك لمس أي عملة أو أي احتياطي، ولا منع أحد من البيع.</p>
   </section>
 
   <section class="card">
@@ -135,7 +143,7 @@ body{font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahom
 <script>
 /* Load the scripts in order. deployments.js is always fetched fresh, so a newly linked contract shows at once. */
 (function () {
-  var files = ["vendor/ethers.umd.min.js?v=53295051", "deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "wallet.js?v=52c21746", "contracts.js?v=03265f4f", "admin.js?v=15348a9a"];
+  var files = ["vendor/ethers.umd.min.js?v=53295051", "deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "wallet.js?v=52c21746", "contracts.js?v=6171038b", "admin.js?v=d1340e6c"];
   (function next(i) {
     if (i >= files.length) return;
     var s = document.createElement("script");

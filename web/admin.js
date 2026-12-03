@@ -42,6 +42,7 @@
     $("aDeploy").disabled = !ready || !S.checked || (!n.test && !$("aAck").checked);
     $("aLoad").disabled = !on;
     $("aSetWallet").disabled = !on || !S.factory;
+    ["aPause", "aResume", "aSetLimits"].forEach((id) => { $(id).disabled = !on || !S.factory; });
     $("aBrDeploy").disabled = !on;
     $("aAckWrap").hidden = !S.signer || n.test;
     if (S.signer) $("aNet").textContent = (n.name || "شبكة غير معرّفة") + " (" + S.chainId + ")" + (n.test ? " · تجريبية" : " · شبكة حقيقية");
@@ -267,8 +268,10 @@
       const f = new ethers.Contract(val("aFactory"), ART.LaunchpadFactory.abi, S.provider);
       let d;
       try { d = await Promise.all([f.stable(), f.router(), f.platformWallet(), f.owner(), f.coinCount()]); } catch (_) { throw new Error("هذا العنوان ليس مصنعاً على هذه الشبكة."); }
+      const lim = await Promise.all([f.buysPaused(), f.maxBuy(), f.maxReserve()]).catch(() => null);
       const row = (k, v) => '<div class="kv"><span>' + k + '</span><b class="ltr">' + esc(v) + "</b></div>";
-      $("aInfo").innerHTML = row("عملة الاحتياط", d[0]) + row("محوّل العملات", d[1] === ethers.ZeroAddress ? "بدون" : d[1]) + row("محفظة المنصة", d[2]) + row("المالك", d[3]) + row("عدد العملات المُطلقة", d[4].toString());
+      $("aInfo").innerHTML = row("عملة الاحتياط", d[0]) + row("محوّل العملات", d[1] === ethers.ZeroAddress ? "بدون" : d[1]) + row("محفظة المنصة", d[2]) + row("المالك", d[3]) + row("عدد العملات المُطلقة", d[4].toString()) +
+        (lim ? row("الشراء", lim[0] ? "موقوف" : "مفتوح") + row("سقف الشراء الواحد (وحدات أساسية)", lim[1] === 0n ? "بلا سقف" : lim[1].toString()) + row("سقف احتياطي العملة (وحدات أساسية)", lim[2] === 0n ? "بلا سقف" : lim[2].toString()) : row("الإطلاق المحدود", "غير مدعوم في هذا المصنع"));
       S.factory = val("aFactory");
       status(d[3].toLowerCase() === S.account.toLowerCase() ? "أنت مالك هذا المصنع." : "هذه المحفظة ليست مالك هذا المصنع، فلا تستطيع تغيير محفظة المنصة.", "good");
     });
@@ -294,6 +297,22 @@
   $("aAck").addEventListener("change", sync);
   $("aLoad").addEventListener("click", load);
   $("aSetWallet").addEventListener("click", setWallet);
+  async function ownerCall(label, fn) {
+    await guarded(label, async () => {
+      const f = new ethers.Contract(S.factory, ART.LaunchpadFactory.abi, S.signer);
+      status("وقّع من المحفظة…");
+      await (await fn(f)).wait();
+      status("تم.", "good");
+    });
+    if ($("aStatus").classList.contains("good")) await load();
+  }
+  $("aPause").addEventListener("click", () => ownerCall("إيقاف الشراء…", (f) => f.setBuysPaused(true)));
+  $("aResume").addEventListener("click", () => ownerCall("إعادة فتح الشراء…", (f) => f.setBuysPaused(false)));
+  $("aSetLimits").addEventListener("click", () => ownerCall("تثبيت السقوف…", async (f) => {
+    const dec = await new ethers.Contract(await f.stable(), ["function decimals() view returns (uint8)"], S.provider).decimals();
+    const toUnits = (id) => { const v = val(id) || "0"; if (!/^\d+(\.\d+)?$/.test(v)) throw new Error("اكتب رقماً صحيحاً."); return ethers.parseUnits(v, dec); };
+    return f.setLimits(toUnits("aMaxBuy"), toUnits("aMaxRes"));
+  }));
   $("aRpc").addEventListener("input", writeSnippet);
   $("aReplace").addEventListener("change", writeSnippet);
   ["aNetName", "aNetNative"].forEach((id) => $(id).addEventListener("input", () => { sync(); writeSnippet(); }));
