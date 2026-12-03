@@ -426,6 +426,116 @@ impl Market {
     }
 }
 
+// ---------------------------------------------------------------------------------------------- fair lane
+
+/// The fair lane: orders collected for a while, buys and sells matched with each other first, only the
+/// difference traded on the market, one price per side for the whole batch (the same rules as the EVM
+/// `BatchLane`). These functions only do the arithmetic; the program moves the money and the coins.
+pub const LANE_WINDOW_SECS: i64 = 120;
+pub const LANE_MAX_ORDERS: usize = 25;
+pub const LANE_MIN_COINS: u64 = 1_000 * COIN;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct LaneOrder {
+    pub coins: u64,
+    /// A buy: the most stablecoin to pay (deposited). A sell: the least stablecoin to receive.
+    pub limit: u64,
+}
+
+/// One batch's prices. A buyer pays `coins * buy_num / den` rounded up; a seller receives
+/// `coins * sell_num / den` rounded down.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct LanePrice {
+    pub buy_num: u128,
+    pub sell_num: u128,
+    pub den: u128,
+    /// Coins bought from the market (more buys) or sold to it (more sells); at most one is not zero.
+    pub market_buy: u64,
+    pub market_sell: u64,
+}
+
+impl LanePrice {
+    pub fn cost(&self, coins: u64) -> Result<u64, MathError> {
+        to_u64(mul_div(coins as u128, self.buy_num, self.den, true)?)
+    }
+    pub fn proceeds(&self, coins: u64) -> Result<u64, MathError> {
+        to_u64(mul_div(coins as u128, self.sell_num, self.den, false)?)
+    }
+}
+
+impl Market {
+    /// The prices for a batch that buys `bought` and sells `sold` coins in total.
+    /// More buys: buyers pay the market's all-in price for the difference; sellers get its price before
+    /// fees, less the fee. More sells: the mirror image. Equal: the current price, with the fee each way.
+    pub fn lane_price(&self, bought: u64, sold: u64) -> Result<LanePrice, MathError> {
+        let fee = self.fees.total();
+        if fee >= BPS {
+            return Err(MathError::Overflow);
+        }
+        if bought > sold {
+            let n = bought - sold;
+            let q = self.quote_buy(n)?;
+            let base = q.floor_part as u128 + q.premium_part as u128;
+            Ok(LanePrice { buy_num: q.total as u128, sell_num: mul_div(base, (BPS - fee) as u128, BPS as u128, false)?, den: n as u128, market_buy: n, market_sell: 0 })
+        } else if sold > bought {
+            let n = sold - bought;
+            let q = self.quote_sell(n)?;
+            if q.net == 0 {
+                return Err(MathError::ZeroAmount);
+            }
+            Ok(LanePrice { buy_num: mul_div(q.gross as u128, BPS as u128, (BPS - fee) as u128, true)?, sell_num: q.net as u128, den: n as u128, market_buy: 0, market_sell: n })
+        } else {
+            let price = self.current_price()?;
+            Ok(LanePrice {
+                buy_num: mul_div(price, BPS as u128, (BPS - fee) as u128, true)?,
+                sell_num: mul_div(price, (BPS - fee) as u128, BPS as u128, false)?,
+                den: PRICE_SCALE,
+                market_buy: 0,
+                market_sell: 0,
+            })
+        }
+    }
+
+    /// Decide which orders a batch fills: leave out every order its price does not meet, and repeat until
+    /// every order left is met (an order the market cannot take, such as one past the end of the curve,
+    /// leaves out the last order on the larger side). `buys_in` and `sells_in` come in all true and come
+    /// out marking the orders filled. Returns the batch price, or None when nothing is filled.
+    pub fn lane_fill(&self, buys: &[LaneOrder], sells: &[LaneOrder], buys_in: &mut [bool], sells_in: &mut [bool]) -> Result<Option<LanePrice>, MathError> {
+        for _ in 0..=(buys.len() + sells.len()) {
+            let mut bought: u64 = 0;
+            let mut sold: u64 = 0;
+            for (o, &k) in buys.iter().zip(buys_in.iter()) {
+                if k { bought = bought.checked_add(o.coins).ok_or(MathError::Overflow)?; }
+            }
+            for (o, &k) in sells.iter().zip(sells_in.iter()) {
+                if k { sold = sold.checked_add(o.coins).ok_or(MathError::Overflow)?; }
+            }
+            if bought == 0 && sold == 0 {
+                return Ok(None);
+            }
+            let mut changed = false;
+            match self.lane_price(bought, sold) {
+                Err(MathError::Overflow) => return Err(MathError::Overflow),
+                Err(_) => {
+                    let side: &mut [bool] = if bought > sold { &mut *buys_in } else { &mut *sells_in };
+                    if let Some(k) = side.iter_mut().rev().find(|k| **k) { *k = false; changed = true; }
+                }
+                Ok(p) => {
+                    for (o, k) in buys.iter().zip(buys_in.iter_mut()) {
+                        if *k && p.cost(o.coins)? > o.limit { *k = false; changed = true; }
+                    }
+                    for (o, k) in sells.iter().zip(sells_in.iter_mut()) {
+                        if *k && p.proceeds(o.coins)? < o.limit { *k = false; changed = true; }
+                    }
+                    if !changed { return Ok(Some(p)); }
+                }
+            }
+            if !changed { return Ok(None); }
+        }
+        Ok(None)
+    }
+}
+
 #[cfg(test)]
 mod tests {
 
@@ -846,6 +956,54 @@ mod protection_tests {
             }
             assert!(vault >= m.accounted().unwrap() as u128, "seed {seed}: cannot pay everyone back");
         }
+    }
+
+    /// The fair lane: random batches on random markets and fees. Every filled order meets its limit, every
+    /// buyer pays one price and every seller gets one price, and the lane never pays out more than it takes in.
+    #[test]
+    fn fuzz_lane_batches_meet_limits_and_never_lose_money() {
+        let runs: u64 = std::env::var("JISR_FUZZ_RUNS").ok().and_then(|v| v.parse().ok()).unwrap_or(300);
+        let mut filled_batches = 0u64;
+        for seed in 1..=runs {
+            let mut s = seed.wrapping_mul(0x2545_F491_4F6C_DD1D) | 1;
+            let mut next = move || { s ^= s << 13; s ^= s >> 7; s ^= s << 17; s };
+            let mut m = Market::new(sale_price(6).unwrap());
+            // some history first
+            let pre = next() % (990_000_000 * COIN);
+            if pre > 0 { if let Ok(q) = m.quote_buy(pre) { m.apply_buy(&q).unwrap(); } }
+            let c = next() % 80; let p = next() % 80; let r = next() % (201 - c - p);
+            m.fees = Fees { creator_bps: c, platform_bps: p, reserve_bps: r };
+            let nb = (next() % 6) as usize; let ns = (next() % 6) as usize;
+            let mut buys = [LaneOrder::default(); 6]; let mut sells = [LaneOrder::default(); 6];
+            let mut sell_total = 0u64;
+            for o in buys.iter_mut().take(nb) {
+                o.coins = LANE_MIN_COINS + next() % (40_000_000 * COIN);
+                let fair = m.quote_buy(o.coins).map(|q| q.total).unwrap_or(u64::MAX / 4);
+                o.limit = if next() % 4 == 0 { fair / 2 } else { fair.saturating_mul(3) };
+            }
+            for o in sells.iter_mut().take(ns) {
+                let room = m.outstanding().saturating_sub(sell_total);
+                if room < LANE_MIN_COINS { break; }
+                o.coins = LANE_MIN_COINS + next() % (room - LANE_MIN_COINS + 1).min(40_000_000 * COIN);
+                sell_total += o.coins;
+                o.limit = if next() % 4 == 0 { u64::MAX / 4 } else { 0 };
+            }
+            let ns = sells.iter().take(ns).filter(|o| o.coins > 0).count();
+            let mut bin = [true; 6]; let mut sin = [true; 6];
+            let price = m.lane_fill(&buys[..nb], &sells[..ns], &mut bin[..nb], &mut sin[..ns]).unwrap();
+            let Some(pr) = price else { continue };
+            filled_batches += 1;
+            let mut cash_in: u128 = 0; let mut cash_out: u128 = 0;
+            for (o, &k) in buys[..nb].iter().zip(bin.iter()) { if k { let c = pr.cost(o.coins).unwrap(); assert!(c <= o.limit, "seed {seed}: buyer limit broken"); cash_in += c as u128; } }
+            for (o, &k) in sells[..ns].iter().zip(sin.iter()) { if k { let g = pr.proceeds(o.coins).unwrap(); assert!(g >= o.limit, "seed {seed}: seller limit broken"); cash_out += g as u128; } }
+            let (mut paid, mut got) = (0u128, 0u128);
+            if pr.market_buy > 0 { let q = m.quote_buy(pr.market_buy).unwrap(); m.apply_buy(&q).unwrap(); paid = q.total as u128; }
+            if pr.market_sell > 0 { let q = m.quote_sell(pr.market_sell).unwrap(); m.apply_sell(&q).unwrap(); got = q.net as u128; }
+            assert!(cash_in + got >= cash_out + paid, "seed {seed}: the lane would pay out more than it takes in");
+            assert!(m.floor_reserve >= m.floor_liability().unwrap(), "seed {seed}: floor reserve below liability");
+        }
+        println!("lane fuzz: {filled_batches} of {runs} batches filled");
+        assert!(filled_batches > runs / 4, "too few batches filled to mean anything: {filled_batches}");
     }
 }
 
