@@ -228,7 +228,8 @@
     body("creator", '<div class="stats">' + stat(num(cr.launched), "tokens launched from this wallet (" + num(cr.transactions_read) + " transactions read)") + stat(num(cr.graduated) + " of " + num(cr.checked), "graduated from the bonding curve (" + pct(cr.graduated_pct) + ")") +
       stat(num(cr.lived_over_a_day) + " of " + num(cr.lived_checked), "still traded a day after launch") + (after != null ? stat(num(after), "launched after this token (in the list read)") : "") + "</div>" +
       '<div class="scroll" style="margin-top:12px"><table><thead><tr><th>Token</th><th>Created</th><th>Graduated</th><th>Last activity</th></tr></thead><tbody>' +
-      cr.coins.map((x) => "<tr><td>" + tok(x.mint) + (x.mint === core.address ? ' <span class="tag gold">this token</span>' : "") + "</td><td>" + date(x.created) + "</td><td>" + (x.graduated === true ? '<span class="ok">yes</span>' : x.graduated === false ? "no" : "–") + "</td><td>" + (x.last_activity ? date(x.last_activity) : "–") + "</td></tr>").join("") + "</tbody></table></div>");
+      cr.coins.map((x) => '<tr><td><span class="coin">' + (x.image ? '<img src="' + esc(x.image) + '" width="28" height="28" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '<i class="noimg"></i>') +
+        "<span>" + (x.name ? "<b>" + esc(x.name) + "</b>" + (x.symbol ? ' <span class="muted">' + esc(x.symbol) + "</span>" : "") + "<br>" : "") + tok(x.mint) + "</span></span>" + (x.mint === core.address ? ' <span class="tag gold">this token</span>' : "") + "</td><td>" + date(x.created) + "</td><td>" + (x.graduated === true ? '<span class="ok">yes</span>' : x.graduated === false ? "no" : "–") + "</td><td>" + (x.last_activity ? date(x.last_activity) : "–") + "</td></tr>").join("") + "</tbody></table></div>");
   }
   function trading(t) {
     if (!t || !t.available) { body("trading", unavailable(t)); return; }
