@@ -37,6 +37,9 @@ use anchor_spl::token_interface::{self, Mint as CoinMint, MintTo, SetAuthority, 
 use jisr_hook::EXTRA_METAS_SEED;
 use jisr_math::{MathError, COIN_DECIMALS, CREATOR_MAX, CREATOR_VEST_SECS, HOLD_SLOTS, MAX_WALLET, STAMP_SEED, TOTAL_SUPPLY};
 
+mod lane;
+pub use lane::*;
+
 declare_id!("5cbX2QdxMq948ySWxF6yHruKFtpp5Kf8WGA1wb3BaKC8");
 
 pub const CONFIG_SEED: &[u8] = b"config";
@@ -491,6 +494,34 @@ pub mod jisr {
         let amount = ctx.accounts.market.platform_fees;
         ctx.accounts.market.platform_fees = 0;
         pay_from_vault(&ctx.accounts.market, &ctx.accounts.stable_vault, &ctx.accounts.platform_stable, &ctx.accounts.token_program, amount)
+    }
+
+    // ------------------------------------------------------------------ fair lane (see lane.rs)
+
+    /// Buy `coins` in the batch now open (`id`), paying at most `max_stable` (deposited now).
+    /// `displaced_owner` names the owner of the order this one would push out of a full batch (or the buyer).
+    pub fn lane_order_buy(ctx: Context<LaneOrderBuy>, id: u64, coins: u64, max_stable: u64, displaced_owner: Pubkey) -> Result<()> {
+        lane::order_buy(ctx, id, coins, max_stable, displaced_owner)
+    }
+
+    /// Sell `coins` in the batch now open, for at least `min_stable`. The coins are deposited now.
+    pub fn lane_order_sell(ctx: Context<LaneOrderSell>, id: u64, coins: u64, min_stable: u64, displaced_owner: Pubkey) -> Result<()> {
+        lane::order_sell(ctx, id, coins, min_stable, displaced_owner)
+    }
+
+    /// Settle a closed batch. Anyone may send it.
+    pub fn lane_settle(ctx: Context<LaneSettle>, id: u64) -> Result<()> {
+        lane::settle(ctx, id)
+    }
+
+    /// Take one order's result from a settled batch.
+    pub fn lane_claim(ctx: Context<LaneClaim>, id: u64, buy: bool, index: u8) -> Result<()> {
+        lane::claim(ctx, id, buy, index)
+    }
+
+    /// Take what orders cancelled by larger ones left in your lane account.
+    pub fn lane_withdraw(ctx: Context<LaneWithdraw>) -> Result<()> {
+        lane::withdraw(ctx)
     }
 
     /// Add any stablecoin sent to the vault outside a trade to the floor reserve. It can only grow the reserve.
@@ -1087,6 +1118,24 @@ pub enum JisrError {
     FeeTooHigh,
     #[msg("A promotion can run 90 days at most")]
     BadPromotion,
+    #[msg("This batch is full of larger orders; try a larger order or the next batch")]
+    BatchFull,
+    #[msg("That lane account belongs to someone else")]
+    WrongLaneAccount,
+    #[msg("Orders go into the batch that is open now")]
+    BatchClosed,
+    #[msg("An order is at least 1,000 coins, and a buy at most 2.5% of supply")]
+    BadOrder,
+    #[msg("The coin's creator trades instantly only")]
+    CreatorNotAllowed,
+    #[msg("This batch is still collecting orders")]
+    BatchOpen,
+    #[msg("This batch is already settled")]
+    AlreadySettled,
+    #[msg("This order was already claimed")]
+    AlreadyClaimed,
+    #[msg("This order is not yours")]
+    NotYourOrder,
 }
 
 

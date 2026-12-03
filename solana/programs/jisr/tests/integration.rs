@@ -810,3 +810,208 @@ async fn the_admin_sets_the_fee_within_two_percent_and_runs_promotions() {
     assert_eq!(cfg.fees_now_at(now + 8 * 86_400), jisr_math::Fees::default());
     env.check(&coin).await;
 }
+
+// ------------------------------------------------------------------ the fair lane
+
+fn lane_batch(coin: &Coin, id: u64) -> Pubkey {
+    Pubkey::find_program_address(&[jisr::LANE_SEED, coin.market.as_ref(), &id.to_le_bytes()], &jisr::ID).0
+}
+fn lane_vault(coin: &Coin) -> Pubkey {
+    Pubkey::find_program_address(&[jisr::LANE_VAULT_SEED, coin.market.as_ref()], &jisr::ID).0
+}
+fn lane_account(coin: &Coin, owner: &Pubkey) -> Pubkey {
+    Pubkey::find_program_address(&[jisr::LANE_ACCOUNT_SEED, coin.market.as_ref(), owner.as_ref()], &jisr::ID).0
+}
+
+impl Env {
+    async fn now(&mut self) -> i64 {
+        self.banks.get_sysvar::<Clock>().await.unwrap().unix_timestamp
+    }
+    /// Move the clock to the start of the next batch window; returns that batch's id.
+    async fn next_window(&mut self) -> u64 {
+        let now = self.now().await;
+        let w = jisr_math::LANE_WINDOW_SECS;
+        self.warp_secs((now / w + 1) * w - now).await;
+        ((now / w) + 1) as u64
+    }
+    async fn close_window(&mut self, id: u64) {
+        let now = self.now().await;
+        let end = (id as i64 + 1) * jisr_math::LANE_WINDOW_SECS;
+        if now < end { self.warp_secs(end - now).await; }
+    }
+    async fn lane_buy(&mut self, coin: &Coin, who: &Keypair, id: u64, coins: u64, max_stable: u64, displaced: Pubkey) -> std::result::Result<(), BanksClientError> {
+        let ix = Instruction {
+            program_id: jisr::ID,
+            accounts: jisr::accounts::LaneOrderBuy {
+                owner: who.pubkey(), config: self.config, market: coin.market, batch: lane_batch(coin, id), displaced_account: lane_account(coin, &displaced),
+                lane_vault: lane_vault(coin), stable_mint: self.stable_mint, owner_stable: get_associated_token_address(&who.pubkey(), &self.stable_mint),
+                token_program: spl_token::id(), system_program: solana_sdk::system_program::id(), rent: solana_sdk::sysvar::rent::id(),
+            }.to_account_metas(None),
+            data: jisr::instruction::LaneOrderBuy { id, coins, max_stable, displaced_owner: displaced }.data(),
+        };
+        self.send(vec![ix], &[who]).await
+    }
+    async fn lane_sell(&mut self, coin: &Coin, who: &Keypair, id: u64, coins: u64, min_stable: u64, displaced: Pubkey) -> std::result::Result<(), BanksClientError> {
+        let ix = Instruction {
+            program_id: jisr::ID,
+            accounts: jisr::accounts::LaneOrderSell {
+                owner: who.pubkey(), config: self.config, market: coin.market, batch: lane_batch(coin, id), displaced_account: lane_account(coin, &displaced),
+                coin_vault: coin.coin_vault, owner_coin: coin_ata(&who.pubkey(), &coin.mint), coin_token_program: spl_token_2022::id(), coin_mint: coin.mint,
+                hook_program: jisr_hook::ID, extra_metas: extra_metas(&coin.mint), stamp: stamp(&coin.mint, &who.pubkey()), jisr_program: jisr::ID, system_program: solana_sdk::system_program::id(),
+            }.to_account_metas(None),
+            data: jisr::instruction::LaneOrderSell { id, coins, min_stable, displaced_owner: displaced }.data(),
+        };
+        self.send(vec![ix], &[who]).await
+    }
+    async fn lane_settle(&mut self, coin: &Coin, id: u64) -> std::result::Result<(), BanksClientError> {
+        let ix = Instruction {
+            program_id: jisr::ID,
+            accounts: jisr::accounts::LaneSettle { config: self.config, market: coin.market, batch: lane_batch(coin, id), lane_vault: lane_vault(coin), stable_vault: coin.stable_vault, token_program: spl_token::id() }.to_account_metas(None),
+            data: jisr::instruction::LaneSettle { id }.data(),
+        };
+        let cu = solana_sdk::compute_budget::ComputeBudgetInstruction::set_compute_unit_limit(1_400_000);
+        self.send(vec![cu, ix], &[]).await
+    }
+    fn lane_pay(&self, coin: &Coin, who: &Pubkey) -> jisr::accounts::LanePay {
+        jisr::accounts::LanePay {
+            payer: *who, config: self.config, market: coin.market, lane_vault: lane_vault(coin), owner_stable: get_associated_token_address(who, &self.stable_mint),
+            coin_vault: coin.coin_vault, owner_coin: coin_ata(who, &coin.mint), stamp: stamp(&coin.mint, who), vault_stamp: stamp(&coin.mint, &coin.market),
+            coin_token_program: spl_token_2022::id(), coin_mint: coin.mint, hook_program: jisr_hook::ID, extra_metas: extra_metas(&coin.mint), jisr_program: jisr::ID,
+            token_program: spl_token::id(), system_program: solana_sdk::system_program::id(),
+        }
+    }
+    async fn ensure_coin_ata(&mut self, coin: &Coin, who: &Pubkey) {
+        if self.banks.get_account(coin_ata(who, &coin.mint)).await.unwrap().is_none() {
+            let ix = spl_associated_token_account::instruction::create_associated_token_account(&self.payer.pubkey(), who, &coin.mint, &spl_token_2022::id());
+            self.send(vec![ix], &[]).await.unwrap();
+        }
+    }
+    async fn lane_claim(&mut self, coin: &Coin, who: &Keypair, id: u64, buy: bool, index: u8) -> std::result::Result<(), BanksClientError> {
+        self.ensure_coin_ata(coin, &who.pubkey()).await;
+        let mut metas = vec![AccountMeta::new_readonly(who.pubkey(), true), AccountMeta::new(lane_batch(coin, id), false)];
+        metas.extend(self.lane_pay(coin, &who.pubkey()).to_account_metas(None));
+        let ix = Instruction { program_id: jisr::ID, accounts: metas, data: jisr::instruction::LaneClaim { id, buy, index }.data() };
+        self.send(vec![ix], &[who]).await
+    }
+    async fn lane_withdraw(&mut self, coin: &Coin, who: &Keypair) -> std::result::Result<(), BanksClientError> {
+        self.ensure_coin_ata(coin, &who.pubkey()).await;
+        let mut metas = vec![AccountMeta::new_readonly(who.pubkey(), true), AccountMeta::new(lane_account(coin, &who.pubkey()), false)];
+        metas.extend(self.lane_pay(coin, &who.pubkey()).to_account_metas(None));
+        let ix = Instruction { program_id: jisr::ID, accounts: metas, data: jisr::instruction::LaneWithdraw {}.data() };
+        self.send(vec![ix], &[who]).await
+    }
+    /// The market's money rules, with coins held for the lane counted: the coin vault holds the unsold supply
+    /// plus `lane_coins`, and the lane vault holds `lane_stable`.
+    async fn check_lane(&mut self, coin: &Coin, lane_coins: u64, lane_stable: u64) {
+        let m: jisr::Market = self.load(coin.market).await;
+        let math = m.math();
+        assert!(self.tokens(coin.stable_vault).await >= math.accounted().unwrap(), "vault holds less than the market owes");
+        assert!(math.floor_reserve >= math.floor_liability().unwrap(), "floor reserve cannot buy back every coin");
+        assert_eq!(TOTAL_SUPPLY - self.tokens(coin.coin_vault).await + lane_coins, math.outstanding(), "coin count");
+        assert_eq!(self.tokens(lane_vault(coin)).await, lane_stable, "lane vault");
+    }
+}
+
+#[tokio::test]
+async fn the_fair_lane_matches_orders_and_trades_only_the_difference() {
+    let mut env = Env::new().await;
+    let admin = env.user(0).await;
+    let platform = Keypair::new();
+    env.initialize(&admin, platform.pubkey()).await;
+    let creator = env.user(1_000).await;
+    let coin = env.create_coin(&creator, "Fair Coin", "FAIR").await.unwrap();
+    let (a, b, c, d) = (env.user(10_000).await, env.user(10_000).await, env.user(10_000).await, env.user(10_000).await);
+    env.buy(&coin, &c, 10 * M, u64::MAX).await.unwrap();
+    env.buy(&coin, &d, 10 * M, u64::MAX).await.unwrap();
+
+    let id = env.next_window().await;
+    env.lane_buy(&coin, &a, id, 8 * M, 5_000 * USD, a.pubkey()).await.unwrap();
+    env.lane_buy(&coin, &b, id, 4 * M, 5_000 * USD, b.pubkey()).await.unwrap();
+    env.lane_sell(&coin, &c, id, 5 * M, 0, c.pubkey()).await.unwrap();
+    env.lane_sell(&coin, &d, id, 3 * M, 0, d.pubkey()).await.unwrap();
+    assert!(env.lane_buy(&coin, &creator, id, 2 * M, 100 * USD, creator.pubkey()).await.is_err(), "the creator trades instantly only");
+    assert!(env.lane_settle(&coin, id).await.is_err(), "not before the window closes");
+    env.check_lane(&coin, 8 * M, 10_000 * USD).await;
+
+    let before: jisr::Market = env.load(coin.market).await;
+    let out_before = before.math().outstanding();
+    env.close_window(id).await;
+    env.lane_settle(&coin, id).await.unwrap();
+    assert!(env.lane_settle(&coin, id).await.is_err(), "settled once");
+    let m: jisr::Market = env.load(coin.market).await;
+    assert_eq!(m.math().outstanding(), out_before + 4 * M, "only the 4M difference was bought from the market");
+
+    // one price per side
+    let batch: jisr::LaneBatch = env.load(lane_batch(&coin, id)).await;
+    let cost = |coins: u64| ((coins as u128 * batch.buy_num + batch.den - 1) / batch.den) as u64;
+    let got = |coins: u64| (coins as u128 * batch.sell_num / batch.den) as u64;
+    assert!(cost(8 * M) <= 5_000 * USD && got(5 * M) > 0);
+    // everyone takes their result
+    let a0 = env.stable_of(&a.pubkey()).await;
+    env.lane_claim(&coin, &a, id, true, 0).await.unwrap();
+    assert!(env.lane_claim(&coin, &a, id, true, 0).await.is_err(), "claimed once");
+    assert!(env.lane_claim(&coin, &a, id, true, 1).await.is_err(), "someone else's order");
+    assert_eq!(env.tokens(coin_ata(&a.pubkey(), &coin.mint)).await, 8 * M);
+    assert_eq!(env.stable_of(&a.pubkey()).await - a0, 5_000 * USD - cost(8 * M));
+    env.lane_claim(&coin, &b, id, true, 1).await.unwrap();
+    let c0 = env.stable_of(&c.pubkey()).await;
+    env.lane_claim(&coin, &c, id, false, 0).await.unwrap();
+    assert_eq!(env.stable_of(&c.pubkey()).await - c0, got(5 * M));
+    env.lane_claim(&coin, &d, id, false, 1).await.unwrap();
+    let lv = env.tokens(lane_vault(&coin)).await;
+    env.check_lane(&coin, 0, lv).await;
+    assert!(env.tokens(lane_vault(&coin)).await <= 2, "only rounding dust can stay in the lane vault");
+    // the fee on the 8M matched inside the batch reached the creator and the platform
+    // (the 4M bought from the market pays its own fee too; the matched 8M adds the lane's part on top)
+    let q = { let mut mm = before.math(); mm.fees = jisr_math::Fees::default(); mm.quote_buy(4 * M).unwrap() };
+    assert!(m.creator_fees > before.creator_fees + q.creator_fee && m.platform_fees > before.platform_fees + q.platform_fee);
+}
+
+#[tokio::test]
+async fn the_fair_lane_sells_the_difference_refunds_limits_and_keeps_larger_orders() {
+    let mut env = Env::new().await;
+    let admin = env.user(0).await;
+    let platform = Keypair::new();
+    env.initialize(&admin, platform.pubkey()).await;
+    let creator = env.user(0).await;
+    let coin = env.create_coin(&creator, "Lane Two", "LANE").await.unwrap();
+    let (a, b, c) = (env.user(100_000).await, env.user(100_000).await, env.user(100_000).await);
+    env.buy(&coin, &b, 20 * M, u64::MAX).await.unwrap();
+    env.buy(&coin, &c, 20 * M, u64::MAX).await.unwrap();
+
+    // more sells than buys: the difference is sold to the market; a buy with too low a limit is left out
+    let id = env.next_window().await;
+    env.lane_buy(&coin, &a, id, 2 * M, 5_000 * USD, a.pubkey()).await.unwrap();
+    env.lane_sell(&coin, &b, id, 10 * M, 1, b.pubkey()).await.unwrap();
+    env.lane_sell(&coin, &c, id, 6 * M, u64::MAX / 4, c.pubkey()).await.unwrap(); // asks far too much
+    let out = { let m: jisr::Market = env.load(coin.market).await; m.math().outstanding() };
+    env.close_window(id).await;
+    env.lane_settle(&coin, id).await.unwrap();
+    let m: jisr::Market = env.load(coin.market).await;
+    assert_eq!(m.math().outstanding(), out - 8 * M, "10M sold, 2M bought: 8M went back to the market");
+    let c_coins = env.tokens(coin_ata(&c.pubkey(), &coin.mint)).await;
+    env.lane_claim(&coin, &c, id, false, 1).await.unwrap();
+    assert_eq!(env.tokens(coin_ata(&c.pubkey(), &coin.mint)).await, c_coins + 6 * M, "a sell left out gets its coins back");
+    env.lane_claim(&coin, &a, id, true, 0).await.unwrap();
+    env.lane_claim(&coin, &b, id, false, 0).await.unwrap();
+    let lv = env.tokens(lane_vault(&coin)).await;
+    env.check_lane(&coin, 0, lv).await;
+
+    // a full side keeps the larger orders; the smallest is credited to its owner's lane account
+    let id = env.next_window().await;
+    let mut wallets = vec![];
+    for i in 0..jisr_math::LANE_MAX_ORDERS {
+        let w = env.user(1_000).await;
+        env.lane_buy(&coin, &w, id, M, (100 + i as u64) * USD, w.pubkey()).await.unwrap();
+        wallets.push(w);
+    }
+    let late = env.user(1_000).await;
+    assert!(env.lane_buy(&coin, &late, id, M, 50 * USD, wallets[0].pubkey()).await.is_err(), "a smaller order cannot enter a full batch");
+    assert!(env.lane_buy(&coin, &late, id, M, 200 * USD, late.pubkey()).await.is_err(), "the pushed-out owner's account must be named");
+    env.lane_buy(&coin, &late, id, M, 200 * USD, wallets[0].pubkey()).await.unwrap();
+    let acct: jisr::LaneAccount = env.load(lane_account(&coin, &wallets[0].pubkey())).await;
+    assert_eq!(acct.stable_owed, 100 * USD);
+    let w0 = env.stable_of(&wallets[0].pubkey()).await;
+    env.lane_withdraw(&coin, &wallets[0]).await.unwrap();
+    assert_eq!(env.stable_of(&wallets[0].pubkey()).await, w0 + 100 * USD);
+}
