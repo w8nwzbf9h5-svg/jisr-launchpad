@@ -7,6 +7,7 @@ import {Clones} from "@openzeppelin/contracts/proxy/Clones.sol";
 import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 import {Coin} from "./Coin.sol";
 import {CoinMarket} from "./CoinMarket.sol";
+import {BatchLane} from "./periphery/BatchLane.sol";
 
 interface IWrappedNativeSource {
     function WETH() external view returns (address);
@@ -31,6 +32,7 @@ interface IWrappedNativeSource {
 ///         a security fix ships as a new factory, and holders of the old one can always sell to its floor.
 contract LaunchpadFactory is Ownable2Step {
     address public immutable coinTemplate;
+    address public immutable batchLane; // the optional fair lane: trade any coin of this factory in batches
     address public immutable marketTemplate;
     address public immutable stable;
     address public immutable router;
@@ -93,6 +95,7 @@ contract LaunchpadFactory is Ownable2Step {
         platformWallet = platformWallet_;
         coinTemplate = address(new Coin());
         marketTemplate = address(new CoinMarket());
+        batchLane = address(new BatchLane(stable_));
     }
 
     /// @notice Launch a coin. The caller becomes its creator and receives the creator's part of the fee (0.30% at launch).

@@ -13,6 +13,11 @@ interface IProtectedCap {
     function creatorFreeAt() external view returns (uint256);
 }
 
+/// The factory that launches the coin names its batch lane.
+interface ILaneSource {
+    function batchLane() external view returns (address);
+}
+
 /// @title Coin
 /// @notice Fixed-supply launchpad coin. The whole supply is minted once to its market.
 ///         There is no owner, no further minting, no pause, no blacklist and no fee switch.
@@ -32,6 +37,7 @@ contract Coin is ERC20Upgradeable {
     address public creator;
     uint256 public creatorFreeAt; // from then on the creator's wallet may move coins to another wallet
     mapping(address => uint256) public boughtInBlock; // the block of each wallet's latest buy from the market
+    address public lane; // the factory's batch lane: it holds a batch's coins for a moment, so the wallet limit does not apply to it
 
     error WalletLimit();
     error CreatorCap();
@@ -53,6 +59,7 @@ contract Coin is ERC20Upgradeable {
         metadataURI = metadataURI_;
         creator = IProtectedCap(market_).creator();
         creatorFreeAt = IProtectedCap(market_).creatorFreeAt();
+        lane = ILaneSource(msg.sender).batchLane();
         _mint(market_, TOTAL_SUPPLY);
     }
 
@@ -66,6 +73,6 @@ contract Coin is ERC20Upgradeable {
         // coins moved from one wallet to another no longer count as bought with protection
         if (from != market && from != address(0) && to != market) IProtectedCap(market).onTransferOut(from, value, before);
         if (to == creator && balanceOf(to) > CREATOR_MAX) revert CreatorCap();
-        if (to != market && to != address(0) && balanceOf(to) > MAX_WALLET && balanceOf(to) > MAX_WALLET + IProtectedCap(market).uncappedOf(to)) revert WalletLimit();
+        if (to != market && to != lane && to != address(0) && balanceOf(to) > MAX_WALLET && balanceOf(to) > MAX_WALLET + IProtectedCap(market).uncappedOf(to)) revert WalletLimit();
     }
 }
