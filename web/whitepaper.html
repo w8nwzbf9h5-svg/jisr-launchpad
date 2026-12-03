@@ -450,7 +450,7 @@
 <ul>
 <li>Ethereum Sepolia: batch market <code>0xC3fDE2dE316849cD1Acf5F07bbCC978f5589Cd8b</code>, rules hash <code>0x40dd5e91…2c4477</code>.</li>
 <li>Solana devnet: batch program <code>FLRUDiWr8DfhZEz9cfpSdqzupFRpV8EquxRQZq6TKwxB</code>, market <code>BKd5Fm52SezRKEPBeJVsRnDAXfx5VuNPW96uLhGRhaSt</code>, traded from the PoEF page with Phantom. A copy of the settlement rules in JavaScript gives the same fills as the reference engine in 400 of 400 test cases.</li>
-<li>Other markets: anyone who deploys a batch market on Sepolia that commits to the published rules can register it at <code>landingpad.fun/poef-api/v1/registrations</code>. Its batches are then read, replayed and recorded the same way. Registration is not an endorsement.</li>
+<li>Other markets: anyone can deploy the published batch market build (<code>poef-market-0.2.json</code>: creation code, ABI and constructor) on Sepolia with their own tokens and settings, and register it at <code>landingpad.fun/poef-api/v1/registrations</code>. Any other code is refused. Its batches are then read, replayed and recorded the same way. Registration is not an endorsement.</li>
 <li>For developers: a read-only client, <code>poef.js</code>, and an OpenAPI description at <code>landingpad.fun/poef-api/v1/openapi.json</code>.</li>
 </ul>
 <p><strong>Limits.</strong> PoEF covers the orders that reached the contract. An order kept out before it arrived leaves no trace. Anti-Extraction speaks about one batch, not about strategies across several. The contracts are not audited, and no record is marked VERIFIED; that state needs an audit and a live network. The settlement rules are public in the contracts. The research study, the simulation lab and the service code are proprietary; copying or reusing them without written permission is not allowed.</p>
@@ -844,7 +844,7 @@
 <ul>
 <li>Ethereum Sepolia: سوق الدفعات <code>0xC3fDE2dE316849cD1Acf5F07bbCC978f5589Cd8b</code>، بصمة القواعد <code>0x40dd5e91…2c4477</code>.</li>
 <li>Solana devnet: برنامج الدفعات <code>FLRUDiWr8DfhZEz9cfpSdqzupFRpV8EquxRQZq6TKwxB</code>، والسوق <code>BKd5Fm52SezRKEPBeJVsRnDAXfx5VuNPW96uLhGRhaSt</code>، ويُتداول من صفحة PoEF بمحفظة Phantom. نسخة قواعد التسوية بلغة JavaScript تعطي التنفيذ نفسه الذي يعطيه المحرك المرجعي في 400 من 400 حالة اختبار.</li>
-<li>أسواق أخرى: كل من ينشر سوق دفعات على Sepolia ملتزماً بالقواعد المنشورة يستطيع تسجيله عبر <code>landingpad.fun/poef-api/v1/registrations</code>، فتُقرأ دفعاته وتُعاد وتُسجل بالطريقة نفسها. التسجيل ليس تزكية.</li>
+<li>أسواق أخرى: يستطيع أي أحد نشر نسخة سوق الدفعات المنشورة (<code>poef-market-0.2.json</code>: كود الإنشاء والواجهة والمُنشئ) على Sepolia بعملاته وإعداداته الخاصة، وتسجيلها عبر <code>landingpad.fun/poef-api/v1/registrations</code>. أي كود آخر يُرفض. ثم تُقرأ دفعاته وتُعاد وتُسجل بالطريقة نفسها. التسجيل ليس تزكية.</li>
 <li>للمطورين: عميل قراءة فقط <code>poef.js</code>، ووصف OpenAPI على <code>landingpad.fun/poef-api/v1/openapi.json</code>.</li>
 </ul>
 <p><strong>الحدود.</strong> يغطي PoEF الأوامر التي وصلت إلى العقد. الأمر الذي مُنع قبل وصوله لا يترك أثراً. ومحرك Anti-Extraction يتكلم عن دفعة واحدة، لا عن استراتيجيات عبر عدة دفعات. العقود غير مدققة، ولا يُعلّم أي سجل بأنه VERIFIED؛ فهذه الحالة تحتاج تدقيقاً وشبكة حقيقية. قواعد التسوية عامة داخل العقود. أما الدراسة البحثية ومختبر المحاكاة وكود الخدمة فهي ملكية خاصة؛ ولا يجوز نسخها أو إعادة استخدامها دون إذن كتابي.</p>
@@ -1239,7 +1239,7 @@
 <ul>
 <li>Ethereum Sepolia：批量市场 <code>0xC3fDE2dE316849cD1Acf5F07bbCC978f5589Cd8b</code>，规则哈希 <code>0x40dd5e91…2c4477</code>。</li>
 <li>Solana devnet：批量程序 <code>FLRUDiWr8DfhZEz9cfpSdqzupFRpV8EquxRQZq6TKwxB</code>，市场 <code>BKd5Fm52SezRKEPBeJVsRnDAXfx5VuNPW96uLhGRhaSt</code>，可在 PoEF 页面用 Phantom 交易。结算规则的 JavaScript 副本在 400 个测试用例中有 400 个与参考引擎给出相同的成交结果。</li>
-<li>其他市场：任何在 Sepolia 上部署遵守公布规则的批量市场的人，都可以通过 <code>landingpad.fun/poef-api/v1/registrations</code> 注册。其批次将以同样的方式被读取、重新计算和记录。注册不代表背书。</li>
+<li>其他市场：任何人都可以使用自己的代币和参数，在 Sepolia 上部署公布的批量市场版本（<code>poef-market-0.2.json</code>：创建代码、ABI 和构造函数），并通过 <code>landingpad.fun/poef-api/v1/registrations</code> 注册。任何其他代码都会被拒绝。其批次将以同样的方式被读取、重新计算和记录。注册不代表背书。</li>
 <li>面向开发者：只读客户端 <code>poef.js</code>，以及位于 <code>landingpad.fun/poef-api/v1/openapi.json</code> 的 OpenAPI 描述。</li>
 </ul>
 <p><strong>局限。</strong> PoEF 只涵盖到达合约的订单。到达之前被拦截的订单不会留下痕迹。Anti-Extraction 讨论的是单个批次，而不是跨多个批次的策略。合约尚未经过审计，任何记录都不会标记为 VERIFIED；该状态需要审计和真实网络。结算规则在合约中公开。研究报告、模拟实验室和服务代码属于专有资产；未经书面许可不得复制或再使用。</p>
@@ -1634,7 +1634,7 @@
 <ul>
 <li>Ethereum Sepolia: mercado por lotes <code>0xC3fDE2dE316849cD1Acf5F07bbCC978f5589Cd8b</code>, hash de las reglas <code>0x40dd5e91…2c4477</code>.</li>
 <li>Solana devnet: programa por lotes <code>FLRUDiWr8DfhZEz9cfpSdqzupFRpV8EquxRQZq6TKwxB</code>, mercado <code>BKd5Fm52SezRKEPBeJVsRnDAXfx5VuNPW96uLhGRhaSt</code>, negociado desde la página de PoEF con Phantom. Una copia en JavaScript de las reglas de liquidación da las mismas ejecuciones que el motor de referencia en 400 de 400 casos de prueba.</li>
-<li>Otros mercados: quien despliegue en Sepolia un mercado por lotes comprometido con las reglas publicadas puede registrarlo en <code>landingpad.fun/poef-api/v1/registrations</code>. Sus lotes se leen, se repiten y se registran del mismo modo. El registro no es un aval.</li>
+<li>Otros mercados: cualquiera puede desplegar en Sepolia la versión publicada del mercado por lotes (<code>poef-market-0.2.json</code>: código de creación, ABI y constructor) con sus propios tokens y parámetros, y registrarla en <code>landingpad.fun/poef-api/v1/registrations</code>. Cualquier otro código se rechaza. Sus lotes se leen, se repiten y se registran del mismo modo. El registro no es un aval.</li>
 <li>Para desarrolladores: un cliente de solo lectura, <code>poef.js</code>, y una descripción OpenAPI en <code>landingpad.fun/poef-api/v1/openapi.json</code>.</li>
 </ul>
 <p><strong>Límites.</strong> PoEF cubre las órdenes que llegaron al contrato. Una orden bloqueada antes de llegar no deja rastro. Anti-Extraction habla de un lote, no de estrategias a lo largo de varios. Los contratos no están auditados y ningún registro se marca como VERIFIED; ese estado requiere una auditoría y una red real. Las reglas de liquidación son públicas en los contratos. El estudio de investigación, el laboratorio de simulación y el código del servicio son propietarios; no se permite copiarlos ni reutilizarlos sin permiso por escrito.</p>
@@ -2029,7 +2029,7 @@
 <ul>
 <li>Ethereum Sepolia: बैच बाज़ार <code>0xC3fDE2dE316849cD1Acf5F07bbCC978f5589Cd8b</code>, नियमों का हैश <code>0x40dd5e91…2c4477</code>।</li>
 <li>Solana devnet: बैच प्रोग्राम <code>FLRUDiWr8DfhZEz9cfpSdqzupFRpV8EquxRQZq6TKwxB</code>, बाज़ार <code>BKd5Fm52SezRKEPBeJVsRnDAXfx5VuNPW96uLhGRhaSt</code>, PoEF पेज से Phantom के साथ ट्रेड होता है। सेटलमेंट नियमों की JavaScript प्रति 400 में से 400 टेस्ट मामलों में संदर्भ इंजन जैसे ही फ़िल देती है।</li>
-<li>अन्य बाज़ार: जो कोई Sepolia पर प्रकाशित नियमों से बँधा बैच बाज़ार तैनात करे, वह उसे <code>landingpad.fun/poef-api/v1/registrations</code> पर पंजीकृत कर सकता है। उसके बैच भी उसी तरह पढ़े, दोबारा गणना किए और दर्ज किए जाते हैं। पंजीकरण समर्थन नहीं है।</li>
+<li>अन्य बाज़ार: कोई भी प्रकाशित बैच बाज़ार बिल्ड (<code>poef-market-0.2.json</code>: क्रिएशन कोड, ABI और कंस्ट्रक्टर) को अपने टोकन और सेटिंग्स के साथ Sepolia पर तैनात करके <code>landingpad.fun/poef-api/v1/registrations</code> पर पंजीकृत कर सकता है। कोई भी अन्य कोड अस्वीकार होता है। उसके बैच उसी तरह पढ़े, दोबारा गणना किए और दर्ज किए जाते हैं। पंजीकरण समर्थन नहीं है।</li>
 <li>डेवलपर्स के लिए: केवल-पढ़ने वाला क्लाइंट <code>poef.js</code>, और <code>landingpad.fun/poef-api/v1/openapi.json</code> पर OpenAPI विवरण।</li>
 </ul>
 <p><strong>सीमाएँ।</strong> PoEF उन ऑर्डर को कवर करता है जो कॉन्ट्रैक्ट तक पहुँचे। पहुँचने से पहले रोका गया ऑर्डर कोई निशान नहीं छोड़ता। Anti-Extraction एक बैच की बात करता है, कई बैच में फैली रणनीतियों की नहीं। कॉन्ट्रैक्ट का ऑडिट नहीं हुआ है, और कोई रिकॉर्ड VERIFIED के रूप में चिह्नित नहीं है; इस स्थिति के लिए ऑडिट और असली नेटवर्क चाहिए। सेटलमेंट नियम कॉन्ट्रैक्ट में सार्वजनिक हैं। शोध अध्ययन, सिमुलेशन लैब और सेवा का कोड मालिकाना हैं; लिखित अनुमति के बिना इनकी नकल या दोबारा उपयोग की अनुमति नहीं है।</p>
@@ -2424,7 +2424,7 @@
 <ul>
 <li>Ethereum Sepolia : marché par lots <code>0xC3fDE2dE316849cD1Acf5F07bbCC978f5589Cd8b</code>, hash des règles <code>0x40dd5e91…2c4477</code>.</li>
 <li>Solana devnet : programme par lots <code>FLRUDiWr8DfhZEz9cfpSdqzupFRpV8EquxRQZq6TKwxB</code>, marché <code>BKd5Fm52SezRKEPBeJVsRnDAXfx5VuNPW96uLhGRhaSt</code>, échangé depuis la page PoEF avec Phantom. Une copie JavaScript des règles de règlement donne les mêmes exécutions que le moteur de référence dans 400 cas de test sur 400.</li>
-<li>Autres marchés : quiconque déploie sur Sepolia un marché par lots engagé sur les règles publiées peut l&#39;enregistrer via <code>landingpad.fun/poef-api/v1/registrations</code>. Ses lots sont alors lus, rejoués et enregistrés de la même façon. L&#39;enregistrement n&#39;est pas une caution.</li>
+<li>Autres marchés : chacun peut déployer sur Sepolia la version publiée du marché par lots (<code>poef-market-0.2.json</code> : code de création, ABI et constructeur) avec ses propres jetons et paramètres, puis l&#39;enregistrer via <code>landingpad.fun/poef-api/v1/registrations</code>. Tout autre code est refusé. Ses lots sont alors lus, rejoués et enregistrés de la même façon. L&#39;enregistrement n&#39;est pas une caution.</li>
 <li>Pour les développeurs : un client en lecture seule, <code>poef.js</code>, et une description OpenAPI sur <code>landingpad.fun/poef-api/v1/openapi.json</code>.</li>
 </ul>
 <p><strong>Limites.</strong> PoEF couvre les ordres arrivés au contrat. Un ordre bloqué avant d&#39;arriver ne laisse aucune trace. Anti-Extraction parle d&#39;un lot, pas de stratégies sur plusieurs. Les contrats ne sont pas audités, et aucun registre n&#39;est marqué VERIFIED ; cet état exige un audit et un réseau réel. Les règles de règlement sont publiques dans les contrats. L&#39;étude de recherche, le laboratoire de simulation et le code du service sont propriétaires ; les copier ou les réutiliser sans autorisation écrite est interdit.</p>
@@ -2819,7 +2819,7 @@
 <ul>
 <li>Ethereum Sepolia: рынок партиями <code>0xC3fDE2dE316849cD1Acf5F07bbCC978f5589Cd8b</code>, хеш правил <code>0x40dd5e91…2c4477</code>.</li>
 <li>Solana devnet: программа партий <code>FLRUDiWr8DfhZEz9cfpSdqzupFRpV8EquxRQZq6TKwxB</code>, рынок <code>BKd5Fm52SezRKEPBeJVsRnDAXfx5VuNPW96uLhGRhaSt</code>, торговля со страницы PoEF через Phantom. Копия правил расчёта на JavaScript даёт те же исполнения, что и эталонный движок, в 400 из 400 тестовых случаев.</li>
-<li>Другие рынки: любой, кто развернёт в Sepolia рынок партиями с опубликованными правилами, может зарегистрировать его через <code>landingpad.fun/poef-api/v1/registrations</code>. Его партии читаются, пересчитываются и записываются так же. Регистрация не является одобрением.</li>
+<li>Другие рынки: любой может развернуть в Sepolia опубликованную сборку рынка партиями (<code>poef-market-0.2.json</code>: код создания, ABI и конструктор) со своими токенами и параметрами и зарегистрировать её через <code>landingpad.fun/poef-api/v1/registrations</code>. Любой другой код отклоняется. Её партии читаются, пересчитываются и записываются так же. Регистрация не является одобрением.</li>
 <li>Для разработчиков: клиент только для чтения <code>poef.js</code> и описание OpenAPI на <code>landingpad.fun/poef-api/v1/openapi.json</code>.</li>
 </ul>
 <p><strong>Ограничения.</strong> PoEF охватывает ордера, дошедшие до контракта. Ордер, остановленный до этого, не оставляет следа. Anti-Extraction говорит об одной партии, а не о стратегиях на нескольких. Контракты не прошли аудит, и ни одна запись не отмечена как VERIFIED; для этого нужны аудит и реальная сеть. Правила расчёта публичны в контрактах. Исследование, лаборатория моделирования и код сервиса являются собственностью проекта; копировать или использовать их без письменного разрешения запрещено.</p>
@@ -3214,7 +3214,7 @@
 <ul>
 <li>Ethereum Sepolia: mercado por lotes <code>0xC3fDE2dE316849cD1Acf5F07bbCC978f5589Cd8b</code>, hash das regras <code>0x40dd5e91…2c4477</code>.</li>
 <li>Solana devnet: programa por lotes <code>FLRUDiWr8DfhZEz9cfpSdqzupFRpV8EquxRQZq6TKwxB</code>, mercado <code>BKd5Fm52SezRKEPBeJVsRnDAXfx5VuNPW96uLhGRhaSt</code>, negociado a partir da página do PoEF com a Phantom. Uma cópia em JavaScript das regras de liquidação dá as mesmas execuções que o motor de referência em 400 de 400 casos de teste.</li>
-<li>Outros mercados: quem implementar na Sepolia um mercado por lotes comprometido com as regras publicadas pode registá-lo em <code>landingpad.fun/poef-api/v1/registrations</code>. Os seus lotes são então lidos, repetidos e registados da mesma forma. O registo não é um aval.</li>
+<li>Outros mercados: qualquer pessoa pode implementar na Sepolia a versão publicada do mercado por lotes (<code>poef-market-0.2.json</code>: código de criação, ABI e construtor) com os seus próprios tokens e parâmetros, e registá-la em <code>landingpad.fun/poef-api/v1/registrations</code>. Qualquer outro código é recusado. Os seus lotes são lidos, repetidos e registados da mesma forma. O registo não é um aval.</li>
 <li>Para programadores: um cliente só de leitura, <code>poef.js</code>, e uma descrição OpenAPI em <code>landingpad.fun/poef-api/v1/openapi.json</code>.</li>
 </ul>
 <p><strong>Limites.</strong> O PoEF cobre as ordens que chegaram ao contrato. Uma ordem travada antes de chegar não deixa rasto. Anti-Extraction fala de um lote, não de estratégias ao longo de vários. Os contratos não estão auditados e nenhum registo é marcado VERIFIED; esse estado exige uma auditoria e uma rede real. As regras de liquidação são públicas nos contratos. O estudo de investigação, o laboratório de simulação e o código do serviço são proprietários; copiá-los ou reutilizá-los sem autorização escrita não é permitido.</p>
@@ -3609,7 +3609,7 @@
 <ul>
 <li>Ethereum Sepolia: toplu piyasa <code>0xC3fDE2dE316849cD1Acf5F07bbCC978f5589Cd8b</code>, kural hash&#39;i <code>0x40dd5e91…2c4477</code>.</li>
 <li>Solana devnet: toplu işlem programı <code>FLRUDiWr8DfhZEz9cfpSdqzupFRpV8EquxRQZq6TKwxB</code>, piyasa <code>BKd5Fm52SezRKEPBeJVsRnDAXfx5VuNPW96uLhGRhaSt</code>; PoEF sayfasından Phantom ile işlem yapılır. Mutabakat kurallarının JavaScript kopyası, 400 test vakasının 400&#39;ünde referans motorla aynı dolumları verir.</li>
-<li>Diğer piyasalar: Sepolia&#39;da yayımlanan kurallara bağlı bir toplu piyasa kuran herkes onu <code>landingpad.fun/poef-api/v1/registrations</code> üzerinden kaydedebilir. Toplu işlemleri aynı şekilde okunur, yeniden hesaplanır ve kaydedilir. Kayıt bir onay değildir.</li>
+<li>Diğer piyasalar: herkes yayımlanan toplu piyasa derlemesini (<code>poef-market-0.2.json</code>: oluşturma kodu, ABI ve yapıcı) kendi tokenları ve ayarlarıyla Sepolia&#39;da kurup <code>landingpad.fun/poef-api/v1/registrations</code> üzerinden kaydedebilir. Başka her kod reddedilir. Toplu işlemleri aynı şekilde okunur, yeniden hesaplanır ve kaydedilir. Kayıt bir onay değildir.</li>
 <li>Geliştiriciler için: salt okunur bir istemci olan <code>poef.js</code> ve <code>landingpad.fun/poef-api/v1/openapi.json</code> adresinde bir OpenAPI tanımı.</li>
 </ul>
 <p><strong>Sınırlar.</strong> PoEF sözleşmeye ulaşan emirleri kapsar. Ulaşmadan engellenen bir emir iz bırakmaz. Anti-Extraction tek bir toplu işlemden söz eder, birden çok toplu işleme yayılan stratejilerden değil. Sözleşmeler denetlenmemiştir ve hiçbir kayıt VERIFIED olarak işaretlenmez; bu durum bir denetim ve gerçek bir ağ gerektirir. Mutabakat kuralları sözleşmelerde herkese açıktır. Araştırma çalışması, simülasyon laboratuvarı ve servis kodu mülkiyete tabidir; yazılı izin olmadan kopyalanamaz veya yeniden kullanılamaz.</p>
@@ -4004,7 +4004,7 @@
 <ul>
 <li>Ethereum Sepolia: pasar batch <code>0xC3fDE2dE316849cD1Acf5F07bbCC978f5589Cd8b</code>, hash aturan <code>0x40dd5e91…2c4477</code>.</li>
 <li>Solana devnet: program batch <code>FLRUDiWr8DfhZEz9cfpSdqzupFRpV8EquxRQZq6TKwxB</code>, pasar <code>BKd5Fm52SezRKEPBeJVsRnDAXfx5VuNPW96uLhGRhaSt</code>, diperdagangkan dari halaman PoEF dengan Phantom. Salinan aturan penyelesaian dalam JavaScript memberi eksekusi yang sama dengan mesin referensi pada 400 dari 400 kasus uji.</li>
-<li>Pasar lain: siapa pun yang menerapkan pasar batch di Sepolia yang berkomitmen pada aturan yang dipublikasikan dapat mendaftarkannya di <code>landingpad.fun/poef-api/v1/registrations</code>. Batch-nya lalu dibaca, dihitung ulang, dan dicatat dengan cara yang sama. Pendaftaran bukan dukungan.</li>
+<li>Pasar lain: siapa pun dapat menerapkan build pasar batch yang dipublikasikan (<code>poef-market-0.2.json</code>: kode pembuatan, ABI, dan konstruktor) di Sepolia dengan token dan pengaturannya sendiri, lalu mendaftarkannya di <code>landingpad.fun/poef-api/v1/registrations</code>. Kode lain apa pun ditolak. Batch-nya dibaca, dihitung ulang, dan dicatat dengan cara yang sama. Pendaftaran bukan dukungan.</li>
 <li>Untuk pengembang: klien baca-saja <code>poef.js</code>, dan deskripsi OpenAPI di <code>landingpad.fun/poef-api/v1/openapi.json</code>.</li>
 </ul>
 <p><strong>Batasan.</strong> PoEF mencakup order yang sampai ke kontrak. Order yang dihalangi sebelum sampai tidak meninggalkan jejak. Anti-Extraction berbicara tentang satu batch, bukan strategi lintas beberapa batch. Kontrak belum diaudit, dan tidak ada catatan yang ditandai VERIFIED; status itu memerlukan audit dan jaringan nyata. Aturan penyelesaian bersifat publik di dalam kontrak. Studi riset, laboratorium simulasi, dan kode layanan adalah milik proyek; menyalin atau menggunakannya kembali tanpa izin tertulis tidak diperbolehkan.</p>

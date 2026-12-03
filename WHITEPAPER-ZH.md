@@ -166,7 +166,7 @@ PoEF 是 Landing Pad 面向可验证市场的研究协议。它由两部分组�
 
 - Ethereum Sepolia：批量市场 `0xC3fDE2dE316849cD1Acf5F07bbCC978f5589Cd8b`，规则哈希 `0x40dd5e91…2c4477`。
 - Solana devnet：批量程序 `FLRUDiWr8DfhZEz9cfpSdqzupFRpV8EquxRQZq6TKwxB`，市场 `BKd5Fm52SezRKEPBeJVsRnDAXfx5VuNPW96uLhGRhaSt`，可在 PoEF 页面用 Phantom 交易。结算规则的 JavaScript 副本在 400 个测试用例中有 400 个与参考引擎给出相同的成交结果。
-- 其他市场：任何在 Sepolia 上部署遵守公布规则的批量市场的人，都可以通过 `landingpad.fun/poef-api/v1/registrations` 注册。其批次将以同样的方式被读取、重新计算和记录。注册不代表背书。
+- 其他市场：任何人都可以使用自己的代币和参数，在 Sepolia 上部署公布的批量市场版本（`poef-market-0.2.json`：创建代码、ABI 和构造函数），并通过 `landingpad.fun/poef-api/v1/registrations` 注册。任何其他代码都会被拒绝。其批次将以同样的方式被读取、重新计算和记录。注册不代表背书。
 - 面向开发者：只读客户端 `poef.js`，以及位于 `landingpad.fun/poef-api/v1/openapi.json` 的 OpenAPI 描述。
 
 **局限。** PoEF 只涵盖到达合约的订单。到达之前被拦截的订单不会留下痕迹。Anti-Extraction 讨论的是单个批次，而不是跨多个批次的策略。合约尚未经过审计，任何记录都不会标记为 VERIFIED；该状态需要审计和真实网络。结算规则在合约中公开。研究报告、模拟实验室和服务代码属于专有资产；未经书面许可不得复制或再使用。

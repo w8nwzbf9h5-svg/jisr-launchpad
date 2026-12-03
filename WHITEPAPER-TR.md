@@ -166,7 +166,7 @@ Sepolia test piyasasında 8 numaralı toplu işlem yedi motordan geçti; Account
 
 - Ethereum Sepolia: toplu piyasa `0xC3fDE2dE316849cD1Acf5F07bbCC978f5589Cd8b`, kural hash'i `0x40dd5e91…2c4477`.
 - Solana devnet: toplu işlem programı `FLRUDiWr8DfhZEz9cfpSdqzupFRpV8EquxRQZq6TKwxB`, piyasa `BKd5Fm52SezRKEPBeJVsRnDAXfx5VuNPW96uLhGRhaSt`; PoEF sayfasından Phantom ile işlem yapılır. Mutabakat kurallarının JavaScript kopyası, 400 test vakasının 400'ünde referans motorla aynı dolumları verir.
-- Diğer piyasalar: Sepolia'da yayımlanan kurallara bağlı bir toplu piyasa kuran herkes onu `landingpad.fun/poef-api/v1/registrations` üzerinden kaydedebilir. Toplu işlemleri aynı şekilde okunur, yeniden hesaplanır ve kaydedilir. Kayıt bir onay değildir.
+- Diğer piyasalar: herkes yayımlanan toplu piyasa derlemesini (`poef-market-0.2.json`: oluşturma kodu, ABI ve yapıcı) kendi tokenları ve ayarlarıyla Sepolia'da kurup `landingpad.fun/poef-api/v1/registrations` üzerinden kaydedebilir. Başka her kod reddedilir. Toplu işlemleri aynı şekilde okunur, yeniden hesaplanır ve kaydedilir. Kayıt bir onay değildir.
 - Geliştiriciler için: salt okunur bir istemci olan `poef.js` ve `landingpad.fun/poef-api/v1/openapi.json` adresinde bir OpenAPI tanımı.
 
 **Sınırlar.** PoEF sözleşmeye ulaşan emirleri kapsar. Ulaşmadan engellenen bir emir iz bırakmaz. Anti-Extraction tek bir toplu işlemden söz eder, birden çok toplu işleme yayılan stratejilerden değil. Sözleşmeler denetlenmemiştir ve hiçbir kayıt VERIFIED olarak işaretlenmez; bu durum bir denetim ve gerçek bir ağ gerektirir. Mutabakat kuralları sözleşmelerde herkese açıktır. Araştırma çalışması, simülasyon laboratuvarı ve servis kodu mülkiyete tabidir; yazılı izin olmadan kopyalanamaz veya yeniden kullanılamaz.

@@ -166,7 +166,7 @@ On the Sepolia test market, batch 8 passed seven engines; Accountability did not
 
 - Ethereum Sepolia: batch market `0xC3fDE2dE316849cD1Acf5F07bbCC978f5589Cd8b`, rules hash `0x40dd5e91…2c4477`.
 - Solana devnet: batch program `FLRUDiWr8DfhZEz9cfpSdqzupFRpV8EquxRQZq6TKwxB`, market `BKd5Fm52SezRKEPBeJVsRnDAXfx5VuNPW96uLhGRhaSt`, traded from the PoEF page with Phantom. A copy of the settlement rules in JavaScript gives the same fills as the reference engine in 400 of 400 test cases.
-- Other markets: anyone who deploys a batch market on Sepolia that commits to the published rules can register it at `landingpad.fun/poef-api/v1/registrations`. Its batches are then read, replayed and recorded the same way. Registration is not an endorsement.
+- Other markets: anyone can deploy the published batch market build (`poef-market-0.2.json`: creation code, ABI and constructor) on Sepolia with their own tokens and settings, and register it at `landingpad.fun/poef-api/v1/registrations`. Any other code is refused. Its batches are then read, replayed and recorded the same way. Registration is not an endorsement.
 - For developers: a read-only client, `poef.js`, and an OpenAPI description at `landingpad.fun/poef-api/v1/openapi.json`.
 
 **Limits.** PoEF covers the orders that reached the contract. An order kept out before it arrived leaves no trace. Anti-Extraction speaks about one batch, not about strategies across several. The contracts are not audited, and no record is marked VERIFIED; that state needs an audit and a live network. The settlement rules are public in the contracts. The research study, the simulation lab and the service code are proprietary; copying or reusing them without written permission is not allowed.
