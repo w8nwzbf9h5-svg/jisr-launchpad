@@ -163,14 +163,16 @@ p{margin:0 0 14px;max-width:62ch}.lede{color:#B4BCCD;font-size:19px;margin-top:1
   <rect width="1200" height="800" rx="18" fill="#0E131C"/>
   <rect x="18" y="18" width="1164" height="764" rx="12" fill="url(#guil)" stroke="url(#g)" stroke-width="2"/>
   <rect x="34" y="34" width="1132" height="732" rx="8" fill="none" stroke="#D4AF37" stroke-opacity=".35"/>
-  <!-- seal -->
+  <!-- seal: the PoEF safeguard (shield and scales) -->
   <g transform="translate(150 170)">
-    <circle r="78" fill="none" stroke="url(#g)" stroke-width="3"/>
-    <circle r="66" fill="#141A25" stroke="#D4AF37" stroke-opacity=".5"/>
-    <path d="M-26 6 l18 18 l36 -40" fill="none" stroke="url(#g)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-    <text y="104" text-anchor="middle" fill="#D4AF37" font-size="15" font-weight="700" letter-spacing="3">POEF</text>
+    <circle r="92" fill="none" stroke="url(#g)" stroke-width="2"/>
+    <circle r="85" fill="none" stroke="#D4B570" stroke-width="10" stroke-dasharray="1.5 3.2" opacity=".55"/>
+    <circle r="77" fill="#0F1829" stroke="#D4B570" stroke-width="1.2"/>
+    <path id="sealTop" d="M-68 0 A68 68 0 0 1 68 0" fill="none"/>
+    <text font-size="10.5" letter-spacing="3" fill="#D4B570" font-weight="600"><textPath href="#sealTop" startOffset="50%" text-anchor="middle">PROOF OF ECONOMIC FAIRNESS</textPath></text>
+    <g transform="translate(-33 -40) scale(.44)" fill="none" stroke="url(#g)" stroke-linejoin="round"><path stroke-width="7" d="M75 5 145 33V110C145 150 105 180 75 195 45 180 5 150 5 110V33Z" fill="#14203A"/><path stroke-width="5" d="M75 40V145M35 65H115M50 145H100M35 65 20 105H50ZM115 65 100 105H130Z"/></g>
   </g>
-  <text x="270" y="140" fill="#8C95A9" font-size="20" font-weight="600" letter-spacing="2">PROOF OF ECONOMIC FAIRNESS</text>
+  <text x="270" y="140" fill="#D4B570" font-size="20" font-weight="600" letter-spacing="4">POEF SAFEGUARD</text>
   <text x="270" y="196" fill="#EAEEF6" font-family="Space Grotesk, sans-serif" font-size="54" font-weight="700">Certificate of review</text>
   <text x="270" y="236" fill="#B4BCCD" font-size="20">Reviewed against PoEF rule set 0.1. It met every rule listed below.</text>
   <line x1="80" y1="292" x2="1120" y2="292" stroke="#242B3B"/>
@@ -201,11 +203,11 @@ p{margin:0 0 14px;max-width:62ch}.lede{color:#B4BCCD;font-size:19px;margin-top:1
 </div>
 <div class="badges">
   <figure>
-    <svg width="230" height="56" viewBox="0 0 230 56" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif" role="img" aria-label="PoEF certified badge"><rect x=".5" y=".5" width="229" height="55" rx="10" fill="#0E131C" stroke="#D4AF37" stroke-opacity=".7"/><circle cx="28" cy="28" r="15" fill="none" stroke="#D4AF37" stroke-width="2"/><path d="M21 28 l5 5 l10 -11" fill="none" stroke="#D4AF37" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="54" y="25" fill="#EAEEF6" font-size="15" font-weight="700">PoEF certified</text><text x="54" y="42" fill="#8C95A9" font-size="12">rule set 0.1 · tap to verify</text></svg>
+    <svg width="230" height="56" viewBox="0 0 230 56" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif" role="img" aria-label="PoEF certified badge"><rect x=".5" y=".5" width="229" height="55" rx="10" fill="#0E131C" stroke="#D4AF37" stroke-opacity=".7"/><g transform="translate(14 9) scale(.19)"><path d="M75 5 145 33V110C145 150 105 180 75 195 45 180 5 150 5 110V33Z" fill="#14203A" stroke="#D4AF37" stroke-width="9" stroke-linejoin="round"/><path d="M75 44V140M40 68H110M54 140H96" fill="none" stroke="#D4AF37" stroke-width="8" stroke-linecap="round"/></g><text x="54" y="25" fill="#EAEEF6" font-size="15" font-weight="700">PoEF Safeguard</text><text x="54" y="42" fill="#8C95A9" font-size="12">rule set 0.1 · tap to verify</text></svg>
     <figcaption>Badge for a token page. It links to the live record.</figcaption>
   </figure>
   <figure>
-    <svg width="230" height="56" viewBox="0 0 230 56" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif" role="img" aria-label="PoEF certificate revoked badge"><rect x=".5" y=".5" width="229" height="55" rx="10" fill="#0E131C" stroke="#FF6B6B" stroke-opacity=".7"/><circle cx="28" cy="28" r="15" fill="none" stroke="#FF6B6B" stroke-width="2"/><path d="M22 22 l12 12 M34 22 l-12 12" stroke="#FF6B6B" stroke-width="3" stroke-linecap="round"/><text x="54" y="25" fill="#EAEEF6" font-size="15" font-weight="700">Certificate revoked</text><text x="54" y="42" fill="#8C95A9" font-size="12">the contract changed after review</text></svg>
+    <svg width="230" height="56" viewBox="0 0 230 56" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif" role="img" aria-label="PoEF certificate revoked badge"><rect x=".5" y=".5" width="229" height="55" rx="10" fill="#0E131C" stroke="#FF6B6B" stroke-opacity=".7"/><g transform="translate(14 9) scale(.19)"><path d="M75 5 145 33V110C145 150 105 180 75 195 45 180 5 150 5 110V33Z" fill="#2A1216" stroke="#FF6B6B" stroke-width="9" stroke-linejoin="round"/><path d="M50 70 100 130M100 70 50 130" fill="none" stroke="#FF6B6B" stroke-width="10" stroke-linecap="round"/></g><text x="54" y="25" fill="#EAEEF6" font-size="15" font-weight="700">Certificate revoked</text><text x="54" y="42" fill="#8C95A9" font-size="12">the contract changed after review</text></svg>
     <figcaption>What the same badge shows once a certificate is revoked.</figcaption>
   </figure>
 </div>
