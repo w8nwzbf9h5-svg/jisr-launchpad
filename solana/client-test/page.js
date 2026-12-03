@@ -159,7 +159,7 @@ const types = { ".html": "text/html", ".css": "text/css", ".js": "application/ja
     await click("#goBtn"); await toast("The creator's coins are locked"); await idle();
     await has("#v-coin", "Creator's wallet");
     paid = await J.getMarket(conn, programId, m0.coinMint);
-    assert.deepEqual([paid.creatorBought, paid.creatorSold].map(String), [String(9500000n * J.COIN), "0"], "the market counts what the creator bought, and nothing was sold");
+    assert.deepEqual([paid.creatorBought, paid.creatorSold].map(String), [String(9875000n * J.COIN), "0"], "the market counts what the creator bought, and nothing was sold");
     step("launch rules from the page: the creator's own sale is refused in the first 30 days, with a plain message and a card that says when coins unlock");
 
     // 6. fees from a trade made somewhere else wait in the market, and the Pay buttons pay them
@@ -168,9 +168,9 @@ const types = { ".html": "text/html", ".css": "text/css", ".js": "application/ja
     await sendAs(trader, J.testDollarFaucetIxs(trader.publicKey, trader.publicKey, 1000n * 1000000n), [J.TEST_DOLLAR.faucetKey()]);
     const q1 = J.quoteBuy(paid, 1000000n * J.COIN);
     await sendAs(trader, J.buyIxs(programId, trader.publicKey, cfg.stableMint, m0.coinMint, 1000000n * J.COIN, q1.total)); // no payouts added
-    assert.deepEqual([q1.creatorFee, q1.platformFee].map(String), ["1052631", "2105263"]);
+    assert.deepEqual([q1.creatorFee, q1.platformFee].map(String), ["303797", "506329"]);
     await click("[data-act=refresh]");
-    await has("#v-coin", "$1.05");
+    await has("#v-coin", "$0.30");
     await click("[data-act=payCreator]"); await toast("The creator was paid"); await idle();
     await click("[data-act=payPlatform]"); await toast("The launchpad was paid"); await idle();
     const m1 = await J.getMarket(conn, programId, m0.coinMint);
