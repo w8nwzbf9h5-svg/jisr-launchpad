@@ -119,7 +119,7 @@ mzrfpc	Floor price
 1h5fdvz	Amount in dollars
 1sxm3z3	A model of one coin priced in dollars, with every coin bought in order and none sold back. Real coins move both ways; the reserve rule is the same.
 bvyv70	Three plans, side by side
-1403nqw	Plan 1 is Landing Pad as it runs today. Plan 2 adds protection: part of each buy above the $100K threshold is kept in your name and comes back when you sell. Plan 3 adds a curve in two phases: fast to about $100M, then slow, up to about $100B. Plans 2 and 3 run on the test networks and are up for vote.
+1rzv7qw	Plan 1 is Landing Pad as it runs today. Plan 2 adds protection: part of each buy above the $100K threshold is kept in your name and comes back when you sell. Plan 3 adds a curve in two phases: fast to about $100M, then slow, up to about $100B. The core we are building combines them: plan 3's curve with plan 2's optional protection, which earns a share of the panic-selling brake (see <1>Vote</1>).
 1ws18to	You put in
 1wq9sq3	You buy at a market cap of <1/>
 1vwxcyu	Plans 2 and 3 protect
@@ -133,7 +133,7 @@ mxnd0k	<1/>Plan 3: two phases <2/>
 156tma1	<1/>Plan 3
 p89uw6	<1/>What you put in
 13ex42r	The conditions behind these numbers
-e4llq3	Plan 1 is the launchpad as it runs today. Plans 2 and 3 are proposals on the vote. They run on the test networks only.
+cebpbe	Plan 1 is the launchpad as it first ran. The core we are building is plan 3's curve with plan 2's protection. They run on the test networks only. These cards show today's test contracts, where the protected part still pays the trading fee.
 1rocpa2	Plans 1 and 2 end near a $40M market cap, where their curve ends; past it only plan 3 has a price. Plan 3 rises faster than plan 1 below $100M and much more slowly above it.
 157cvuo	Up to a $100K market cap every coin sells at the floor price, so the whole buy is backed by the floor and protection changes nothing there.
 lqskrh	A 5% fee is taken on the buy and on the sale. Without protection one wallet may hold 25M coins, 2.5% of a coin; a protected buy has no wallet limit.
@@ -164,32 +164,36 @@ qertfw	Trades, 24h
 t9d9b9	Network
 1oy2zwu	Supply
 edewnu	LPAD is a meme coin. It trades on pump.fun's curve, so it does not have the floor that coins launched on Landing Pad get, and it carries no claim on the launchpad or its fees. Other coins can copy the name: check the address above before you buy.
-11ncvxg	Five proposed rule changes
-5xbo84	These are proposals, not the rules. Plans 2 and 3 can be tried on the test networks and in the simulator. The rules for the real launch are settled after this vote. The vote is advisory: we read every answer, and the team decides.
-1rquull	Take the ceiling off the price
-17l1ku7	Today a coin's market stops selling when 190 million of its last 200 million coins are sold, at a market cap of about $40M. The proposal lets it sell almost all of them, so the price can keep rising with demand.
-1ualogy	<1>The cost.</1> The higher the price, the smaller the share of it that real money stands behind: about 1.2% at $40M, about 0.2% at $1B.
+u62pj6	Our launchpad, and what is up for vote
+spfkcr	The core below is what we are building Landing Pad on. The proposals under it are open for your vote. The vote is advisory: we read every answer, and the team decides.
+r7q8wl	The core: what we are building
+5oem5y	<1>One fixed price to $100K, then a floor.</1> The first 800 million coins sell at one price for everyone, the creator included. Every coin sold puts the floor price into a reserve nobody can withdraw, and any holder can sell back to it at any time.
+1b15or4	<1>Room to grow to tens of billions.</1> Above $100K the curve rises fast to about $100M, then trades like a deep pool, so the price moves slowly, up to about $100B.
+1e0wk1d	<1>Protection is your choice.</1> On every buy above $100K you choose to protect none, 30%, 50% or 70% of what you pay. The protected part is kept in your name, pays no trading fee and comes back in full when you sell.
+3j0l7n	<1>Protection earns from panic.</1> When the price falls from its recent high, the fee on selling above the floor climbs from 5% up to 25%. Part of that extra is paid to the holders who chose protection. The rest lifts the floor.
+4rbmh6	<1>Checked by PoEF.</1> Every coin market is checked by PoEF: fixed supply, the published contracts, no hidden minting, and a reserve that covers what it owes.
+gslbrp	What it means for $1,000 put in at a $1M market cap, in a model of the rules above (30% of other buyers protect half, half of the brake's extra goes to protected holders):
+8i2gs7	Then the market
+cvgfwv	All in, no protection
+p8j9hh	50% protected
+g5t8m0	$500 in, $500 kept in cash
+oy529k	Panics: everyone else sells first
+1jk9icz	Drifts up a little
+308w8p	Rises to about $3.4M
+16s8unn	<1>The cost.</1> Protection gives up part of the rise. In a calm or rising market it does exactly what keeping cash aside would do; in a panic it pays more, from the sellers' brake fee. These are model results, not a promise.
+8urei1	Today the floor, the two-phase curve and protection run on the test networks. The fee-free protected part, the brake and its share for protected holders are being built next. Nothing here is audited yet.
+1569fdk	Video: the two-phase curve explained
+1kc4mn2	Do you back this core?
+1yl838b	Tell us whether the floor, the two-phase curve and optional protection that earns from panic selling are the right base for the launchpad.
 1dudzcg	Yes
 r5wqai	No
 qhud7f	Not sure
-i33djg	A brake on mass selling
-d0lelu	When the price falls from its recent high, the fee on selling above the floor climbs gradually from 5% to 25%. The extra goes into the coin's floor reserve, not to the launchpad or the creator. Selling at the floor price stays at 5%.
-8b6gsn	<1>The cost.</1> A seller in a falling market keeps less, and the fall is slowed, not stopped.
+1kvczbd	How much of the brake's extra should go to protected holders?
+1oxwyxw	The rest of the extra fee goes into the coin's floor reserve. None of it goes to the launchpad or the creator.
+1fqw8ek	<1>The cost.</1> The more that goes to protected holders, the less lifts the floor for everyone who stays.
 j61v8g	A share of every premium for the floor
 hsd11t	10% of every dollar paid above the floor goes straight into the floor reserve and stays there, so the floor rises as the price does.
 18chau2	<1>The cost.</1> Someone who buys above the floor and sells straight back gets about 81% back instead of 90%.
-1v46k8l	Protect part of what you pay
-typtvf	Before each buy above the $100k graduation threshold, you choose how much of your money to protect: none, 30%, 50% or 70%. The protected part is kept in your name and does not move the price. When you sell, it comes back to you in full, whatever the price did. If the brake on mass selling is approved, part of its extra fee would be shared every 12 hours among holders who chose protection.
-18nbt9y	An example: $1,000 at a $1M market cap with 50% protected. If the price falls all the way to the floor, you get back about $496 instead of $90. If the price doubles, you get about $1,354 instead of $1,805.
-b2drz	<1>The cost.</1> The more you protect, the less you gain when the price rises. Choosing no protection works exactly as today.
-1xs2lwj	Video: the proposal explained
-s7o48y	Watch the 3-minute explainer, with every scenario.
-1nx5j7l	A curve in two phases (plan 3)
-102m5tu	The curve rises fast for its first 100 million coins, to a market cap near $100M. The last 100 million coins then trade like a deep pool, about $10M deep where it starts, so the price moves slowly, up to about $100B. Today the curve ends near $40M.
-3kr8j5	An example: at a $1B market cap, moving the price by 1% takes about $160,000 of buying, and a whale selling in 10 parts brings the market cap down step by step: $1B, $428M, $237M, $150M, $104M.
-1ldjgjf	<1>The cost.</1> Below $100M the price rises faster than today. Whoever buys at the top and sells last can still lose what they paid above the floor.
-c64jzu	Video: plan 3 explained
-7261ww	Try it with no wallet in the <1>simulator</1>, or on the test networks.
 r863bb	Anything to add? You can leave this empty.
 b6t6rl	Send my vote
 1v34vmd	Try the numbers first

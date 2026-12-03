@@ -841,3 +841,14 @@ body[data-page=home] .open>.machine{display:none}
 .drawer-doors{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 10px}
 .drawer-doors a{display:flex;align-items:center;justify-content:center;min-height:52px;padding:8px;border:1px solid rgba(212,175,55,.3);border-radius:12px;font-size:13px;font-weight:600;letter-spacing:.02em;text-align:center;color:var(--gold-2);text-decoration:none;background:rgba(212,175,55,.05)}
 .drawer-doors a:hover,.drawer-doors a:focus-visible{background:rgba(212,175,55,.14)}
+/* the core design above the vote */
+.v-core{margin:0 0 16px;border-color:rgba(212,181,112,.45)}
+.v-core h3{margin:0 0 10px;font-size:18px;font-weight:800}
+.v-list{margin:0 0 12px;padding-inline-start:20px;display:grid;gap:8px}
+.v-list li{font-size:14.5px;line-height:1.6;color:var(--ink)}
+.v-tbl{overflow-x:auto;margin:6px 0 12px}
+.v-tbl table{border-collapse:collapse;width:100%;min-width:520px;font-size:14px}
+.v-tbl th,.v-tbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start}
+.v-tbl th{color:var(--muted);font-weight:600}
+.v-tbl td:not(:first-child){font-variant-numeric:tabular-nums}
+.v-core:hover{transform:none}
