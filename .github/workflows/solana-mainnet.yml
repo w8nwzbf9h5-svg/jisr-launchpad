@@ -71,7 +71,11 @@ jobs:
         run: |
           if [ "$CONFIRM" != "deploy to mainnet" ]; then echo "::error::The confirmation sentence was not typed exactly. Nothing was done."; exit 1; fi
           if [ "$GITHUB_REF" != "refs/heads/main" ]; then echo "::error::Run this from the main branch."; exit 1; fi
+      # Release 1: the code of the internal security review (SECURITY-REVIEW.md). Newer code on main, such as the
+      # fair lane, goes to the real network only after its own review.
       - uses: actions/checkout@v4
+        with:
+          ref: eaf232523d7e8a847375863eed84912ce3b0115a
       - uses: actions/cache@v4
         with:
           path: |
