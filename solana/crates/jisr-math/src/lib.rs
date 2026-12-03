@@ -797,5 +797,55 @@ mod protection_tests {
         assert_eq!(m.protected_total, 0);
         assert!(m.release_protection(1).is_err());
     }
+
+    /// Stateful fuzzing with the fee changing at random (0 to 2%) between trades: after every step the
+    /// vault holds at least what is owed, the floor reserve covers every coin at the floor price, and the
+    /// floor price never falls. Seeded; set JISR_FUZZ_RUNS for a longer campaign.
+    #[test]
+    fn fuzz_random_trades_and_fees_keep_every_rule() {
+        let runs: u64 = std::env::var("JISR_FUZZ_RUNS").ok().and_then(|v| v.parse().ok()).unwrap_or(200);
+        for seed in 1..=runs {
+            let mut s = seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1;
+            let mut next = move || { s ^= s << 13; s ^= s >> 7; s ^= s << 17; s };
+            let mut m = Market::new(sale_price(6).unwrap());
+            let mut vault: u128 = 0;
+            let mut held = [0u64; 3];
+            let mut last_floor = m.floor_price;
+            for _ in 0..200 {
+                let who = (next() % 3) as usize;
+                match next() % 10 {
+                    0..=4 => {
+                        let coins = (next() % (150_000_000 * COIN)).max(1);
+                        if let Ok(q) = m.quote_buy(coins) {
+                            if m.apply_buy(&q).is_ok() { vault += q.total as u128; held[who] += q.from_floor + q.from_curve; }
+                        }
+                    }
+                    5..=6 => {
+                        let coins = held[who] / 1000 * (next() % 1001);
+                        if coins > 0 {
+                            if let Ok(q) = m.quote_sell(coins) {
+                                if m.apply_sell(&q).is_ok() { vault -= q.net as u128; held[who] -= coins; }
+                            }
+                        }
+                    }
+                    7 => {
+                        let c = next() % 80; let p = next() % 80; let r = next() % (201 - c - p);
+                        m.fees = Fees { creator_bps: c, platform_bps: p, reserve_bps: r };
+                    }
+                    _ => { vault -= (m.creator_fees + m.platform_fees) as u128; m.creator_fees = 0; m.platform_fees = 0; }
+                }
+                assert!(vault >= m.accounted().unwrap() as u128, "seed {seed}: vault below what is owed");
+                assert!(m.floor_reserve >= m.floor_liability().unwrap(), "seed {seed}: floor reserve below liability");
+                assert!(m.floor_price >= last_floor, "seed {seed}: floor price fell");
+                assert_eq!(held.iter().sum::<u64>(), m.outstanding(), "seed {seed}: coin count drifted");
+                last_floor = m.floor_price;
+            }
+            // Everyone sells everything back.
+            for h in held.iter_mut() {
+                if *h > 0 { let q = m.quote_sell(*h).unwrap(); m.apply_sell(&q).unwrap(); vault -= q.net as u128; *h = 0; }
+            }
+            assert!(vault >= m.accounted().unwrap() as u128, "seed {seed}: cannot pay everyone back");
+        }
+    }
 }
 

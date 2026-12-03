@@ -100,9 +100,9 @@ Pada fase kedua, menggerakkan harga 1% butuh sekitar 50.000 $ pembelian di 100 j
 | Hal | Siapa yang bisa memindahkan dananya atau mengubahnya |
 |---|---|
 | Cadangan sebuah koin | Tidak ada. Dana hanya keluar kepada penjual sesuai rumus, kepada pembuat sebagai biaya 0.30%, atau ke dompet platform sebagai biaya 0.50% |
-| Sebuah koin | Hanya para pemegangnya. Tidak ada pencetakan baru, tidak ada jeda, tidak ada daftar hitam, tidak ada perubahan biaya |
+| Sebuah koin | Hanya para pemegangnya. Tidak ada pencetakan baru, tidak ada jeda, tidak ada daftar hitam, tidak ada biaya di atas 2% |
 | Dompet platform | Tim platform. Dompet ini menerima biaya 0.50% |
-| Pemilik pabrik (factory) | Dapat mengganti alamat dompet platform. Tidak ada yang lain |
+| Pemilik pabrik (factory) | Dapat mengganti dompet platform dan menetapkan biaya trading serta pembagiannya, tidak pernah di atas 2% total, termasuk promosi hingga 90 hari. Tidak ada yang lain: tanpa jeda, tanpa pembekuan, tanpa akses ke cadangan. Perbaikan keamanan dirilis sebagai versi baru |
 
 Kontrak koin dan kontrak pasar tidak memiliki pemilik, tidak bisa ditingkatkan, tidak bisa dijeda, dan tidak punya fungsi penarikan. Pembuat tidak memiliki hak khusus setelah peluncuran. Rangkaian pengujian mengunci daftar lengkap fungsi yang bisa mengubah keadaan, sehingga menambahkan fungsi admin akan menggagalkan proses build.
 
@@ -128,7 +128,7 @@ Harga dari rancangan ini: jika ditemukan bug setelah peluncuran, tidak ada yang 
 
 Baca bagian ini sebelum menggunakan platform dengan apa pun yang bernilai.
 
-- **Belum diaudit.** Kontrak telah lulus pengujiannya sendiri, termasuk perdagangan acak dan simulasi serangan. Kontrak belum ditinjau oleh auditor keamanan independen. Bug bisa menyebabkan hilangnya dana.
+- **Belum diaudit.** Kontrak telah lulus pengujiannya sendiri, termasuk perdagangan acak dan simulasi serangan. Kontrak belum ditinjau oleh auditor keamanan independen. Bug bisa menyebabkan hilangnya dana. Tinjauan keamanan internal oleh AI, dengan metode dan alat gratis firma audit (Slither, stateful fuzzing, cargo-audit, daftar periksa OWASP dan Solana), tidak menemukan masalah kritis, tinggi, atau sedang yang terbuka; ini bukan audit eksternal (SECURITY-REVIEW.md, 3 Desember 2026).
 - **Tidak ada penyelamatan.** Tidak ada yang bisa menjeda atau memperbaiki pasar yang sedang berjalan. Ini melindungi cadangan dari campur tangan manusia dan menghilangkan jaring pengaman terhadap bug.
 - **Biaya.** Membeli dan menjual pada harga dasar memakan biaya total 2.48%.
 - **Risiko premi.** Harga dasar melindungi harga dasar. Uang yang dibayarkan di atas harga dasar tidak dilindungi.

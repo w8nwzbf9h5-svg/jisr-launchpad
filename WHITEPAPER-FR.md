@@ -100,9 +100,9 @@ Dans la seconde phase, faire bouger le prix de 1 % demande environ 50 000 $ d'ac
 | Élément | Qui peut déplacer ses fonds ou le modifier |
 |---|---|
 | Les réserves d'un jeton | Personne. L'argent ne sort que vers un vendeur selon la formule, vers le créateur au titre des frais de 0.30 %, ou vers le portefeuille de la plateforme au titre des frais de 0.50 % |
-| Un jeton | Ses détenteurs uniquement. Pas de nouvelle émission, pas de pause, pas de liste noire, pas de changement de frais |
+| Un jeton | Ses détenteurs uniquement. Pas de nouvelle émission, pas de pause, pas de liste noire, pas de frais au-delà de 2 % |
 | Le portefeuille de la plateforme | L'équipe de la plateforme. Il reçoit les frais de 0.50 % |
-| Le propriétaire de la fabrique | Peut changer l'adresse du portefeuille de la plateforme. Rien d'autre |
+| Le propriétaire de la fabrique | Peut changer le portefeuille de la plateforme et fixer les frais de trading et leur répartition, jamais au-delà de 2 % au total, y compris des promotions de 90 jours au plus. Rien d'autre : pas de pause, pas de gel, pas d'accès aux réserves. Les correctifs de sécurité sortent dans une nouvelle version |
 
 Les contrats du jeton et du marché n'ont ni propriétaire, ni mise à jour, ni pause, ni fonction de retrait. Le créateur n'a aucun droit particulier après le lancement. Les tests figent la liste complète des fonctions qui peuvent modifier l'état : ajouter une fonction d'administration fait échouer la compilation.
 
@@ -128,7 +128,7 @@ Le coût de cette conception : si un bug est découvert après le lancement, per
 
 Lisez cette section avant d'utiliser la plateforme avec quoi que ce soit de valeur.
 
-- **Non audité.** Les contrats ont passé leurs propres tests, dont des échanges aléatoires et des simulations d'attaques. Ils n'ont pas été examinés par un auditeur de sécurité indépendant. Un bug pourrait entraîner une perte de fonds.
+- **Non audité.** Les contrats ont passé leurs propres tests, dont des échanges aléatoires et des simulations d'attaques. Ils n'ont pas été examinés par un auditeur de sécurité indépendant. Un bug pourrait entraîner une perte de fonds. Une revue interne menée par IA, avec les méthodes et les outils libres des cabinets d'audit (Slither, fuzzing à états, cargo-audit, listes OWASP et Solana), n'a trouvé aucun problème critique, élevé ou moyen ouvert ; ce n'est pas un audit externe (SECURITY-REVIEW.md, 3 décembre 2026).
 - **Pas de secours.** Personne ne peut mettre en pause ni réparer un marché en service. Cela protège la réserve contre les personnes et supprime le filet de sécurité contre les bugs.
 - **Frais.** Acheter puis vendre au prix plancher coûte 2.48 % au total.
 - **Risque de prime.** Le plancher protège le prix plancher. L'argent payé au-dessus du plancher n'est pas protégé.

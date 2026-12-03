@@ -290,7 +290,6 @@ vvw9eh	DEXTools <1>DEX paid</1>
 cuc5h	LPAD, a meme coin do projeto, está na pump.fun e com DEX paid na DEXTools. Uma meme coin sem piso de preço.
 1jfvule <1/>Revisão de segurança interna: feita
 jf0dkt Revisão de segurança
-154ibsr Feita internamente em novembro de 2026: nenhum problema crítico ou de gravidade alta encontrado. <1>Leia o relatório</1>.
 ndlpf2 Airdrop
 a0xfv Airdrop para testadores: LPAD real para quem testa de verdade
 1bomvzh 500.000 LPAD
@@ -676,3 +675,4 @@ sl9t9e	A moeda meme do projeto. A rede principal só abre após uma auditoria in
 1id02qn	A plataforma só abre com dinheiro real após uma auditoria independente dos contratos. A auditoria vem com a primeira de duas metas: 100 comentários de testers, ou a moeda meme do projeto, LPAD, com capitalização de $1M.
 gb49rn	100 comentários levam à auditoria e depois à rede principal.
 1ti18gw	{n} (com $1M: a auditoria, depois a rede principal)
+92vtbs Ainda sem auditoria externa. Uma revisão interna feita por IA, com os métodos e as ferramentas livres das empresas de auditoria de segurança (Slither, fuzzing com estado, cargo-audit, listas OWASP e Solana), a última em 3 de dezembro de 2026: nenhum problema crítico, alto ou médio em aberto. <1>Leia o relatório</1>.

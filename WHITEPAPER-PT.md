@@ -100,9 +100,9 @@ Na segunda fase, mover o preço 1% exige cerca de 50 000 $ de compras a 100 milh
 | Item | Quem pode mover seus fundos ou alterá-lo |
 |---|---|
 | As reservas de uma moeda | Ninguém. O dinheiro sai apenas para um vendedor conforme a fórmula, para o criador como taxa de 0.30% ou para a carteira da plataforma como taxa de 0.50% |
-| Uma moeda | Apenas seus titulares. Sem novas emissões, sem pausa, sem lista negra, sem mudança de taxas |
+| Uma moeda | Apenas seus titulares. Sem novas emissões, sem pausa, sem lista negra, sem taxa acima de 2% |
 | A carteira da plataforma | A equipe da plataforma. Recebe a taxa de 0.50% |
-| O dono da fábrica | Pode mudar qual endereço é a carteira da plataforma. Nada mais |
+| O dono da fábrica | Pode mudar a carteira da plataforma e definir a taxa de negociação e sua divisão, nunca acima de 2% no total, incluindo promoções de até 90 dias. Nada mais: sem pausa, sem congelamento, sem acesso às reservas. Correções de segurança saem como uma nova versão |
 
 Os contratos da moeda e do mercado não têm dono, nem atualização, nem pausa, nem função de saque. O criador não tem direitos especiais depois do lançamento. Os testes fixam a lista completa das funções que podem alterar o estado, de modo que adicionar uma função administrativa faz a compilação falhar.
 
@@ -128,7 +128,7 @@ O custo desse desenho: se um erro for encontrado depois do lançamento, ninguém
 
 Leia esta seção antes de usar a plataforma com qualquer coisa de valor.
 
-- **Sem auditoria.** Os contratos passaram nos próprios testes, incluindo negociação aleatória e simulações de ataque. Não foram revisados por um auditor de segurança independente. Um erro pode causar perda de fundos.
+- **Sem auditoria.** Os contratos passaram nos próprios testes, incluindo negociação aleatória e simulações de ataque. Não foram revisados por um auditor de segurança independente. Um erro pode causar perda de fundos. Uma revisão interna feita por IA, com os métodos e as ferramentas livres das empresas de auditoria (Slither, fuzzing com estado, cargo-audit, listas OWASP e Solana), não encontrou nenhum problema crítico, alto ou médio em aberto; não é uma auditoria externa (SECURITY-REVIEW.md, 3 de dezembro de 2026).
 - **Sem resgate.** Ninguém pode pausar ou consertar um mercado em funcionamento. Isso protege a reserva das pessoas e remove a rede de segurança contra erros.
 - **Taxas.** Comprar e vender pelo preço de piso custa 2.48% no total.
 - **Risco do prêmio.** O piso protege o preço de piso. O dinheiro pago acima do piso não está protegido.

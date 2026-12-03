@@ -290,7 +290,6 @@ vvw9eh	DEXTools <1>DEX paid</1>
 cuc5h	LPAD, meme coin proyek ini, sudah live di pump.fun dan DEX paid di DEXTools. Meme coin tanpa harga dasar.
 1jfvule <1/>Tinjauan keamanan internal: selesai
 jf0dkt Tinjauan keamanan
-154ibsr Selesai secara internal pada November 2026: tidak ditemukan masalah kritis atau berisiko tinggi. <1>Baca laporannya</1>.
 ndlpf2 Airdrop
 a0xfv Airdrop penguji: LPAD sungguhan untuk penguji sungguhan
 1bomvzh 500.000 LPAD
@@ -676,3 +675,4 @@ sl9t9e	Koin meme proyek ini. Mainnet hanya dibuka setelah audit independen, yang
 1id02qn	Launchpad hanya dibuka dengan uang sungguhan setelah audit independen atas kontraknya. Audit dilakukan setelah salah satu dari dua target tercapai lebih dulu: 100 masukan dari penguji, atau koin meme proyek LPAD pada kapitalisasi pasar $1M.
 gb49rn	100 masukan membawa ke audit, lalu mainnet.
 1ti18gw	{n} (pada $1M: audit, lalu mainnet)
+92vtbs Belum ada audit eksternal. Tinjauan internal oleh AI, dengan metode dan alat gratis firma audit keamanan (Slither, stateful fuzzing, cargo-audit, daftar periksa OWASP dan Solana), terakhir pada 3 Desember 2026: tidak ada masalah kritis, tinggi, atau sedang yang terbuka. <1>Baca laporannya</1>.

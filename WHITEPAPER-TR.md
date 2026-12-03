@@ -100,9 +100,9 @@ Plan 1, yukarıda anlatılan coindir. İki değişiklik yalnızca test ağların
 | Unsur | Parasını kim hareket ettirebilir veya onu kim değiştirebilir |
 |---|---|
 | Bir coinin rezervleri | Hiç kimse. Para yalnızca formüle göre satıcıya, %0.30 ücret olarak oluşturana veya %0.50 ücret olarak platform cüzdanına çıkar |
-| Bir coin | Yalnızca sahipleri. Yeni basım yok, durdurma yok, kara liste yok, ücret değişikliği yok |
+| Bir coin | Yalnızca sahipleri. Yeni basım yok, durdurma yok, kara liste yok, %2'nin üzerinde ücret yok |
 | Platform cüzdanı | Platform ekibi. %0.50 ücreti alır |
-| Fabrika sahibi | Platform cüzdanının hangi adres olduğunu değiştirebilir. Başka hiçbir şey yapamaz |
+| Fabrika sahibi | Platform cüzdanını değiştirebilir ve işlem ücretini ve paylaşımını belirleyebilir, toplamda asla %2'nin üzerinde değil, 90 güne kadar promosyonlar dahil. Başka hiçbir şey: durdurma yok, dondurma yok, rezervlere erişim yok. Güvenlik düzeltmeleri yeni sürüm olarak çıkar |
 
 Coin ve piyasa sözleşmelerinin sahibi yoktur; yükseltme, durdurma ve para çekme işlevleri de yoktur. Oluşturanın çıkıştan sonra hiçbir özel yetkisi kalmaz. Testler, durumu değiştirebilen işlevlerin tam listesini sabitler; bu yüzden bir yönetici işlevi eklemek derlemeyi başarısız kılar.
 
@@ -128,7 +128,7 @@ Bu tasarımın bedeli: çıkıştan sonra bir hata bulunursa, kimse çalışan b
 
 Platformu değeri olan herhangi bir şeyle kullanmadan önce bu bölümü okuyun.
 
-- **Denetlenmedi.** Sözleşmeler, rastgele işlem ve saldırı simülasyonları dahil kendi testlerinden geçti. Bağımsız bir güvenlik denetçisi tarafından incelenmedi. Bir hata para kaybına yol açabilir.
+- **Denetlenmedi.** Sözleşmeler, rastgele işlem ve saldırı simülasyonları dahil kendi testlerinden geçti. Bağımsız bir güvenlik denetçisi tarafından incelenmedi. Bir hata para kaybına yol açabilir. Denetim firmalarının yöntemleri ve ücretsiz araçlarıyla (Slither, durumlu fuzzing, cargo-audit, OWASP ve Solana kontrol listeleri) yapay zekâ tarafından yapılan iç güvenlik incelemesi açık kritik, yüksek veya orta önemde sorun bulmadı; bu bir dış denetim değildir (SECURITY-REVIEW.md, 3 Aralık 2026).
 - **Kurtarma yok.** Kimse çalışan bir piyasayı durduramaz veya onaramaz. Bu, rezervi insanlardan korur ve hatalara karşı güvenlik ağını ortadan kaldırır.
 - **Ücretler.** Taban fiyattan alıp satmak toplamda %2.48'e mal olur.
 - **Prim riski.** Taban, taban fiyatı korur. Tabanın üstünde ödenen para korunmaz.

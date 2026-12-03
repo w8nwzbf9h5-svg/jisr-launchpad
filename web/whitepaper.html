@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=867d74d8">
+<link rel="stylesheet" href="styles.css">
 <style>
 .paper{max-width:780px;margin:0 auto;padding:26px 16px 64px}
 .paper article{overflow-wrap:anywhere}
@@ -358,7 +358,7 @@
 </tr>
 <tr>
 <td>A coin</td>
-<td>Its holders only. No new coins, no pause, no blacklist, no fee switch</td>
+<td>Its holders only. No new coins, no pause, no blacklist, no fee above 2%</td>
 </tr>
 <tr>
 <td>The platform wallet</td>
@@ -366,7 +366,7 @@
 </tr>
 <tr>
 <td>The factory owner</td>
-<td>Can change which address is the platform wallet. Nothing else</td>
+<td>Can change the platform wallet and set the trading fee and its split, never above 2% in total, including promotions of up to 90 days. Nothing else: no pause, no freeze, no access to reserves. Security fixes ship as a new version</td>
 </tr>
 </tbody></table></div>
 <p>The coin and market contracts have no owner, no upgrade path, no pause and no withdrawal function. The creator has no special rights after launch. The test suite pins the full list of functions that can change state, so adding an admin function fails the build.</p>
@@ -389,7 +389,7 @@
 <h2>6. Risks</h2>
 <p>Read this section before using the launchpad with anything of value.</p>
 <ul>
-<li><strong>Not audited.</strong> The contracts have passed their own tests, including randomised trading and attack simulations. They have not been reviewed by an independent security auditor. A bug could lose funds.</li>
+<li><strong>Not audited.</strong> The contracts have passed their own tests, including randomised trading and attack simulations. They have not been reviewed by an independent security auditor. A bug could lose funds. An internal security review by AI, using the methods and free tools of audit firms (Slither, stateful fuzzing, cargo-audit, OWASP and Solana checklists), found no critical, high or medium issue open; it is not an outside audit (SECURITY-REVIEW.md, 3 December 2026).</li>
 <li><strong>No rescue.</strong> Nobody can pause or fix a live market. This protects the reserve from people and removes the safety net against bugs.</li>
 <li><strong>Fees.</strong> Buying and selling at the floor costs 2.48% in total.</li>
 <li><strong>Premium risk.</strong> The floor protects the floor price. Money paid above the floor is not protected.</li>
@@ -752,7 +752,7 @@
 </tr>
 <tr>
 <td>العملة</td>
-<td>حاملوها فقط. لا إصدار جديد، لا إيقاف، لا قائمة سوداء، لا تغيير للرسوم</td>
+<td>حاملوها فقط. لا إصدار جديد، لا إيقاف، لا قائمة سوداء، لا رسوم فوق 2%</td>
 </tr>
 <tr>
 <td>محفظة المنصة</td>
@@ -760,7 +760,7 @@
 </tr>
 <tr>
 <td>مالك المصنع</td>
-<td>يستطيع تغيير عنوان محفظة المنصة. لا شيء غير ذلك</td>
+<td>يستطيع تغيير محفظة المنصة وضبط رسوم التداول وتوزيعها، دون تجاوز 2% إجمالاً، ومنها عروض ترويجية حتى 90 يوماً. لا شيء غير ذلك: لا إيقاف، لا تجميد، لا وصول إلى الاحتياطيات. إصلاحات الأمان تصدر كنسخة جديدة</td>
 </tr>
 </tbody></table></div>
 <p>عقدا العملة والسوق بلا مالك، وبلا ترقية، وبلا إيقاف، وبلا دالة سحب. والمطوّر ليس له أي صلاحية خاصة بعد الإطلاق. الاختبارات تثبّت القائمة الكاملة للدوال التي تغيّر الحالة، فإضافة أي دالة إدارية تُفشل البناء.</p>
@@ -783,7 +783,7 @@
 <h2>6. المخاطر</h2>
 <p>اقرأ هذا القسم قبل استخدام المنصة بأي شيء له قيمة.</p>
 <ul>
-<li><strong>غير مدققة.</strong> العقود اجتازت اختباراتها، ومنها تداول عشوائي ومحاكاة هجمات. لكنها لم تُراجَع من مدقق أمني مستقل. أي خلل قد يسبب خسارة أموال.</li>
+<li><strong>غير مدققة.</strong> العقود اجتازت اختباراتها، ومنها تداول عشوائي ومحاكاة هجمات. لكنها لم تُراجَع من مدقق أمني مستقل. أي خلل قد يسبب خسارة أموال. أُجريت مراجعة أمنية داخلية بالذكاء الاصطناعي بأساليب شركات التدقيق وأدواتها المفتوحة (Slither، والاختبار العشوائي المتسلسل، وcargo-audit، وقوائم OWASP وسولانا)، ولم تجد ثغرة حرجة أو عالية أو متوسطة مفتوحة؛ وهي ليست تدقيقاً من جهة خارجية (SECURITY-REVIEW.md، 3 ديسمبر 2026).</li>
 <li><strong>لا إنقاذ.</strong> لا يستطيع أحد إيقاف سوق قائم أو إصلاحه. هذا يحمي الاحتياطي من البشر، ويزيل شبكة الأمان ضد الأخطاء البرمجية.</li>
 <li><strong>الرسوم.</strong> الشراء ثم البيع بسعر الأرضية يكلّف 2.48% إجمالاً.</li>
 <li><strong>مخاطرة العلاوة.</strong> الأرضية تحمي سعر الأرضية. المال المدفوع فوق الأرضية غير محمي.</li>
@@ -1147,7 +1147,7 @@
 </tr>
 <tr>
 <td>代币</td>
-<td>只有其持有者。不能增发、不能暂停、没有黑名单、不能更改费率</td>
+<td>只有其持有者。不能增发、不能暂停、没有黑名单、费率不超过 2%</td>
 </tr>
 <tr>
 <td>平台钱包</td>
@@ -1155,7 +1155,7 @@
 </tr>
 <tr>
 <td>工厂合约的所有者</td>
-<td>可以更改哪个地址是平台钱包。除此之外没有任何权限</td>
+<td>可以更改平台钱包，并设定交易费率及其分配，总计永不超过 2%，包括最长 90 天的促销。除此之外没有任何权限：不能暂停、不能冻结、不能动用储备。安全修复以新版本发布</td>
 </tr>
 </tbody></table></div>
 <p>代币合约和市场合约没有所有者、不能升级、不能暂停，也没有提款函数。发行之后，创建者没有任何特殊权限。测试套件固定了所有能改变状态的函数清单，因此添加任何管理函数都会导致构建失败。</p>
@@ -1178,7 +1178,7 @@
 <h2>6. 风险</h2>
 <p>在用任何有价值的资产使用本平台之前，请阅读本节。</p>
 <ul>
-<li><strong>未经审计。</strong> 合约已通过自身的测试，包括随机交易和攻击模拟，但尚未经过独立安全审计机构的审查。漏洞可能导致资金损失。</li>
+<li><strong>未经审计。</strong> 合约已通过自身的测试，包括随机交易和攻击模拟，但尚未经过独立安全审计机构的审查。漏洞可能导致资金损失。由 AI 采用审计公司的方法和免费工具（Slither、状态模糊测试、cargo-audit、OWASP 与 Solana 检查清单）进行的内部安全审查，未发现未解决的严重、高危或中危问题；这不是外部审计（SECURITY-REVIEW.md，2026 年 12 月 3 日）。</li>
 <li><strong>无法救援。</strong> 没有人能暂停或修复正在运行的市场。这保护了储备不受人为干预，但也去掉了应对漏洞的安全网。</li>
 <li><strong>手续费。</strong> 按底价买入再卖出，合计成本为 2.48%。</li>
 <li><strong>溢价风险。</strong> 底价保护的是底价。在底价之上支付的资金不受保护。</li>
@@ -1542,7 +1542,7 @@
 </tr>
 <tr>
 <td>Una moneda</td>
-<td>Solo sus titulares. Sin nuevas emisiones, sin pausa, sin lista negra, sin cambio de comisiones</td>
+<td>Solo sus titulares. Sin nuevas emisiones, sin pausa, sin lista negra, sin comisión por encima del 2%</td>
 </tr>
 <tr>
 <td>La billetera de la plataforma</td>
@@ -1550,7 +1550,7 @@
 </tr>
 <tr>
 <td>El propietario de la fábrica</td>
-<td>Puede cambiar qué dirección es la billetera de la plataforma. Nada más</td>
+<td>Puede cambiar la billetera de la plataforma y fijar la comisión de trading y su reparto, nunca por encima del 2% en total, incluidas promociones de hasta 90 días. Nada más: sin pausa, sin congelación, sin acceso a las reservas. Las correcciones de seguridad salen como una versión nueva</td>
 </tr>
 </tbody></table></div>
 <p>Los contratos de la moneda y del mercado no tienen propietario, ni actualización, ni pausa, ni función de retiro. El creador no tiene derechos especiales después del lanzamiento. Las pruebas fijan la lista completa de funciones que pueden cambiar el estado, de modo que añadir una función de administración hace fallar la compilación.</p>
@@ -1573,7 +1573,7 @@
 <h2>6. Riesgos</h2>
 <p>Lee esta sección antes de usar la plataforma con algo de valor.</p>
 <ul>
-<li><strong>Sin auditoría.</strong> Los contratos han superado sus propias pruebas, incluidas operaciones aleatorias y simulaciones de ataques. No han sido revisados por un auditor de seguridad independiente. Un error podría causar pérdida de fondos.</li>
+<li><strong>Sin auditoría.</strong> Los contratos han superado sus propias pruebas, incluidas operaciones aleatorias y simulaciones de ataques. No han sido revisados por un auditor de seguridad independiente. Un error podría causar pérdida de fondos. Una revisión interna hecha por IA, con los métodos y las herramientas libres de las firmas de auditoría (Slither, fuzzing con estado, cargo-audit, listas de OWASP y de Solana), no encontró ningún problema crítico, alto o medio abierto; no es una auditoría externa (SECURITY-REVIEW.md, 3 de diciembre de 2026).</li>
 <li><strong>Sin rescate.</strong> Nadie puede pausar ni arreglar un mercado en marcha. Esto protege la reserva de las personas y elimina la red de seguridad frente a errores.</li>
 <li><strong>Comisiones.</strong> Comprar y vender al precio mínimo cuesta un 2.48% en total.</li>
 <li><strong>Riesgo de la prima.</strong> El mínimo protege el precio mínimo. El dinero pagado por encima del mínimo no está protegido.</li>
@@ -1937,7 +1937,7 @@
 </tr>
 <tr>
 <td>कॉइन</td>
-<td>सिर्फ़ उसके धारक। नए कॉइन नहीं बनते, रोक नहीं लगती, ब्लैकलिस्ट नहीं है, शुल्क नहीं बदलता</td>
+<td>सिर्फ़ उसके धारक। नए कॉइन नहीं बनते, रोक नहीं लगती, ब्लैकलिस्ट नहीं है, 2% से ज़्यादा शुल्क नहीं</td>
 </tr>
 <tr>
 <td>प्लेटफ़ॉर्म वॉलेट</td>
@@ -1945,7 +1945,7 @@
 </tr>
 <tr>
 <td>फ़ैक्टरी का मालिक</td>
-<td>यह बदल सकता है कि प्लेटफ़ॉर्म वॉलेट कौन-सा पता है। इसके अलावा कुछ नहीं</td>
+<td>प्लेटफ़ॉर्म वॉलेट बदल सकता है और ट्रेडिंग शुल्क व उसका बँटवारा तय कर सकता है, कुल मिलाकर कभी 2% से ज़्यादा नहीं, 90 दिन तक के प्रमोशन समेत। इसके अलावा कुछ नहीं: न रोक, न फ़्रीज़, न रिज़र्व तक पहुँच। सुरक्षा सुधार नए संस्करण के रूप में आते हैं</td>
 </tr>
 </tbody></table></div>
 <p>कॉइन और मार्केट कॉन्ट्रैक्ट का कोई मालिक नहीं है, न अपग्रेड है, न रोकने का विकल्प, न पैसा निकालने का फ़ंक्शन। लॉन्च के बाद बनाने वाले के पास कोई विशेष अधिकार नहीं रहता। टेस्ट उन सभी फ़ंक्शन की पूरी सूची तय रखते हैं जो स्थिति बदल सकते हैं, इसलिए कोई एडमिन फ़ंक्शन जोड़ने पर बिल्ड फ़ेल हो जाता है।</p>
@@ -1968,7 +1968,7 @@
 <h2>6. जोखिम</h2>
 <p>किसी भी मूल्यवान चीज़ के साथ प्लेटफ़ॉर्म इस्तेमाल करने से पहले यह खंड पढ़ें।</p>
 <ul>
-<li><strong>ऑडिट नहीं हुआ।</strong> कॉन्ट्रैक्ट अपने टेस्ट पास कर चुके हैं, जिनमें रैंडम ट्रेडिंग और हमलों के सिमुलेशन शामिल हैं। किसी स्वतंत्र सुरक्षा ऑडिटर ने इनकी समीक्षा नहीं की है। कोई बग पैसे का नुकसान करा सकता है।</li>
+<li><strong>ऑडिट नहीं हुआ।</strong> कॉन्ट्रैक्ट अपने टेस्ट पास कर चुके हैं, जिनमें रैंडम ट्रेडिंग और हमलों के सिमुलेशन शामिल हैं। किसी स्वतंत्र सुरक्षा ऑडिटर ने इनकी समीक्षा नहीं की है। कोई बग पैसे का नुकसान करा सकता है। सुरक्षा ऑडिट कंपनियों की विधियों और मुफ़्त टूल्स (Slither, स्टेटफ़ुल फ़ज़िंग, cargo-audit, OWASP और Solana चेकलिस्ट) से AI द्वारा की गई आंतरिक सुरक्षा समीक्षा में कोई गंभीर, उच्च या मध्यम समस्या खुली नहीं मिली; यह बाहरी ऑडिट नहीं है (SECURITY-REVIEW.md, 3 दिसंबर 2026)।</li>
 <li><strong>बचाव का रास्ता नहीं।</strong> कोई भी चालू मार्केट को रोक या ठीक नहीं कर सकता। इससे रिज़र्व लोगों से सुरक्षित रहता है, और बग के ख़िलाफ़ सुरक्षा जाल हट जाता है।</li>
 <li><strong>शुल्क।</strong> फ़्लोर कीमत पर ख़रीदने और बेचने में कुल 2.48% लगता है।</li>
 <li><strong>प्रीमियम का जोखिम।</strong> फ़्लोर सिर्फ़ फ़्लोर कीमत की रक्षा करता है। फ़्लोर से ऊपर चुकाया गया पैसा सुरक्षित नहीं है।</li>
@@ -2332,7 +2332,7 @@
 </tr>
 <tr>
 <td>Un jeton</td>
-<td>Ses détenteurs uniquement. Pas de nouvelle émission, pas de pause, pas de liste noire, pas de changement de frais</td>
+<td>Ses détenteurs uniquement. Pas de nouvelle émission, pas de pause, pas de liste noire, pas de frais au-delà de 2 %</td>
 </tr>
 <tr>
 <td>Le portefeuille de la plateforme</td>
@@ -2340,7 +2340,7 @@
 </tr>
 <tr>
 <td>Le propriétaire de la fabrique</td>
-<td>Peut changer l&#39;adresse du portefeuille de la plateforme. Rien d&#39;autre</td>
+<td>Peut changer le portefeuille de la plateforme et fixer les frais de trading et leur répartition, jamais au-delà de 2 % au total, y compris des promotions de 90 jours au plus. Rien d&#39;autre : pas de pause, pas de gel, pas d&#39;accès aux réserves. Les correctifs de sécurité sortent dans une nouvelle version</td>
 </tr>
 </tbody></table></div>
 <p>Les contrats du jeton et du marché n&#39;ont ni propriétaire, ni mise à jour, ni pause, ni fonction de retrait. Le créateur n&#39;a aucun droit particulier après le lancement. Les tests figent la liste complète des fonctions qui peuvent modifier l&#39;état : ajouter une fonction d&#39;administration fait échouer la compilation.</p>
@@ -2363,7 +2363,7 @@
 <h2>6. Risques</h2>
 <p>Lisez cette section avant d&#39;utiliser la plateforme avec quoi que ce soit de valeur.</p>
 <ul>
-<li><strong>Non audité.</strong> Les contrats ont passé leurs propres tests, dont des échanges aléatoires et des simulations d&#39;attaques. Ils n&#39;ont pas été examinés par un auditeur de sécurité indépendant. Un bug pourrait entraîner une perte de fonds.</li>
+<li><strong>Non audité.</strong> Les contrats ont passé leurs propres tests, dont des échanges aléatoires et des simulations d&#39;attaques. Ils n&#39;ont pas été examinés par un auditeur de sécurité indépendant. Un bug pourrait entraîner une perte de fonds. Une revue interne menée par IA, avec les méthodes et les outils libres des cabinets d&#39;audit (Slither, fuzzing à états, cargo-audit, listes OWASP et Solana), n&#39;a trouvé aucun problème critique, élevé ou moyen ouvert ; ce n&#39;est pas un audit externe (SECURITY-REVIEW.md, 3 décembre 2026).</li>
 <li><strong>Pas de secours.</strong> Personne ne peut mettre en pause ni réparer un marché en service. Cela protège la réserve contre les personnes et supprime le filet de sécurité contre les bugs.</li>
 <li><strong>Frais.</strong> Acheter puis vendre au prix plancher coûte 2.48 % au total.</li>
 <li><strong>Risque de prime.</strong> Le plancher protège le prix plancher. L&#39;argent payé au-dessus du plancher n&#39;est pas protégé.</li>
@@ -2727,7 +2727,7 @@
 </tr>
 <tr>
 <td>Монета</td>
-<td>Только её держатели. Нет новой эмиссии, нет паузы, нет чёрного списка, нет изменения комиссий</td>
+<td>Только её держатели. Нет новой эмиссии, нет паузы, нет чёрного списка, нет комиссии выше 2%</td>
 </tr>
 <tr>
 <td>Кошелёк площадки</td>
@@ -2735,7 +2735,7 @@
 </tr>
 <tr>
 <td>Владелец фабрики</td>
-<td>Может изменить адрес кошелька площадки. Больше ничего</td>
+<td>Может изменить кошелёк площадки и задать торговую комиссию и её распределение, всего не выше 2%, включая акции сроком до 90 дней. Больше ничего: ни паузы, ни заморозки, ни доступа к резервам. Исправления безопасности выходят новой версией</td>
 </tr>
 </tbody></table></div>
 <p>У контрактов монеты и рынка нет владельца, нет обновления, нет паузы и нет функции вывода. После запуска у создателя нет особых прав. Тесты фиксируют полный список функций, которые могут менять состояние, поэтому добавление административной функции ломает сборку.</p>
@@ -2758,7 +2758,7 @@
 <h2>6. Риски</h2>
 <p>Прочитайте этот раздел, прежде чем использовать площадку с чем-либо ценным.</p>
 <ul>
-<li><strong>Нет аудита.</strong> Контракты прошли собственные тесты, включая случайную торговлю и моделирование атак. Независимый аудитор безопасности их не проверял. Ошибка может привести к потере средств.</li>
+<li><strong>Нет аудита.</strong> Контракты прошли собственные тесты, включая случайную торговлю и моделирование атак. Независимый аудитор безопасности их не проверял. Ошибка может привести к потере средств. Внутренняя проверка безопасности силами ИИ по методам и с бесплатными инструментами аудиторских компаний (Slither, фаззинг с состоянием, cargo-audit, чек-листы OWASP и Solana) не нашла открытых критических, серьёзных или средних уязвимостей; это не внешний аудит (SECURITY-REVIEW.md, 3 декабря 2026 года).</li>
 <li><strong>Нет спасения.</strong> Никто не может приостановить или исправить работающий рынок. Это защищает резерв от людей и убирает страховку от ошибок.</li>
 <li><strong>Комиссии.</strong> Покупка и продажа по нижней цене стоят в сумме 2.48%.</li>
 <li><strong>Риск премии.</strong> Нижняя граница защищает нижнюю цену. Деньги, уплаченные сверх неё, не защищены.</li>
@@ -3122,7 +3122,7 @@
 </tr>
 <tr>
 <td>Uma moeda</td>
-<td>Apenas seus titulares. Sem novas emissões, sem pausa, sem lista negra, sem mudança de taxas</td>
+<td>Apenas seus titulares. Sem novas emissões, sem pausa, sem lista negra, sem taxa acima de 2%</td>
 </tr>
 <tr>
 <td>A carteira da plataforma</td>
@@ -3130,7 +3130,7 @@
 </tr>
 <tr>
 <td>O dono da fábrica</td>
-<td>Pode mudar qual endereço é a carteira da plataforma. Nada mais</td>
+<td>Pode mudar a carteira da plataforma e definir a taxa de negociação e sua divisão, nunca acima de 2% no total, incluindo promoções de até 90 dias. Nada mais: sem pausa, sem congelamento, sem acesso às reservas. Correções de segurança saem como uma nova versão</td>
 </tr>
 </tbody></table></div>
 <p>Os contratos da moeda e do mercado não têm dono, nem atualização, nem pausa, nem função de saque. O criador não tem direitos especiais depois do lançamento. Os testes fixam a lista completa das funções que podem alterar o estado, de modo que adicionar uma função administrativa faz a compilação falhar.</p>
@@ -3153,7 +3153,7 @@
 <h2>6. Riscos</h2>
 <p>Leia esta seção antes de usar a plataforma com qualquer coisa de valor.</p>
 <ul>
-<li><strong>Sem auditoria.</strong> Os contratos passaram nos próprios testes, incluindo negociação aleatória e simulações de ataque. Não foram revisados por um auditor de segurança independente. Um erro pode causar perda de fundos.</li>
+<li><strong>Sem auditoria.</strong> Os contratos passaram nos próprios testes, incluindo negociação aleatória e simulações de ataque. Não foram revisados por um auditor de segurança independente. Um erro pode causar perda de fundos. Uma revisão interna feita por IA, com os métodos e as ferramentas livres das empresas de auditoria (Slither, fuzzing com estado, cargo-audit, listas OWASP e Solana), não encontrou nenhum problema crítico, alto ou médio em aberto; não é uma auditoria externa (SECURITY-REVIEW.md, 3 de dezembro de 2026).</li>
 <li><strong>Sem resgate.</strong> Ninguém pode pausar ou consertar um mercado em funcionamento. Isso protege a reserva das pessoas e remove a rede de segurança contra erros.</li>
 <li><strong>Taxas.</strong> Comprar e vender pelo preço de piso custa 2.48% no total.</li>
 <li><strong>Risco do prêmio.</strong> O piso protege o preço de piso. O dinheiro pago acima do piso não está protegido.</li>
@@ -3517,7 +3517,7 @@
 </tr>
 <tr>
 <td>Bir coin</td>
-<td>Yalnızca sahipleri. Yeni basım yok, durdurma yok, kara liste yok, ücret değişikliği yok</td>
+<td>Yalnızca sahipleri. Yeni basım yok, durdurma yok, kara liste yok, %2&#39;nin üzerinde ücret yok</td>
 </tr>
 <tr>
 <td>Platform cüzdanı</td>
@@ -3525,7 +3525,7 @@
 </tr>
 <tr>
 <td>Fabrika sahibi</td>
-<td>Platform cüzdanının hangi adres olduğunu değiştirebilir. Başka hiçbir şey yapamaz</td>
+<td>Platform cüzdanını değiştirebilir ve işlem ücretini ve paylaşımını belirleyebilir, toplamda asla %2&#39;nin üzerinde değil, 90 güne kadar promosyonlar dahil. Başka hiçbir şey: durdurma yok, dondurma yok, rezervlere erişim yok. Güvenlik düzeltmeleri yeni sürüm olarak çıkar</td>
 </tr>
 </tbody></table></div>
 <p>Coin ve piyasa sözleşmelerinin sahibi yoktur; yükseltme, durdurma ve para çekme işlevleri de yoktur. Oluşturanın çıkıştan sonra hiçbir özel yetkisi kalmaz. Testler, durumu değiştirebilen işlevlerin tam listesini sabitler; bu yüzden bir yönetici işlevi eklemek derlemeyi başarısız kılar.</p>
@@ -3548,7 +3548,7 @@
 <h2>6. Riskler</h2>
 <p>Platformu değeri olan herhangi bir şeyle kullanmadan önce bu bölümü okuyun.</p>
 <ul>
-<li><strong>Denetlenmedi.</strong> Sözleşmeler, rastgele işlem ve saldırı simülasyonları dahil kendi testlerinden geçti. Bağımsız bir güvenlik denetçisi tarafından incelenmedi. Bir hata para kaybına yol açabilir.</li>
+<li><strong>Denetlenmedi.</strong> Sözleşmeler, rastgele işlem ve saldırı simülasyonları dahil kendi testlerinden geçti. Bağımsız bir güvenlik denetçisi tarafından incelenmedi. Bir hata para kaybına yol açabilir. Denetim firmalarının yöntemleri ve ücretsiz araçlarıyla (Slither, durumlu fuzzing, cargo-audit, OWASP ve Solana kontrol listeleri) yapay zekâ tarafından yapılan iç güvenlik incelemesi açık kritik, yüksek veya orta önemde sorun bulmadı; bu bir dış denetim değildir (SECURITY-REVIEW.md, 3 Aralık 2026).</li>
 <li><strong>Kurtarma yok.</strong> Kimse çalışan bir piyasayı durduramaz veya onaramaz. Bu, rezervi insanlardan korur ve hatalara karşı güvenlik ağını ortadan kaldırır.</li>
 <li><strong>Ücretler.</strong> Taban fiyattan alıp satmak toplamda %2.48&#39;e mal olur.</li>
 <li><strong>Prim riski.</strong> Taban, taban fiyatı korur. Tabanın üstünde ödenen para korunmaz.</li>
@@ -3912,7 +3912,7 @@
 </tr>
 <tr>
 <td>Sebuah koin</td>
-<td>Hanya para pemegangnya. Tidak ada pencetakan baru, tidak ada jeda, tidak ada daftar hitam, tidak ada perubahan biaya</td>
+<td>Hanya para pemegangnya. Tidak ada pencetakan baru, tidak ada jeda, tidak ada daftar hitam, tidak ada biaya di atas 2%</td>
 </tr>
 <tr>
 <td>Dompet platform</td>
@@ -3920,7 +3920,7 @@
 </tr>
 <tr>
 <td>Pemilik pabrik (factory)</td>
-<td>Dapat mengganti alamat dompet platform. Tidak ada yang lain</td>
+<td>Dapat mengganti dompet platform dan menetapkan biaya trading serta pembagiannya, tidak pernah di atas 2% total, termasuk promosi hingga 90 hari. Tidak ada yang lain: tanpa jeda, tanpa pembekuan, tanpa akses ke cadangan. Perbaikan keamanan dirilis sebagai versi baru</td>
 </tr>
 </tbody></table></div>
 <p>Kontrak koin dan kontrak pasar tidak memiliki pemilik, tidak bisa ditingkatkan, tidak bisa dijeda, dan tidak punya fungsi penarikan. Pembuat tidak memiliki hak khusus setelah peluncuran. Rangkaian pengujian mengunci daftar lengkap fungsi yang bisa mengubah keadaan, sehingga menambahkan fungsi admin akan menggagalkan proses build.</p>
@@ -3943,7 +3943,7 @@
 <h2>6. Risiko</h2>
 <p>Baca bagian ini sebelum menggunakan platform dengan apa pun yang bernilai.</p>
 <ul>
-<li><strong>Belum diaudit.</strong> Kontrak telah lulus pengujiannya sendiri, termasuk perdagangan acak dan simulasi serangan. Kontrak belum ditinjau oleh auditor keamanan independen. Bug bisa menyebabkan hilangnya dana.</li>
+<li><strong>Belum diaudit.</strong> Kontrak telah lulus pengujiannya sendiri, termasuk perdagangan acak dan simulasi serangan. Kontrak belum ditinjau oleh auditor keamanan independen. Bug bisa menyebabkan hilangnya dana. Tinjauan keamanan internal oleh AI, dengan metode dan alat gratis firma audit (Slither, stateful fuzzing, cargo-audit, daftar periksa OWASP dan Solana), tidak menemukan masalah kritis, tinggi, atau sedang yang terbuka; ini bukan audit eksternal (SECURITY-REVIEW.md, 3 Desember 2026).</li>
 <li><strong>Tidak ada penyelamatan.</strong> Tidak ada yang bisa menjeda atau memperbaiki pasar yang sedang berjalan. Ini melindungi cadangan dari campur tangan manusia dan menghilangkan jaring pengaman terhadap bug.</li>
 <li><strong>Biaya.</strong> Membeli dan menjual pada harga dasar memakan biaya total 2.48%.</li>
 <li><strong>Risiko premi.</strong> Harga dasar melindungi harga dasar. Uang yang dibayarkan di atas harga dasar tidak dilindungi.</li>
@@ -4119,7 +4119,7 @@
   });
 })();
 </script>
-<script src="visits.js?v=04b65a9c" defer></script>
+<script src="visits.js" defer></script>
 <p id="rights-notice" style="margin:0;padding:14px 20px;font:13px/1.5 system-ui,sans-serif;color:#9fb2c8;background:#08111e;border-top:1px solid #1f3350;text-align:center">© 2026 Landing Pad. All rights reserved. This site and the PoEF study (its text, method descriptions, figures, data and results) are proprietary, protected works. No licence is granted. Copying, republishing, reusing or building on any part of them without prior written permission is prohibited, and whoever does so bears legal responsibility.</p>
 </body>
 </html>

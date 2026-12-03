@@ -1,210 +1,226 @@
-# Landing Pad: internal security review, November 2026
+# Landing Pad: internal security review
 
-> **This is an internal review, not an independent audit.** It was done by the project's own side,
-> with free tools and a line-by-line read of the code. It does not replace a review by an outside
-> security firm, and nobody should treat it as one. [AUDIT.md](AUDIT.md) is the package prepared for
-> that outside review.
+> **This is an internal review, not an independent audit.** It was carried out by AI, working for the
+> project, with the methods and free tools that security audit firms publish and use, plus a
+> line-by-line read of the code. No outside security firm has audited these contracts. Nobody should
+> treat this review as an outside audit. [AUDIT.md](AUDIT.md) is the package prepared for one.
 
 | | |
 |---|---|
-| Date | 28 November 2026 |
-| Commit reviewed | `eae20c0` (branch `main`) |
-| Fixes | branch `security-review-2026-11` |
-| Code in scope | about 1,200 lines (comments, blank lines and tests not counted) |
+| Latest review | 3 December 2026 (second round, after the fee redesign) |
+| First round | 28 November 2026 |
+| Commit reviewed | `7ffb852` plus the fuzzing tests added in this round |
+| Code in scope | about 1,300 lines (comments, blank lines and tests not counted) |
 
 ## 1. Scope
 
-| Part | File | Code lines |
+| Part | File |
+|---|---|
+| EVM | `contracts/CoinMarket.sol`, `contracts/LaunchpadFactory.sol`, `contracts/Coin.sol`, `contracts/periphery/BridgeSeller.sol` |
+| Solana | `solana/programs/jisr/src/lib.rs`, `solana/crates/jisr-math/src/lib.rs` (the transfer-check program `jisr-hook` was read where trades depend on it) |
+
+Out of scope: the web pages, the metadata service, the PoEF check engine, test stand-ins under
+`contracts/mocks/`, and the deployment scripts (read only where a finding depends on them).
+
+## 2. What the owner can and cannot do (the design under review)
+
+| The owner (EVM factory owner, Solana admin) can | The owner cannot |
+|---|---|
+| Change the wallet that receives the platform part of the fee | Pause or freeze buying, selling or launching |
+| Set the trading fee and how it is split, **never above 2% in total** (`MAX_FEE_BPS = 200`) | Cap trades, block wallets, or blacklist anyone |
+| Run a lower (or different) promotional fee for at most 90 days, within the same 2% cap | Touch any reserve, the creator's fees, or any holder's coins |
+| Hand the role on (two steps on EVM) | Mint coins, change the price curve, or upgrade any contract |
+
+Security fixes ship as a **new version** (a "hard fork"): a new factory or program is deployed and
+new coins launch there. Existing coins keep running on the code they were launched with; nobody can
+change it under them.
+
+## 3. Method
+
+The process follows the steps that published audit firms describe (Trail of Bits, OpenZeppelin,
+ConsenSys Diligence, the Secureum audit process): scope, threat model, automated analysis, manual
+review against known weakness lists, property-based fuzzing, and a fix-and-retest loop.
+
+### 3.1 Automated tools (all free and open source)
+
+| Tool | Used for | Result |
 |---|---|---|
-| EVM | `contracts/CoinMarket.sol` | 324 |
-| EVM | `contracts/periphery/BridgeSeller.sol` | 108 |
-| EVM | `contracts/LaunchpadFactory.sol` | 64 |
-| EVM | `contracts/Coin.sol` | 27 |
-| Solana | `solana/programs/jisr/src/lib.rs` | 488 |
-| Solana | `solana/crates/jisr-math/src/lib.rs` (without its tests) | 191 |
+| Slither 0.11 (Trail of Bits) | Static analysis of the Solidity contracts | No real issue; every warning triaged (section 5, I-1) |
+| Stateful fuzzing in Hardhat (seeded, replayable) | Random buys, sells, fee changes, promotions, fee claims and time jumps, with the money rules checked after every step | 120 runs × 120 steps and the 6-run CI set: **no rule broken** |
+| Stateful fuzzing of `jisr-math` (Rust, seeded) | The same rules on the Solana maths, the fee changing at random between 0 and 2% | 20,000 runs × 200 steps (4 million steps), curve driven to its end: **no rule broken** |
+| `cargo clippy` | Rust lints on the Solana program and maths | Style and deprecation warnings only |
+| `cargo audit` (RustSec) | Known flaws in Solana dependencies | None reachable inside the deployed program (I-2) |
+| `npm audit` | Known flaws in EVM tooling | Development tools only; nothing ships in a contract |
 
-Out of scope: the web pages, the metadata service, test stand-ins under `contracts/mocks/`, and the
-deployment scripts (read only where a finding depends on them).
+Echidna, Medusa and Mythril could not be installed in this environment, so the fuzzing above was
+written as seeded tests in the project's own test suites instead. It checks the same kind of
+properties Echidna would, and runs in CI on every change. Sec3 X-ray was not run here either (R3).
 
-## 2. Method
+### 3.2 Checklists used for the manual review
 
-1. **Automated tools, all free:**
-   - Slither 0.11.6 on the Solidity contracts (dependencies and mocks excluded).
-   - `cargo clippy` on the Solana program and the math crate.
-   - `cargo audit` on the Solana dependency tree (728 crates), and `npm audit` on the EVM tooling.
-2. **Manual review** of every in-scope line, against the promises in [AUDIT.md](AUDIT.md) §4 (I1 to I11)
-   and the questions in §9: reserve coverage, rounding, the floor-raising rule, fee payouts,
-   reentrancy, account validation on Solana, PDA and associated-account pre-creation, upgrade and
-   admin powers.
-3. **Tests:** the existing suites were run, and a test was added for each fix.
+- **OWASP Smart Contract Top 10:** access control, price/oracle manipulation, logic errors, missing
+  input validation, reentrancy, unchecked external calls, flash-loan style attacks, integer
+  overflow and rounding, insecure randomness, denial of service.
+- **SWC registry** (Smart Contract Weakness Classification) for the EVM side.
+- **Solana:** the Neodyme "common pitfalls" list, the sec3 and QuillAudits Solana checklists and the
+  Anchor security checklist: missing signer checks, missing owner checks, account confusion and
+  type cosplay, PDA seed and bump checks, arbitrary CPI targets, unchecked accounts, arithmetic
+  overflow, closing accounts, duplicate mutable accounts, Token-2022 extensions and transfer hooks.
 
-Not done here: Sec3's X-ray scanner for Solana could not be run in this environment. It is free and
-open source and is designed to run in GitHub Actions; adding it to `.github/workflows/solana.yml` is
-recommended (R3).
+### 3.3 The money rules that were fuzzed and read for
 
-### How the checks were done, in plain words
+1. The market always holds at least what it owes (floor reserve + premium reserve + unpaid fees + protected amounts).
+2. The floor reserve always covers every outstanding coin at the floor price.
+3. Money is conserved: nothing is created or lost between the traders and the market.
+4. Coins in people's hands always equal the market's outstanding count.
+5. The floor price never falls.
+6. After any history of trades and fee changes, everyone can sell everything back and be paid.
 
-**Step 1: scanners.** The tools read the code and flag known dangerous patterns, such as a contract
-that can be re-entered in the middle of a payment, an address that is never checked, or a library with
-a published flaw. Every warning was then read by hand and either fixed or explained in section 4.
+## 4. Summary
 
-**Step 2: trying to break each promise.** The launchpad makes a few promises to its users. Each one was
-turned into a question, and the code was read line by line looking for a way to make the answer "yes":
-
-| Promise | Question asked | Result |
-|---|---|---|
-| The reserve can always buy back every coin at the floor price | Can any series of buys, sells, fee payouts or gifts leave the reserve short? | No: every trade's bookkeeping balances, and every rounding goes the reserve's way |
-| The floor price never falls and cannot be gamed | Can someone buy, gift money to the reserve to lift the floor, then sell at a profit? | No: the most they can win back is what they gave, before the 5% fee on the sale |
-| Small traders cannot be drained | Can thousands of tiny trades pull out rounding dust? | No: each tiny trade leaves a little extra in the reserve |
-| Nobody controls the money | Can the admin, the creator, or anyone else move reserve money or change prices? | No: the admin can only change the wallet that receives the 2% platform fee |
-| Launches cannot be blocked | Can someone prepare accounts in advance to stop the next coin from launching? | No: every such account is checked or accepted safely (see AUDIT.md, S1) |
-| Every Solana account is the right one | Can a trade be sent with a fake vault, a fake market or someone else's account? | No: every account is tied to the market by its address, its owner or its token |
-
-**Step 3: tests.** All existing test suites were run. For every fix, a new test was written that fails
-without the fix and passes with it.
-
-## 3. Summary
-
-**No critical or high-severity issue was found.** No path was found that lets anyone take reserve
-money, break the floor coverage (I1, I2), lower the floor price (I3), or stop holders from selling (I4).
-The checks that matter for a launchpad are in place on both chains: no admin power over reserves, no
-mint after launch, no freeze authority, rounding in favour of the reserve, reentrancy guards on every
-EVM entry point, and full account checks on every Solana instruction.
+**No critical, high or medium issue is open in the contracts.** No path was found that lets anyone,
+including the owner, take reserve money, break the floor coverage, lower the floor price, or stop
+holders from selling. The fee change added in this round cannot do any of those things: the fee only
+splits what a trader pays on top of the price, and the fuzzing changed it at random between trades
+without breaking any rule.
 
 | ID | Severity | Title | Status |
 |---|---|---|---|
-| M-1 | Medium | Solana `initialize` can be sent by anyone, first come | Handled by the deploy script; on-chain check recommended for the main-network build |
-| L-1 | Low | BridgeSeller: USDC sent to it directly stays there for good | **Fixed** |
-| L-2 | Low | Solana `set_platform_wallet` accepts the empty address | **Fixed** |
+| M-1 | Medium | Solana `initialize` can be sent by anyone, first come | Handled by the deploy procedure; on-chain check still recommended |
+| L-1 | Low | BridgeSeller: USDC sent to it directly stays there for good | **Fixed** (round 1) |
+| L-2 | Low | Solana `set_platform_wallet` accepts the empty address | **Fixed** (round 1) |
 | L-3 | Low | EVM: a trader can delay a fee payout by sending a trade with little gas | Accepted (no money lost) |
 | L-4 | Low | A coin's creator fee wallet can never change | Accepted (design) |
+| L-5 | Low | The owner can raise the fee just before someone's trade | Bounded by the 2% cap and the trader's price limit; multisig recommended |
+| L-6 | Low | A stolen owner key could send fees to another wallet | Bounded to the fee; no reserve at risk; multisig recommended |
 | I-1 | Info | Slither reentrancy warnings on `CoinMarket` | False positives |
 | I-2 | Info | Dependency advisories | Not reachable on-chain |
-| I-3 | Info | A test that did not check what it claimed | **Fixed** |
-| I-4 | Info | Out-of-date comment on Solana `initialize` | **Fixed** |
+| I-3 | Info | A test that did not check what it claimed | **Fixed** (round 1) |
+| I-4 | Info | Out-of-date comment on Solana `initialize` | **Fixed** (round 1) |
 | I-5 | Info | Solana `buy` and `sell` take no deadline | Accepted |
+| I-6 | Info | Quantum computers and signature cryptography | Explained (section 6) |
 
-## 4. Findings
+## 5. Findings
 
 ### M-1. Solana `initialize` can be sent by anyone, first come
 
-`initialize` records the stablecoin, the platform wallet and the admin, and it has no access check.
-Whoever sends it first after deployment decides those settings. This is AUDIT.md item S2.
+`initialize` records the stablecoin, the platform wallet and the admin, and has no access check.
+Whoever sends it first after deployment decides those settings. Reserves are not at risk either way;
+the platform fee and the admin role are.
 
-Impact: a stranger who wins the race could set their own platform wallet and admin. Reserves are
-not at risk either way; the 2% launchpad fee and the admin role are.
+Handling: `scripts/solana-deploy.sh` deploys the program still upgradeable, sends `initialize`, reads
+every setting back, and only then removes the upgrade authority; if the settings are not ours it
+closes the program. Recommendation R1 below adds the check on-chain.
 
-Current handling: `scripts/solana-deploy.sh` deploys the program still upgradeable, sends
-`initialize`, reads every setting back, and only then removes the upgrade authority; if the settings
-are not ours it closes the program. The devnet program `5cbX2QdxMq948ySWxF6yHruKFtpp5Kf8WGA1wb3BaKC8`
-was set up this way and is final.
+### L-1, L-2. Fixed in round 1
 
-Recommendation (R1), before the main-network deployment: require the signer of `initialize` to be the
-program's upgrade authority, by passing the program and its `ProgramData` account and checking
-`program_data.upgrade_authority_address == Some(admin.key())`. This was not changed in this review,
-because the in-process test harness and the local page set-up both call `initialize` without an
-upgradeable deployment and would need to change with it.
-
-### L-1. BridgeSeller: USDC sent to it directly stays there for good — Fixed
-
-`BridgeSeller` hands the bridge exactly what each sale paid, and it had a `flush` for stray *coins*,
-but nothing for stray *USDC*. USDC sent to it by mistake could never leave. Nobody could take it, but
-it was lost.
-
-Fix: new `flushStable(coin)`. Anyone may call it; it moves any USDC held by the helper into that coin's
-market and calls `reinforce`, so it can only enlarge that coin's floor reserve. Nobody is paid.
-Test: "anyone can move USDC sent to it straight into the coin's floor reserve, and nobody is paid for it".
-
-### L-2. Solana `set_platform_wallet` accepts the empty address — Fixed
-
-The admin could set the platform wallet to `11111111111111111111111111111111`, which can own no
-token account; every market's 2% fee would wait until it was changed back. The EVM factory already
-refuses the zero address.
-
-Fix: `set_platform_wallet` now refuses the empty address with the new error `EmptyAddress`, added
-last so existing error codes keep their numbers. Test: added to `full_lifecycle_of_a_coin`.
+BridgeSeller gained `flushStable`, which can only move stray USDC into a coin's floor reserve.
+Solana `set_platform_wallet` refuses the empty address. Both have tests.
 
 ### L-3. EVM: a trader can delay a fee payout by sending a trade with little gas
 
-`_payFees` gives each payout at most 200,000 gas. Under EIP-150 a call receives at most 63/64 of
-the gas left, so a trader who sends just enough gas can make the payout run out of gas while the trade
-itself completes. The fee is then kept in `creatorFees` / `platformFees` and is paid by the next trade
-or by `claimCreatorFees` / `sweepPlatformFees`, which anyone may call. No money is lost and the trader
-gains nothing. Accepted.
+Each payout gets at most 200,000 gas; a trader who sends just enough gas can make the payout fail
+while the trade completes. The fee stays owed and is paid by the next trade or by
+`claimCreatorFees` / `sweepPlatformFees`, which anyone may call. No money is lost. Accepted.
 
 ### L-4. A coin's creator fee wallet can never change
 
-The creator is fixed at launch on both chains. If that wallet is later blocked by the stablecoin's
-issuer, or its key is lost, or (on EVM) it is a contract that cannot receive the token, the 1% fees of
-that coin stay in its market for good. They stay counted as owed, so they never reach the floor
-reserve either. This is the price of having no admin over markets. Accepted; worth stating on the
-launch page.
+If the creator's wallet is lost or blocked by the stablecoin issuer, that coin's creator fees stay in
+its market. This is the price of having no admin over markets. Accepted.
+
+### L-5. The owner can raise the fee just before someone's trade (new in round 2)
+
+Every market reads the fee from the factory (EVM) or the config account (Solana) at the moment of the
+trade. An owner could raise the fee just before a trade lands. The damage is bounded twice: the total
+can never pass 2%, and every trade carries the trader's own limit (`maxStableIn` / `minStableOut` on
+EVM and Solana, `msg.value` for native buys), so a trade that would cost more than the trader agreed
+to fails instead. Fee changes are public events (`FeesChanged`, `PromotionSet`). Recommendation R5.
+
+### L-6. A stolen owner key could send fees to another wallet (new in round 2)
+
+Whoever holds the owner key can set the platform wallet and the fee split. A thief could therefore
+redirect up to 2% of future trading volume. They could not touch any reserve, any holder's coins or
+past fees already owed to creators. Recommendation R5: hold the role in a multisig.
 
 ### I-1. Slither reentrancy warnings on `CoinMarket` — false positives
 
-Slither reports `reentrancy-eth`, `reentrancy-no-eth`, `reentrancy-balance` and `reentrancy-benign`
-on `buyWithNative`, `sellForNative` and `_payFees`. Every external entry point of `CoinMarket` is
-`nonReentrant`; the router is fixed at deployment and trusted for delivery, and the amount it delivers
-is measured. No cross-function reentrancy path exists. The `incorrect-equality` and
-`missing-zero-check` reports were checked and are not issues (for example the creator is always
-`msg.sender` of `createCoin`).
+Slither reports `reentrancy-eth`, `reentrancy-balance`, `reentrancy-no-eth` and `reentrancy-benign` on
+`buyWithNative`, `sellForNative` and `_payFees`. Checked by hand:
+
+- every state-changing external function of `CoinMarket` is `nonReentrant` (`buy`, `buyProtected`,
+  `buyWithNative`, `sell`, `sellForNative`, `reclaimProtection`, `claimCreatorFees`,
+  `sweepPlatformFees`, `reinforce`), and `onTransferOut` accepts calls only from the coin itself;
+- the router is fixed at deployment and trusted only for delivery; the amount it delivers is measured,
+  and a short delivery reverts;
+- in `buyWithNative` all bookkeeping is finished before the refund is sent, so a view read during the
+  refund sees a consistent market.
+
+The `incorrect-equality`, `divide-before-multiply`, `unused-return`, `timestamp`, `missing-zero-check`
+and `return-bomb` reports were read one by one; none is a real issue (for example, the creator is
+always `msg.sender` of `createCoin`, and timestamps are used only for day-scale locks and promotions).
 
 ### I-2. Dependency advisories — not reachable on-chain
 
-- `cargo audit` lists advisories in `curve25519-dalek` 3.2, `ed25519-dalek` 1.0, `libsecp256k1`,
-  `rand` and `bincode`, which reach the program through `anchor-lang` / `solana-program` 0.31, and
-  several more (`rustls`, `rustls-webpki` and others) that come only from the test tools. None of them
-  is reachable inside the deployed program: it holds no secrets and makes no network connections.
-  Updating will come with the next Anchor release.
-- `npm audit` findings are all in development tools (Hardhat, Puppeteer); none ships in a contract.
-  OpenZeppelin Contracts 5.1.0 has no open advisory affecting the parts used.
-
-### I-3. A test that did not check what it claimed — Fixed
-
-In `test/bridge.test.js` the line `await expect(c.seller.flush(c.usdc.target), "UnknownCoin")` asserted
-nothing. It now uses the file's `reverts` helper, so it fails if the call does not revert.
-
-### I-4. Out-of-date comment on Solana `initialize` — Fixed
-
-The comment said to send `initialize` in the same transaction as the deployment, which is not
-possible. It now describes what the deployment script actually does.
+`cargo audit` lists 12 advisories. Eleven come only from test and client tools (`rustls`,
+`rustls-webpki`, `webpki-roots`, `ed25519-dalek` 1.0, `curve25519-dalek` 3.2). The one in the
+program's own tree is `curve25519-dalek` 4.1.3 (RUSTSEC-2026-0620, an AVX-512 arithmetic bug), pulled
+in by the Token-2022 confidential-transfer code. It is not reachable: the program never uses
+confidential transfers, and Solana programs run on the SBF virtual machine, which has no AVX-512.
+`npm audit` findings are all in development tools.
 
 ### I-5. Solana `buy` and `sell` take no deadline
 
-On EVM, trades carry a deadline. On Solana a transaction expires with its blockhash (about a minute),
-and `max_stable_in` / `min_stable_out` bound the price. Accepted.
+A Solana transaction expires with its blockhash (about a minute), and the price limits bound the
+amount. Accepted.
 
-## 5. Checked and found sound
+## 6. Quantum computers and cryptography (I-6)
 
-- **Reserve coverage (I1, I2).** Buy and sell bookkeeping balance exactly; every rounding goes the
-  reserve's way (buys round up, sells round down, curve premium ceil on the way in and floor on the way
-  out, capped by `premiumReserve`).
-- **Floor-raising rule (Q2).** A donation through `reinforce` lifts the floor by at most
-  `donation / max(outstanding, 800M)` per coin, so the donor can win back at most what was donated,
-  before paying 5% on the sale. Not profitable.
-- **Dust (Q3).** The smallest buy costs at least 2 base units of stablecoin; the smallest sell can pay 0.
-  Repeating tiny trades only adds to the reserve.
-- **Solana accounts (Q5).** Every account is tied by seeds, `has_one`, mint/authority or associated-
-  address constraints. A seller naming the market's own vault as recipient only gifts the reserve.
-  Pre-funding the coin, market or metadata addresses with lamports cannot block a launch (Anchor's
-  `init` and Metaplex both handle it), and the stablecoin vault accepts a pre-created account (S1).
-- **No admin over money.** The EVM factory owner and the Solana admin can only change the platform
-  wallet and hand on the role.
+The contracts do not choose their own cryptography. Who may sign a transaction is decided by each
+chain: secp256k1 ECDSA on Ethereum, Base, BNB and Arbitrum, and Ed25519 on Solana. No smart contract
+can replace those. The contracts use hashing only for addresses (Keccak-256 and SHA-256), which
+current quantum research does not break in practice.
 
-## 6. Recommendations
+What the design does to limit the risk: the contracts hold **no key with power over money**. No
+upgrade key, no pause key, no mint key after launch, no freeze authority. If a quantum computer one
+day breaks a signature scheme, the worst an attacker could do here is what the owner key can do:
+change the fee within 2% and the fee wallet. Holders' own wallets are protected by their chain, and
+the chains are preparing their own move to post-quantum signatures.
 
-- **R1.** Restrict Solana `initialize` to the upgrade authority before the main-network deployment (M-1).
-- **R2.** Keep an outside audit as the goal before real money is used. AUDIT.md is ready for it.
-- **R3.** Add Sec3 X-ray (free, open source) to the Solana workflow so every change is scanned.
-- **R4.** During the public test, invite testers to report bugs on the test networks, with public credit.
+## 7. Checked and found sound
 
-## 7. Test results
+- **Reserve coverage and conservation:** fuzzed on both chains with random fees (section 3), and read
+  line by line. Every rounding goes the reserve's way.
+- **Fee change cannot stop trading:** `currentFees()` is a plain read of factory storage and cannot
+  revert; the Solana `fees_now()` reads the config account, which every trade already loads. The
+  owner has no way to make it fail.
+- **Fee bounds:** `setFees` and `setPromotion` refuse a total above 200 basis points
+  (`FeeTooHigh`, Solana error 6014) and a promotion longer than 90 days (`BadPromotion`, 6015). Only
+  the owner may call them (`onlyOwner`; Solana `has_one = admin`). Tested.
+- **Floor-raising rule:** a gift through `reinforce` lifts the floor by at most
+  `gift / max(outstanding, 800M)` per coin, so the giver cannot profit.
+- **Solana accounts:** every one of the 18 unchecked accounts is pinned by an exact address or by PDA
+  seeds; every other account is tied by seeds, `has_one`, mint, authority or associated-address
+  constraints. The config account is checked by seeds and bump in every instruction.
+- **No admin over money:** confirmed on both chains (section 2).
+
+## 8. Recommendations
+
+- **R1.** Before the main-network Solana deployment, restrict `initialize` to the program's upgrade
+  authority (M-1), or keep the scripted deploy-initialize-verify sequence and publish its transaction.
+- **R2.** Keep an outside audit as the goal as volume grows. AUDIT.md is ready for it.
+- **R3.** Add Sec3 X-ray and Slither to CI so every change is scanned.
+- **R4.** Run a public bug bounty with clear rewards once real money is in the contracts.
+- **R5.** Hold the EVM factory owner role in a Safe multisig and the Solana admin in a Squads
+  multisig, so one stolen key cannot change the fee or the fee wallet (L-5, L-6).
+
+## 9. Test results (3 December 2026)
 
 | Suite | Result |
 |---|---|
-| EVM contracts (Hardhat) | 48 passing (47 before, plus the new `flushStable` test) |
-| Solana math (`jisr-math`) | 7 passing |
-| Solana program, in-process, client, page and deployment rehearsal | all passing in GitHub Actions on the fixes branch ([run](https://github.com/w8nwzbf9h5-svg/jisr-launchpad/actions/runs/46131884335)) |
+| EVM contracts (Hardhat), including the new fuzzing file | 85 passing |
+| EVM long fuzzing campaign (`FUZZ_RUNS=120 FUZZ_STEPS=120`) | 120 passing |
+| Solana maths (`jisr-math`), including the new fuzzing test | 14 passing; long campaign 20,000 runs passing |
+| Solana program, in-process integration | 8 passing |
 
-The fixes are on branch `security-review-2026-11` and are not deployed. The test-network contracts
-keep running the reviewed code; the fixes go out with the next deployment.
+To replay: `npx hardhat test test/fuzz-invariants.test.js` (set `FUZZ_SEED`, `FUZZ_RUNS`,
+`FUZZ_STEPS`), and `JISR_FUZZ_RUNS=20000 cargo test -p jisr-math --release fuzz` in `solana/`.

@@ -243,7 +243,7 @@ btutcn	A plain account, including what is not done.
 ej8700	Fees
 r5wekb	1.25% of each trade, the same as pump.fun: 0.30% to the coin's creator, 0.50% to the launchpad, 0.45% into the coin's own reserve. Paid out automatically as the coin trades.
 jf0dkt	Security review
-154ibsr	Done internally in November 2026: no critical or high-severity issues found. <1>Read the report</1>.
+92vtbs	No outside audit yet. An internal review by AI, using the methods and free tools of security audit firms (Slither, stateful fuzzing, cargo-audit, OWASP and Solana checklists), last done on 3 December 2026: no critical, high or medium issue open. <1>Read the report</1>.
 135p1au	Independent audit
 1m7wk5e	Not done yet.
 jfevx	Real money

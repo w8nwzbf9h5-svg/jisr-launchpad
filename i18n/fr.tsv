@@ -290,7 +290,6 @@ vvw9eh	DEXTools <1>DEX paid</1>
 cuc5h	LPAD, le meme coin du projet, est sur pump.fun et DEX paid sur DEXTools. Un meme coin sans plancher.
 1jfvule <1/>Revue de sécurité interne : faite
 jf0dkt Revue de sécurité
-154ibsr Faite en interne en novembre 2026 : aucun problème critique ni de gravité élevée trouvé. <1>Lire le rapport</1>.
 ndlpf2 Airdrop
 a0xfv Airdrop testeurs : du vrai LPAD pour de vrais testeurs
 1bomvzh 500 000 LPAD
@@ -676,3 +675,4 @@ sl9t9e	Le jeton mème du projet. Le mainnet n'ouvre qu'après un audit indépend
 1id02qn	La plateforme n'ouvre avec de l'argent réel qu'après un audit indépendant des contrats. L'audit suit le premier de deux seuils : 100 retours de testeurs, ou une capitalisation de $1M pour LPAD, le jeton mème du projet.
 gb49rn	100 retours mènent à l'audit, puis au mainnet.
 1ti18gw	{n} (à $1M : l'audit, puis le mainnet)
+92vtbs Pas encore d'audit externe. Une revue interne menée par IA, avec les méthodes et les outils libres des cabinets d'audit de sécurité (Slither, fuzzing à états, cargo-audit, listes OWASP et Solana), la dernière le 3 décembre 2026 : aucun problème critique, élevé ou moyen ouvert. <1>Lire le rapport</1>.

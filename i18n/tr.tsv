@@ -290,7 +290,6 @@ vvw9eh	DEXTools <1>DEX paid</1>
 cuc5h	Projenin meme coin’i LPAD pump.fun’da ve DEXTools’ta DEX paid. Taban fiyatı olmayan bir meme coin.
 1jfvule <1/>İç güvenlik incelemesi: yapıldı
 jf0dkt Güvenlik incelemesi
-154ibsr Kasım 2026'da kendi ekibimizce yapıldı: kritik veya yüksek önemde sorun bulunmadı. <1>Raporu okuyun</1>.
 ndlpf2 Airdrop
 a0xfv Test kullanıcısı airdrop'u: gerçek test edenlere gerçek LPAD
 1bomvzh 500.000 LPAD
@@ -676,3 +675,4 @@ sl9t9e	Projenin meme coini. Ana ağ yalnızca bağımsız bir denetimden sonra a
 1id02qn	Launchpad gerçek parayla yalnızca sözleşmelerin bağımsız denetiminden sonra açılır. Denetim, iki hedeften ilki gerçekleşince yapılır: test edenlerden 100 geri bildirim ya da projenin meme coini LPAD'in $1M piyasa değerine ulaşması.
 gb49rn	100 geri bildirim denetime, sonra ana ağa götürür.
 1ti18gw	{n} ($1M'de: denetim, sonra ana ağ)
+92vtbs Henüz dış denetim yok. Güvenlik denetim firmalarının yöntemleri ve ücretsiz araçlarıyla (Slither, durumlu fuzzing, cargo-audit, OWASP ve Solana kontrol listeleri) yapay zekâ tarafından yapılan iç inceleme, en son 3 Aralık 2026'da: açık kritik, yüksek veya orta önemde sorun yok. <1>Raporu okuyun</1>.

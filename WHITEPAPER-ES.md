@@ -100,9 +100,9 @@ En la segunda fase, mover el precio un 1% requiere unos 50.000 $ de compras a 10
 | Elemento | Quién puede mover sus fondos o cambiarlo |
 |---|---|
 | Las reservas de una moneda | Nadie. El dinero sale solo hacia un vendedor según la fórmula, hacia el creador como comisión del 0.30% o hacia la billetera de la plataforma como comisión del 0.50% |
-| Una moneda | Solo sus titulares. Sin nuevas emisiones, sin pausa, sin lista negra, sin cambio de comisiones |
+| Una moneda | Solo sus titulares. Sin nuevas emisiones, sin pausa, sin lista negra, sin comisión por encima del 2% |
 | La billetera de la plataforma | El equipo de la plataforma. Recibe la comisión del 0.50% |
-| El propietario de la fábrica | Puede cambiar qué dirección es la billetera de la plataforma. Nada más |
+| El propietario de la fábrica | Puede cambiar la billetera de la plataforma y fijar la comisión de trading y su reparto, nunca por encima del 2% en total, incluidas promociones de hasta 90 días. Nada más: sin pausa, sin congelación, sin acceso a las reservas. Las correcciones de seguridad salen como una versión nueva |
 
 Los contratos de la moneda y del mercado no tienen propietario, ni actualización, ni pausa, ni función de retiro. El creador no tiene derechos especiales después del lanzamiento. Las pruebas fijan la lista completa de funciones que pueden cambiar el estado, de modo que añadir una función de administración hace fallar la compilación.
 
@@ -128,7 +128,7 @@ El coste de este diseño: si se encuentra un error después del lanzamiento, nad
 
 Lee esta sección antes de usar la plataforma con algo de valor.
 
-- **Sin auditoría.** Los contratos han superado sus propias pruebas, incluidas operaciones aleatorias y simulaciones de ataques. No han sido revisados por un auditor de seguridad independiente. Un error podría causar pérdida de fondos.
+- **Sin auditoría.** Los contratos han superado sus propias pruebas, incluidas operaciones aleatorias y simulaciones de ataques. No han sido revisados por un auditor de seguridad independiente. Un error podría causar pérdida de fondos. Una revisión interna hecha por IA, con los métodos y las herramientas libres de las firmas de auditoría (Slither, fuzzing con estado, cargo-audit, listas de OWASP y de Solana), no encontró ningún problema crítico, alto o medio abierto; no es una auditoría externa (SECURITY-REVIEW.md, 3 de diciembre de 2026).
 - **Sin rescate.** Nadie puede pausar ni arreglar un mercado en marcha. Esto protege la reserva de las personas y elimina la red de seguridad frente a errores.
 - **Comisiones.** Comprar y vender al precio mínimo cuesta un 2.48% en total.
 - **Riesgo de la prima.** El mínimo protege el precio mínimo. El dinero pagado por encima del mínimo no está protegido.

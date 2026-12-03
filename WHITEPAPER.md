@@ -100,9 +100,9 @@ In phase two, moving the price by 1% takes about $50,000 of buying at $100 milli
 | Thing | Who can move its funds or change it |
 |---|---|
 | A coin's reserves | Nobody. Money leaves only to a seller by the formula, to the creator as the 0.30% fee, or to the platform wallet as the 0.50% fee |
-| A coin | Its holders only. No new coins, no pause, no blacklist, no fee switch |
+| A coin | Its holders only. No new coins, no pause, no blacklist, no fee above 2% |
 | The platform wallet | The launchpad team. It receives the 0.50% fee |
-| The factory owner | Can change which address is the platform wallet. Nothing else |
+| The factory owner | Can change the platform wallet and set the trading fee and its split, never above 2% in total, including promotions of up to 90 days. Nothing else: no pause, no freeze, no access to reserves. Security fixes ship as a new version |
 
 The coin and market contracts have no owner, no upgrade path, no pause and no withdrawal function. The creator has no special rights after launch. The test suite pins the full list of functions that can change state, so adding an admin function fails the build.
 
@@ -128,7 +128,7 @@ The cost of this design: if a bug is found after launch, nobody can pause or pat
 
 Read this section before using the launchpad with anything of value.
 
-- **Not audited.** The contracts have passed their own tests, including randomised trading and attack simulations. They have not been reviewed by an independent security auditor. A bug could lose funds.
+- **Not audited.** The contracts have passed their own tests, including randomised trading and attack simulations. They have not been reviewed by an independent security auditor. A bug could lose funds. An internal security review by AI, using the methods and free tools of audit firms (Slither, stateful fuzzing, cargo-audit, OWASP and Solana checklists), found no critical, high or medium issue open; it is not an outside audit (SECURITY-REVIEW.md, 3 December 2026).
 - **No rescue.** Nobody can pause or fix a live market. This protects the reserve from people and removes the safety net against bugs.
 - **Fees.** Buying and selling at the floor costs 2.48% in total.
 - **Premium risk.** The floor protects the floor price. Money paid above the floor is not protected.

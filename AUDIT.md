@@ -39,8 +39,8 @@ deployed: normally a dollar stablecoin.
   holds a premium of `salePrice * s^2 / (200M - s)`. The curve stops at 190M.
 - Every coin that leaves the market puts one floor price into `floorReserve`. A coin sold back takes
   one floor price out. So the floor reserve can always buy back every outstanding coin at the floor price.
-- Every trade pays a 5% fee: 1% to the coin's creator, 2% to the launchpad's platform wallet, 2% stays
-  in the floor reserve.
+- Every trade pays a fee, 1.25% by default: 0.30% to the coin's creator, 0.50% to the launchpad's platform
+  wallet, 0.45% stays in the floor reserve. The factory owner can change it and its split, never above 2%.
 - "Graduation" is the moment the 800M sell out. From then on the floor price is raised to
   `floorReserve / max(outstanding, 800M)` whenever that is higher. It is never lowered.
 - One wallet may hold at most 2.5% of supply (25M coins).
@@ -51,11 +51,11 @@ Reference case used in every test suite: $1,000 buys 9,500,000 coins; selling th
 
 | Who | EVM | Solana |
 |---|---|---|
-| Factory owner / program admin | Change the platform wallet. Hand the role on (two steps). **Nothing else.** | Same. |
-| Platform wallet | Receives the 2% fee, sent by every trade as its last step; if that could not be done, when anyone calls `sweepPlatformFees`. | Receives it when anyone sends `sweep_platform_fees`. The page adds that to every trade. |
-| Coin creator | Receives the 1% fee the same way (`claimCreatorFees` as the fallback). Gets no coins and no rights. | Same (`claim_creator_fees`). |
+| Factory owner / program admin | Change the platform wallet. Set the trading fee and its split (`setFees`), and a promotional fee for at most 90 days (`setPromotion`); the total can never pass 2% (`MAX_FEE_BPS = 200`). Hand the role on (two steps). **Nothing else:** no pause, no freeze, no caps. | Same (`set_fees`, `set_promotion`). |
+| Platform wallet | Receives the platform part of the fee (0.50% by default), sent by every trade as its last step; if that could not be done, when anyone calls `sweepPlatformFees`. | Receives it when anyone sends `sweep_platform_fees`. The page adds that to every trade. |
+| Coin creator | Receives the creator part of the fee (0.30% by default) the same way (`claimCreatorFees` as the fallback). Gets no coins and no rights. | Same (`claim_creator_fees`). |
 | Anyone | Launch a coin, buy, sell, trigger fee payouts, call `reinforce`. | Same. |
-| Nobody | Withdraw a reserve, pause, upgrade, mint, freeze, blacklist, change fees or prices. | Same, **provided the program's upgrade authority has been removed**. |
+| Nobody | Withdraw a reserve, pause, upgrade, mint, freeze, blacklist, change prices, or set a fee above 2%. | Same, **provided the program's upgrade authority has been removed**. |
 
 Things a reviewer should try to break:
 
@@ -188,8 +188,8 @@ including names that imitate other coins. The pages list the newest 60.
 
 **L5. On the curve, a trader can be front-run.** Above the floor the price moves with each trade.
 The buyer's `maxStableIn` and the seller's `minStableOut` bound the damage; the pages set them 1%
-from the quote. The 5% fee each way makes a sandwich unprofitable unless the price moves more than
-about 10%.
+from the quote. The fee each way (1.25% by default, at most 2%) makes a sandwich unprofitable unless the price moves
+more than about twice the fee.
 
 **L6. Two launches in the same moment on Solana.** Coin numbers are sequential, so two `create_coin`
 transactions that read the same number cannot both succeed. The second fails and has to be sent again.
