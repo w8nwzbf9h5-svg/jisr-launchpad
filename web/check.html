@@ -68,17 +68,17 @@ p{margin:0 0 14px;max-width:62ch}.lede{color:#B4BCCD;font-size:19px;margin-top:1
 <main>
 <a class="back" href="./"><img src="favicon.svg" width="24" height="24" alt="" style="vertical-align:-6px;margin-right:8px">Back to Landing Pad</a>
 
-<span class="status">In design. Not live yet.</span>
+<span class="status">The free check is live (rule set 0.1). Full reports and certificates are coming.</span>
 <h1>What can this token's contract do to you?</h1>
 <p class="lede">PoEF Check reads a token's contracts on any chain and tells you, in plain words, what they let anyone do to holders: mint more, freeze wallets, raise the sell fee, block sells, or pull the liquidity. It checks the code and the chain, not the chart.</p>
 
-<form class="try" onsubmit="event.preventDefault();document.getElementById('tryMsg').hidden=false">
+<form class="try" id="tryForm">
   <label class="hint" for="ca" style="flex-basis:100%">Token address</label>
   <input id="ca" name="ca" placeholder="Paste a contract or mint address" autocomplete="off" spellcheck="false">
-  <select aria-label="Chain"><option>Solana</option><option>Ethereum</option><option>Base</option><option>BNB Chain</option><option>Arbitrum</option></select>
+  <select aria-label="Chain" id="chain"><option value="solana">Solana</option><option value="ethereum">Ethereum</option><option value="base">Base</option><option value="bnb">BNB Chain</option><option value="arbitrum">Arbitrum</option></select>
   <button class="btn" type="submit">Check this token</button>
 </form>
-<p class="hint" id="tryMsg" hidden>Checks are not running yet. Tell us which tokens and chains you want first through the <a href="./#contact">contact form</a>, and we will build those first.</p>
+<div id="tryOut" aria-live="polite"></div>
 
 <h2>Three ways to use it</h2>
 <p>Anyone can run the free check. The full report is for traders and researchers who want the evidence. The certificate is for teams who want their launch reviewed before anyone buys.</p>
@@ -220,7 +220,29 @@ p{margin:0 0 14px;max-width:62ch}.lede{color:#B4BCCD;font-size:19px;margin-top:1
   <li><b>Our own tokens are reviewed by someone else.</b> We do not certify LPAD or coins launched on Landing Pad ourselves.</li>
 </ol>
 
-<div class="note">PoEF Check is in design and does not run yet; nothing can be bought here today. The sample above is for a made-up token. The prices are what we plan to charge at launch, paid in USDC, and may change before then. Tell us what you would check first through the <a href="./#contact">contact form</a>.</div>
+<div class="note">The free check runs today, on rule set 0.1. Full reports and certificates are not on sale yet; nothing can be bought here today. The sample above is for a made-up token. The prices are what we plan to charge at launch, paid in USDC, and may change before then. Tell us what you would check first through the <a href="./#contact">contact form</a>.</div>
 </main>
+<script>
+(function () {
+  var f = document.getElementById("tryForm"), out = document.getElementById("tryOut");
+  var esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var LABEL = { pass: "Pass", caution: "Caution", fail: "Fail", info: "Note" };
+  f.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var a = document.getElementById("ca").value.trim(), c = document.getElementById("chain").value;
+    if (!a) { out.innerHTML = '<p class="hint">Paste a token address first.</p>'; return; }
+    out.innerHTML = '<p class="hint">Reading the token on the chain…</p>';
+    fetch("/poef-api/v1/check?chain=" + encodeURIComponent(c) + "&address=" + encodeURIComponent(a)).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.error) { out.innerHTML = '<p class="hint">' + esc(d.detail || "The check did not run. Try again in a minute.") + "</p>"; return; }
+      var rows = d.findings.map(function (x) { return '<div class="row"><span class="tag ' + esc(x.severity === "info" ? "lock" : x.severity) + '">' + esc(LABEL[x.severity] || x.severity) + "</span><div><b>" + esc(x.title) + "</b><small>" + esc(x.detail) + "</small></div></div>"; }).join("");
+      var read = d.read_at && (d.read_at.slot ? "slot " + Number(d.read_at.slot).toLocaleString("en-US") : d.read_at.block ? "block " + Number(d.read_at.block).toLocaleString("en-US") : "");
+      out.innerHTML = '<div class="card" style="margin-top:14px;max-width:720px"><div class="head"><h3>Free check</h3><span class="tag ' + esc(d.result) + '">' + esc(LABEL[d.result]) + "</span></div>" +
+        '<div class="mono">' + esc(c) + " · " + esc(d.address) + (read ? " · read at " + esc(read) : "") + " · rule set " + esc(d.rule_set) + "</div>" + rows +
+        (d.more ? '<div class="row locked"><span class="tag lock">+ ' + d.more + "</span><div><b>" + d.more + " more check" + (d.more > 1 ? "s" : "") + " ran, " + Math.max(0, d.flags - d.findings.filter(function (x) { return x.severity === "fail" || x.severity === "caution"; }).length) + " more raised a flag</b><small>Details will be in the full report.</small></div></div>" : "") +
+        '<p class="hint" style="margin-top:10px">' + esc(d.notice) + "</p></div>";
+    }).catch(function () { out.innerHTML = '<p class="hint">The check did not run. Try again in a minute.</p>'; });
+  });
+})();
+</script>
 </body>
 </html>
