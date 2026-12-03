@@ -18,7 +18,7 @@
 /* Addresses of the launchpad that used to live here (#board, #coin-0x…, #launch) now belong to app.html. */
 if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html" + location.hash);
 </script>
-<script src="i18n.js?v=8e16ed86"></script>
+<script src="i18n.js?v=68e6e9e9"></script>
 <script src="runway.js?v=4e161fe8" defer></script>
 <script src="robot.js?v=39372c41" defer></script>
 <script src="ticker.js?v=c2519743" defer></script>
@@ -347,7 +347,11 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 
   <section class="sec" id="vote">
     <h2>Our launchpad, and what is up for vote</h2>
-    <p class="say">The core below is what we are building Landing Pad on. The proposals under it are open for your vote. The vote is advisory: we read every answer, and the team decides.</p>
+    <p class="say">The core below is what we are building Landing Pad on. The proposals under it are open for your vote.</p>
+    <div class="v-card v-final" style="border-color:rgba(212,175,55,.6)">
+      <h3>The final decisions for the launch</h3>
+      <p>The rules on this site are the final decisions taken for launching Landing Pad. They replace earlier proposals and drafts in our posts. They change only through a real community vote by real holders of the LPAD coin, with no fewer than 1,000 holders. If such a vote passes, the proposal is changed to follow its result.</p>
+    </div>
     <div class="v-card v-core">
       <h3>The core: what we are building</h3>
       <ul class="v-list">
