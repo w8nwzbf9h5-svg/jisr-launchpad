@@ -183,6 +183,9 @@
     create_coin: [208, 85, 34, 37, 235, 182, 111, 78], buy: [102, 6, 61, 18, 1, 218, 235, 234], sell: [51, 230, 133, 164, 1, 127, 131, 173],
     claim_creator_fees: [0, 23, 125, 234, 156, 118, 134, 89], sweep_platform_fees: [190, 168, 25, 182, 75, 123, 135, 189], reinforce: [254, 170, 163, 213, 240, 38, 189, 205],
     buy_protected: [7, 97, 46, 240, 88, 144, 191, 88], sell_protected: [33, 1, 6, 27, 110, 5, 98, 127], reclaim_protection: [64, 14, 172, 171, 78, 11, 194, 60],
+    lane_order_buy: [168, 113, 167, 60, 92, 47, 83, 21], lane_order_sell: [129, 135, 103, 77, 130, 206, 103, 241], lane_settle: [78, 127, 137, 197, 254, 5, 93, 107],
+    lane_claim: [171, 20, 65, 194, 193, 230, 184, 209], lane_withdraw: [248, 15, 101, 53, 162, 173, 44, 48],
+    LaneBatch: [39, 39, 177, 119, 4, 84, 144, 121], LaneAccount: [157, 252, 80, 14, 250, 113, 49, 121],
     Config: [155, 12, 170, 224, 30, 250, 204, 130], Market: [219, 190, 213, 55, 0, 227, 198, 154], Protection: [41, 63, 154, 141, 26, 157, 118, 214]
   };
   function reader(data, name) {
@@ -417,6 +420,92 @@
       ].concat(HOOK ? [meta(TOKEN_2022)] : [], [meta(ata(market, stableMint), true), meta(ata(owner, stableMint), true), meta(TOKEN_PROGRAM)]))
     ];
   }
+  /* ---------- the fair lane (batches; builds that have it) ---------- */
+  const LANE_WINDOW = 120, LANE_MAX = 25;
+  const laneBatchAddress = (programId, market, id) => pda([enc.encode("lane"), market.toBytes(), le8(id)], programId);
+  const laneVaultAddress = (programId, market) => pda([enc.encode("lane_vault"), market.toBytes()], programId);
+  const laneAccountAddress = (programId, market, owner) => pda([enc.encode("lane_account"), market.toBytes(), owner.toBytes()], programId);
+  const laneBatchNow = (unixSecs) => Math.floor(unixSecs / LANE_WINDOW);
+  /* A batch as stored: orders per side, whether settled, which orders were filled and claimed, and the price. */
+  function decodeLaneBatch(data) {
+    const u8 = data instanceof Uint8Array ? data : new Uint8Array(data), v = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    if (u8.length < 8 || !DISC.LaneBatch.every((b, i) => u8[i] === b)) throw new Error("Not a LaneBatch account");
+    let o = 8;
+    const market = new PublicKey(u8.slice(o, o + 32)); o += 32;
+    const id = v.getBigUint64(o, true); o += 8;
+    const slots = () => { const out = []; for (let i = 0; i < LANE_MAX; i++) { out.push({ owner: new PublicKey(u8.slice(o, o + 32)), coins: v.getBigUint64(o + 32, true), limit: v.getBigUint64(o + 40, true) }); o += 48; } return out; };
+    const buys = slots(), sells = slots();
+    const nBuys = u8[o], nSells = u8[o + 1], settled = u8[o + 2] === 1; o += 3;
+    const filledBuys = v.getUint32(o, true), filledSells = v.getUint32(o + 4, true), claimedBuys = v.getUint32(o + 8, true), claimedSells = v.getUint32(o + 12, true); o += 16;
+    const u128 = () => { const lo = v.getBigUint64(o, true), hi = v.getBigUint64(o + 8, true); o += 16; return (hi << 64n) + lo; };
+    const buyNum = u128(), sellNum = u128(), den = u128();
+    return { market, id, buys: buys.slice(0, nBuys), sells: sells.slice(0, nSells), settled, filledBuys, filledSells, claimedBuys, claimedSells, buyNum, sellNum, den };
+  }
+  function decodeLaneAccount(data) {
+    const u8 = data instanceof Uint8Array ? data : new Uint8Array(data), v = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    if (u8.length < 8 || !DISC.LaneAccount.every((b, i) => u8[i] === b)) throw new Error("Not a LaneAccount account");
+    return { market: new PublicKey(u8.slice(8, 40)), owner: new PublicKey(u8.slice(40, 72)), stableOwed: v.getBigUint64(72, true), coinsOwed: v.getBigUint64(80, true) };
+  }
+  /* The owner of the order a new one would push out of a full side (the smallest; the latest among equals), or the trader. */
+  function laneDisplaced(batch, buy, trader) {
+    const side = batch ? (buy ? batch.buys : batch.sells) : [];
+    if (side.length < LANE_MAX) return trader;
+    const size = (s) => (buy ? s.limit : s.coins);
+    let small = 0;
+    for (let i = 1; i < side.length; i++) if (size(side[i]) <= size(side[small])) small = i;
+    return side[small].owner;
+  }
+  const SYSVAR_RENT = new PublicKey("SysvarRent111111111111111111111111111111111");
+  /* Order to buy `coins` in batch `id`, depositing `maxStable` (the most it pays; the rest comes back). */
+  function laneOrderBuyIxs(programId, owner, stableMint, coinMint, id, coins, maxStable, displaced) {
+    const market = marketAddress(programId, coinMint);
+    return [ix(programId, "lane_order_buy", [
+      meta(owner, true, true), meta(configAddress(programId)), meta(market), meta(laneBatchAddress(programId, market, id), true), meta(laneAccountAddress(programId, market, displaced || owner), true),
+      meta(laneVaultAddress(programId, market), true), meta(stableMint), meta(ata(owner, stableMint), true), meta(TOKEN_PROGRAM), meta(SystemProgram.programId), meta(SYSVAR_RENT)
+    ], [le8(id), le8(coins), le8(maxStable), (displaced || owner).toBytes()])];
+  }
+  /* Order to sell `coins` in batch `id`, for at least `minStable` (the coins are deposited now). */
+  function laneOrderSellIxs(programId, owner, coinMint, id, coins, minStable, displaced) {
+    const market = marketAddress(programId, coinMint);
+    return [ix(programId, "lane_order_sell", [
+      meta(owner, true, true), meta(configAddress(programId)), meta(market), meta(laneBatchAddress(programId, market, id), true), meta(laneAccountAddress(programId, market, displaced || owner), true),
+      meta(coinAta(market, coinMint), true), meta(coinAta(owner, coinMint), true), meta(TOKEN_2022), meta(coinMint), meta(HOOK), meta(extraMetasAddress(coinMint)),
+      meta(stampAddress(programId, coinMint, owner)), meta(programId), meta(SystemProgram.programId)
+    ], [le8(id), le8(coins), le8(minStable), (displaced || owner).toBytes()])];
+  }
+  /* Settle a closed batch (anyone may). */
+  function laneSettleIxs(programId, stableMint, coinMint, id) {
+    const market = marketAddress(programId, coinMint);
+    return [
+      ComputeBudgetProgram.setComputeUnitLimit({ units: 1400000 }),
+      ix(programId, "lane_settle", [meta(configAddress(programId)), meta(market, true), meta(laneBatchAddress(programId, market, id), true), meta(laneVaultAddress(programId, market), true), meta(ata(market, stableMint), true), meta(TOKEN_PROGRAM)], [le8(id)])
+    ];
+  }
+  const lanePayKeys = (programId, owner, stableMint, coinMint) => {
+    const market = marketAddress(programId, coinMint);
+    return [
+      meta(owner, true, true), meta(configAddress(programId)), meta(market), meta(laneVaultAddress(programId, market), true), meta(ata(owner, stableMint), true),
+      meta(coinAta(market, coinMint), true), meta(coinAta(owner, coinMint), true), meta(stampAddress(programId, coinMint, owner), true), meta(stampAddress(programId, coinMint, market)),
+      meta(TOKEN_2022), meta(coinMint), meta(HOOK), meta(extraMetasAddress(coinMint)), meta(programId), meta(TOKEN_PROGRAM), meta(SystemProgram.programId)
+    ];
+  };
+  /* Take one order's result from a settled batch: coins and change for a buy, money for a sell, or everything back. */
+  function laneClaimIxs(programId, owner, stableMint, coinMint, id, buy, index) {
+    const market = marketAddress(programId, coinMint);
+    return [
+      ensureAtaIx(owner, owner, stableMint), ensureCoinAtaIx(owner, owner, coinMint),
+      ix(programId, "lane_claim", [meta(owner, false, true), meta(laneBatchAddress(programId, market, id), true)].concat(lanePayKeys(programId, owner, stableMint, coinMint)), [le8(id), Uint8Array.of(buy ? 1 : 0), Uint8Array.of(index)])
+    ];
+  }
+  /* Take what orders pushed out by larger ones left in the wallet's lane account. */
+  function laneWithdrawIxs(programId, owner, stableMint, coinMint) {
+    const market = marketAddress(programId, coinMint);
+    return [
+      ensureAtaIx(owner, owner, stableMint), ensureCoinAtaIx(owner, owner, coinMint),
+      ix(programId, "lane_withdraw", [meta(owner, false, true), meta(laneAccountAddress(programId, market, owner), true)].concat(lanePayKeys(programId, owner, stableMint, coinMint)))
+    ];
+  }
+
   /* Move coins from one wallet to another (TransferChecked), with the accounts the transfer check needs. */
   function coinTransferIx(programId, coinMint, fromOwner, toOwner, amount) {
     const d = new Uint8Array(10); d[0] = 12; new DataView(d.buffer).setBigUint64(1, BigInt(amount), true); d[9] = COIN_DECIMALS;
@@ -515,6 +604,7 @@
     quoteBuy, quoteBuyProtected, protectionReturn, buyImpact, safeParts, quoteSell, coinsForBudget, currentPrice, marketCap, outstanding,
     configAddress, coinMintAddress, marketAddress, protectionAddress, getProtection, decodeProtection, metadataAddress, metadataUri, ata,
     decodeConfig, decodeMarket, decodeMint, decodeMetadata, tokenAmount, getConfig, getMarkets, getMarket, getBalances,
+    LANE_WINDOW, LANE_MAX, laneBatchAddress, laneVaultAddress, laneAccountAddress, laneBatchNow, decodeLaneBatch, decodeLaneAccount, laneDisplaced, laneOrderBuyIxs, laneOrderSellIxs, laneSettleIxs, laneClaimIxs, laneWithdrawIxs,
     ensureAtaIx, initializeIx, setPlatformWalletIx, setFeesIx, setPromotionIx, proposeAdminIx, acceptAdminIx, createCoinIxs, buyIxs, sellIxs, buyProtectedIxs, sellProtectedIxs, reclaimProtectionIxs, claimCreatorFeesIxs, sweepPlatformFeesIxs, readyPayoutIxs, reinforceIx,
     TEST_DOLLAR, createTestDollarIxs, testDollarFaucetIxs, packMeta, unpackMeta, photoUrl, byteLength, setCurveVersion, curveMax, setFees, feeBps, setFeeParts, feesFromConfig
   };

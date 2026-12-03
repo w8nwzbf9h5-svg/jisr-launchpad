@@ -316,5 +316,38 @@ function raise(n) {
     step("launch rules: the creator's wallet is counted, and cannot sell or move coins in the first 30 days");
   }
 
+  // the fair lane: a buy and a sell in one batch, settled after its window, each claimed by its owner
+  if (J.hookProgram()) {
+    const chainNow = async () => Number(await conn.getBlockTime(await conn.getSlot("confirmed")));
+    const e1 = Keypair.generate(), e2 = Keypair.generate();
+    for (const k of [e1, e2]) { await fund(k, 5); await dollars(k, 100000n * U); }
+    m = await market(coin);
+    await send(J.buyIxs(programId, e2.publicKey, stableMint, coin, 3n * M, J.quoteBuy(m, 3n * M).total), e2);
+    let t = await chainNow();
+    if (t % J.LANE_WINDOW > J.LANE_WINDOW - 40) { while ((await chainNow()) % J.LANE_WINDOW > J.LANE_WINDOW - 40) await new Promise((r) => setTimeout(r, 2000)); t = await chainNow(); }
+    const id = J.laneBatchNow(t);
+    m = await market(coin);
+    const deposit = J.quoteBuy(m, 2n * M).total * 2n;
+    await send(J.laneOrderBuyIxs(programId, e1.publicKey, stableMint, coin, id, 2n * M, deposit), e1);
+    await send(J.laneOrderSellIxs(programId, e2.publicKey, coin, id, M, 0n), e2);
+    const mk = J.marketAddress(programId, coin);
+    let batch = J.decodeLaneBatch((await conn.getAccountInfo(J.laneBatchAddress(programId, mk, id))).data);
+    assert.deepEqual([batch.buys.length, batch.sells.length, batch.settled], [1, 1, false], "the batch holds one buy and one sell");
+    await fails(send(J.laneSettleIxs(programId, stableMint, coin, id), e1), "settling before the window closes");
+    while ((await chainNow()) < (id + 1) * J.LANE_WINDOW) await new Promise((r) => setTimeout(r, 2000));
+    await send(J.laneSettleIxs(programId, stableMint, coin, id), e1);
+    batch = J.decodeLaneBatch((await conn.getAccountInfo(J.laneBatchAddress(programId, mk, id))).data);
+    assert(batch.settled && batch.filledBuys === 1 && batch.filledSells === 1, "both orders filled");
+    const s1 = (await bal(e1, coin)).stable, s2 = (await bal(e2, coin)).stable;
+    await send(J.laneClaimIxs(programId, e1.publicKey, stableMint, coin, id, true, 0), e1);
+    await send(J.laneClaimIxs(programId, e2.publicKey, stableMint, coin, id, false, 0), e2);
+    const cost = (2n * M * batch.buyNum + batch.den - 1n) / batch.den, got = (M * batch.sellNum) / batch.den;
+    assert.equal((await bal(e1, coin)).coin, 2n * M, "the buyer has its coins");
+    assert.equal((await bal(e1, coin)).stable - s1, deposit - cost, "and the rest of its deposit back");
+    assert.equal((await bal(e2, coin)).stable - s2, got, "the seller has the batch price");
+    await fails(send(J.laneClaimIxs(programId, e1.publicKey, stableMint, coin, id, true, 0), e1), "claiming twice");
+    step("fair lane: one buy and one sell matched in a batch, the 1M difference bought from the market, each order claimed once at one price");
+  }
+
   console.log("\n  " + steps + " client steps passed against the program " + programId.toBase58());
 })().catch((e) => { console.error(e); process.exit(1); });
