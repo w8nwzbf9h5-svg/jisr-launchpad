@@ -62,7 +62,7 @@
     <div class="cta"><button class="btn primary" data-act="nav" data-v="launch">Launch a coin</button><a class="btn" href="whitepaper.html">How it works</a></div>
     <div class="spec">
       <div><span class="label">Sale price</span><strong>Fixed, $100K market cap</strong><small>Same price for everyone. No early discount.</small></div>
-      <div><span class="label">Trading fee</span><strong>5% per trade</strong><small>Creator 1 · floor reserve 2 · launchpad 2</small></div>
+      <div><span class="label">Trading fee</span><strong>1.25% per trade</strong><small>Creator 0.30 · floor reserve 0.45 · launchpad 0.50. Test markets made before 3 December charge 5%.</small></div>
       <div><span class="label">Pay with</span><strong id="specPay">Test dollars</strong><small id="specNet">On Solana</small></div>
       <div><span class="label">Wallet limit</span><strong>2.5% of supply</strong><small>Checked on each plain buy, on the buyer's main coin account, the creator included. On Solana, coins moved to another account are not counted, so one person can hold more. No limit on protected buys</small></div>
     </div>
@@ -106,10 +106,10 @@
         <div class="kv"><span>Total supply</span><b class="num">1,000,000,000</b></div>
         <div class="kv"><span>Sold in the sale</span><b class="num">800,000,000</b></div>
         <div class="kv"><span>Graduation</span><b class="num">When the sale sells out</b></div>
-        <div class="kv"><span>Trading fee</span><b class="num">5%</b></div>
-        <div class="kv"><span>Your creator share</span><b class="num">1% of every trade</b></div>
-        <div class="kv"><span>To the floor reserve</span><b class="num">2%</b></div>
-        <div class="kv"><span>Launchpad share</span><b class="num">2%</b></div>
+        <div class="kv"><span>Trading fee</span><b class="num" id="tFee">1.25%</b></div>
+        <div class="kv"><span>Your creator share</span><b class="num" id="tFeeCreator">0.30% of every trade</b></div>
+        <div class="kv"><span>To the floor reserve</span><b class="num" id="tFeeReserve">0.45%</b></div>
+        <div class="kv"><span>Launchpad share</span><b class="num" id="tFeePlatform">0.50%</b></div>
         <div class="kv"><span>Most one wallet can hold</span><b class="num">2.5% of supply per buy account (on Solana not checked on transfers), no limit on protected buys</b></div>
         <div class="kv"><span>Who can withdraw the reserve</span><b class="num">Nobody</b></div>
         <p class="hint" id="lTerms"></p>
@@ -124,11 +124,11 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="vendor/solana-web3.iife.min.js?v=ecfdbe55"></script>
-<script src="solana/config.js?v=71832810"></script>
-<script src="solana/jisr-solana.js?v=fdf48ab4"></script>
+<script src="solana/config.js?v=31cd7b69"></script>
+<script src="solana/jisr-solana.js?v=42e99227"></script>
 <script src="solana/fairness.js?v=05b48264"></script>
 <script src="solana/risk.js?v=90d36345"></script>
-<script src="solana/app.js?v=16d1086a"></script>
+<script src="solana/app.js?v=5c05c133"></script>
 <script src="visits.js?v=04b65a9c" defer></script>
 <script src="mc.js" defer></script>
 <p id="rights-notice" style="margin:0;padding:14px 20px;font:13px/1.5 system-ui,sans-serif;color:#9fb2c8;background:#08111e;border-top:1px solid #1f3350;text-align:center">© 2026 Landing Pad. All rights reserved. This site and the PoEF study (its text, method descriptions, figures, data and results) are proprietary, protected works. No licence is granted. Copying, republishing, reusing or building on any part of them without prior written permission is prohibited, and whoever does so bears legal responsibility.</p>

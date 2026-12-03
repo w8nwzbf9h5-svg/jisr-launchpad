@@ -8,7 +8,10 @@
   const E18 = 10n ** 18n, SCALE = 10n ** 36n, BPS = 10000n;
   const TOTAL = 1_000_000_000n * E18, SALE = 800_000_000n * E18, CURVE = 200_000_000n * E18, CURVE_MAX = 190_000_000n * E18;
   const MAX_WALLET = 25_000_000n * E18;
-  const FEE = 500n, CREATOR = 100n, PLATFORM = 200n;
+  // Each market's own fee, read from the contract (1.25% on new markets, 5% on older ones); these are the fallback
+  const FEE0 = 500n, CREATOR0 = 100n, PLATFORM0 = 200n;
+  const FEE_CACHE = {};
+  const feeOf = (m) => (m && m.fee) || { fee: FEE0, creator: CREATOR0, platform: PLATFORM0 };
 
   const FACTORY_ABI = [
     "function coinCount() view returns (uint256)",
@@ -34,6 +37,9 @@
     "function creatorFees() view returns (uint256)",
     "function platformFees() view returns (uint256)",
     "function graduated() view returns (bool)",
+    "function FEE_BPS() view returns (uint256)",
+    "function CREATOR_BPS() view returns (uint256)",
+    "function PLATFORM_BPS() view returns (uint256)",
     "function currentPrice() view returns (uint256)",
     "function floorLiability() view returns (uint256)",
     "function buy(uint256 coinsOut, uint256 maxStableIn, uint256 deadline) returns (uint256)",
@@ -118,6 +124,7 @@
     const floorPart = mulDiv(coins, m.floorPrice, SCALE, true);
     const premiumPart = fromCurve > 0n ? premium(m, m.curveOut + fromCurve, true) - premium(m, m.curveOut, false) : 0n;
     const base = floorPart + premiumPart;
+    const { fee: FEE, creator: CREATOR, platform: PLATFORM } = feeOf(m);
     const total = mulDiv(base, BPS, BPS - FEE, true);
     const creatorFee = total * CREATOR / BPS, platformFee = total * PLATFORM / BPS;
     return { fromFloor, fromCurve, floorPart, premiumPart, total, creatorFee, platformFee, communityFee: total - base - creatorFee - platformFee };
@@ -134,6 +141,7 @@
       if (premiumPart > m.premiumReserve) premiumPart = m.premiumReserve;
     }
     const gross = floorPart + premiumPart;
+    const { fee: FEE, creator: CREATOR, platform: PLATFORM } = feeOf(m);
     const creatorFee = gross * CREATOR / BPS, platformFee = gross * PLATFORM / BPS, communityFee = gross * (FEE - CREATOR - PLATFORM) / BPS;
     return { fromCurve, fromFloor, floorPart, premiumPart, gross, creatorFee, platformFee, communityFee, net: gross - creatorFee - platformFee - communityFee };
   }
@@ -141,6 +149,7 @@
      CoinMarket._withProtection: nothing is set aside on a buy that takes no coin from the curve. */
   function quoteBuyProtected(m, coins, bps) {
     const q = quoteBuy(m, coins); if (!q || !bps || q.fromCurve === 0n) return q && Object.assign(q, { kept: 0n });
+    const { fee: FEE, creator: CREATOR, platform: PLATFORM } = feeOf(m);
     const base = q.floorPart + q.premiumPart, b = BigInt(bps), kept = base * b / (BPS - b), total = mulDiv(base + kept, BPS, BPS - FEE, true);
     const creatorFee = total * CREATOR / BPS, platformFee = total * PLATFORM / BPS;
     return Object.assign(q, { kept, total, creatorFee, platformFee, communityFee: total - base - kept - creatorFee - platformFee });
@@ -321,9 +330,9 @@
       try {
         const absent = e => { if (e && (e.code === "CALL_EXCEPTION" || e.code === "BAD_DATA")) return null; throw e; };
         const tpl = await new ethers.Contract(factory, ["function marketTemplate() view returns (address)"], ro).marketTemplate();
-        const t = new ethers.Contract(tpl, ["function CURVE_VERSION() view returns (uint256)", "function protectedTotal() view returns (uint256)", "function uncappedOf(address) view returns (uint256)"], ro);
-        const [ver, prot, unc] = await Promise.all([t.CURVE_VERSION().catch(absent), t.protectedTotal().catch(absent), t.uncappedOf(ethers.ZeroAddress).catch(absent)]);
-        const f = { protection: prot !== null, noCap: prot !== null && unc !== null, plan3: ver === 3n };
+        const t = new ethers.Contract(tpl, ["function CURVE_VERSION() view returns (uint256)", "function FEE_BPS() view returns (uint256)", "function protectedTotal() view returns (uint256)", "function uncappedOf(address) view returns (uint256)"], ro);
+        const [ver, prot, unc, fee] = await Promise.all([t.CURVE_VERSION().catch(absent), t.protectedTotal().catch(absent), t.uncappedOf(ethers.ZeroAddress).catch(absent), t.FEE_BPS().catch(absent)]);
+        const f = { protection: prot !== null, noCap: prot !== null && unc !== null, plan3: ver === 3n, feeBps: fee === null ? 500 : Number(fee) };
         featNow.set(key, f); return f;
       } catch (_) { featAsked.delete(key); return featListed(id, factory); } // the network did not answer: ask again next time
     })());
@@ -355,6 +364,8 @@
     $("#specNet").textContent = "On " + S.cfg.name;
     $("#tPrice").textContent = fPrice(cap * 10n ** 9n);
     $("#tCap").textContent = fUsd(cap);
+    const lo = Number(cfg.feeBps || 500) === 125, pc = (v) => v + "%";
+    [["#tFee", lo ? "1.25" : "5"], ["#tFeeCreator", lo ? "0.30" : "1"], ["#tFeeReserve", lo ? "0.45" : "2"], ["#tFeePlatform", lo ? "0.50" : "2"]].forEach(([id, v]) => { const e = $(id); if (e) e.textContent = id === "#tFeeCreator" ? tr("{p}% of every trade", { p: v }) : pc(v); });
     setLabel(S.marketKey, S.cfg.name + " · " + symbol);
     $("#lNet").value = S.marketKey; $("#netSel").value = S.marketKey;
     $("#lNetHint").textContent = "This coin will live on " + S.cfg.name + " only, priced and reserved in " + symbol + "." +
@@ -431,6 +442,11 @@
     const mk = new ethers.Contract(marketAddr, MARKET_ABI, S.ro), coin = new ethers.Contract(coinAddr, COIN_ABI, S.ro);
     const base = await Promise.all([coin.name(), coin.symbol(), mk.salePrice(), mk.floorPrice(), mk.floorOut(), mk.curveOut(), mk.graduated(), mk.currentPrice(), coin.metadataURI()]);
     const m = { coinAddr, marketAddr, name: base[0], symbol: base[1], salePrice: base[2], floorPrice: base[3], floorOut: base[4], curveOut: base[5], graduated: base[6], price: base[7], meta: parseMeta(base[8]) };
+    if (!FEE_CACHE[marketAddr]) {
+      try { const f = await Promise.all([mk.FEE_BPS(), mk.CREATOR_BPS(), mk.PLATFORM_BPS()]); FEE_CACHE[marketAddr] = { fee: f[0], creator: f[1], platform: f[2] }; }
+      catch (_) { /* keep the fallback; try again on the next read */ }
+    }
+    m.fee = FEE_CACHE[marketAddr];
     if (!full) return m;
     const more = await Promise.all([mk.creator(), mk.floorReserve(), mk.premiumReserve(), mk.creatorFees(), mk.platformFees(), mk.floorLiability(),
       S.account ? coin.balanceOf(S.account) : 0n]);
@@ -571,7 +587,7 @@
     poefLoad(m);
     const cover = m.liability > 0n ? Number(m.floorReserve * 1000n / m.liability) / 10 : null;
     const rise = Number(m.floorPrice * 10000n / m.salePrice) / 100 - 100;
-    const left = mulDiv((SALE - m.floorOut) * m.floorPrice / SCALE, BPS, BPS - FEE, true);
+    const left = mulDiv((SALE - m.floorOut) * m.floorPrice / SCALE, BPS, BPS - feeOf(m).fee, true);
     const third = m.graduated ? "<div><strong>" + fUsd(mcap(m.floorPrice)) + "</strong><small>Floor</small></div>" : "<div><strong>" + fUsd(left) + "</strong><small>Left in the sale</small></div>";
     const isCreator = S.account && S.account.toLowerCase() === m.creator.toLowerCase();
     el.innerHTML =
@@ -635,7 +651,8 @@
     updateQuote();
   }
   function feeRows(q, base) {
-    return '<div class="kv"><span>Trading fee, 5%</span><b>' + fUsd(base * FEE / BPS) + "</b></div>" +
+    const f = feeOf(S.m).fee;
+    return '<div class="kv"><span>' + esc(tr("Trading fee, {p}%", { p: (Number(f) / 100).toString() })) + '</span><b>' + fUsd(base * f / BPS) + "</b></div>" +
       '<div class="sub">Creator ' + fUsd(q.creatorFee) + " · floor reserve " + fUsd(q.communityFee) + " · launchpad " + fUsd(q.platformFee) + "</div>";
   }
   const path = (a, b) => [a, b];
@@ -660,7 +677,7 @@
       const trimmed = q.total < budget - budget / 200n;
       const after = Object.assign({}, m, { floorOut: m.floorOut + q.fromFloor, curveOut: m.curveOut + q.fromCurve });
       const back = quoteSell(Object.assign(after, { premiumReserve: m.premiumReserve + q.premiumPart }), coins);
-      const floorBack = mulDiv(coins, m.floorPrice, SCALE, false) * (BPS - FEE) / BPS;
+      const floorBack = mulDiv(coins, m.floorPrice, SCALE, false) * (BPS - feeOf(m).fee) / BPS;
       let html = '<div class="kv"><span>Cost</span><b>' + fUsd(q.total) + "</b></div>" + feeRows(q, q.total) +
         '<div class="kv"><span>If you sell back at the floor</span><b>' + fUsd(floorBack) + "</b></div>" +
         '<div class="kv big"><span>You receive</span><b>' + fTok(coins) + " " + esc(m.symbol) + "</b></div>" +

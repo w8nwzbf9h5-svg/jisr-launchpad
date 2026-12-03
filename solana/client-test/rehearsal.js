@@ -108,9 +108,9 @@ function deploy(env) {
   const made = J.createCoinIxs(programId, admin.publicKey, stableMint, 0n, "Rehearsal Coin", "REH", "", "");
   await send(made.ixs, admin);
   await send(J.testDollarFaucetIxs(buyer.publicKey, buyer.publicKey, 5000n * U), buyer, [J.TEST_DOLLAR.faucetKey()]);
-  await send(J.buyIxs(programId, buyer.publicKey, stableMint, made.coinMint, 9500000n * J.COIN, 1000n * U), buyer);
-  await send(J.sellIxs(programId, buyer.publicKey, stableMint, made.coinMint, 9500000n * J.COIN, 902500000n), buyer);
-  assert.equal((await J.getBalances(conn, buyer.publicKey, stableMint, made.coinMint)).stable, 4000n * U + 902500000n);
+  await send(J.buyIxs(programId, buyer.publicKey, stableMint, made.coinMint, 9875000n * J.COIN, 1000n * U), buyer);
+  await send(J.sellIxs(programId, buyer.publicKey, stableMint, made.coinMint, 9875000n * J.COIN, 975156250n), buyer);
+  assert.equal((await J.getBalances(conn, buyer.publicKey, stableMint, made.coinMint)).stable, 4000n * U + 975156250n);
   await send(J.sweepPlatformFeesIxs(programId, buyer.publicKey, stableMint, made.coinMint, platform.publicKey), buyer);
   assert.equal((await J.getBalances(conn, platform.publicKey, stableMint, null)).stable, 39n * U, "2% of $1,000 and of $950");
   step("the deployed program trades: $1,000 in, $902.50 back, the platform wallet paid");

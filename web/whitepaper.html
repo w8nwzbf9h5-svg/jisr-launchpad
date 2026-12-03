@@ -154,7 +154,7 @@
 </tr>
 <tr>
 <td>Trading fee</td>
-<td>5% of every buy and every sell</td>
+<td>1.25% of every buy and every sell</td>
 </tr>
 <tr>
 <td>Wallet limit</td>
@@ -167,12 +167,12 @@
 </tbody></table></div>
 
 <figure class="fig"><figcaption><span class="fig-n">Figure 1</span> The life of a coin</figcaption>
-<ol class="fig-steps"><li><b>Launch</b><span>The creator pays the network fee and receives no coins.</span></li><li><b>Sale</b><span>800M coins at one fixed price. The value of every coin sold goes into the reserve.</span></li><li><b>Graduation</b><span>The sale sells out. The reserve holds about $81,684 for those 800M coins.</span></li><li><b>After graduation</b><span>The last 200M coins sell above the floor, and fees from trading keep raising the floor.</span></li></ol>
-<p class="fig-any"><i class="sw sw-floor"></i>At any time, a holder can sell back to the reserve at the floor price, less the 5% fee.</p></figure>
+<ol class="fig-steps"><li><b>Launch</b><span>The creator pays the network fee and receives no coins.</span></li><li><b>Sale</b><span>800M coins at one fixed price. The value of every coin sold goes into the reserve.</span></li><li><b>Graduation</b><span>The sale sells out. The reserve holds about $80,365 for those 800M coins.</span></li><li><b>After graduation</b><span>The last 200M coins sell above the floor, and fees from trading keep raising the floor.</span></li></ol>
+<p class="fig-any"><i class="sw sw-floor"></i>At any time, a holder can sell back to the reserve at the floor price, less the 1.25% fee.</p></figure>
 <h3>2.1 One price for everyone</h3>
 <p>The first 800 million coins are sold at the same price to everybody, the creator included. There is no cheap early round, so nobody holds coins that cost less than yours.</p>
 <h3>2.2 The covered floor</h3>
-<p>Each coin that leaves the market puts one floor price into the coin&#39;s <strong>floor reserve</strong>. The reserve therefore always holds enough to buy back every coin in circulation at the floor price. Any holder can sell back to the market at any time and receive the floor price, less the 5% fee.</p>
+<p>Each coin that leaves the market puts one floor price into the coin&#39;s <strong>floor reserve</strong>. The reserve therefore always holds enough to buy back every coin in circulation at the floor price. Any holder can sell back to the market at any time and receive the floor price, less the 1.25% fee.</p>
 <p>Worked example with a dollar reserve:</p>
 <div class="tw"><table>
 <thead>
@@ -186,53 +186,53 @@
 <td>$1,000.00</td>
 </tr>
 <tr>
-<td>Fee on the buy (5%)</td>
-<td>$50.00</td>
+<td>Fee on the buy (1.25%)</td>
+<td>$12.50</td>
 </tr>
 <tr>
 <td>Coins you receive</td>
-<td>9,500,000</td>
+<td>9,875,000</td>
 </tr>
 <tr>
 <td>You sell all of them back at the floor</td>
-<td>$950.00 before the fee</td>
+<td>$987.50 before the fee</td>
 </tr>
 <tr>
-<td>Fee on the sale (5%)</td>
-<td>$47.50</td>
+<td>Fee on the sale (1.25%)</td>
+<td>$12.34</td>
 </tr>
 <tr>
 <td>You receive</td>
-<td>$902.50</td>
+<td>$975.16</td>
 </tr>
 </tbody></table></div>
-<p>A buy followed by a sale at the floor costs 9.75% in fees. That is the most a floor-price buyer can lose to the mechanism itself. The risks in section 6 are separate.</p>
+<p>A buy followed by a sale at the floor costs 2.48% in fees. That is the most a floor-price buyer can lose to the mechanism itself. The risks in section 6 are separate.</p>
 
 <figure class="fig"><figcaption><span class="fig-n">Figure 2</span> Where $1,000 goes</figcaption>
 <div class="fig-bar"><div class="fig-bar-t">You buy with $1,000</div>
-<div class="segs" dir="ltr" role="img" aria-label="You buy with $1,000: Floor reserve: pays for your coins if you sell $950, Stays in the reserve (2%) $20, Launchpad (2%) $20, Creator (1%) $10"><i class="seg sw-floor" style="flex:950 0 0" title="Floor reserve: pays for your coins if you sell: $950"></i><i class="seg sw-extra" style="flex:20 0 0" title="Stays in the reserve (2%): $20"></i><i class="seg sw-plat" style="flex:20 0 0" title="Launchpad (2%): $20"></i><i class="seg sw-crea" style="flex:10 0 0" title="Creator (1%): $10"></i></div>
-<ul class="fig-key"><li><i class="sw sw-floor"></i><span>Floor reserve: pays for your coins if you sell</span><b class="num">$950</b></li><li><i class="sw sw-extra"></i><span>Stays in the reserve (2%)</span><b class="num">$20</b></li><li><i class="sw sw-plat"></i><span>Launchpad (2%)</span><b class="num">$20</b></li><li><i class="sw sw-crea"></i><span>Creator (1%)</span><b class="num">$10</b></li></ul></div>
+<div class="segs" dir="ltr" role="img" aria-label="You buy with $1,000: Floor reserve: pays for your coins if you sell $987.50, Stays in the reserve (0.45%) $4.50, Launchpad (0.50%) $5, Creator (0.30%) $3"><i class="seg sw-floor" style="flex:987.5 0 0" title="Floor reserve: pays for your coins if you sell: $987.50"></i><i class="seg sw-extra" style="flex:4.5 0 0" title="Stays in the reserve (0.45%): $4.50"></i><i class="seg sw-plat" style="flex:5 0 0" title="Launchpad (0.50%): $5"></i><i class="seg sw-crea" style="flex:3 0 0" title="Creator (0.30%): $3"></i></div>
+<ul class="fig-key"><li><i class="sw sw-floor"></i><span>Floor reserve: pays for your coins if you sell</span><b class="num">$987.50</b></li><li><i class="sw sw-extra"></i><span>Stays in the reserve (0.45%)</span><b class="num">$4.50</b></li><li><i class="sw sw-plat"></i><span>Launchpad (0.50%)</span><b class="num">$5</b></li><li><i class="sw sw-crea"></i><span>Creator (0.30%)</span><b class="num">$3</b></li></ul></div>
 <div class="fig-bar"><div class="fig-bar-t">You sell the same coins back</div>
-<div class="segs" dir="ltr" role="img" aria-label="You sell the same coins back: You receive $902.50, Stays in the reserve (2%) $19, Launchpad (2%) $19, Creator (1%) $9.50"><i class="seg sw-you" style="flex:902.5 0 0" title="You receive: $902.50"></i><i class="seg sw-extra" style="flex:19 0 0" title="Stays in the reserve (2%): $19"></i><i class="seg sw-plat" style="flex:19 0 0" title="Launchpad (2%): $19"></i><i class="seg sw-crea" style="flex:9.5 0 0" title="Creator (1%): $9.50"></i></div>
-<ul class="fig-key"><li><i class="sw sw-you"></i><span>You receive</span><b class="num">$902.50</b></li><li><i class="sw sw-extra"></i><span>Stays in the reserve (2%)</span><b class="num">$19</b></li><li><i class="sw sw-plat"></i><span>Launchpad (2%)</span><b class="num">$19</b></li><li><i class="sw sw-crea"></i><span>Creator (1%)</span><b class="num">$9.50</b></li></ul></div>
-<p class="fig-note">After the buy the reserve holds $970 for coins it can buy back for $950.</p></figure>
+<div class="segs" dir="ltr" role="img" aria-label="You sell the same coins back: You receive $975.16, Stays in the reserve (0.45%) $4.44, Launchpad (0.50%) $4.94, Creator (0.30%) $2.96"><i class="seg sw-you" style="flex:975.16 0 0" title="You receive: $975.16"></i><i class="seg sw-extra" style="flex:4.44 0 0" title="Stays in the reserve (0.45%): $4.44"></i><i class="seg sw-plat" style="flex:4.94 0 0" title="Launchpad (0.50%): $4.94"></i><i class="seg sw-crea" style="flex:2.96 0 0" title="Creator (0.30%): $2.96"></i></div>
+<ul class="fig-key"><li><i class="sw sw-you"></i><span>You receive</span><b class="num">$975.16</b></li><li><i class="sw sw-extra"></i><span>Stays in the reserve (0.45%)</span><b class="num">$4.44</b></li><li><i class="sw sw-plat"></i><span>Launchpad (0.50%)</span><b class="num">$4.94</b></li><li><i class="sw sw-crea"></i><span>Creator (0.30%)</span><b class="num">$2.96</b></li></ul></div>
+<p class="fig-note">After the buy the reserve holds $992 for coins it can buy back for $987.50.</p></figure>
 <h3>2.3 Graduation and the rising floor</h3>
-<p>When all 800 million sale coins have been sold, the coin has <strong>graduated</strong>. From then on, the 2% of every trade that stays in the reserve makes the reserve larger than it needs to be, and the floor price is raised to match:</p>
+<p>When all 800 million sale coins have been sold, the coin has <strong>graduated</strong>. From then on, the 0.45% of every trade that stays in the reserve makes the reserve larger than it needs to be, and the floor price is raised to match:</p>
 <blockquote>
 <p>floor price = floor reserve ÷ the larger of (coins in circulation, 800,000,000)</p>
 </blockquote>
-<p>The floor price is never lowered. At graduation the reserve holds about $81,684 for a $100,000 coin, so the floor starts about 2.1% above the sale price and climbs with trading volume.</p>
+<p>The floor price is never lowered. At graduation the reserve holds about $80,365 for a $100,000 coin, so the floor starts about 0.46% above the sale price and climbs with trading volume.</p>
 
 <figure class="fig"><figcaption><span class="fig-n">Figure 3</span> The floor after graduation</figcaption>
 <p class="fig-axis">Floor price, as a multiple of the sale price</p>
 <div class="fig-chart" dir="ltr" data-fig="floor" data-name="The floor after graduation">
-<svg viewBox="0 0 640 300" role="img" aria-label="The floor after graduation. 2% of every trade stays in the reserve, and the floor is raised to match. It is never lowered. Shown for 800M coins in circulation."><line class="grid" x1="46" x2="610" y1="270" y2="270"/><text class="tick" x="38" y="274" text-anchor="end">1.00×</text><line class="grid" x1="46" x2="610" y1="212.3" y2="212.3"/><text class="tick" x="38" y="216.3" text-anchor="end">1.25×</text><line class="grid" x1="46" x2="610" y1="154.5" y2="154.5"/><text class="tick" x="38" y="158.5" text-anchor="end">1.50×</text><line class="grid" x1="46" x2="610" y1="96.8" y2="96.8"/><text class="tick" x="38" y="100.8" text-anchor="end">1.75×</text><line class="grid" x1="46" x2="610" y1="39.1" y2="39.1"/><text class="tick" x="38" y="43.1" text-anchor="end">2.00×</text><text class="tick" x="46" y="291" text-anchor="middle">0</text><text class="tick" x="187" y="291" text-anchor="middle">1</text><text class="tick" x="328" y="291" text-anchor="middle">2</text><text class="tick" x="469" y="291" text-anchor="middle">3</text><text class="tick" x="610" y="291" text-anchor="middle">4</text>
-<path class="wash-floor" d="M46 265.1 L187 207.4 L328 149.7 L469 92 L610 34.2 L610 270 L46 270 Z"/><path class="ln ln-floor" d="M46 265.1 L187 207.4 L328 149.7 L469 92 L610 34.2"/><circle class="ring" cx="610" cy="34.2" r="6"/><circle class="dot-floor" cx="610" cy="34.2" r="4"/>
-<text class="val" x="600" y="24.200000000000003" text-anchor="end">2.02×</text>
+<svg viewBox="0 0 640 300" role="img" aria-label="The floor after graduation. 0.45% of every trade stays in the reserve, and the floor is raised to match. It is never lowered. Shown for 800M coins in circulation."><line class="grid" x1="46" x2="610" y1="270" y2="270"/><text class="tick" x="38" y="274" text-anchor="end">1.00×</text><line class="grid" x1="46" x2="610" y1="217.1" y2="217.1"/><text class="tick" x="38" y="221.1" text-anchor="end">1.25×</text><line class="grid" x1="46" x2="610" y1="164.2" y2="164.2"/><text class="tick" x="38" y="168.2" text-anchor="end">1.50×</text><line class="grid" x1="46" x2="610" y1="111.3" y2="111.3"/><text class="tick" x="38" y="115.3" text-anchor="end">1.75×</text><line class="grid" x1="46" x2="610" y1="58.3" y2="58.3"/><text class="tick" x="38" y="62.3" text-anchor="end">2.00×</text><text class="tick" x="46" y="291" text-anchor="middle">0</text><text class="tick" x="187" y="291" text-anchor="middle">5</text><text class="tick" x="328" y="291" text-anchor="middle">10</text><text class="tick" x="469" y="291" text-anchor="middle">15</text><text class="tick" x="610" y="291" text-anchor="middle">20</text>
+<path class="wash-floor" d="M46 269 L187 209.5 L328 150 L469 90.4 L610 30.9 L610 270 L46 270 Z"/><path class="ln ln-floor" d="M46 269 L187 209.5 L328 150 L469 90.4 L610 30.9"/><circle class="ring" cx="610" cy="30.9" r="6"/><circle class="dot-floor" cx="610" cy="30.9" r="4"/>
+<text class="val" x="600" y="20.9" text-anchor="end">2.13×</text>
 <line class="cross" y1="16" y2="270" hidden/></svg><div class="fig-tip" hidden></div></div>
 <p class="fig-axis x">Money traded after graduation, in millions of dollars</p>
-<p class="fig-note">2% of every trade stays in the reserve, and the floor is raised to match. It is never lowered. Shown for 800M coins in circulation.</p>
-<details class="fig-tbl"><summary>Numbers</summary><div class="tw"><table><thead><tr><th>Money traded after graduation, in millions of dollars</th><th>Floor price, as a multiple of the sale price</th></tr></thead><tbody><tr><td class="num">$0M</td><td class="num">1.02×</td></tr><tr><td class="num">$1M</td><td class="num">1.27×</td></tr><tr><td class="num">$2M</td><td class="num">1.52×</td></tr><tr><td class="num">$3M</td><td class="num">1.77×</td></tr><tr><td class="num">$4M</td><td class="num">2.02×</td></tr></tbody></table></div></details></figure>
+<p class="fig-note">0.45% of every trade stays in the reserve, and the floor is raised to match. It is never lowered. Shown for 800M coins in circulation.</p>
+<details class="fig-tbl"><summary>Numbers</summary><div class="tw"><table><thead><tr><th>Money traded after graduation, in millions of dollars</th><th>Floor price, as a multiple of the sale price</th></tr></thead><tbody><tr><td class="num">$0M</td><td class="num">1.00×</td></tr><tr><td class="num">$5M</td><td class="num">1.29×</td></tr><tr><td class="num">$10M</td><td class="num">1.57×</td></tr><tr><td class="num">$15M</td><td class="num">1.85×</td></tr><tr><td class="num">$20M</td><td class="num">2.13×</td></tr></tbody></table></div></details></figure>
 <h3>2.4 Above the floor</h3>
 <p>The last 200 million coins cost the floor price plus a premium that grows as they sell out. The premium is held in a separate <strong>premium reserve</strong> and is paid back when coins are sold along the same line.</p>
 <div class="tw"><table>
@@ -283,7 +283,7 @@
 <p class="fig-axis x">Coins sold, in millions</p>
 <p class="fig-note">The curve continues to 990M coins, where the price reaches 400 times the sale price.</p>
 <details class="fig-tbl"><summary>Numbers</summary><div class="tw"><table><thead><tr><th>Coins sold, in millions</th><th>Price to buy the next coin</th><th>Floor price</th></tr></thead><tbody><tr><td class="num">0M</td><td class="num">1×</td><td class="num">1×</td></tr><tr><td class="num">800M</td><td class="num">1×</td><td class="num">1×</td></tr><tr><td class="num">850M</td><td class="num">1.78×</td><td class="num">1×</td></tr><tr><td class="num">900M</td><td class="num">4×</td><td class="num">1×</td></tr><tr><td class="num">950M</td><td class="num">16×</td><td class="num">1×</td></tr><tr><td class="num">990M</td><td class="num">400×</td><td class="num">1×</td></tr></tbody></table></div></details></figure>
-<h3>2.5 Where the 5% goes</h3>
+<h3>2.5 Where the 1.25% goes</h3>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -293,17 +293,17 @@
 </tr>
 </thead>
 <tbody><tr>
-<td>1%</td>
+<td>0.30%</td>
 <td>The coin&#39;s creator</td>
 <td>Paid only when people trade the coin</td>
 </tr>
 <tr>
-<td>2%</td>
+<td>0.45%</td>
 <td>The coin&#39;s floor reserve</td>
 <td>Raises the floor for every holder after graduation</td>
 </tr>
 <tr>
-<td>2%</td>
+<td>0.50%</td>
 <td>The launchpad&#39;s platform wallet</td>
 <td>Runs the launchpad</td>
 </tr>
@@ -354,7 +354,7 @@
 </thead>
 <tbody><tr>
 <td>A coin&#39;s reserves</td>
-<td>Nobody. Money leaves only to a seller by the formula, to the creator as the 1% fee, or to the platform wallet as the 2% fee</td>
+<td>Nobody. Money leaves only to a seller by the formula, to the creator as the 0.30% fee, or to the platform wallet as the 0.50% fee</td>
 </tr>
 <tr>
 <td>A coin</td>
@@ -362,7 +362,7 @@
 </tr>
 <tr>
 <td>The platform wallet</td>
-<td>The launchpad team. It receives the 2% fee</td>
+<td>The launchpad team. It receives the 0.50% fee</td>
 </tr>
 <tr>
 <td>The factory owner</td>
@@ -376,7 +376,7 @@
 <ul>
 <li>Launching costs one network transaction. There is no listing fee.</li>
 <li>The creator receives no coins. To hold the coin, the creator buys at the sale price like everyone else, within the same 2.5% limit; with protected buys (plan 2) the creator&#39;s wallet stops at 5%.</li>
-<li>The creator earns 1% of every trade in the coin, paid out to the creator&#39;s wallet automatically as the coin trades.</li>
+<li>The creator earns 0.30% of every trade in the coin, paid out to the creator&#39;s wallet automatically as the coin trades.</li>
 <li>Launch rules for the creator&#39;s own wallet, enforced by the contracts: it sells nothing for 30 days after launch; from then on 3% of the coins it bought unlocks each day (99% on day 63, all of them on day 64); and it cannot move coins to another wallet until day 64. The rules bind one wallet. A creator who buys through other wallets is not stopped by them; the first-100-buyers report on each coin page shows wallets linked to the creator.</li>
 </ul>
 <h2>5. Networks and currencies</h2>
@@ -391,7 +391,7 @@
 <ul>
 <li><strong>Not audited.</strong> The contracts have passed their own tests, including randomised trading and attack simulations. They have not been reviewed by an independent security auditor. A bug could lose funds.</li>
 <li><strong>No rescue.</strong> Nobody can pause or fix a live market. This protects the reserve from people and removes the safety net against bugs.</li>
-<li><strong>Fees.</strong> Buying and selling at the floor costs 9.75% in total.</li>
+<li><strong>Fees.</strong> Buying and selling at the floor costs 2.48% in total.</li>
 <li><strong>Premium risk.</strong> The floor protects the floor price. Money paid above the floor is not protected.</li>
 <li><strong>Reserve token risk.</strong> A stablecoin can lose its peg, and its issuer can freeze an address. A stock token follows its stock and may restrict who can hold it. The contracts cannot defend against any of these.</li>
 <li><strong>Swap risk.</strong> Paying in the network&#39;s own currency depends on the router and its liquidity, and can cost more than paying in the reserve token.</li>
@@ -548,7 +548,7 @@
 </tr>
 <tr>
 <td>رسوم التداول</td>
-<td>5% على كل شراء وكل بيع</td>
+<td>1.25% على كل شراء وكل بيع</td>
 </tr>
 <tr>
 <td>حد المحفظة</td>
@@ -561,12 +561,12 @@
 </tbody></table></div>
 
 <figure class="fig"><figcaption><span class="fig-n">الشكل 1</span> حياة العملة</figcaption>
-<ol class="fig-steps"><li><b>الإطلاق</b><span>المطوّر يدفع رسوم الشبكة ولا يحصل على أي عملات.</span></li><li><b>البيع</b><span>800 مليون عملة بسعر واحد ثابت. قيمة كل عملة تُباع تدخل الاحتياطي.</span></li><li><b>التخرّج</b><span>يكتمل بيع الحصة. الاحتياطي يحمل نحو 81,684$ مقابل تلك الـ800 مليون عملة.</span></li><li><b>بعد التخرّج</b><span>آخر 200 مليون عملة تُباع فوق الأرضية، ورسوم التداول ترفع الأرضية باستمرار.</span></li></ol>
-<p class="fig-any"><i class="sw sw-floor"></i>في أي وقت يستطيع الحامل أن يبيع للاحتياطي بسعر الأرضية، ناقص رسم 5%.</p></figure>
+<ol class="fig-steps"><li><b>الإطلاق</b><span>المطوّر يدفع رسوم الشبكة ولا يحصل على أي عملات.</span></li><li><b>البيع</b><span>800 مليون عملة بسعر واحد ثابت. قيمة كل عملة تُباع تدخل الاحتياطي.</span></li><li><b>التخرّج</b><span>يكتمل بيع الحصة. الاحتياطي يحمل نحو 80,365$ مقابل تلك الـ800 مليون عملة.</span></li><li><b>بعد التخرّج</b><span>آخر 200 مليون عملة تُباع فوق الأرضية، ورسوم التداول ترفع الأرضية باستمرار.</span></li></ol>
+<p class="fig-any"><i class="sw sw-floor"></i>في أي وقت يستطيع الحامل أن يبيع للاحتياطي بسعر الأرضية، ناقص رسم 1.25%.</p></figure>
 <h3>2.1 سعر واحد للجميع</h3>
 <p>أول 800 مليون عملة تُباع بالسعر نفسه لكل الناس، والمطوّر منهم. لا توجد جولة مبكرة رخيصة، فلا أحد يحمل عملات كلّفته أقل مما كلّفتك.</p>
 <h3>2.2 الأرضية المغطاة</h3>
-<p>كل عملة تخرج من السوق تضع سعر أرضية واحداً في <strong>احتياطي الأرضية</strong> الخاص بالعملة. لذلك يحمل الاحتياطي دائماً ما يكفي لإعادة شراء كل العملات المتداولة بسعر الأرضية. أي حامل يستطيع البيع للسوق في أي وقت ويستلم سعر الأرضية ناقصاً رسوم 5%.</p>
+<p>كل عملة تخرج من السوق تضع سعر أرضية واحداً في <strong>احتياطي الأرضية</strong> الخاص بالعملة. لذلك يحمل الاحتياطي دائماً ما يكفي لإعادة شراء كل العملات المتداولة بسعر الأرضية. أي حامل يستطيع البيع للسوق في أي وقت ويستلم سعر الأرضية ناقصاً رسوم 1.25%.</p>
 <p>مثال باحتياطي بالدولار:</p>
 <div class="tw"><table>
 <thead>
@@ -580,53 +580,53 @@
 <td>1,000.00 دولار</td>
 </tr>
 <tr>
-<td>رسوم الشراء (5%)</td>
-<td>50.00 دولار</td>
+<td>رسوم الشراء (1.25%)</td>
+<td>12.50 دولار</td>
 </tr>
 <tr>
 <td>العملات التي تستلمها</td>
-<td>9,500,000</td>
+<td>9,875,000</td>
 </tr>
 <tr>
 <td>تبيعها كلها بسعر الأرضية</td>
-<td>950.00 دولار قبل الرسوم</td>
+<td>987.50 دولار قبل الرسوم</td>
 </tr>
 <tr>
-<td>رسوم البيع (5%)</td>
-<td>47.50 دولار</td>
+<td>رسوم البيع (1.25%)</td>
+<td>12.34 دولار</td>
 </tr>
 <tr>
 <td>تستلم</td>
-<td>902.50 دولار</td>
+<td>975.16 دولار</td>
 </tr>
 </tbody></table></div>
-<p>الشراء ثم البيع بسعر الأرضية يكلّف 9.75% رسوماً. هذا أقصى ما يخسره مشتري سعر الأرضية بسبب الآلية نفسها. المخاطر في القسم 6 أمر آخر.</p>
+<p>الشراء ثم البيع بسعر الأرضية يكلّف 2.48% رسوماً. هذا أقصى ما يخسره مشتري سعر الأرضية بسبب الآلية نفسها. المخاطر في القسم 6 أمر آخر.</p>
 
 <figure class="fig"><figcaption><span class="fig-n">الشكل 2</span> أين تذهب 1,000$</figcaption>
 <div class="fig-bar"><div class="fig-bar-t">تشتري بـ1,000$</div>
-<div class="segs" dir="ltr" role="img" aria-label="تشتري بـ1,000$: احتياطي الأرضية: يدفع ثمن عملاتك إذا بعت $950, يبقى في الاحتياطي (2%) $20, المنصة (2%) $20, المطوّر (1%) $10"><i class="seg sw-floor" style="flex:950 0 0" title="احتياطي الأرضية: يدفع ثمن عملاتك إذا بعت: $950"></i><i class="seg sw-extra" style="flex:20 0 0" title="يبقى في الاحتياطي (2%): $20"></i><i class="seg sw-plat" style="flex:20 0 0" title="المنصة (2%): $20"></i><i class="seg sw-crea" style="flex:10 0 0" title="المطوّر (1%): $10"></i></div>
-<ul class="fig-key"><li><i class="sw sw-floor"></i><span>احتياطي الأرضية: يدفع ثمن عملاتك إذا بعت</span><b class="num">$950</b></li><li><i class="sw sw-extra"></i><span>يبقى في الاحتياطي (2%)</span><b class="num">$20</b></li><li><i class="sw sw-plat"></i><span>المنصة (2%)</span><b class="num">$20</b></li><li><i class="sw sw-crea"></i><span>المطوّر (1%)</span><b class="num">$10</b></li></ul></div>
+<div class="segs" dir="ltr" role="img" aria-label="تشتري بـ1,000$: احتياطي الأرضية: يدفع ثمن عملاتك إذا بعت $987.50, يبقى في الاحتياطي (0.45%) $4.50, المنصة (0.50%) $5, المطوّر (0.30%) $3"><i class="seg sw-floor" style="flex:987.5 0 0" title="احتياطي الأرضية: يدفع ثمن عملاتك إذا بعت: $987.50"></i><i class="seg sw-extra" style="flex:4.5 0 0" title="يبقى في الاحتياطي (0.45%): $4.50"></i><i class="seg sw-plat" style="flex:5 0 0" title="المنصة (0.50%): $5"></i><i class="seg sw-crea" style="flex:3 0 0" title="المطوّر (0.30%): $3"></i></div>
+<ul class="fig-key"><li><i class="sw sw-floor"></i><span>احتياطي الأرضية: يدفع ثمن عملاتك إذا بعت</span><b class="num">$987.50</b></li><li><i class="sw sw-extra"></i><span>يبقى في الاحتياطي (0.45%)</span><b class="num">$4.50</b></li><li><i class="sw sw-plat"></i><span>المنصة (0.50%)</span><b class="num">$5</b></li><li><i class="sw sw-crea"></i><span>المطوّر (0.30%)</span><b class="num">$3</b></li></ul></div>
 <div class="fig-bar"><div class="fig-bar-t">تبيع العملات نفسها</div>
-<div class="segs" dir="ltr" role="img" aria-label="تبيع العملات نفسها: تستلم $902.50, يبقى في الاحتياطي (2%) $19, المنصة (2%) $19, المطوّر (1%) $9.50"><i class="seg sw-you" style="flex:902.5 0 0" title="تستلم: $902.50"></i><i class="seg sw-extra" style="flex:19 0 0" title="يبقى في الاحتياطي (2%): $19"></i><i class="seg sw-plat" style="flex:19 0 0" title="المنصة (2%): $19"></i><i class="seg sw-crea" style="flex:9.5 0 0" title="المطوّر (1%): $9.50"></i></div>
-<ul class="fig-key"><li><i class="sw sw-you"></i><span>تستلم</span><b class="num">$902.50</b></li><li><i class="sw sw-extra"></i><span>يبقى في الاحتياطي (2%)</span><b class="num">$19</b></li><li><i class="sw sw-plat"></i><span>المنصة (2%)</span><b class="num">$19</b></li><li><i class="sw sw-crea"></i><span>المطوّر (1%)</span><b class="num">$9.50</b></li></ul></div>
-<p class="fig-note">بعد الشراء يحمل الاحتياطي 970$ مقابل عملات يستطيع إعادة شرائها بـ950$.</p></figure>
+<div class="segs" dir="ltr" role="img" aria-label="تبيع العملات نفسها: تستلم $975.16, يبقى في الاحتياطي (0.45%) $4.44, المنصة (0.50%) $4.94, المطوّر (0.30%) $2.96"><i class="seg sw-you" style="flex:975.16 0 0" title="تستلم: $975.16"></i><i class="seg sw-extra" style="flex:4.44 0 0" title="يبقى في الاحتياطي (0.45%): $4.44"></i><i class="seg sw-plat" style="flex:4.94 0 0" title="المنصة (0.50%): $4.94"></i><i class="seg sw-crea" style="flex:2.96 0 0" title="المطوّر (0.30%): $2.96"></i></div>
+<ul class="fig-key"><li><i class="sw sw-you"></i><span>تستلم</span><b class="num">$975.16</b></li><li><i class="sw sw-extra"></i><span>يبقى في الاحتياطي (0.45%)</span><b class="num">$4.44</b></li><li><i class="sw sw-plat"></i><span>المنصة (0.50%)</span><b class="num">$4.94</b></li><li><i class="sw sw-crea"></i><span>المطوّر (0.30%)</span><b class="num">$2.96</b></li></ul></div>
+<p class="fig-note">بعد الشراء يحمل الاحتياطي 992$ مقابل عملات يستطيع إعادة شرائها بـ987.50$.</p></figure>
 <h3>2.3 التخرّج والأرضية الصاعدة</h3>
-<p>عند بيع كل عملات البيع الـ800 مليون تكون العملة قد <strong>تخرّجت</strong>. بعدها، نسبة 2% التي تبقى في الاحتياطي من كل صفقة تجعله أكبر من حاجته، فيُرفع سعر الأرضية ليطابقه:</p>
+<p>عند بيع كل عملات البيع الـ800 مليون تكون العملة قد <strong>تخرّجت</strong>. بعدها، نسبة 0.45% التي تبقى في الاحتياطي من كل صفقة تجعله أكبر من حاجته، فيُرفع سعر الأرضية ليطابقه:</p>
 <blockquote>
 <p>سعر الأرضية = احتياطي الأرضية ÷ الأكبر من (العملات المتداولة، 800,000,000)</p>
 </blockquote>
-<p>سعر الأرضية لا ينخفض أبداً. عند التخرّج يحمل الاحتياطي نحو 81,684 دولاراً لعملة قيمتها 100,000 دولار، فتبدأ الأرضية أعلى من سعر البيع بنحو 2.1% وتصعد مع حجم التداول.</p>
+<p>سعر الأرضية لا ينخفض أبداً. عند التخرّج يحمل الاحتياطي نحو 80,365 دولاراً لعملة قيمتها 100,000 دولار، فتبدأ الأرضية أعلى من سعر البيع بنحو 0.46% وتصعد مع حجم التداول.</p>
 
 <figure class="fig"><figcaption><span class="fig-n">الشكل 3</span> الأرضية بعد التخرّج</figcaption>
 <p class="fig-axis">سعر الأرضية، كمضاعف لسعر البيع</p>
 <div class="fig-chart" dir="ltr" data-fig="floor" data-name="الأرضية بعد التخرّج">
-<svg viewBox="0 0 640 300" role="img" aria-label="الأرضية بعد التخرّج. 2% من كل صفقة تبقى في الاحتياطي، وتُرفع الأرضية بما يطابقها، ولا تُخفَّض أبداً. الرسم لحالة 800 مليون عملة متداولة."><line class="grid" x1="46" x2="610" y1="270" y2="270"/><text class="tick" x="38" y="274" text-anchor="end">1.00×</text><line class="grid" x1="46" x2="610" y1="212.3" y2="212.3"/><text class="tick" x="38" y="216.3" text-anchor="end">1.25×</text><line class="grid" x1="46" x2="610" y1="154.5" y2="154.5"/><text class="tick" x="38" y="158.5" text-anchor="end">1.50×</text><line class="grid" x1="46" x2="610" y1="96.8" y2="96.8"/><text class="tick" x="38" y="100.8" text-anchor="end">1.75×</text><line class="grid" x1="46" x2="610" y1="39.1" y2="39.1"/><text class="tick" x="38" y="43.1" text-anchor="end">2.00×</text><text class="tick" x="46" y="291" text-anchor="middle">0</text><text class="tick" x="187" y="291" text-anchor="middle">1</text><text class="tick" x="328" y="291" text-anchor="middle">2</text><text class="tick" x="469" y="291" text-anchor="middle">3</text><text class="tick" x="610" y="291" text-anchor="middle">4</text>
-<path class="wash-floor" d="M46 265.1 L187 207.4 L328 149.7 L469 92 L610 34.2 L610 270 L46 270 Z"/><path class="ln ln-floor" d="M46 265.1 L187 207.4 L328 149.7 L469 92 L610 34.2"/><circle class="ring" cx="610" cy="34.2" r="6"/><circle class="dot-floor" cx="610" cy="34.2" r="4"/>
-<text class="val" x="600" y="24.200000000000003" text-anchor="end">2.02×</text>
+<svg viewBox="0 0 640 300" role="img" aria-label="الأرضية بعد التخرّج. 0.45% من كل صفقة تبقى في الاحتياطي، وتُرفع الأرضية بما يطابقها، ولا تُخفَّض أبداً. الرسم لحالة 800 مليون عملة متداولة."><line class="grid" x1="46" x2="610" y1="270" y2="270"/><text class="tick" x="38" y="274" text-anchor="end">1.00×</text><line class="grid" x1="46" x2="610" y1="217.1" y2="217.1"/><text class="tick" x="38" y="221.1" text-anchor="end">1.25×</text><line class="grid" x1="46" x2="610" y1="164.2" y2="164.2"/><text class="tick" x="38" y="168.2" text-anchor="end">1.50×</text><line class="grid" x1="46" x2="610" y1="111.3" y2="111.3"/><text class="tick" x="38" y="115.3" text-anchor="end">1.75×</text><line class="grid" x1="46" x2="610" y1="58.3" y2="58.3"/><text class="tick" x="38" y="62.3" text-anchor="end">2.00×</text><text class="tick" x="46" y="291" text-anchor="middle">0</text><text class="tick" x="187" y="291" text-anchor="middle">5</text><text class="tick" x="328" y="291" text-anchor="middle">10</text><text class="tick" x="469" y="291" text-anchor="middle">15</text><text class="tick" x="610" y="291" text-anchor="middle">20</text>
+<path class="wash-floor" d="M46 269 L187 209.5 L328 150 L469 90.4 L610 30.9 L610 270 L46 270 Z"/><path class="ln ln-floor" d="M46 269 L187 209.5 L328 150 L469 90.4 L610 30.9"/><circle class="ring" cx="610" cy="30.9" r="6"/><circle class="dot-floor" cx="610" cy="30.9" r="4"/>
+<text class="val" x="600" y="20.9" text-anchor="end">2.13×</text>
 <line class="cross" y1="16" y2="270" hidden/></svg><div class="fig-tip" hidden></div></div>
 <p class="fig-axis x">حجم التداول بعد التخرّج، بملايين الدولارات</p>
-<p class="fig-note">2% من كل صفقة تبقى في الاحتياطي، وتُرفع الأرضية بما يطابقها، ولا تُخفَّض أبداً. الرسم لحالة 800 مليون عملة متداولة.</p>
-<details class="fig-tbl"><summary>الأرقام</summary><div class="tw"><table><thead><tr><th>حجم التداول بعد التخرّج، بملايين الدولارات</th><th>سعر الأرضية، كمضاعف لسعر البيع</th></tr></thead><tbody><tr><td class="num">$0M</td><td class="num">1.02×</td></tr><tr><td class="num">$1M</td><td class="num">1.27×</td></tr><tr><td class="num">$2M</td><td class="num">1.52×</td></tr><tr><td class="num">$3M</td><td class="num">1.77×</td></tr><tr><td class="num">$4M</td><td class="num">2.02×</td></tr></tbody></table></div></details></figure>
+<p class="fig-note">0.45% من كل صفقة تبقى في الاحتياطي، وتُرفع الأرضية بما يطابقها، ولا تُخفَّض أبداً. الرسم لحالة 800 مليون عملة متداولة.</p>
+<details class="fig-tbl"><summary>الأرقام</summary><div class="tw"><table><thead><tr><th>حجم التداول بعد التخرّج، بملايين الدولارات</th><th>سعر الأرضية، كمضاعف لسعر البيع</th></tr></thead><tbody><tr><td class="num">$0M</td><td class="num">1.00×</td></tr><tr><td class="num">$5M</td><td class="num">1.29×</td></tr><tr><td class="num">$10M</td><td class="num">1.57×</td></tr><tr><td class="num">$15M</td><td class="num">1.85×</td></tr><tr><td class="num">$20M</td><td class="num">2.13×</td></tr></tbody></table></div></details></figure>
 <h3>2.4 فوق الأرضية</h3>
 <p>آخر 200 مليون عملة تكلّف سعر الأرضية مضافاً إليه علاوة تكبر كلما بيع منها أكثر. العلاوة تُحفظ في <strong>احتياطي علاوة</strong> منفصل، وتُردّ عند بيع العملات على الخط نفسه.</p>
 <div class="tw"><table>
@@ -677,7 +677,7 @@
 <p class="fig-axis x">العملات المباعة، بالملايين</p>
 <p class="fig-note">يستمر المنحنى حتى 990 مليون عملة، حيث يبلغ السعر 400 ضعف سعر البيع.</p>
 <details class="fig-tbl"><summary>الأرقام</summary><div class="tw"><table><thead><tr><th>العملات المباعة، بالملايين</th><th>سعر شراء العملة التالية</th><th>سعر الأرضية</th></tr></thead><tbody><tr><td class="num">0M</td><td class="num">1×</td><td class="num">1×</td></tr><tr><td class="num">800M</td><td class="num">1×</td><td class="num">1×</td></tr><tr><td class="num">850M</td><td class="num">1.78×</td><td class="num">1×</td></tr><tr><td class="num">900M</td><td class="num">4×</td><td class="num">1×</td></tr><tr><td class="num">950M</td><td class="num">16×</td><td class="num">1×</td></tr><tr><td class="num">990M</td><td class="num">400×</td><td class="num">1×</td></tr></tbody></table></div></details></figure>
-<h3>2.5 أين تذهب الـ5%</h3>
+<h3>2.5 أين تذهب الـ1.25%</h3>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -687,17 +687,17 @@
 </tr>
 </thead>
 <tbody><tr>
-<td>1%</td>
+<td>0.30%</td>
 <td>مطوّر العملة</td>
 <td>تُدفع فقط عندما يتداول الناس العملة</td>
 </tr>
 <tr>
-<td>2%</td>
+<td>0.45%</td>
 <td>احتياطي أرضية العملة</td>
 <td>ترفع الأرضية لكل الحاملين بعد التخرّج</td>
 </tr>
 <tr>
-<td>2%</td>
+<td>0.50%</td>
 <td>محفظة المنصة</td>
 <td>تشغيل المنصة</td>
 </tr>
@@ -748,7 +748,7 @@
 </thead>
 <tbody><tr>
 <td>احتياطيات العملة</td>
-<td>لا أحد. المال يخرج فقط للبائع حسب المعادلة، أو للمطوّر كرسوم 1%، أو لمحفظة المنصة كرسوم 2%</td>
+<td>لا أحد. المال يخرج فقط للبائع حسب المعادلة، أو للمطوّر كرسوم 0.30%، أو لمحفظة المنصة كرسوم 0.50%</td>
 </tr>
 <tr>
 <td>العملة</td>
@@ -756,7 +756,7 @@
 </tr>
 <tr>
 <td>محفظة المنصة</td>
-<td>إدارة المنصة. تستلم رسوم 2%</td>
+<td>إدارة المنصة. تستلم رسوم 0.50%</td>
 </tr>
 <tr>
 <td>مالك المصنع</td>
@@ -770,7 +770,7 @@
 <ul>
 <li>الإطلاق يكلّف عملية واحدة على الشبكة. لا توجد رسوم إدراج.</li>
 <li>المطوّر لا يستلم أي عملات. إذا أراد حمل العملة يشتريها بسعر البيع مثل الجميع، وضمن حد 2.5% نفسه؛ ومع الشراء المحمي (الخطة 2) تتوقف محفظة المطوّر عند 5%.</li>
-<li>المطوّر يكسب 1% من كل صفقة على عملته، وتُدفع إلى محفظته تلقائياً مع تداول العملة.</li>
+<li>المطوّر يكسب 0.30% من كل صفقة على عملته، وتُدفع إلى محفظته تلقائياً مع تداول العملة.</li>
 <li>قواعد إطلاق لمحفظة المطوّر نفسها تفرضها العقود: لا يبيع شيئاً في أول 30 يوماً بعد الإطلاق؛ وبعدها يتحرر كل يوم 3% من العملات التي اشتراها (99% في اليوم 63، وكلها في اليوم 64)؛ ولا يستطيع نقل عملات إلى محفظة أخرى قبل اليوم 64. القواعد تقيّد محفظة واحدة. المطوّر الذي يشتري عبر محافظ أخرى لا توقفه هذه القواعد؛ وتقرير أول 100 مشترٍ في صفحة كل عملة يُظهر المحافظ المرتبطة بالمطوّر.</li>
 </ul>
 <h2>5. الشبكات والعملات</h2>
@@ -785,7 +785,7 @@
 <ul>
 <li><strong>غير مدققة.</strong> العقود اجتازت اختباراتها، ومنها تداول عشوائي ومحاكاة هجمات. لكنها لم تُراجَع من مدقق أمني مستقل. أي خلل قد يسبب خسارة أموال.</li>
 <li><strong>لا إنقاذ.</strong> لا يستطيع أحد إيقاف سوق قائم أو إصلاحه. هذا يحمي الاحتياطي من البشر، ويزيل شبكة الأمان ضد الأخطاء البرمجية.</li>
-<li><strong>الرسوم.</strong> الشراء ثم البيع بسعر الأرضية يكلّف 9.75% إجمالاً.</li>
+<li><strong>الرسوم.</strong> الشراء ثم البيع بسعر الأرضية يكلّف 2.48% إجمالاً.</li>
 <li><strong>مخاطرة العلاوة.</strong> الأرضية تحمي سعر الأرضية. المال المدفوع فوق الأرضية غير محمي.</li>
 <li><strong>مخاطرة عملة الاحتياط.</strong> العملة المستقرة قد تفقد ارتباطها بالدولار، ومُصدرها يستطيع تجميد عنوان. والسهم المرمَّز يتبع سهمه وقد يقيّد من يحق له حمله. العقود لا تستطيع الحماية من أي من ذلك.</li>
 <li><strong>مخاطرة التحويل.</strong> الدفع بعملة الشبكة يعتمد على المحوّل وسيولته، وقد يكلّف أكثر من الدفع بعملة الاحتياط.</li>
@@ -943,7 +943,7 @@
 </tr>
 <tr>
 <td>交易手续费</td>
-<td>每次买入和卖出收取 5%</td>
+<td>每次买入和卖出收取 1.25%</td>
 </tr>
 <tr>
 <td>钱包上限</td>
@@ -956,12 +956,12 @@
 </tbody></table></div>
 
 <figure class="fig"><figcaption><span class="fig-n">图 1</span> 一枚代币的生命周期</figcaption>
-<ol class="fig-steps"><li><b>发行</b><span>创建者支付网络费用，不获得任何代币。</span></li><li><b>发售</b><span>8 亿枚代币以同一固定价格出售。每售出一枚，其价值都进入储备。</span></li><li><b>毕业</b><span>发售部分售罄。储备为这 8 亿枚代币持有约 81,684 美元。</span></li><li><b>毕业之后</b><span>最后 2 亿枚在底价之上出售，交易费用不断抬高底价。</span></li></ol>
-<p class="fig-any"><i class="sw sw-floor"></i>持有者可随时按底价卖回给储备，扣除 5% 的费用。</p></figure>
+<ol class="fig-steps"><li><b>发行</b><span>创建者支付网络费用，不获得任何代币。</span></li><li><b>发售</b><span>8 亿枚代币以同一固定价格出售。每售出一枚，其价值都进入储备。</span></li><li><b>毕业</b><span>发售部分售罄。储备为这 8 亿枚代币持有约 80,365 美元。</span></li><li><b>毕业之后</b><span>最后 2 亿枚在底价之上出售，交易费用不断抬高底价。</span></li></ol>
+<p class="fig-any"><i class="sw sw-floor"></i>持有者可随时按底价卖回给储备，扣除 1.25% 的费用。</p></figure>
 <h3>2.1 所有人同一个价格</h3>
 <p>前 8 亿枚代币以同样的价格卖给所有人，包括创建者。没有低价的早期轮次，所以没有人持有成本比你更低的代币。</p>
 <h3>2.2 全额覆盖的底价</h3>
-<p>每一枚离开市场的代币，都会向该代币的<strong>底价储备</strong>存入一份底价。因此储备中始终有足够的资金，按底价回购所有流通中的代币。任何持有者都可以随时把代币卖回给市场，收到底价扣除 5% 手续费后的金额。</p>
+<p>每一枚离开市场的代币，都会向该代币的<strong>底价储备</strong>存入一份底价。因此储备中始终有足够的资金，按底价回购所有流通中的代币。任何持有者都可以随时把代币卖回给市场，收到底价扣除 1.25% 手续费后的金额。</p>
 <p>以美元储备为例：</p>
 <div class="tw"><table>
 <thead>
@@ -975,53 +975,53 @@
 <td>$1,000.00</td>
 </tr>
 <tr>
-<td>买入手续费（5%）</td>
-<td>$50.00</td>
+<td>买入手续费（1.25%）</td>
+<td>$12.50</td>
 </tr>
 <tr>
 <td>你收到的代币</td>
-<td>9,500,000 枚</td>
+<td>9,875,000 枚</td>
 </tr>
 <tr>
 <td>按底价全部卖回</td>
-<td>扣费前 $950.00</td>
+<td>扣费前 $987.50</td>
 </tr>
 <tr>
-<td>卖出手续费（5%）</td>
-<td>$47.50</td>
+<td>卖出手续费（1.25%）</td>
+<td>$12.34</td>
 </tr>
 <tr>
 <td>你收到</td>
-<td>$902.50</td>
+<td>$975.16</td>
 </tr>
 </tbody></table></div>
-<p>按底价买入再卖出，手续费合计 9.75%。这是按底价买入的人因机制本身可能损失的最大比例。第 6 节中的风险另当别论。</p>
+<p>按底价买入再卖出，手续费合计 2.48%。这是按底价买入的人因机制本身可能损失的最大比例。第 6 节中的风险另当别论。</p>
 
 <figure class="fig"><figcaption><span class="fig-n">图 2</span> 1,000 美元的去向</figcaption>
 <div class="fig-bar"><div class="fig-bar-t">你用 1,000 美元买入</div>
-<div class="segs" dir="ltr" role="img" aria-label="你用 1,000 美元买入: 底价储备：你卖出时用它支付 $950, 留在储备中（2%） $20, 平台（2%） $20, 创建者（1%） $10"><i class="seg sw-floor" style="flex:950 0 0" title="底价储备：你卖出时用它支付: $950"></i><i class="seg sw-extra" style="flex:20 0 0" title="留在储备中（2%）: $20"></i><i class="seg sw-plat" style="flex:20 0 0" title="平台（2%）: $20"></i><i class="seg sw-crea" style="flex:10 0 0" title="创建者（1%）: $10"></i></div>
-<ul class="fig-key"><li><i class="sw sw-floor"></i><span>底价储备：你卖出时用它支付</span><b class="num">$950</b></li><li><i class="sw sw-extra"></i><span>留在储备中（2%）</span><b class="num">$20</b></li><li><i class="sw sw-plat"></i><span>平台（2%）</span><b class="num">$20</b></li><li><i class="sw sw-crea"></i><span>创建者（1%）</span><b class="num">$10</b></li></ul></div>
+<div class="segs" dir="ltr" role="img" aria-label="你用 1,000 美元买入: 底价储备：你卖出时用它支付 $987.50, 留在储备中（0.45%） $4.50, 平台（0.50%） $5, 创建者（0.30%） $3"><i class="seg sw-floor" style="flex:987.5 0 0" title="底价储备：你卖出时用它支付: $987.50"></i><i class="seg sw-extra" style="flex:4.5 0 0" title="留在储备中（0.45%）: $4.50"></i><i class="seg sw-plat" style="flex:5 0 0" title="平台（0.50%）: $5"></i><i class="seg sw-crea" style="flex:3 0 0" title="创建者（0.30%）: $3"></i></div>
+<ul class="fig-key"><li><i class="sw sw-floor"></i><span>底价储备：你卖出时用它支付</span><b class="num">$987.50</b></li><li><i class="sw sw-extra"></i><span>留在储备中（0.45%）</span><b class="num">$4.50</b></li><li><i class="sw sw-plat"></i><span>平台（0.50%）</span><b class="num">$5</b></li><li><i class="sw sw-crea"></i><span>创建者（0.30%）</span><b class="num">$3</b></li></ul></div>
 <div class="fig-bar"><div class="fig-bar-t">你把同样的代币卖回</div>
-<div class="segs" dir="ltr" role="img" aria-label="你把同样的代币卖回: 你收到 $902.50, 留在储备中（2%） $19, 平台（2%） $19, 创建者（1%） $9.50"><i class="seg sw-you" style="flex:902.5 0 0" title="你收到: $902.50"></i><i class="seg sw-extra" style="flex:19 0 0" title="留在储备中（2%）: $19"></i><i class="seg sw-plat" style="flex:19 0 0" title="平台（2%）: $19"></i><i class="seg sw-crea" style="flex:9.5 0 0" title="创建者（1%）: $9.50"></i></div>
-<ul class="fig-key"><li><i class="sw sw-you"></i><span>你收到</span><b class="num">$902.50</b></li><li><i class="sw sw-extra"></i><span>留在储备中（2%）</span><b class="num">$19</b></li><li><i class="sw sw-plat"></i><span>平台（2%）</span><b class="num">$19</b></li><li><i class="sw sw-crea"></i><span>创建者（1%）</span><b class="num">$9.50</b></li></ul></div>
-<p class="fig-note">买入后，储备持有 970 美元，而买回这些代币只需 950 美元。</p></figure>
+<div class="segs" dir="ltr" role="img" aria-label="你把同样的代币卖回: 你收到 $975.16, 留在储备中（0.45%） $4.44, 平台（0.50%） $4.94, 创建者（0.30%） $2.96"><i class="seg sw-you" style="flex:975.16 0 0" title="你收到: $975.16"></i><i class="seg sw-extra" style="flex:4.44 0 0" title="留在储备中（0.45%）: $4.44"></i><i class="seg sw-plat" style="flex:4.94 0 0" title="平台（0.50%）: $4.94"></i><i class="seg sw-crea" style="flex:2.96 0 0" title="创建者（0.30%）: $2.96"></i></div>
+<ul class="fig-key"><li><i class="sw sw-you"></i><span>你收到</span><b class="num">$975.16</b></li><li><i class="sw sw-extra"></i><span>留在储备中（0.45%）</span><b class="num">$4.44</b></li><li><i class="sw sw-plat"></i><span>平台（0.50%）</span><b class="num">$4.94</b></li><li><i class="sw sw-crea"></i><span>创建者（0.30%）</span><b class="num">$2.96</b></li></ul></div>
+<p class="fig-note">买入后，储备持有 992 美元，而买回这些代币只需 987.50 美元。</p></figure>
 <h3>2.3 毕业与上升的底价</h3>
-<p>当 8 亿枚发售代币全部售出后，该代币即为<strong>毕业</strong>。此后，每笔交易中留在储备里的 2% 会使储备超过所需金额，底价随之上调：</p>
+<p>当 8 亿枚发售代币全部售出后，该代币即为<strong>毕业</strong>。此后，每笔交易中留在储备里的 0.45% 会使储备超过所需金额，底价随之上调：</p>
 <blockquote>
 <p>底价 = 底价储备 ÷（流通代币数量 与 800,000,000 两者中的较大值）</p>
 </blockquote>
-<p>底价永不下调。毕业时，一个市值 $100,000 的代币的储备约为 $81,684，所以底价一开始就比发售价高约 2.1%，并随交易量继续上升。</p>
+<p>底价永不下调。毕业时，一个市值 $100,000 的代币的储备约为 $80,365，所以底价一开始就比发售价高约 0.46%，并随交易量继续上升。</p>
 
 <figure class="fig"><figcaption><span class="fig-n">图 3</span> 毕业后的底价</figcaption>
 <p class="fig-axis">底价，相对于发售价的倍数</p>
 <div class="fig-chart" dir="ltr" data-fig="floor" data-name="毕业后的底价">
-<svg viewBox="0 0 640 300" role="img" aria-label="毕业后的底价. 每笔交易的 2% 留在储备中，底价随之上调，且永不下调。图中按 8 亿枚流通代币计算。"><line class="grid" x1="46" x2="610" y1="270" y2="270"/><text class="tick" x="38" y="274" text-anchor="end">1.00×</text><line class="grid" x1="46" x2="610" y1="212.3" y2="212.3"/><text class="tick" x="38" y="216.3" text-anchor="end">1.25×</text><line class="grid" x1="46" x2="610" y1="154.5" y2="154.5"/><text class="tick" x="38" y="158.5" text-anchor="end">1.50×</text><line class="grid" x1="46" x2="610" y1="96.8" y2="96.8"/><text class="tick" x="38" y="100.8" text-anchor="end">1.75×</text><line class="grid" x1="46" x2="610" y1="39.1" y2="39.1"/><text class="tick" x="38" y="43.1" text-anchor="end">2.00×</text><text class="tick" x="46" y="291" text-anchor="middle">0</text><text class="tick" x="187" y="291" text-anchor="middle">1</text><text class="tick" x="328" y="291" text-anchor="middle">2</text><text class="tick" x="469" y="291" text-anchor="middle">3</text><text class="tick" x="610" y="291" text-anchor="middle">4</text>
-<path class="wash-floor" d="M46 265.1 L187 207.4 L328 149.7 L469 92 L610 34.2 L610 270 L46 270 Z"/><path class="ln ln-floor" d="M46 265.1 L187 207.4 L328 149.7 L469 92 L610 34.2"/><circle class="ring" cx="610" cy="34.2" r="6"/><circle class="dot-floor" cx="610" cy="34.2" r="4"/>
-<text class="val" x="600" y="24.200000000000003" text-anchor="end">2.02×</text>
+<svg viewBox="0 0 640 300" role="img" aria-label="毕业后的底价. 每笔交易的 0.45% 留在储备中，底价随之上调，且永不下调。图中按 8 亿枚流通代币计算。"><line class="grid" x1="46" x2="610" y1="270" y2="270"/><text class="tick" x="38" y="274" text-anchor="end">1.00×</text><line class="grid" x1="46" x2="610" y1="217.1" y2="217.1"/><text class="tick" x="38" y="221.1" text-anchor="end">1.25×</text><line class="grid" x1="46" x2="610" y1="164.2" y2="164.2"/><text class="tick" x="38" y="168.2" text-anchor="end">1.50×</text><line class="grid" x1="46" x2="610" y1="111.3" y2="111.3"/><text class="tick" x="38" y="115.3" text-anchor="end">1.75×</text><line class="grid" x1="46" x2="610" y1="58.3" y2="58.3"/><text class="tick" x="38" y="62.3" text-anchor="end">2.00×</text><text class="tick" x="46" y="291" text-anchor="middle">0</text><text class="tick" x="187" y="291" text-anchor="middle">5</text><text class="tick" x="328" y="291" text-anchor="middle">10</text><text class="tick" x="469" y="291" text-anchor="middle">15</text><text class="tick" x="610" y="291" text-anchor="middle">20</text>
+<path class="wash-floor" d="M46 269 L187 209.5 L328 150 L469 90.4 L610 30.9 L610 270 L46 270 Z"/><path class="ln ln-floor" d="M46 269 L187 209.5 L328 150 L469 90.4 L610 30.9"/><circle class="ring" cx="610" cy="30.9" r="6"/><circle class="dot-floor" cx="610" cy="30.9" r="4"/>
+<text class="val" x="600" y="20.9" text-anchor="end">2.13×</text>
 <line class="cross" y1="16" y2="270" hidden/></svg><div class="fig-tip" hidden></div></div>
 <p class="fig-axis x">毕业后的交易额（百万美元）</p>
-<p class="fig-note">每笔交易的 2% 留在储备中，底价随之上调，且永不下调。图中按 8 亿枚流通代币计算。</p>
-<details class="fig-tbl"><summary>数据</summary><div class="tw"><table><thead><tr><th>毕业后的交易额（百万美元）</th><th>底价，相对于发售价的倍数</th></tr></thead><tbody><tr><td class="num">$0M</td><td class="num">1.02×</td></tr><tr><td class="num">$1M</td><td class="num">1.27×</td></tr><tr><td class="num">$2M</td><td class="num">1.52×</td></tr><tr><td class="num">$3M</td><td class="num">1.77×</td></tr><tr><td class="num">$4M</td><td class="num">2.02×</td></tr></tbody></table></div></details></figure>
+<p class="fig-note">每笔交易的 0.45% 留在储备中，底价随之上调，且永不下调。图中按 8 亿枚流通代币计算。</p>
+<details class="fig-tbl"><summary>数据</summary><div class="tw"><table><thead><tr><th>毕业后的交易额（百万美元）</th><th>底价，相对于发售价的倍数</th></tr></thead><tbody><tr><td class="num">$0M</td><td class="num">1.00×</td></tr><tr><td class="num">$5M</td><td class="num">1.29×</td></tr><tr><td class="num">$10M</td><td class="num">1.57×</td></tr><tr><td class="num">$15M</td><td class="num">1.85×</td></tr><tr><td class="num">$20M</td><td class="num">2.13×</td></tr></tbody></table></div></details></figure>
 <h3>2.4 底价之上</h3>
 <p>最后 2 亿枚代币的价格是底价加上一份溢价，溢价随着这部分代币售出而增长。溢价存放在单独的<strong>溢价储备</strong>中，当代币沿同一条线卖回时返还。</p>
 <div class="tw"><table>
@@ -1072,7 +1072,7 @@
 <p class="fig-axis x">已售出的代币（百万枚）</p>
 <p class="fig-note">曲线一直延伸到 9.9 亿枚，届时价格达到发售价的 400 倍。</p>
 <details class="fig-tbl"><summary>数据</summary><div class="tw"><table><thead><tr><th>已售出的代币（百万枚）</th><th>买入下一枚代币的价格</th><th>底价</th></tr></thead><tbody><tr><td class="num">0M</td><td class="num">1×</td><td class="num">1×</td></tr><tr><td class="num">800M</td><td class="num">1×</td><td class="num">1×</td></tr><tr><td class="num">850M</td><td class="num">1.78×</td><td class="num">1×</td></tr><tr><td class="num">900M</td><td class="num">4×</td><td class="num">1×</td></tr><tr><td class="num">950M</td><td class="num">16×</td><td class="num">1×</td></tr><tr><td class="num">990M</td><td class="num">400×</td><td class="num">1×</td></tr></tbody></table></div></details></figure>
-<h3>2.5 5% 的去向</h3>
+<h3>2.5 1.25% 的去向</h3>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -1082,17 +1082,17 @@
 </tr>
 </thead>
 <tbody><tr>
-<td>1%</td>
+<td>0.30%</td>
 <td>代币的创建者</td>
 <td>只有在有人交易该代币时才支付</td>
 </tr>
 <tr>
-<td>2%</td>
+<td>0.45%</td>
 <td>该代币的底价储备</td>
 <td>毕业后为所有持有者抬高底价</td>
 </tr>
 <tr>
-<td>2%</td>
+<td>0.50%</td>
 <td>平台钱包</td>
 <td>维持平台运营</td>
 </tr>
@@ -1143,7 +1143,7 @@
 </thead>
 <tbody><tr>
 <td>代币的储备</td>
-<td>没有任何人。资金只会按公式付给卖出者、作为 1% 手续费付给创建者，或作为 2% 手续费付给平台钱包</td>
+<td>没有任何人。资金只会按公式付给卖出者、作为 0.30% 手续费付给创建者，或作为 0.50% 手续费付给平台钱包</td>
 </tr>
 <tr>
 <td>代币</td>
@@ -1151,7 +1151,7 @@
 </tr>
 <tr>
 <td>平台钱包</td>
-<td>平台团队。它收取 2% 手续费</td>
+<td>平台团队。它收取 0.50% 手续费</td>
 </tr>
 <tr>
 <td>工厂合约的所有者</td>
@@ -1165,7 +1165,7 @@
 <ul>
 <li>发行只需一笔链上交易，没有上币费。</li>
 <li>创建者不会收到任何代币。如果想持有，需要和其他人一样按发售价购买，并受同样的 2.5% 上限约束；通过受保护购买（方案 2），创建者钱包最多持有 5%。</li>
-<li>创建者可获得其代币每笔交易的 1%，随着代币交易自动支付到其钱包。</li>
+<li>创建者可获得其代币每笔交易的 0.30%，随着代币交易自动支付到其钱包。</li>
 <li>针对创建者自己钱包的发行规则，由合约强制执行：发行后 30 天内不能卖出任何代币；此后每天解锁其所购代币的 3%（第 63 天达到 99%，第 64 天全部解锁）；第 64 天之前不能把代币转到其他钱包。这些规则约束的是一个钱包。创建者若通过其他钱包购买，这些规则拦不住；每个代币页面上的前 100 名买家报告会显示与创建者关联的钱包。</li>
 </ul>
 <h2>5. 网络与储备货币</h2>
@@ -1180,7 +1180,7 @@
 <ul>
 <li><strong>未经审计。</strong> 合约已通过自身的测试，包括随机交易和攻击模拟，但尚未经过独立安全审计机构的审查。漏洞可能导致资金损失。</li>
 <li><strong>无法救援。</strong> 没有人能暂停或修复正在运行的市场。这保护了储备不受人为干预，但也去掉了应对漏洞的安全网。</li>
-<li><strong>手续费。</strong> 按底价买入再卖出，合计成本为 9.75%。</li>
+<li><strong>手续费。</strong> 按底价买入再卖出，合计成本为 2.48%。</li>
 <li><strong>溢价风险。</strong> 底价保护的是底价。在底价之上支付的资金不受保护。</li>
 <li><strong>储备代币风险。</strong> 稳定币可能脱锚，其发行方可以冻结地址。代币化股票跟随其股票价格，并且可能限制谁可以持有。合约无法防范这些情况。</li>
 <li><strong>兑换风险。</strong> 用网络原生货币支付取决于路由及其流动性，成本可能高于用储备代币支付。</li>
@@ -1338,7 +1338,7 @@
 </tr>
 <tr>
 <td>Comisión de operación</td>
-<td>5% de cada compra y de cada venta</td>
+<td>1.25% de cada compra y de cada venta</td>
 </tr>
 <tr>
 <td>Límite por billetera</td>
@@ -1351,12 +1351,12 @@
 </tbody></table></div>
 
 <figure class="fig"><figcaption><span class="fig-n">Figura 1</span> La vida de una moneda</figcaption>
-<ol class="fig-steps"><li><b>Lanzamiento</b><span>El creador paga la comisión de la red y no recibe monedas.</span></li><li><b>Venta</b><span>800 M de monedas a un único precio fijo. El valor de cada moneda vendida entra en la reserva.</span></li><li><b>Graduación</b><span>La venta se agota. La reserva guarda unos 81.684 $ por esos 800 M de monedas.</span></li><li><b>Tras la graduación</b><span>Los últimos 200 M se venden por encima del mínimo, y las comisiones de las operaciones siguen subiendo el mínimo.</span></li></ol>
-<p class="fig-any"><i class="sw sw-floor"></i>En cualquier momento, un titular puede vender a la reserva al precio mínimo, menos la comisión del 5%.</p></figure>
+<ol class="fig-steps"><li><b>Lanzamiento</b><span>El creador paga la comisión de la red y no recibe monedas.</span></li><li><b>Venta</b><span>800 M de monedas a un único precio fijo. El valor de cada moneda vendida entra en la reserva.</span></li><li><b>Graduación</b><span>La venta se agota. La reserva guarda unos 80.365 $ por esos 800 M de monedas.</span></li><li><b>Tras la graduación</b><span>Los últimos 200 M se venden por encima del mínimo, y las comisiones de las operaciones siguen subiendo el mínimo.</span></li></ol>
+<p class="fig-any"><i class="sw sw-floor"></i>En cualquier momento, un titular puede vender a la reserva al precio mínimo, menos la comisión del 1,25%.</p></figure>
 <h3>2.1 Un solo precio para todos</h3>
 <p>Las primeras 800 millones de monedas se venden al mismo precio a todo el mundo, incluido el creador. No hay ronda inicial barata, así que nadie tiene monedas que le hayan costado menos que a ti.</p>
 <h3>2.2 El mínimo cubierto</h3>
-<p>Cada moneda que sale del mercado deposita un precio mínimo en la <strong>reserva del mínimo</strong> de esa moneda. Por eso la reserva siempre tiene lo suficiente para recomprar todas las monedas en circulación al precio mínimo. Cualquier titular puede vender al mercado en cualquier momento y recibir el precio mínimo, menos la comisión del 5%.</p>
+<p>Cada moneda que sale del mercado deposita un precio mínimo en la <strong>reserva del mínimo</strong> de esa moneda. Por eso la reserva siempre tiene lo suficiente para recomprar todas las monedas en circulación al precio mínimo. Cualquier titular puede vender al mercado en cualquier momento y recibir el precio mínimo, menos la comisión del 1.25%.</p>
 <p>Ejemplo con reserva en dólares:</p>
 <div class="tw"><table>
 <thead>
@@ -1370,53 +1370,53 @@
 <td>$1,000.00</td>
 </tr>
 <tr>
-<td>Comisión de la compra (5%)</td>
-<td>$50.00</td>
+<td>Comisión de la compra (1.25%)</td>
+<td>$12.50</td>
 </tr>
 <tr>
 <td>Monedas que recibes</td>
-<td>9,500,000</td>
+<td>9,875,000</td>
 </tr>
 <tr>
 <td>Las vendes todas al precio mínimo</td>
-<td>$950.00 antes de la comisión</td>
+<td>$987.50 antes de la comisión</td>
 </tr>
 <tr>
-<td>Comisión de la venta (5%)</td>
-<td>$47.50</td>
+<td>Comisión de la venta (1.25%)</td>
+<td>$12.34</td>
 </tr>
 <tr>
 <td>Recibes</td>
-<td>$902.50</td>
+<td>$975.16</td>
 </tr>
 </tbody></table></div>
-<p>Comprar y luego vender al precio mínimo cuesta un 9.75% en comisiones. Eso es lo máximo que un comprador al precio mínimo puede perder por el mecanismo en sí. Los riesgos de la sección 6 son aparte.</p>
+<p>Comprar y luego vender al precio mínimo cuesta un 2.48% en comisiones. Eso es lo máximo que un comprador al precio mínimo puede perder por el mecanismo en sí. Los riesgos de la sección 6 son aparte.</p>
 
 <figure class="fig"><figcaption><span class="fig-n">Figura 2</span> A dónde van 1.000 $</figcaption>
 <div class="fig-bar"><div class="fig-bar-t">Compras con 1.000 $</div>
-<div class="segs" dir="ltr" role="img" aria-label="Compras con 1.000 $: Reserva del mínimo: paga tus monedas si vendes $950, Se queda en la reserva (2%) $20, Plataforma (2%) $20, Creador (1%) $10"><i class="seg sw-floor" style="flex:950 0 0" title="Reserva del mínimo: paga tus monedas si vendes: $950"></i><i class="seg sw-extra" style="flex:20 0 0" title="Se queda en la reserva (2%): $20"></i><i class="seg sw-plat" style="flex:20 0 0" title="Plataforma (2%): $20"></i><i class="seg sw-crea" style="flex:10 0 0" title="Creador (1%): $10"></i></div>
-<ul class="fig-key"><li><i class="sw sw-floor"></i><span>Reserva del mínimo: paga tus monedas si vendes</span><b class="num">$950</b></li><li><i class="sw sw-extra"></i><span>Se queda en la reserva (2%)</span><b class="num">$20</b></li><li><i class="sw sw-plat"></i><span>Plataforma (2%)</span><b class="num">$20</b></li><li><i class="sw sw-crea"></i><span>Creador (1%)</span><b class="num">$10</b></li></ul></div>
+<div class="segs" dir="ltr" role="img" aria-label="Compras con 1.000 $: Reserva del mínimo: paga tus monedas si vendes $987.50, Se queda en la reserva (0,45%) $4.50, Plataforma (0,50%) $5, Creador (0,30%) $3"><i class="seg sw-floor" style="flex:987.5 0 0" title="Reserva del mínimo: paga tus monedas si vendes: $987.50"></i><i class="seg sw-extra" style="flex:4.5 0 0" title="Se queda en la reserva (0,45%): $4.50"></i><i class="seg sw-plat" style="flex:5 0 0" title="Plataforma (0,50%): $5"></i><i class="seg sw-crea" style="flex:3 0 0" title="Creador (0,30%): $3"></i></div>
+<ul class="fig-key"><li><i class="sw sw-floor"></i><span>Reserva del mínimo: paga tus monedas si vendes</span><b class="num">$987.50</b></li><li><i class="sw sw-extra"></i><span>Se queda en la reserva (0,45%)</span><b class="num">$4.50</b></li><li><i class="sw sw-plat"></i><span>Plataforma (0,50%)</span><b class="num">$5</b></li><li><i class="sw sw-crea"></i><span>Creador (0,30%)</span><b class="num">$3</b></li></ul></div>
 <div class="fig-bar"><div class="fig-bar-t">Vendes esas mismas monedas</div>
-<div class="segs" dir="ltr" role="img" aria-label="Vendes esas mismas monedas: Recibes $902.50, Se queda en la reserva (2%) $19, Plataforma (2%) $19, Creador (1%) $9.50"><i class="seg sw-you" style="flex:902.5 0 0" title="Recibes: $902.50"></i><i class="seg sw-extra" style="flex:19 0 0" title="Se queda en la reserva (2%): $19"></i><i class="seg sw-plat" style="flex:19 0 0" title="Plataforma (2%): $19"></i><i class="seg sw-crea" style="flex:9.5 0 0" title="Creador (1%): $9.50"></i></div>
-<ul class="fig-key"><li><i class="sw sw-you"></i><span>Recibes</span><b class="num">$902.50</b></li><li><i class="sw sw-extra"></i><span>Se queda en la reserva (2%)</span><b class="num">$19</b></li><li><i class="sw sw-plat"></i><span>Plataforma (2%)</span><b class="num">$19</b></li><li><i class="sw sw-crea"></i><span>Creador (1%)</span><b class="num">$9.50</b></li></ul></div>
-<p class="fig-note">Tras la compra, la reserva guarda 970 $ por monedas que puede recomprar por 950 $.</p></figure>
+<div class="segs" dir="ltr" role="img" aria-label="Vendes esas mismas monedas: Recibes $975.16, Se queda en la reserva (0,45%) $4.44, Plataforma (0,50%) $4.94, Creador (0,30%) $2.96"><i class="seg sw-you" style="flex:975.16 0 0" title="Recibes: $975.16"></i><i class="seg sw-extra" style="flex:4.44 0 0" title="Se queda en la reserva (0,45%): $4.44"></i><i class="seg sw-plat" style="flex:4.94 0 0" title="Plataforma (0,50%): $4.94"></i><i class="seg sw-crea" style="flex:2.96 0 0" title="Creador (0,30%): $2.96"></i></div>
+<ul class="fig-key"><li><i class="sw sw-you"></i><span>Recibes</span><b class="num">$975.16</b></li><li><i class="sw sw-extra"></i><span>Se queda en la reserva (0,45%)</span><b class="num">$4.44</b></li><li><i class="sw sw-plat"></i><span>Plataforma (0,50%)</span><b class="num">$4.94</b></li><li><i class="sw sw-crea"></i><span>Creador (0,30%)</span><b class="num">$2.96</b></li></ul></div>
+<p class="fig-note">Tras la compra, la reserva guarda 992 $ por monedas que puede recomprar por 987,50 $.</p></figure>
 <h3>2.3 Graduación y mínimo ascendente</h3>
-<p>Cuando se han vendido las 800 millones de monedas de la venta, la moneda se ha <strong>graduado</strong>. A partir de ahí, el 2% de cada operación que se queda en la reserva la hace mayor de lo necesario, y el precio mínimo se sube para igualarla:</p>
+<p>Cuando se han vendido las 800 millones de monedas de la venta, la moneda se ha <strong>graduado</strong>. A partir de ahí, el 0.45% de cada operación que se queda en la reserva la hace mayor de lo necesario, y el precio mínimo se sube para igualarla:</p>
 <blockquote>
 <p>precio mínimo = reserva del mínimo ÷ el mayor entre (monedas en circulación, 800,000,000)</p>
 </blockquote>
-<p>El precio mínimo nunca baja. En la graduación la reserva tiene unos $81,684 para una moneda de $100,000, así que el mínimo empieza alrededor de un 2.1% por encima del precio de venta y sube con el volumen de operaciones.</p>
+<p>El precio mínimo nunca baja. En la graduación la reserva tiene unos $80,365 para una moneda de $100,000, así que el mínimo empieza alrededor de un 0.46% por encima del precio de venta y sube con el volumen de operaciones.</p>
 
 <figure class="fig"><figcaption><span class="fig-n">Figura 3</span> El mínimo tras la graduación</figcaption>
 <p class="fig-axis">Precio mínimo, como múltiplo del precio de venta</p>
 <div class="fig-chart" dir="ltr" data-fig="floor" data-name="El mínimo tras la graduación">
-<svg viewBox="0 0 640 300" role="img" aria-label="El mínimo tras la graduación. El 2% de cada operación se queda en la reserva y el mínimo sube en consecuencia. Nunca baja. Calculado para 800 M de monedas en circulación."><line class="grid" x1="46" x2="610" y1="270" y2="270"/><text class="tick" x="38" y="274" text-anchor="end">1.00×</text><line class="grid" x1="46" x2="610" y1="212.3" y2="212.3"/><text class="tick" x="38" y="216.3" text-anchor="end">1.25×</text><line class="grid" x1="46" x2="610" y1="154.5" y2="154.5"/><text class="tick" x="38" y="158.5" text-anchor="end">1.50×</text><line class="grid" x1="46" x2="610" y1="96.8" y2="96.8"/><text class="tick" x="38" y="100.8" text-anchor="end">1.75×</text><line class="grid" x1="46" x2="610" y1="39.1" y2="39.1"/><text class="tick" x="38" y="43.1" text-anchor="end">2.00×</text><text class="tick" x="46" y="291" text-anchor="middle">0</text><text class="tick" x="187" y="291" text-anchor="middle">1</text><text class="tick" x="328" y="291" text-anchor="middle">2</text><text class="tick" x="469" y="291" text-anchor="middle">3</text><text class="tick" x="610" y="291" text-anchor="middle">4</text>
-<path class="wash-floor" d="M46 265.1 L187 207.4 L328 149.7 L469 92 L610 34.2 L610 270 L46 270 Z"/><path class="ln ln-floor" d="M46 265.1 L187 207.4 L328 149.7 L469 92 L610 34.2"/><circle class="ring" cx="610" cy="34.2" r="6"/><circle class="dot-floor" cx="610" cy="34.2" r="4"/>
-<text class="val" x="600" y="24.200000000000003" text-anchor="end">2.02×</text>
+<svg viewBox="0 0 640 300" role="img" aria-label="El mínimo tras la graduación. El 0,45% de cada operación se queda en la reserva y el mínimo sube en consecuencia. Nunca baja. Calculado para 800 M de monedas en circulación."><line class="grid" x1="46" x2="610" y1="270" y2="270"/><text class="tick" x="38" y="274" text-anchor="end">1.00×</text><line class="grid" x1="46" x2="610" y1="217.1" y2="217.1"/><text class="tick" x="38" y="221.1" text-anchor="end">1.25×</text><line class="grid" x1="46" x2="610" y1="164.2" y2="164.2"/><text class="tick" x="38" y="168.2" text-anchor="end">1.50×</text><line class="grid" x1="46" x2="610" y1="111.3" y2="111.3"/><text class="tick" x="38" y="115.3" text-anchor="end">1.75×</text><line class="grid" x1="46" x2="610" y1="58.3" y2="58.3"/><text class="tick" x="38" y="62.3" text-anchor="end">2.00×</text><text class="tick" x="46" y="291" text-anchor="middle">0</text><text class="tick" x="187" y="291" text-anchor="middle">5</text><text class="tick" x="328" y="291" text-anchor="middle">10</text><text class="tick" x="469" y="291" text-anchor="middle">15</text><text class="tick" x="610" y="291" text-anchor="middle">20</text>
+<path class="wash-floor" d="M46 269 L187 209.5 L328 150 L469 90.4 L610 30.9 L610 270 L46 270 Z"/><path class="ln ln-floor" d="M46 269 L187 209.5 L328 150 L469 90.4 L610 30.9"/><circle class="ring" cx="610" cy="30.9" r="6"/><circle class="dot-floor" cx="610" cy="30.9" r="4"/>
+<text class="val" x="600" y="20.9" text-anchor="end">2.13×</text>
 <line class="cross" y1="16" y2="270" hidden/></svg><div class="fig-tip" hidden></div></div>
 <p class="fig-axis x">Dinero negociado tras la graduación, en millones de dólares</p>
-<p class="fig-note">El 2% de cada operación se queda en la reserva y el mínimo sube en consecuencia. Nunca baja. Calculado para 800 M de monedas en circulación.</p>
-<details class="fig-tbl"><summary>Cifras</summary><div class="tw"><table><thead><tr><th>Dinero negociado tras la graduación, en millones de dólares</th><th>Precio mínimo, como múltiplo del precio de venta</th></tr></thead><tbody><tr><td class="num">$0M</td><td class="num">1.02×</td></tr><tr><td class="num">$1M</td><td class="num">1.27×</td></tr><tr><td class="num">$2M</td><td class="num">1.52×</td></tr><tr><td class="num">$3M</td><td class="num">1.77×</td></tr><tr><td class="num">$4M</td><td class="num">2.02×</td></tr></tbody></table></div></details></figure>
+<p class="fig-note">El 0,45% de cada operación se queda en la reserva y el mínimo sube en consecuencia. Nunca baja. Calculado para 800 M de monedas en circulación.</p>
+<details class="fig-tbl"><summary>Cifras</summary><div class="tw"><table><thead><tr><th>Dinero negociado tras la graduación, en millones de dólares</th><th>Precio mínimo, como múltiplo del precio de venta</th></tr></thead><tbody><tr><td class="num">$0M</td><td class="num">1.00×</td></tr><tr><td class="num">$5M</td><td class="num">1.29×</td></tr><tr><td class="num">$10M</td><td class="num">1.57×</td></tr><tr><td class="num">$15M</td><td class="num">1.85×</td></tr><tr><td class="num">$20M</td><td class="num">2.13×</td></tr></tbody></table></div></details></figure>
 <h3>2.4 Por encima del mínimo</h3>
 <p>Las últimas 200 millones de monedas cuestan el precio mínimo más una prima que crece a medida que se agotan. La prima se guarda en una <strong>reserva de primas</strong> separada y se devuelve cuando las monedas se venden recorriendo la misma línea.</p>
 <div class="tw"><table>
@@ -1467,7 +1467,7 @@
 <p class="fig-axis x">Monedas vendidas, en millones</p>
 <p class="fig-note">La curva continúa hasta 990 M de monedas, donde el precio alcanza 400 veces el precio de venta.</p>
 <details class="fig-tbl"><summary>Cifras</summary><div class="tw"><table><thead><tr><th>Monedas vendidas, en millones</th><th>Precio de compra de la siguiente moneda</th><th>Precio mínimo</th></tr></thead><tbody><tr><td class="num">0M</td><td class="num">1×</td><td class="num">1×</td></tr><tr><td class="num">800M</td><td class="num">1×</td><td class="num">1×</td></tr><tr><td class="num">850M</td><td class="num">1.78×</td><td class="num">1×</td></tr><tr><td class="num">900M</td><td class="num">4×</td><td class="num">1×</td></tr><tr><td class="num">950M</td><td class="num">16×</td><td class="num">1×</td></tr><tr><td class="num">990M</td><td class="num">400×</td><td class="num">1×</td></tr></tbody></table></div></details></figure>
-<h3>2.5 A dónde va el 5%</h3>
+<h3>2.5 A dónde va el 1.25%</h3>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -1477,17 +1477,17 @@
 </tr>
 </thead>
 <tbody><tr>
-<td>1%</td>
+<td>0.30%</td>
 <td>El creador de la moneda</td>
 <td>Se paga solo cuando la gente opera con la moneda</td>
 </tr>
 <tr>
-<td>2%</td>
+<td>0.45%</td>
 <td>La reserva del mínimo de la moneda</td>
 <td>Sube el mínimo para todos los titulares tras la graduación</td>
 </tr>
 <tr>
-<td>2%</td>
+<td>0.50%</td>
 <td>La billetera de la plataforma</td>
 <td>Mantiene la plataforma</td>
 </tr>
@@ -1538,7 +1538,7 @@
 </thead>
 <tbody><tr>
 <td>Las reservas de una moneda</td>
-<td>Nadie. El dinero sale solo hacia un vendedor según la fórmula, hacia el creador como comisión del 1% o hacia la billetera de la plataforma como comisión del 2%</td>
+<td>Nadie. El dinero sale solo hacia un vendedor según la fórmula, hacia el creador como comisión del 0.30% o hacia la billetera de la plataforma como comisión del 0.50%</td>
 </tr>
 <tr>
 <td>Una moneda</td>
@@ -1546,7 +1546,7 @@
 </tr>
 <tr>
 <td>La billetera de la plataforma</td>
-<td>El equipo de la plataforma. Recibe la comisión del 2%</td>
+<td>El equipo de la plataforma. Recibe la comisión del 0.50%</td>
 </tr>
 <tr>
 <td>El propietario de la fábrica</td>
@@ -1560,7 +1560,7 @@
 <ul>
 <li>Lanzar cuesta una transacción de red. No hay comisión de listado.</li>
 <li>El creador no recibe monedas. Para tener la moneda, compra al precio de venta como todos, dentro del mismo límite del 2.5%; con compras protegidas (plan 2) la billetera del creador se detiene en el 5%.</li>
-<li>El creador gana el 1% de cada operación con su moneda, y se le paga automáticamente en su billetera a medida que la moneda se negocia.</li>
+<li>El creador gana el 0.30% de cada operación con su moneda, y se le paga automáticamente en su billetera a medida que la moneda se negocia.</li>
 <li>Reglas de lanzamiento para la billetera del propio creador, impuestas por los contratos: no vende nada durante 30 días tras el lanzamiento; desde entonces se libera cada día el 3% de las monedas que compró (99% el día 63, todas el día 64); y no puede mover monedas a otra billetera hasta el día 64. Las reglas atan a una billetera. Un creador que compra con otras billeteras no queda frenado por ellas; el informe de los primeros 100 compradores en la página de cada moneda muestra las billeteras vinculadas al creador.</li>
 </ul>
 <h2>5. Redes y monedas de reserva</h2>
@@ -1575,7 +1575,7 @@
 <ul>
 <li><strong>Sin auditoría.</strong> Los contratos han superado sus propias pruebas, incluidas operaciones aleatorias y simulaciones de ataques. No han sido revisados por un auditor de seguridad independiente. Un error podría causar pérdida de fondos.</li>
 <li><strong>Sin rescate.</strong> Nadie puede pausar ni arreglar un mercado en marcha. Esto protege la reserva de las personas y elimina la red de seguridad frente a errores.</li>
-<li><strong>Comisiones.</strong> Comprar y vender al precio mínimo cuesta un 9.75% en total.</li>
+<li><strong>Comisiones.</strong> Comprar y vender al precio mínimo cuesta un 2.48% en total.</li>
 <li><strong>Riesgo de la prima.</strong> El mínimo protege el precio mínimo. El dinero pagado por encima del mínimo no está protegido.</li>
 <li><strong>Riesgo del token de reserva.</strong> Una stablecoin puede perder su paridad y su emisor puede congelar una dirección. Una acción tokenizada sigue a su acción y puede restringir quién puede tenerla. Los contratos no pueden defender contra nada de esto.</li>
 <li><strong>Riesgo de intercambio.</strong> Pagar con la moneda propia de la red depende del enrutador y de su liquidez, y puede costar más que pagar con el token de reserva.</li>
@@ -1733,7 +1733,7 @@
 </tr>
 <tr>
 <td>ट्रेडिंग शुल्क</td>
-<td>हर ख़रीद और हर बिक्री पर 5%</td>
+<td>हर ख़रीद और हर बिक्री पर 1.25%</td>
 </tr>
 <tr>
 <td>वॉलेट सीमा</td>
@@ -1746,12 +1746,12 @@
 </tbody></table></div>
 
 <figure class="fig"><figcaption><span class="fig-n">चित्र 1</span> एक कॉइन का जीवन</figcaption>
-<ol class="fig-steps"><li><b>लॉन्च</b><span>बनाने वाला नेटवर्क शुल्क देता है और उसे कोई कॉइन नहीं मिलता।</span></li><li><b>बिक्री</b><span>80 करोड़ कॉइन एक ही तय कीमत पर। बिके हर कॉइन का मूल्य रिज़र्व में जाता है।</span></li><li><b>ग्रेजुएशन</b><span>बिक्री पूरी हो जाती है। उन 80 करोड़ कॉइन के लिए रिज़र्व में लगभग $81,684 होते हैं।</span></li><li><b>ग्रेजुएशन के बाद</b><span>आख़िरी 20 करोड़ कॉइन फ़्लोर से ऊपर बिकते हैं, और ट्रेडिंग की फ़ीस फ़्लोर को बढ़ाती रहती है।</span></li></ol>
-<p class="fig-any"><i class="sw sw-floor"></i>धारक किसी भी समय फ़्लोर कीमत पर, 5% फ़ीस घटाकर, रिज़र्व को वापस बेच सकता है।</p></figure>
+<ol class="fig-steps"><li><b>लॉन्च</b><span>बनाने वाला नेटवर्क शुल्क देता है और उसे कोई कॉइन नहीं मिलता।</span></li><li><b>बिक्री</b><span>80 करोड़ कॉइन एक ही तय कीमत पर। बिके हर कॉइन का मूल्य रिज़र्व में जाता है।</span></li><li><b>ग्रेजुएशन</b><span>बिक्री पूरी हो जाती है। उन 80 करोड़ कॉइन के लिए रिज़र्व में लगभग $80,365 होते हैं।</span></li><li><b>ग्रेजुएशन के बाद</b><span>आख़िरी 20 करोड़ कॉइन फ़्लोर से ऊपर बिकते हैं, और ट्रेडिंग की फ़ीस फ़्लोर को बढ़ाती रहती है।</span></li></ol>
+<p class="fig-any"><i class="sw sw-floor"></i>धारक किसी भी समय फ़्लोर कीमत पर, 1.25% फ़ीस घटाकर, रिज़र्व को वापस बेच सकता है।</p></figure>
 <h3>2.1 सबके लिए एक कीमत</h3>
 <p>पहले 80 करोड़ कॉइन सबको एक ही कीमत पर बेचे जाते हैं, बनाने वाले को भी। कोई सस्ता शुरुआती दौर नहीं है, इसलिए किसी के पास आपसे कम लागत वाले कॉइन नहीं होते।</p>
 <h3>2.2 पूरी तरह कवर किया गया फ़्लोर</h3>
-<p>बाज़ार से बाहर जाने वाला हर कॉइन उस कॉइन के <strong>फ़्लोर रिज़र्व</strong> में एक फ़्लोर कीमत जमा करता है। इसलिए रिज़र्व में हमेशा इतना पैसा रहता है कि चलन में मौजूद हर कॉइन को फ़्लोर कीमत पर वापस ख़रीदा जा सके। कोई भी धारक किसी भी समय कॉइन बाज़ार को वापस बेच सकता है और 5% शुल्क घटाकर फ़्लोर कीमत पा सकता है।</p>
+<p>बाज़ार से बाहर जाने वाला हर कॉइन उस कॉइन के <strong>फ़्लोर रिज़र्व</strong> में एक फ़्लोर कीमत जमा करता है। इसलिए रिज़र्व में हमेशा इतना पैसा रहता है कि चलन में मौजूद हर कॉइन को फ़्लोर कीमत पर वापस ख़रीदा जा सके। कोई भी धारक किसी भी समय कॉइन बाज़ार को वापस बेच सकता है और 1.25% शुल्क घटाकर फ़्लोर कीमत पा सकता है।</p>
 <p>डॉलर रिज़र्व के साथ उदाहरण:</p>
 <div class="tw"><table>
 <thead>
@@ -1765,53 +1765,53 @@
 <td>$1,000.00</td>
 </tr>
 <tr>
-<td>ख़रीद पर शुल्क (5%)</td>
-<td>$50.00</td>
+<td>ख़रीद पर शुल्क (1.25%)</td>
+<td>$12.50</td>
 </tr>
 <tr>
 <td>आपको मिलने वाले कॉइन</td>
-<td>9,500,000</td>
+<td>9,875,000</td>
 </tr>
 <tr>
 <td>आप सब कॉइन फ़्लोर कीमत पर वापस बेचते हैं</td>
-<td>शुल्क से पहले $950.00</td>
+<td>शुल्क से पहले $987.50</td>
 </tr>
 <tr>
-<td>बिक्री पर शुल्क (5%)</td>
-<td>$47.50</td>
+<td>बिक्री पर शुल्क (1.25%)</td>
+<td>$12.34</td>
 </tr>
 <tr>
 <td>आपको मिलता है</td>
-<td>$902.50</td>
+<td>$975.16</td>
 </tr>
 </tbody></table></div>
-<p>फ़्लोर कीमत पर ख़रीदकर फिर बेचने में कुल 9.75% शुल्क लगता है। फ़्लोर कीमत पर ख़रीदने वाला सिर्फ़ इस व्यवस्था की वजह से अधिकतम इतना ही खो सकता है। खंड 6 के जोखिम अलग हैं।</p>
+<p>फ़्लोर कीमत पर ख़रीदकर फिर बेचने में कुल 2.48% शुल्क लगता है। फ़्लोर कीमत पर ख़रीदने वाला सिर्फ़ इस व्यवस्था की वजह से अधिकतम इतना ही खो सकता है। खंड 6 के जोखिम अलग हैं।</p>
 
 <figure class="fig"><figcaption><span class="fig-n">चित्र 2</span> $1,000 कहाँ जाता है</figcaption>
 <div class="fig-bar"><div class="fig-bar-t">आप $1,000 से ख़रीदते हैं</div>
-<div class="segs" dir="ltr" role="img" aria-label="आप $1,000 से ख़रीदते हैं: फ़्लोर रिज़र्व: बेचने पर आपके कॉइन का भुगतान यहीं से $950, रिज़र्व में रहता है (2%) $20, प्लेटफ़ॉर्म (2%) $20, बनाने वाला (1%) $10"><i class="seg sw-floor" style="flex:950 0 0" title="फ़्लोर रिज़र्व: बेचने पर आपके कॉइन का भुगतान यहीं से: $950"></i><i class="seg sw-extra" style="flex:20 0 0" title="रिज़र्व में रहता है (2%): $20"></i><i class="seg sw-plat" style="flex:20 0 0" title="प्लेटफ़ॉर्म (2%): $20"></i><i class="seg sw-crea" style="flex:10 0 0" title="बनाने वाला (1%): $10"></i></div>
-<ul class="fig-key"><li><i class="sw sw-floor"></i><span>फ़्लोर रिज़र्व: बेचने पर आपके कॉइन का भुगतान यहीं से</span><b class="num">$950</b></li><li><i class="sw sw-extra"></i><span>रिज़र्व में रहता है (2%)</span><b class="num">$20</b></li><li><i class="sw sw-plat"></i><span>प्लेटफ़ॉर्म (2%)</span><b class="num">$20</b></li><li><i class="sw sw-crea"></i><span>बनाने वाला (1%)</span><b class="num">$10</b></li></ul></div>
+<div class="segs" dir="ltr" role="img" aria-label="आप $1,000 से ख़रीदते हैं: फ़्लोर रिज़र्व: बेचने पर आपके कॉइन का भुगतान यहीं से $987.50, रिज़र्व में रहता है (0.45%) $4.50, प्लेटफ़ॉर्म (0.50%) $5, बनाने वाला (0.30%) $3"><i class="seg sw-floor" style="flex:987.5 0 0" title="फ़्लोर रिज़र्व: बेचने पर आपके कॉइन का भुगतान यहीं से: $987.50"></i><i class="seg sw-extra" style="flex:4.5 0 0" title="रिज़र्व में रहता है (0.45%): $4.50"></i><i class="seg sw-plat" style="flex:5 0 0" title="प्लेटफ़ॉर्म (0.50%): $5"></i><i class="seg sw-crea" style="flex:3 0 0" title="बनाने वाला (0.30%): $3"></i></div>
+<ul class="fig-key"><li><i class="sw sw-floor"></i><span>फ़्लोर रिज़र्व: बेचने पर आपके कॉइन का भुगतान यहीं से</span><b class="num">$987.50</b></li><li><i class="sw sw-extra"></i><span>रिज़र्व में रहता है (0.45%)</span><b class="num">$4.50</b></li><li><i class="sw sw-plat"></i><span>प्लेटफ़ॉर्म (0.50%)</span><b class="num">$5</b></li><li><i class="sw sw-crea"></i><span>बनाने वाला (0.30%)</span><b class="num">$3</b></li></ul></div>
 <div class="fig-bar"><div class="fig-bar-t">आप वही कॉइन वापस बेचते हैं</div>
-<div class="segs" dir="ltr" role="img" aria-label="आप वही कॉइन वापस बेचते हैं: आपको मिलता है $902.50, रिज़र्व में रहता है (2%) $19, प्लेटफ़ॉर्म (2%) $19, बनाने वाला (1%) $9.50"><i class="seg sw-you" style="flex:902.5 0 0" title="आपको मिलता है: $902.50"></i><i class="seg sw-extra" style="flex:19 0 0" title="रिज़र्व में रहता है (2%): $19"></i><i class="seg sw-plat" style="flex:19 0 0" title="प्लेटफ़ॉर्म (2%): $19"></i><i class="seg sw-crea" style="flex:9.5 0 0" title="बनाने वाला (1%): $9.50"></i></div>
-<ul class="fig-key"><li><i class="sw sw-you"></i><span>आपको मिलता है</span><b class="num">$902.50</b></li><li><i class="sw sw-extra"></i><span>रिज़र्व में रहता है (2%)</span><b class="num">$19</b></li><li><i class="sw sw-plat"></i><span>प्लेटफ़ॉर्म (2%)</span><b class="num">$19</b></li><li><i class="sw sw-crea"></i><span>बनाने वाला (1%)</span><b class="num">$9.50</b></li></ul></div>
-<p class="fig-note">ख़रीद के बाद रिज़र्व में $970 होते हैं, जबकि वे कॉइन $950 में वापस ख़रीदे जा सकते हैं।</p></figure>
+<div class="segs" dir="ltr" role="img" aria-label="आप वही कॉइन वापस बेचते हैं: आपको मिलता है $975.16, रिज़र्व में रहता है (0.45%) $4.44, प्लेटफ़ॉर्म (0.50%) $4.94, बनाने वाला (0.30%) $2.96"><i class="seg sw-you" style="flex:975.16 0 0" title="आपको मिलता है: $975.16"></i><i class="seg sw-extra" style="flex:4.44 0 0" title="रिज़र्व में रहता है (0.45%): $4.44"></i><i class="seg sw-plat" style="flex:4.94 0 0" title="प्लेटफ़ॉर्म (0.50%): $4.94"></i><i class="seg sw-crea" style="flex:2.96 0 0" title="बनाने वाला (0.30%): $2.96"></i></div>
+<ul class="fig-key"><li><i class="sw sw-you"></i><span>आपको मिलता है</span><b class="num">$975.16</b></li><li><i class="sw sw-extra"></i><span>रिज़र्व में रहता है (0.45%)</span><b class="num">$4.44</b></li><li><i class="sw sw-plat"></i><span>प्लेटफ़ॉर्म (0.50%)</span><b class="num">$4.94</b></li><li><i class="sw sw-crea"></i><span>बनाने वाला (0.30%)</span><b class="num">$2.96</b></li></ul></div>
+<p class="fig-note">ख़रीद के बाद रिज़र्व में $992 होते हैं, जबकि वे कॉइन $987.50 में वापस ख़रीदे जा सकते हैं।</p></figure>
 <h3>2.3 ग्रेजुएशन और बढ़ता फ़्लोर</h3>
-<p>जब बिक्री के सभी 80 करोड़ कॉइन बिक जाते हैं, तो कॉइन <strong>ग्रेजुएट</strong> हो जाता है। इसके बाद हर ट्रेड का जो 2% रिज़र्व में रह जाता है, वह रिज़र्व को ज़रूरत से बड़ा कर देता है, और फ़्लोर कीमत उसी के हिसाब से बढ़ा दी जाती है:</p>
+<p>जब बिक्री के सभी 80 करोड़ कॉइन बिक जाते हैं, तो कॉइन <strong>ग्रेजुएट</strong> हो जाता है। इसके बाद हर ट्रेड का जो 0.45% रिज़र्व में रह जाता है, वह रिज़र्व को ज़रूरत से बड़ा कर देता है, और फ़्लोर कीमत उसी के हिसाब से बढ़ा दी जाती है:</p>
 <blockquote>
 <p>फ़्लोर कीमत = फ़्लोर रिज़र्व ÷ (चलन में कॉइन और 800,000,000 में से जो बड़ा हो)</p>
 </blockquote>
-<p>फ़्लोर कीमत कभी घटाई नहीं जाती। ग्रेजुएशन के समय $100,000 के कॉइन के लिए रिज़र्व में लगभग $81,684 होते हैं, इसलिए फ़्लोर बिक्री कीमत से लगभग 2.1% ऊपर शुरू होता है और ट्रेडिंग वॉल्यूम के साथ बढ़ता है।</p>
+<p>फ़्लोर कीमत कभी घटाई नहीं जाती। ग्रेजुएशन के समय $100,000 के कॉइन के लिए रिज़र्व में लगभग $80,365 होते हैं, इसलिए फ़्लोर बिक्री कीमत से लगभग 0.46% ऊपर शुरू होता है और ट्रेडिंग वॉल्यूम के साथ बढ़ता है।</p>
 
 <figure class="fig"><figcaption><span class="fig-n">चित्र 3</span> ग्रेजुएशन के बाद फ़्लोर</figcaption>
 <p class="fig-axis">फ़्लोर कीमत, बिक्री कीमत के गुणज में</p>
 <div class="fig-chart" dir="ltr" data-fig="floor" data-name="ग्रेजुएशन के बाद फ़्लोर">
-<svg viewBox="0 0 640 300" role="img" aria-label="ग्रेजुएशन के बाद फ़्लोर. हर ट्रेड का 2% रिज़र्व में रहता है और फ़्लोर उसी के अनुसार बढ़ाया जाता है। इसे कभी घटाया नहीं जाता। चित्र 80 करोड़ चलन में मौजूद कॉइन के लिए है।"><line class="grid" x1="46" x2="610" y1="270" y2="270"/><text class="tick" x="38" y="274" text-anchor="end">1.00×</text><line class="grid" x1="46" x2="610" y1="212.3" y2="212.3"/><text class="tick" x="38" y="216.3" text-anchor="end">1.25×</text><line class="grid" x1="46" x2="610" y1="154.5" y2="154.5"/><text class="tick" x="38" y="158.5" text-anchor="end">1.50×</text><line class="grid" x1="46" x2="610" y1="96.8" y2="96.8"/><text class="tick" x="38" y="100.8" text-anchor="end">1.75×</text><line class="grid" x1="46" x2="610" y1="39.1" y2="39.1"/><text class="tick" x="38" y="43.1" text-anchor="end">2.00×</text><text class="tick" x="46" y="291" text-anchor="middle">0</text><text class="tick" x="187" y="291" text-anchor="middle">1</text><text class="tick" x="328" y="291" text-anchor="middle">2</text><text class="tick" x="469" y="291" text-anchor="middle">3</text><text class="tick" x="610" y="291" text-anchor="middle">4</text>
-<path class="wash-floor" d="M46 265.1 L187 207.4 L328 149.7 L469 92 L610 34.2 L610 270 L46 270 Z"/><path class="ln ln-floor" d="M46 265.1 L187 207.4 L328 149.7 L469 92 L610 34.2"/><circle class="ring" cx="610" cy="34.2" r="6"/><circle class="dot-floor" cx="610" cy="34.2" r="4"/>
-<text class="val" x="600" y="24.200000000000003" text-anchor="end">2.02×</text>
+<svg viewBox="0 0 640 300" role="img" aria-label="ग्रेजुएशन के बाद फ़्लोर. हर ट्रेड का 0.45% रिज़र्व में रहता है और फ़्लोर उसी के अनुसार बढ़ाया जाता है। इसे कभी घटाया नहीं जाता। चित्र 80 करोड़ चलन में मौजूद कॉइन के लिए है।"><line class="grid" x1="46" x2="610" y1="270" y2="270"/><text class="tick" x="38" y="274" text-anchor="end">1.00×</text><line class="grid" x1="46" x2="610" y1="217.1" y2="217.1"/><text class="tick" x="38" y="221.1" text-anchor="end">1.25×</text><line class="grid" x1="46" x2="610" y1="164.2" y2="164.2"/><text class="tick" x="38" y="168.2" text-anchor="end">1.50×</text><line class="grid" x1="46" x2="610" y1="111.3" y2="111.3"/><text class="tick" x="38" y="115.3" text-anchor="end">1.75×</text><line class="grid" x1="46" x2="610" y1="58.3" y2="58.3"/><text class="tick" x="38" y="62.3" text-anchor="end">2.00×</text><text class="tick" x="46" y="291" text-anchor="middle">0</text><text class="tick" x="187" y="291" text-anchor="middle">5</text><text class="tick" x="328" y="291" text-anchor="middle">10</text><text class="tick" x="469" y="291" text-anchor="middle">15</text><text class="tick" x="610" y="291" text-anchor="middle">20</text>
+<path class="wash-floor" d="M46 269 L187 209.5 L328 150 L469 90.4 L610 30.9 L610 270 L46 270 Z"/><path class="ln ln-floor" d="M46 269 L187 209.5 L328 150 L469 90.4 L610 30.9"/><circle class="ring" cx="610" cy="30.9" r="6"/><circle class="dot-floor" cx="610" cy="30.9" r="4"/>
+<text class="val" x="600" y="20.9" text-anchor="end">2.13×</text>
 <line class="cross" y1="16" y2="270" hidden/></svg><div class="fig-tip" hidden></div></div>
 <p class="fig-axis x">ग्रेजुएशन के बाद हुआ कारोबार, दस लाख डॉलर में</p>
-<p class="fig-note">हर ट्रेड का 2% रिज़र्व में रहता है और फ़्लोर उसी के अनुसार बढ़ाया जाता है। इसे कभी घटाया नहीं जाता। चित्र 80 करोड़ चलन में मौजूद कॉइन के लिए है।</p>
-<details class="fig-tbl"><summary>आँकड़े</summary><div class="tw"><table><thead><tr><th>ग्रेजुएशन के बाद हुआ कारोबार, दस लाख डॉलर में</th><th>फ़्लोर कीमत, बिक्री कीमत के गुणज में</th></tr></thead><tbody><tr><td class="num">$0M</td><td class="num">1.02×</td></tr><tr><td class="num">$1M</td><td class="num">1.27×</td></tr><tr><td class="num">$2M</td><td class="num">1.52×</td></tr><tr><td class="num">$3M</td><td class="num">1.77×</td></tr><tr><td class="num">$4M</td><td class="num">2.02×</td></tr></tbody></table></div></details></figure>
+<p class="fig-note">हर ट्रेड का 0.45% रिज़र्व में रहता है और फ़्लोर उसी के अनुसार बढ़ाया जाता है। इसे कभी घटाया नहीं जाता। चित्र 80 करोड़ चलन में मौजूद कॉइन के लिए है।</p>
+<details class="fig-tbl"><summary>आँकड़े</summary><div class="tw"><table><thead><tr><th>ग्रेजुएशन के बाद हुआ कारोबार, दस लाख डॉलर में</th><th>फ़्लोर कीमत, बिक्री कीमत के गुणज में</th></tr></thead><tbody><tr><td class="num">$0M</td><td class="num">1.00×</td></tr><tr><td class="num">$5M</td><td class="num">1.29×</td></tr><tr><td class="num">$10M</td><td class="num">1.57×</td></tr><tr><td class="num">$15M</td><td class="num">1.85×</td></tr><tr><td class="num">$20M</td><td class="num">2.13×</td></tr></tbody></table></div></details></figure>
 <h3>2.4 फ़्लोर से ऊपर</h3>
 <p>आख़िरी 20 करोड़ कॉइन की कीमत फ़्लोर कीमत और एक प्रीमियम का जोड़ होती है, और यह प्रीमियम इन कॉइन के बिकने के साथ बढ़ता जाता है। प्रीमियम एक अलग <strong>प्रीमियम रिज़र्व</strong> में रखा जाता है और जब कॉइन उसी रेखा पर वापस बेचे जाते हैं तो लौटा दिया जाता है।</p>
 <div class="tw"><table>
@@ -1862,7 +1862,7 @@
 <p class="fig-axis x">बिके कॉइन, दस लाख में</p>
 <p class="fig-note">वक्र 99 करोड़ कॉइन तक चलता है, जहाँ कीमत बिक्री कीमत की 400 गुना हो जाती है।</p>
 <details class="fig-tbl"><summary>आँकड़े</summary><div class="tw"><table><thead><tr><th>बिके कॉइन, दस लाख में</th><th>अगला कॉइन ख़रीदने की कीमत</th><th>फ़्लोर कीमत</th></tr></thead><tbody><tr><td class="num">0M</td><td class="num">1×</td><td class="num">1×</td></tr><tr><td class="num">800M</td><td class="num">1×</td><td class="num">1×</td></tr><tr><td class="num">850M</td><td class="num">1.78×</td><td class="num">1×</td></tr><tr><td class="num">900M</td><td class="num">4×</td><td class="num">1×</td></tr><tr><td class="num">950M</td><td class="num">16×</td><td class="num">1×</td></tr><tr><td class="num">990M</td><td class="num">400×</td><td class="num">1×</td></tr></tbody></table></div></details></figure>
-<h3>2.5 5% कहाँ जाता है</h3>
+<h3>2.5 1.25% कहाँ जाता है</h3>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -1872,17 +1872,17 @@
 </tr>
 </thead>
 <tbody><tr>
-<td>1%</td>
+<td>0.30%</td>
 <td>कॉइन बनाने वाला</td>
 <td>तभी मिलता है जब लोग कॉइन में ट्रेड करते हैं</td>
 </tr>
 <tr>
-<td>2%</td>
+<td>0.45%</td>
 <td>कॉइन का फ़्लोर रिज़र्व</td>
 <td>ग्रेजुएशन के बाद सभी धारकों के लिए फ़्लोर बढ़ाता है</td>
 </tr>
 <tr>
-<td>2%</td>
+<td>0.50%</td>
 <td>प्लेटफ़ॉर्म का वॉलेट</td>
 <td>प्लेटफ़ॉर्म चलाने के लिए</td>
 </tr>
@@ -1933,7 +1933,7 @@
 </thead>
 <tbody><tr>
 <td>कॉइन के रिज़र्व</td>
-<td>कोई नहीं। पैसा सिर्फ़ फ़ॉर्मूले के अनुसार बेचने वाले को, 1% शुल्क के रूप में बनाने वाले को, या 2% शुल्क के रूप में प्लेटफ़ॉर्म वॉलेट को जाता है</td>
+<td>कोई नहीं। पैसा सिर्फ़ फ़ॉर्मूले के अनुसार बेचने वाले को, 0.30% शुल्क के रूप में बनाने वाले को, या 0.50% शुल्क के रूप में प्लेटफ़ॉर्म वॉलेट को जाता है</td>
 </tr>
 <tr>
 <td>कॉइन</td>
@@ -1941,7 +1941,7 @@
 </tr>
 <tr>
 <td>प्लेटफ़ॉर्म वॉलेट</td>
-<td>प्लेटफ़ॉर्म की टीम। इसे 2% शुल्क मिलता है</td>
+<td>प्लेटफ़ॉर्म की टीम। इसे 0.50% शुल्क मिलता है</td>
 </tr>
 <tr>
 <td>फ़ैक्टरी का मालिक</td>
@@ -1955,7 +1955,7 @@
 <ul>
 <li>लॉन्च में एक नेटवर्क ट्रांज़ैक्शन का ख़र्च आता है। कोई लिस्टिंग शुल्क नहीं है।</li>
 <li>बनाने वाले को कोई कॉइन नहीं मिलता। कॉइन रखना हो तो वह बाकी सबकी तरह बिक्री कीमत पर, उसी 2.5% सीमा के भीतर ख़रीदता है; सुरक्षित ख़रीद (प्लान 2) के साथ बनाने वाले का वॉलेट 5% पर रुक जाता है।</li>
-<li>बनाने वाला अपने कॉइन के हर ट्रेड का 1% कमाता है, जो कॉइन के ट्रेड होने के साथ अपने-आप उसके वॉलेट में पहुँचता रहता है।</li>
+<li>बनाने वाला अपने कॉइन के हर ट्रेड का 0.30% कमाता है, जो कॉइन के ट्रेड होने के साथ अपने-आप उसके वॉलेट में पहुँचता रहता है।</li>
 <li>बनाने वाले के अपने वॉलेट के लिए लॉन्च नियम, जिन्हें कॉन्ट्रैक्ट लागू करते हैं: लॉन्च के बाद 30 दिन तक वह कुछ नहीं बेचता; उसके बाद उसके ख़रीदे कॉइन का 3% हर दिन खुलता है (दिन 63 तक 99%, दिन 64 को सब); और दिन 64 से पहले वह किसी दूसरे वॉलेट में कॉइन नहीं भेज सकता। ये नियम एक वॉलेट को बाँधते हैं। जो बनाने वाला दूसरे वॉलेट से ख़रीदता है, उसे ये नहीं रोकते; हर कॉइन के पेज पर पहले 100 ख़रीदारों की रिपोर्ट बनाने वाले से जुड़े वॉलेट दिखाती है।</li>
 </ul>
 <h2>5. नेटवर्क और रिज़र्व मुद्राएँ</h2>
@@ -1970,7 +1970,7 @@
 <ul>
 <li><strong>ऑडिट नहीं हुआ।</strong> कॉन्ट्रैक्ट अपने टेस्ट पास कर चुके हैं, जिनमें रैंडम ट्रेडिंग और हमलों के सिमुलेशन शामिल हैं। किसी स्वतंत्र सुरक्षा ऑडिटर ने इनकी समीक्षा नहीं की है। कोई बग पैसे का नुकसान करा सकता है।</li>
 <li><strong>बचाव का रास्ता नहीं।</strong> कोई भी चालू मार्केट को रोक या ठीक नहीं कर सकता। इससे रिज़र्व लोगों से सुरक्षित रहता है, और बग के ख़िलाफ़ सुरक्षा जाल हट जाता है।</li>
-<li><strong>शुल्क।</strong> फ़्लोर कीमत पर ख़रीदने और बेचने में कुल 9.75% लगता है।</li>
+<li><strong>शुल्क।</strong> फ़्लोर कीमत पर ख़रीदने और बेचने में कुल 2.48% लगता है।</li>
 <li><strong>प्रीमियम का जोखिम।</strong> फ़्लोर सिर्फ़ फ़्लोर कीमत की रक्षा करता है। फ़्लोर से ऊपर चुकाया गया पैसा सुरक्षित नहीं है।</li>
 <li><strong>रिज़र्व टोकन का जोखिम।</strong> स्टेबलकॉइन अपना पेग खो सकता है, और उसका जारीकर्ता किसी पते को फ़्रीज़ कर सकता है। टोकनाइज़्ड शेयर अपने शेयर के साथ चलता है और यह सीमित कर सकता है कि उसे कौन रख सकता है। कॉन्ट्रैक्ट इनमें से किसी से बचाव नहीं कर सकते।</li>
 <li><strong>स्वैप का जोखिम।</strong> नेटवर्क की अपनी मुद्रा से भुगतान राउटर और उसकी लिक्विडिटी पर निर्भर है, और रिज़र्व टोकन से भुगतान करने से महँगा पड़ सकता है।</li>
@@ -2128,7 +2128,7 @@
 </tr>
 <tr>
 <td>Frais de transaction</td>
-<td>5 % de chaque achat et de chaque vente</td>
+<td>1.25 % de chaque achat et de chaque vente</td>
 </tr>
 <tr>
 <td>Limite par portefeuille</td>
@@ -2141,12 +2141,12 @@
 </tbody></table></div>
 
 <figure class="fig"><figcaption><span class="fig-n">Figure 1</span> La vie d'un jeton</figcaption>
-<ol class="fig-steps"><li><b>Lancement</b><span>Le créateur paie les frais de réseau et ne reçoit aucun jeton.</span></li><li><b>Vente</b><span>800 M de jetons à un prix fixe unique. La valeur de chaque jeton vendu entre dans la réserve.</span></li><li><b>Graduation</b><span>La vente est épuisée. La réserve détient environ 81 684 $ pour ces 800 M de jetons.</span></li><li><b>Après la graduation</b><span>Les 200 derniers millions se vendent au-dessus du plancher, et les frais des échanges continuent de relever le plancher.</span></li></ol>
-<p class="fig-any"><i class="sw sw-floor"></i>À tout moment, un détenteur peut revendre à la réserve au prix plancher, moins les frais de 5 %.</p></figure>
+<ol class="fig-steps"><li><b>Lancement</b><span>Le créateur paie les frais de réseau et ne reçoit aucun jeton.</span></li><li><b>Vente</b><span>800 M de jetons à un prix fixe unique. La valeur de chaque jeton vendu entre dans la réserve.</span></li><li><b>Graduation</b><span>La vente est épuisée. La réserve détient environ 80 365 $ pour ces 800 M de jetons.</span></li><li><b>Après la graduation</b><span>Les 200 derniers millions se vendent au-dessus du plancher, et les frais des échanges continuent de relever le plancher.</span></li></ol>
+<p class="fig-any"><i class="sw sw-floor"></i>À tout moment, un détenteur peut revendre à la réserve au prix plancher, moins les frais de 1,25 %.</p></figure>
 <h3>2.1 Un seul prix pour tous</h3>
 <p>Les 800 premiers millions de jetons sont vendus au même prix à tout le monde, créateur compris. Il n&#39;y a pas de tour initial à bas prix : personne ne détient de jetons qui lui ont coûté moins cher que les vôtres.</p>
 <h3>2.2 Le plancher couvert</h3>
-<p>Chaque jeton qui sort du marché dépose un prix plancher dans la <strong>réserve du plancher</strong> de ce jeton. La réserve contient donc toujours de quoi racheter tous les jetons en circulation au prix plancher. Tout détenteur peut revendre au marché à tout moment et recevoir le prix plancher, moins les frais de 5 %.</p>
+<p>Chaque jeton qui sort du marché dépose un prix plancher dans la <strong>réserve du plancher</strong> de ce jeton. La réserve contient donc toujours de quoi racheter tous les jetons en circulation au prix plancher. Tout détenteur peut revendre au marché à tout moment et recevoir le prix plancher, moins les frais de 1.25 %.</p>
 <p>Exemple avec une réserve en dollars :</p>
 <div class="tw"><table>
 <thead>
@@ -2160,53 +2160,53 @@
 <td>$1,000.00</td>
 </tr>
 <tr>
-<td>Frais à l&#39;achat (5 %)</td>
-<td>$50.00</td>
+<td>Frais à l&#39;achat (1.25 %)</td>
+<td>$12.50</td>
 </tr>
 <tr>
 <td>Jetons reçus</td>
-<td>9,500,000</td>
+<td>9,875,000</td>
 </tr>
 <tr>
 <td>Vous les revendez tous au prix plancher</td>
-<td>$950.00 avant frais</td>
+<td>$987.50 avant frais</td>
 </tr>
 <tr>
-<td>Frais à la vente (5 %)</td>
-<td>$47.50</td>
+<td>Frais à la vente (1.25 %)</td>
+<td>$12.34</td>
 </tr>
 <tr>
 <td>Vous recevez</td>
-<td>$902.50</td>
+<td>$975.16</td>
 </tr>
 </tbody></table></div>
-<p>Un achat suivi d&#39;une vente au prix plancher coûte 9.75 % de frais. C&#39;est le maximum qu&#39;un acheteur au prix plancher peut perdre du fait du mécanisme lui-même. Les risques de la section 6 sont distincts.</p>
+<p>Un achat suivi d&#39;une vente au prix plancher coûte 2.48 % de frais. C&#39;est le maximum qu&#39;un acheteur au prix plancher peut perdre du fait du mécanisme lui-même. Les risques de la section 6 sont distincts.</p>
 
 <figure class="fig"><figcaption><span class="fig-n">Figure 2</span> Où vont 1 000 $</figcaption>
 <div class="fig-bar"><div class="fig-bar-t">Vous achetez pour 1 000 $</div>
-<div class="segs" dir="ltr" role="img" aria-label="Vous achetez pour 1 000 $: Réserve du plancher : paie vos jetons si vous vendez $950, Reste dans la réserve (2 %) $20, Plateforme (2 %) $20, Créateur (1 %) $10"><i class="seg sw-floor" style="flex:950 0 0" title="Réserve du plancher : paie vos jetons si vous vendez: $950"></i><i class="seg sw-extra" style="flex:20 0 0" title="Reste dans la réserve (2 %): $20"></i><i class="seg sw-plat" style="flex:20 0 0" title="Plateforme (2 %): $20"></i><i class="seg sw-crea" style="flex:10 0 0" title="Créateur (1 %): $10"></i></div>
-<ul class="fig-key"><li><i class="sw sw-floor"></i><span>Réserve du plancher : paie vos jetons si vous vendez</span><b class="num">$950</b></li><li><i class="sw sw-extra"></i><span>Reste dans la réserve (2 %)</span><b class="num">$20</b></li><li><i class="sw sw-plat"></i><span>Plateforme (2 %)</span><b class="num">$20</b></li><li><i class="sw sw-crea"></i><span>Créateur (1 %)</span><b class="num">$10</b></li></ul></div>
+<div class="segs" dir="ltr" role="img" aria-label="Vous achetez pour 1 000 $: Réserve du plancher : paie vos jetons si vous vendez $987.50, Reste dans la réserve (0,45 %) $4.50, Plateforme (0,50 %) $5, Créateur (0,30 %) $3"><i class="seg sw-floor" style="flex:987.5 0 0" title="Réserve du plancher : paie vos jetons si vous vendez: $987.50"></i><i class="seg sw-extra" style="flex:4.5 0 0" title="Reste dans la réserve (0,45 %): $4.50"></i><i class="seg sw-plat" style="flex:5 0 0" title="Plateforme (0,50 %): $5"></i><i class="seg sw-crea" style="flex:3 0 0" title="Créateur (0,30 %): $3"></i></div>
+<ul class="fig-key"><li><i class="sw sw-floor"></i><span>Réserve du plancher : paie vos jetons si vous vendez</span><b class="num">$987.50</b></li><li><i class="sw sw-extra"></i><span>Reste dans la réserve (0,45 %)</span><b class="num">$4.50</b></li><li><i class="sw sw-plat"></i><span>Plateforme (0,50 %)</span><b class="num">$5</b></li><li><i class="sw sw-crea"></i><span>Créateur (0,30 %)</span><b class="num">$3</b></li></ul></div>
 <div class="fig-bar"><div class="fig-bar-t">Vous revendez ces mêmes jetons</div>
-<div class="segs" dir="ltr" role="img" aria-label="Vous revendez ces mêmes jetons: Vous recevez $902.50, Reste dans la réserve (2 %) $19, Plateforme (2 %) $19, Créateur (1 %) $9.50"><i class="seg sw-you" style="flex:902.5 0 0" title="Vous recevez: $902.50"></i><i class="seg sw-extra" style="flex:19 0 0" title="Reste dans la réserve (2 %): $19"></i><i class="seg sw-plat" style="flex:19 0 0" title="Plateforme (2 %): $19"></i><i class="seg sw-crea" style="flex:9.5 0 0" title="Créateur (1 %): $9.50"></i></div>
-<ul class="fig-key"><li><i class="sw sw-you"></i><span>Vous recevez</span><b class="num">$902.50</b></li><li><i class="sw sw-extra"></i><span>Reste dans la réserve (2 %)</span><b class="num">$19</b></li><li><i class="sw sw-plat"></i><span>Plateforme (2 %)</span><b class="num">$19</b></li><li><i class="sw sw-crea"></i><span>Créateur (1 %)</span><b class="num">$9.50</b></li></ul></div>
-<p class="fig-note">Après l'achat, la réserve détient 970 $ pour des jetons qu'elle peut racheter 950 $.</p></figure>
+<div class="segs" dir="ltr" role="img" aria-label="Vous revendez ces mêmes jetons: Vous recevez $975.16, Reste dans la réserve (0,45 %) $4.44, Plateforme (0,50 %) $4.94, Créateur (0,30 %) $2.96"><i class="seg sw-you" style="flex:975.16 0 0" title="Vous recevez: $975.16"></i><i class="seg sw-extra" style="flex:4.44 0 0" title="Reste dans la réserve (0,45 %): $4.44"></i><i class="seg sw-plat" style="flex:4.94 0 0" title="Plateforme (0,50 %): $4.94"></i><i class="seg sw-crea" style="flex:2.96 0 0" title="Créateur (0,30 %): $2.96"></i></div>
+<ul class="fig-key"><li><i class="sw sw-you"></i><span>Vous recevez</span><b class="num">$975.16</b></li><li><i class="sw sw-extra"></i><span>Reste dans la réserve (0,45 %)</span><b class="num">$4.44</b></li><li><i class="sw sw-plat"></i><span>Plateforme (0,50 %)</span><b class="num">$4.94</b></li><li><i class="sw sw-crea"></i><span>Créateur (0,30 %)</span><b class="num">$2.96</b></li></ul></div>
+<p class="fig-note">Après l'achat, la réserve détient 992 $ pour des jetons qu'elle peut racheter 987,50 $.</p></figure>
 <h3>2.3 Graduation et plancher croissant</h3>
-<p>Quand les 800 millions de jetons de la vente sont vendus, le jeton est <strong>gradué</strong>. À partir de là, les 2 % de chaque transaction qui restent dans la réserve la rendent plus grande que nécessaire, et le prix plancher est relevé en conséquence :</p>
+<p>Quand les 800 millions de jetons de la vente sont vendus, le jeton est <strong>gradué</strong>. À partir de là, les 0.45 % de chaque transaction qui restent dans la réserve la rendent plus grande que nécessaire, et le prix plancher est relevé en conséquence :</p>
 <blockquote>
 <p>prix plancher = réserve du plancher ÷ le plus grand de (jetons en circulation, 800,000,000)</p>
 </blockquote>
-<p>Le prix plancher ne baisse jamais. À la graduation, la réserve contient environ $81,684 pour un jeton à $100,000 : le plancher démarre donc environ 2.1 % au-dessus du prix de vente et monte avec le volume des échanges.</p>
+<p>Le prix plancher ne baisse jamais. À la graduation, la réserve contient environ $80,365 pour un jeton à $100,000 : le plancher démarre donc environ 0.46 % au-dessus du prix de vente et monte avec le volume des échanges.</p>
 
 <figure class="fig"><figcaption><span class="fig-n">Figure 3</span> Le plancher après la graduation</figcaption>
 <p class="fig-axis">Prix plancher, en multiple du prix de vente</p>
 <div class="fig-chart" dir="ltr" data-fig="floor" data-name="Le plancher après la graduation">
-<svg viewBox="0 0 640 300" role="img" aria-label="Le plancher après la graduation. 2 % de chaque échange restent dans la réserve, et le plancher est relevé en conséquence. Il n'est jamais abaissé. Calculé pour 800 M de jetons en circulation."><line class="grid" x1="46" x2="610" y1="270" y2="270"/><text class="tick" x="38" y="274" text-anchor="end">1.00×</text><line class="grid" x1="46" x2="610" y1="212.3" y2="212.3"/><text class="tick" x="38" y="216.3" text-anchor="end">1.25×</text><line class="grid" x1="46" x2="610" y1="154.5" y2="154.5"/><text class="tick" x="38" y="158.5" text-anchor="end">1.50×</text><line class="grid" x1="46" x2="610" y1="96.8" y2="96.8"/><text class="tick" x="38" y="100.8" text-anchor="end">1.75×</text><line class="grid" x1="46" x2="610" y1="39.1" y2="39.1"/><text class="tick" x="38" y="43.1" text-anchor="end">2.00×</text><text class="tick" x="46" y="291" text-anchor="middle">0</text><text class="tick" x="187" y="291" text-anchor="middle">1</text><text class="tick" x="328" y="291" text-anchor="middle">2</text><text class="tick" x="469" y="291" text-anchor="middle">3</text><text class="tick" x="610" y="291" text-anchor="middle">4</text>
-<path class="wash-floor" d="M46 265.1 L187 207.4 L328 149.7 L469 92 L610 34.2 L610 270 L46 270 Z"/><path class="ln ln-floor" d="M46 265.1 L187 207.4 L328 149.7 L469 92 L610 34.2"/><circle class="ring" cx="610" cy="34.2" r="6"/><circle class="dot-floor" cx="610" cy="34.2" r="4"/>
-<text class="val" x="600" y="24.200000000000003" text-anchor="end">2.02×</text>
+<svg viewBox="0 0 640 300" role="img" aria-label="Le plancher après la graduation. 0,45 % de chaque échange restent dans la réserve, et le plancher est relevé en conséquence. Il n'est jamais abaissé. Calculé pour 800 M de jetons en circulation."><line class="grid" x1="46" x2="610" y1="270" y2="270"/><text class="tick" x="38" y="274" text-anchor="end">1.00×</text><line class="grid" x1="46" x2="610" y1="217.1" y2="217.1"/><text class="tick" x="38" y="221.1" text-anchor="end">1.25×</text><line class="grid" x1="46" x2="610" y1="164.2" y2="164.2"/><text class="tick" x="38" y="168.2" text-anchor="end">1.50×</text><line class="grid" x1="46" x2="610" y1="111.3" y2="111.3"/><text class="tick" x="38" y="115.3" text-anchor="end">1.75×</text><line class="grid" x1="46" x2="610" y1="58.3" y2="58.3"/><text class="tick" x="38" y="62.3" text-anchor="end">2.00×</text><text class="tick" x="46" y="291" text-anchor="middle">0</text><text class="tick" x="187" y="291" text-anchor="middle">5</text><text class="tick" x="328" y="291" text-anchor="middle">10</text><text class="tick" x="469" y="291" text-anchor="middle">15</text><text class="tick" x="610" y="291" text-anchor="middle">20</text>
+<path class="wash-floor" d="M46 269 L187 209.5 L328 150 L469 90.4 L610 30.9 L610 270 L46 270 Z"/><path class="ln ln-floor" d="M46 269 L187 209.5 L328 150 L469 90.4 L610 30.9"/><circle class="ring" cx="610" cy="30.9" r="6"/><circle class="dot-floor" cx="610" cy="30.9" r="4"/>
+<text class="val" x="600" y="20.9" text-anchor="end">2.13×</text>
 <line class="cross" y1="16" y2="270" hidden/></svg><div class="fig-tip" hidden></div></div>
 <p class="fig-axis x">Montant échangé après la graduation, en millions de dollars</p>
-<p class="fig-note">2 % de chaque échange restent dans la réserve, et le plancher est relevé en conséquence. Il n'est jamais abaissé. Calculé pour 800 M de jetons en circulation.</p>
-<details class="fig-tbl"><summary>Chiffres</summary><div class="tw"><table><thead><tr><th>Montant échangé après la graduation, en millions de dollars</th><th>Prix plancher, en multiple du prix de vente</th></tr></thead><tbody><tr><td class="num">$0M</td><td class="num">1.02×</td></tr><tr><td class="num">$1M</td><td class="num">1.27×</td></tr><tr><td class="num">$2M</td><td class="num">1.52×</td></tr><tr><td class="num">$3M</td><td class="num">1.77×</td></tr><tr><td class="num">$4M</td><td class="num">2.02×</td></tr></tbody></table></div></details></figure>
+<p class="fig-note">0,45 % de chaque échange restent dans la réserve, et le plancher est relevé en conséquence. Il n'est jamais abaissé. Calculé pour 800 M de jetons en circulation.</p>
+<details class="fig-tbl"><summary>Chiffres</summary><div class="tw"><table><thead><tr><th>Montant échangé après la graduation, en millions de dollars</th><th>Prix plancher, en multiple du prix de vente</th></tr></thead><tbody><tr><td class="num">$0M</td><td class="num">1.00×</td></tr><tr><td class="num">$5M</td><td class="num">1.29×</td></tr><tr><td class="num">$10M</td><td class="num">1.57×</td></tr><tr><td class="num">$15M</td><td class="num">1.85×</td></tr><tr><td class="num">$20M</td><td class="num">2.13×</td></tr></tbody></table></div></details></figure>
 <h3>2.4 Au-dessus du plancher</h3>
 <p>Les 200 derniers millions de jetons coûtent le prix plancher plus une prime qui augmente à mesure qu&#39;ils s&#39;épuisent. La prime est conservée dans une <strong>réserve de primes</strong> distincte et elle est restituée quand les jetons sont revendus le long de la même ligne.</p>
 <div class="tw"><table>
@@ -2257,7 +2257,7 @@
 <p class="fig-axis x">Jetons vendus, en millions</p>
 <p class="fig-note">La courbe se poursuit jusqu'à 990 M de jetons, où le prix atteint 400 fois le prix de vente.</p>
 <details class="fig-tbl"><summary>Chiffres</summary><div class="tw"><table><thead><tr><th>Jetons vendus, en millions</th><th>Prix d'achat du jeton suivant</th><th>Prix plancher</th></tr></thead><tbody><tr><td class="num">0M</td><td class="num">1×</td><td class="num">1×</td></tr><tr><td class="num">800M</td><td class="num">1×</td><td class="num">1×</td></tr><tr><td class="num">850M</td><td class="num">1.78×</td><td class="num">1×</td></tr><tr><td class="num">900M</td><td class="num">4×</td><td class="num">1×</td></tr><tr><td class="num">950M</td><td class="num">16×</td><td class="num">1×</td></tr><tr><td class="num">990M</td><td class="num">400×</td><td class="num">1×</td></tr></tbody></table></div></details></figure>
-<h3>2.5 Où vont les 5 %</h3>
+<h3>2.5 Où vont les 1.25 %</h3>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -2267,17 +2267,17 @@
 </tr>
 </thead>
 <tbody><tr>
-<td>1 %</td>
+<td>0.30 %</td>
 <td>Le créateur du jeton</td>
 <td>Versé seulement quand le jeton est échangé</td>
 </tr>
 <tr>
-<td>2 %</td>
+<td>0.45 %</td>
 <td>La réserve du plancher du jeton</td>
 <td>Relève le plancher pour tous les détenteurs après la graduation</td>
 </tr>
 <tr>
-<td>2 %</td>
+<td>0.50 %</td>
 <td>Le portefeuille de la plateforme</td>
 <td>Fait fonctionner la plateforme</td>
 </tr>
@@ -2328,7 +2328,7 @@
 </thead>
 <tbody><tr>
 <td>Les réserves d&#39;un jeton</td>
-<td>Personne. L&#39;argent ne sort que vers un vendeur selon la formule, vers le créateur au titre des frais de 1 %, ou vers le portefeuille de la plateforme au titre des frais de 2 %</td>
+<td>Personne. L&#39;argent ne sort que vers un vendeur selon la formule, vers le créateur au titre des frais de 0.30 %, ou vers le portefeuille de la plateforme au titre des frais de 0.50 %</td>
 </tr>
 <tr>
 <td>Un jeton</td>
@@ -2336,7 +2336,7 @@
 </tr>
 <tr>
 <td>Le portefeuille de la plateforme</td>
-<td>L&#39;équipe de la plateforme. Il reçoit les frais de 2 %</td>
+<td>L&#39;équipe de la plateforme. Il reçoit les frais de 0.50 %</td>
 </tr>
 <tr>
 <td>Le propriétaire de la fabrique</td>
@@ -2350,7 +2350,7 @@
 <ul>
 <li>Lancer un jeton coûte une transaction réseau. Il n&#39;y a pas de frais de listing.</li>
 <li>Le créateur ne reçoit aucun jeton. Pour en détenir, il achète au prix de vente comme tout le monde, dans la même limite de 2.5 % ; avec les achats protégés (plan 2), le portefeuille du créateur s&#39;arrête à 5 %.</li>
-<li>Le créateur gagne 1 % de chaque transaction sur son jeton, versé automatiquement dans son portefeuille au fil des transactions.</li>
+<li>Le créateur gagne 0.30 % de chaque transaction sur son jeton, versé automatiquement dans son portefeuille au fil des transactions.</li>
 <li>Règles de lancement pour le portefeuille du créateur lui-même, imposées par les contrats : il ne vend rien pendant 30 jours après le lancement ; ensuite, 3 % des jetons qu&#39;il a achetés se libèrent chaque jour (99 % au jour 63, tous au jour 64) ; et il ne peut pas envoyer de jetons vers un autre portefeuille avant le jour 64. Ces règles lient un seul portefeuille. Un créateur qui achète par d&#39;autres portefeuilles n&#39;est pas arrêté par elles ; le rapport des 100 premiers acheteurs, sur la page de chaque jeton, montre les portefeuilles liés au créateur.</li>
 </ul>
 <h2>5. Réseaux et monnaies de réserve</h2>
@@ -2365,7 +2365,7 @@
 <ul>
 <li><strong>Non audité.</strong> Les contrats ont passé leurs propres tests, dont des échanges aléatoires et des simulations d&#39;attaques. Ils n&#39;ont pas été examinés par un auditeur de sécurité indépendant. Un bug pourrait entraîner une perte de fonds.</li>
 <li><strong>Pas de secours.</strong> Personne ne peut mettre en pause ni réparer un marché en service. Cela protège la réserve contre les personnes et supprime le filet de sécurité contre les bugs.</li>
-<li><strong>Frais.</strong> Acheter puis vendre au prix plancher coûte 9.75 % au total.</li>
+<li><strong>Frais.</strong> Acheter puis vendre au prix plancher coûte 2.48 % au total.</li>
 <li><strong>Risque de prime.</strong> Le plancher protège le prix plancher. L&#39;argent payé au-dessus du plancher n&#39;est pas protégé.</li>
 <li><strong>Risque du token de réserve.</strong> Un stablecoin peut perdre sa parité et son émetteur peut geler une adresse. Une action tokenisée suit son action et peut restreindre qui a le droit de la détenir. Les contrats ne peuvent se défendre contre rien de cela.</li>
 <li><strong>Risque d&#39;échange.</strong> Payer avec la monnaie du réseau dépend du routeur et de sa liquidité, et peut coûter plus cher que payer avec le token de réserve.</li>
@@ -2523,7 +2523,7 @@
 </tr>
 <tr>
 <td>Комиссия за сделку</td>
-<td>5% с каждой покупки и каждой продажи</td>
+<td>1.25% с каждой покупки и каждой продажи</td>
 </tr>
 <tr>
 <td>Лимит на кошелёк</td>
@@ -2536,12 +2536,12 @@
 </tbody></table></div>
 
 <figure class="fig"><figcaption><span class="fig-n">Рисунок 1</span> Жизнь монеты</figcaption>
-<ol class="fig-steps"><li><b>Запуск</b><span>Создатель платит комиссию сети и не получает монет.</span></li><li><b>Продажа</b><span>800 млн монет по одной фиксированной цене. Стоимость каждой проданной монеты идёт в резерв.</span></li><li><b>Выпуск</b><span>Продажа завершена. В резерве около $81 684 под эти 800 млн монет.</span></li><li><b>После выпуска</b><span>Последние 200 млн монет продаются выше нижней границы, а комиссии с торговли продолжают её поднимать.</span></li></ol>
-<p class="fig-any"><i class="sw sw-floor"></i>В любой момент держатель может продать монеты резерву по цене нижней границы за вычетом комиссии 5%.</p></figure>
+<ol class="fig-steps"><li><b>Запуск</b><span>Создатель платит комиссию сети и не получает монет.</span></li><li><b>Продажа</b><span>800 млн монет по одной фиксированной цене. Стоимость каждой проданной монеты идёт в резерв.</span></li><li><b>Выпуск</b><span>Продажа завершена. В резерве около $80 365 под эти 800 млн монет.</span></li><li><b>После выпуска</b><span>Последние 200 млн монет продаются выше нижней границы, а комиссии с торговли продолжают её поднимать.</span></li></ol>
+<p class="fig-any"><i class="sw sw-floor"></i>В любой момент держатель может продать монеты резерву по цене нижней границы за вычетом комиссии 1,25%.</p></figure>
 <h3>2.1 Одна цена для всех</h3>
 <p>Первые 800 миллионов монет продаются по одной цене всем, включая создателя. Дешёвого раннего раунда нет, поэтому ни у кого нет монет, которые обошлись дешевле ваших.</p>
 <h3>2.2 Обеспеченная нижняя граница</h3>
-<p>Каждая монета, которая уходит с рынка, вносит одну нижнюю цену в <strong>резерв нижней границы</strong> этой монеты. Поэтому в резерве всегда достаточно средств, чтобы выкупить все монеты в обращении по нижней цене. Любой держатель может в любой момент продать монеты обратно рынку и получить нижнюю цену за вычетом комиссии 5%.</p>
+<p>Каждая монета, которая уходит с рынка, вносит одну нижнюю цену в <strong>резерв нижней границы</strong> этой монеты. Поэтому в резерве всегда достаточно средств, чтобы выкупить все монеты в обращении по нижней цене. Любой держатель может в любой момент продать монеты обратно рынку и получить нижнюю цену за вычетом комиссии 1.25%.</p>
 <p>Пример с резервом в долларах:</p>
 <div class="tw"><table>
 <thead>
@@ -2555,53 +2555,53 @@
 <td>$1,000.00</td>
 </tr>
 <tr>
-<td>Комиссия за покупку (5%)</td>
-<td>$50.00</td>
+<td>Комиссия за покупку (1.25%)</td>
+<td>$12.50</td>
 </tr>
 <tr>
 <td>Вы получаете монет</td>
-<td>9,500,000</td>
+<td>9,875,000</td>
 </tr>
 <tr>
 <td>Вы продаёте их все по нижней цене</td>
-<td>$950.00 до комиссии</td>
+<td>$987.50 до комиссии</td>
 </tr>
 <tr>
-<td>Комиссия за продажу (5%)</td>
-<td>$47.50</td>
+<td>Комиссия за продажу (1.25%)</td>
+<td>$12.34</td>
 </tr>
 <tr>
 <td>Вы получаете</td>
-<td>$902.50</td>
+<td>$975.16</td>
 </tr>
 </tbody></table></div>
-<p>Покупка с последующей продажей по нижней цене стоит 9.75% комиссий. Это максимум, который покупатель по нижней цене может потерять из-за самого механизма. Риски из раздела 6 — отдельная тема.</p>
+<p>Покупка с последующей продажей по нижней цене стоит 2.48% комиссий. Это максимум, который покупатель по нижней цене может потерять из-за самого механизма. Риски из раздела 6 — отдельная тема.</p>
 
 <figure class="fig"><figcaption><span class="fig-n">Рисунок 2</span> Куда идут $1 000</figcaption>
 <div class="fig-bar"><div class="fig-bar-t">Вы покупаете на $1 000</div>
-<div class="segs" dir="ltr" role="img" aria-label="Вы покупаете на $1 000: Резерв нижней границы: из него оплачиваются ваши монеты при продаже $950, Остаётся в резерве (2%) $20, Площадка (2%) $20, Создатель (1%) $10"><i class="seg sw-floor" style="flex:950 0 0" title="Резерв нижней границы: из него оплачиваются ваши монеты при продаже: $950"></i><i class="seg sw-extra" style="flex:20 0 0" title="Остаётся в резерве (2%): $20"></i><i class="seg sw-plat" style="flex:20 0 0" title="Площадка (2%): $20"></i><i class="seg sw-crea" style="flex:10 0 0" title="Создатель (1%): $10"></i></div>
-<ul class="fig-key"><li><i class="sw sw-floor"></i><span>Резерв нижней границы: из него оплачиваются ваши монеты при продаже</span><b class="num">$950</b></li><li><i class="sw sw-extra"></i><span>Остаётся в резерве (2%)</span><b class="num">$20</b></li><li><i class="sw sw-plat"></i><span>Площадка (2%)</span><b class="num">$20</b></li><li><i class="sw sw-crea"></i><span>Создатель (1%)</span><b class="num">$10</b></li></ul></div>
+<div class="segs" dir="ltr" role="img" aria-label="Вы покупаете на $1 000: Резерв нижней границы: из него оплачиваются ваши монеты при продаже $987.50, Остаётся в резерве (0,45%) $4.50, Площадка (0,50%) $5, Создатель (0,30%) $3"><i class="seg sw-floor" style="flex:987.5 0 0" title="Резерв нижней границы: из него оплачиваются ваши монеты при продаже: $987.50"></i><i class="seg sw-extra" style="flex:4.5 0 0" title="Остаётся в резерве (0,45%): $4.50"></i><i class="seg sw-plat" style="flex:5 0 0" title="Площадка (0,50%): $5"></i><i class="seg sw-crea" style="flex:3 0 0" title="Создатель (0,30%): $3"></i></div>
+<ul class="fig-key"><li><i class="sw sw-floor"></i><span>Резерв нижней границы: из него оплачиваются ваши монеты при продаже</span><b class="num">$987.50</b></li><li><i class="sw sw-extra"></i><span>Остаётся в резерве (0,45%)</span><b class="num">$4.50</b></li><li><i class="sw sw-plat"></i><span>Площадка (0,50%)</span><b class="num">$5</b></li><li><i class="sw sw-crea"></i><span>Создатель (0,30%)</span><b class="num">$3</b></li></ul></div>
 <div class="fig-bar"><div class="fig-bar-t">Вы продаёте те же монеты обратно</div>
-<div class="segs" dir="ltr" role="img" aria-label="Вы продаёте те же монеты обратно: Вы получаете $902.50, Остаётся в резерве (2%) $19, Площадка (2%) $19, Создатель (1%) $9.50"><i class="seg sw-you" style="flex:902.5 0 0" title="Вы получаете: $902.50"></i><i class="seg sw-extra" style="flex:19 0 0" title="Остаётся в резерве (2%): $19"></i><i class="seg sw-plat" style="flex:19 0 0" title="Площадка (2%): $19"></i><i class="seg sw-crea" style="flex:9.5 0 0" title="Создатель (1%): $9.50"></i></div>
-<ul class="fig-key"><li><i class="sw sw-you"></i><span>Вы получаете</span><b class="num">$902.50</b></li><li><i class="sw sw-extra"></i><span>Остаётся в резерве (2%)</span><b class="num">$19</b></li><li><i class="sw sw-plat"></i><span>Площадка (2%)</span><b class="num">$19</b></li><li><i class="sw sw-crea"></i><span>Создатель (1%)</span><b class="num">$9.50</b></li></ul></div>
-<p class="fig-note">После покупки в резерве $970 под монеты, которые он может выкупить за $950.</p></figure>
+<div class="segs" dir="ltr" role="img" aria-label="Вы продаёте те же монеты обратно: Вы получаете $975.16, Остаётся в резерве (0,45%) $4.44, Площадка (0,50%) $4.94, Создатель (0,30%) $2.96"><i class="seg sw-you" style="flex:975.16 0 0" title="Вы получаете: $975.16"></i><i class="seg sw-extra" style="flex:4.44 0 0" title="Остаётся в резерве (0,45%): $4.44"></i><i class="seg sw-plat" style="flex:4.94 0 0" title="Площадка (0,50%): $4.94"></i><i class="seg sw-crea" style="flex:2.96 0 0" title="Создатель (0,30%): $2.96"></i></div>
+<ul class="fig-key"><li><i class="sw sw-you"></i><span>Вы получаете</span><b class="num">$975.16</b></li><li><i class="sw sw-extra"></i><span>Остаётся в резерве (0,45%)</span><b class="num">$4.44</b></li><li><i class="sw sw-plat"></i><span>Площадка (0,50%)</span><b class="num">$4.94</b></li><li><i class="sw sw-crea"></i><span>Создатель (0,30%)</span><b class="num">$2.96</b></li></ul></div>
+<p class="fig-note">После покупки в резерве $992 под монеты, которые он может выкупить за $987,50.</p></figure>
 <h3>2.3 Выпуск и растущая нижняя граница</h3>
-<p>Когда все 800 миллионов монет продажи проданы, монета считается <strong>выпущенной</strong> (graduated). С этого момента 2% с каждой сделки, которые остаются в резерве, делают его больше необходимого, и нижняя цена повышается соответственно:</p>
+<p>Когда все 800 миллионов монет продажи проданы, монета считается <strong>выпущенной</strong> (graduated). С этого момента 0.45% с каждой сделки, которые остаются в резерве, делают его больше необходимого, и нижняя цена повышается соответственно:</p>
 <blockquote>
 <p>нижняя цена = резерв нижней границы ÷ большее из (монеты в обращении, 800,000,000)</p>
 </blockquote>
-<p>Нижняя цена никогда не снижается. В момент выпуска в резерве около $81,684 для монеты с капитализацией $100,000, поэтому нижняя граница начинается примерно на 2.1% выше цены продажи и растёт вместе с объёмом торгов.</p>
+<p>Нижняя цена никогда не снижается. В момент выпуска в резерве около $80,365 для монеты с капитализацией $100,000, поэтому нижняя граница начинается примерно на 0.46% выше цены продажи и растёт вместе с объёмом торгов.</p>
 
 <figure class="fig"><figcaption><span class="fig-n">Рисунок 3</span> Нижняя граница после выпуска</figcaption>
 <p class="fig-axis">Цена нижней границы, в долях цены продажи</p>
 <div class="fig-chart" dir="ltr" data-fig="floor" data-name="Нижняя граница после выпуска">
-<svg viewBox="0 0 640 300" role="img" aria-label="Нижняя граница после выпуска. 2% с каждой сделки остаются в резерве, и нижняя граница поднимается соответственно. Она никогда не снижается. Показано для 800 млн монет в обращении."><line class="grid" x1="46" x2="610" y1="270" y2="270"/><text class="tick" x="38" y="274" text-anchor="end">1.00×</text><line class="grid" x1="46" x2="610" y1="212.3" y2="212.3"/><text class="tick" x="38" y="216.3" text-anchor="end">1.25×</text><line class="grid" x1="46" x2="610" y1="154.5" y2="154.5"/><text class="tick" x="38" y="158.5" text-anchor="end">1.50×</text><line class="grid" x1="46" x2="610" y1="96.8" y2="96.8"/><text class="tick" x="38" y="100.8" text-anchor="end">1.75×</text><line class="grid" x1="46" x2="610" y1="39.1" y2="39.1"/><text class="tick" x="38" y="43.1" text-anchor="end">2.00×</text><text class="tick" x="46" y="291" text-anchor="middle">0</text><text class="tick" x="187" y="291" text-anchor="middle">1</text><text class="tick" x="328" y="291" text-anchor="middle">2</text><text class="tick" x="469" y="291" text-anchor="middle">3</text><text class="tick" x="610" y="291" text-anchor="middle">4</text>
-<path class="wash-floor" d="M46 265.1 L187 207.4 L328 149.7 L469 92 L610 34.2 L610 270 L46 270 Z"/><path class="ln ln-floor" d="M46 265.1 L187 207.4 L328 149.7 L469 92 L610 34.2"/><circle class="ring" cx="610" cy="34.2" r="6"/><circle class="dot-floor" cx="610" cy="34.2" r="4"/>
-<text class="val" x="600" y="24.200000000000003" text-anchor="end">2.02×</text>
+<svg viewBox="0 0 640 300" role="img" aria-label="Нижняя граница после выпуска. 0,45% с каждой сделки остаются в резерве, и нижняя граница поднимается соответственно. Она никогда не снижается. Показано для 800 млн монет в обращении."><line class="grid" x1="46" x2="610" y1="270" y2="270"/><text class="tick" x="38" y="274" text-anchor="end">1.00×</text><line class="grid" x1="46" x2="610" y1="217.1" y2="217.1"/><text class="tick" x="38" y="221.1" text-anchor="end">1.25×</text><line class="grid" x1="46" x2="610" y1="164.2" y2="164.2"/><text class="tick" x="38" y="168.2" text-anchor="end">1.50×</text><line class="grid" x1="46" x2="610" y1="111.3" y2="111.3"/><text class="tick" x="38" y="115.3" text-anchor="end">1.75×</text><line class="grid" x1="46" x2="610" y1="58.3" y2="58.3"/><text class="tick" x="38" y="62.3" text-anchor="end">2.00×</text><text class="tick" x="46" y="291" text-anchor="middle">0</text><text class="tick" x="187" y="291" text-anchor="middle">5</text><text class="tick" x="328" y="291" text-anchor="middle">10</text><text class="tick" x="469" y="291" text-anchor="middle">15</text><text class="tick" x="610" y="291" text-anchor="middle">20</text>
+<path class="wash-floor" d="M46 269 L187 209.5 L328 150 L469 90.4 L610 30.9 L610 270 L46 270 Z"/><path class="ln ln-floor" d="M46 269 L187 209.5 L328 150 L469 90.4 L610 30.9"/><circle class="ring" cx="610" cy="30.9" r="6"/><circle class="dot-floor" cx="610" cy="30.9" r="4"/>
+<text class="val" x="600" y="20.9" text-anchor="end">2.13×</text>
 <line class="cross" y1="16" y2="270" hidden/></svg><div class="fig-tip" hidden></div></div>
 <p class="fig-axis x">Объём торгов после выпуска, млн долларов</p>
-<p class="fig-note">2% с каждой сделки остаются в резерве, и нижняя граница поднимается соответственно. Она никогда не снижается. Показано для 800 млн монет в обращении.</p>
-<details class="fig-tbl"><summary>Цифры</summary><div class="tw"><table><thead><tr><th>Объём торгов после выпуска, млн долларов</th><th>Цена нижней границы, в долях цены продажи</th></tr></thead><tbody><tr><td class="num">$0M</td><td class="num">1.02×</td></tr><tr><td class="num">$1M</td><td class="num">1.27×</td></tr><tr><td class="num">$2M</td><td class="num">1.52×</td></tr><tr><td class="num">$3M</td><td class="num">1.77×</td></tr><tr><td class="num">$4M</td><td class="num">2.02×</td></tr></tbody></table></div></details></figure>
+<p class="fig-note">0,45% с каждой сделки остаются в резерве, и нижняя граница поднимается соответственно. Она никогда не снижается. Показано для 800 млн монет в обращении.</p>
+<details class="fig-tbl"><summary>Цифры</summary><div class="tw"><table><thead><tr><th>Объём торгов после выпуска, млн долларов</th><th>Цена нижней границы, в долях цены продажи</th></tr></thead><tbody><tr><td class="num">$0M</td><td class="num">1.00×</td></tr><tr><td class="num">$5M</td><td class="num">1.29×</td></tr><tr><td class="num">$10M</td><td class="num">1.57×</td></tr><tr><td class="num">$15M</td><td class="num">1.85×</td></tr><tr><td class="num">$20M</td><td class="num">2.13×</td></tr></tbody></table></div></details></figure>
 <h3>2.4 Выше нижней границы</h3>
 <p>Последние 200 миллионов монет стоят нижнюю цену плюс премию, которая растёт по мере их распродажи. Премия хранится в отдельном <strong>резерве премий</strong> и возвращается, когда монеты продаются обратно по той же линии.</p>
 <div class="tw"><table>
@@ -2652,7 +2652,7 @@
 <p class="fig-axis x">Продано монет, млн</p>
 <p class="fig-note">Кривая продолжается до 990 млн монет, где цена достигает 400-кратной цены продажи.</p>
 <details class="fig-tbl"><summary>Цифры</summary><div class="tw"><table><thead><tr><th>Продано монет, млн</th><th>Цена покупки следующей монеты</th><th>Цена нижней границы</th></tr></thead><tbody><tr><td class="num">0M</td><td class="num">1×</td><td class="num">1×</td></tr><tr><td class="num">800M</td><td class="num">1×</td><td class="num">1×</td></tr><tr><td class="num">850M</td><td class="num">1.78×</td><td class="num">1×</td></tr><tr><td class="num">900M</td><td class="num">4×</td><td class="num">1×</td></tr><tr><td class="num">950M</td><td class="num">16×</td><td class="num">1×</td></tr><tr><td class="num">990M</td><td class="num">400×</td><td class="num">1×</td></tr></tbody></table></div></details></figure>
-<h3>2.5 Куда идут 5%</h3>
+<h3>2.5 Куда идут 1.25%</h3>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -2662,17 +2662,17 @@
 </tr>
 </thead>
 <tbody><tr>
-<td>1%</td>
+<td>0.30%</td>
 <td>Создатель монеты</td>
 <td>Выплачивается только когда монетой торгуют</td>
 </tr>
 <tr>
-<td>2%</td>
+<td>0.45%</td>
 <td>Резерв нижней границы монеты</td>
 <td>Поднимает нижнюю границу для всех держателей после выпуска</td>
 </tr>
 <tr>
-<td>2%</td>
+<td>0.50%</td>
 <td>Кошелёк площадки</td>
 <td>Обеспечивает работу площадки</td>
 </tr>
@@ -2723,7 +2723,7 @@
 </thead>
 <tbody><tr>
 <td>Резервы монеты</td>
-<td>Никто. Деньги уходят только продавцу по формуле, создателю как комиссия 1% или на кошелёк площадки как комиссия 2%</td>
+<td>Никто. Деньги уходят только продавцу по формуле, создателю как комиссия 0.30% или на кошелёк площадки как комиссия 0.50%</td>
 </tr>
 <tr>
 <td>Монета</td>
@@ -2731,7 +2731,7 @@
 </tr>
 <tr>
 <td>Кошелёк площадки</td>
-<td>Команда площадки. Он получает комиссию 2%</td>
+<td>Команда площадки. Он получает комиссию 0.50%</td>
 </tr>
 <tr>
 <td>Владелец фабрики</td>
@@ -2745,7 +2745,7 @@
 <ul>
 <li>Запуск стоит одну транзакцию в сети. Платы за листинг нет.</li>
 <li>Создатель не получает монет. Чтобы держать монету, он покупает её по цене продажи, как все, в пределах того же лимита 2.5%; при защищённых покупках (план 2) кошелёк создателя останавливается на 5%.</li>
-<li>Создатель получает 1% с каждой сделки по своей монете; эти средства автоматически поступают на его кошелёк по мере торговли монетой.</li>
+<li>Создатель получает 0.30% с каждой сделки по своей монете; эти средства автоматически поступают на его кошелёк по мере торговли монетой.</li>
 <li>Правила запуска для собственного кошелька создателя, которые обеспечивают контракты: 30 дней после запуска он ничего не продаёт; затем каждый день разблокируется 3% купленных им монет (99% на 63-й день, все на 64-й); и до 64-го дня он не может переводить монеты на другой кошелёк. Правила связывают один кошелёк. Создателя, который покупает через другие кошельки, они не останавливают; отчёт о первых 100 покупателях на странице каждой монеты показывает кошельки, связанные с создателем.</li>
 </ul>
 <h2>5. Сети и резервные валюты</h2>
@@ -2760,7 +2760,7 @@
 <ul>
 <li><strong>Нет аудита.</strong> Контракты прошли собственные тесты, включая случайную торговлю и моделирование атак. Независимый аудитор безопасности их не проверял. Ошибка может привести к потере средств.</li>
 <li><strong>Нет спасения.</strong> Никто не может приостановить или исправить работающий рынок. Это защищает резерв от людей и убирает страховку от ошибок.</li>
-<li><strong>Комиссии.</strong> Покупка и продажа по нижней цене стоят в сумме 9.75%.</li>
+<li><strong>Комиссии.</strong> Покупка и продажа по нижней цене стоят в сумме 2.48%.</li>
 <li><strong>Риск премии.</strong> Нижняя граница защищает нижнюю цену. Деньги, уплаченные сверх неё, не защищены.</li>
 <li><strong>Риск резервного токена.</strong> Стейблкоин может потерять привязку, а его эмитент может заморозить адрес. Токенизированная акция следует за своей акцией и может ограничивать круг держателей. Контракты не могут защитить ни от чего из этого.</li>
 <li><strong>Риск обмена.</strong> Оплата собственной валютой сети зависит от маршрутизатора и его ликвидности и может стоить дороже, чем оплата резервным токеном.</li>
@@ -2918,7 +2918,7 @@
 </tr>
 <tr>
 <td>Taxa de negociação</td>
-<td>5% de cada compra e de cada venda</td>
+<td>1.25% de cada compra e de cada venda</td>
 </tr>
 <tr>
 <td>Limite por carteira</td>
@@ -2931,12 +2931,12 @@
 </tbody></table></div>
 
 <figure class="fig"><figcaption><span class="fig-n">Figura 1</span> A vida de uma moeda</figcaption>
-<ol class="fig-steps"><li><b>Lançamento</b><span>O criador paga a taxa da rede e não recebe moedas.</span></li><li><b>Venda</b><span>800 M de moedas a um único preço fixo. O valor de cada moeda vendida entra na reserva.</span></li><li><b>Graduação</b><span>A venda esgota. A reserva guarda cerca de US$ 81.684 por essas 800 M de moedas.</span></li><li><b>Após a graduação</b><span>As últimas 200 M são vendidas acima do piso, e as taxas das negociações continuam elevando o piso.</span></li></ol>
-<p class="fig-any"><i class="sw sw-floor"></i>A qualquer momento, um titular pode vender à reserva pelo preço do piso, menos a taxa de 5%.</p></figure>
+<ol class="fig-steps"><li><b>Lançamento</b><span>O criador paga a taxa da rede e não recebe moedas.</span></li><li><b>Venda</b><span>800 M de moedas a um único preço fixo. O valor de cada moeda vendida entra na reserva.</span></li><li><b>Graduação</b><span>A venda esgota. A reserva guarda cerca de US$ 80.365 por essas 800 M de moedas.</span></li><li><b>Após a graduação</b><span>As últimas 200 M são vendidas acima do piso, e as taxas das negociações continuam elevando o piso.</span></li></ol>
+<p class="fig-any"><i class="sw sw-floor"></i>A qualquer momento, um titular pode vender à reserva pelo preço do piso, menos a taxa de 1,25%.</p></figure>
 <h3>2.1 Um preço para todos</h3>
 <p>As primeiras 800 milhões de moedas são vendidas pelo mesmo preço para todo mundo, inclusive o criador. Não há rodada inicial barata, então ninguém tem moedas que custaram menos do que as suas.</p>
 <h3>2.2 O piso coberto</h3>
-<p>Cada moeda que sai do mercado deposita um preço de piso na <strong>reserva do piso</strong> dessa moeda. Por isso a reserva sempre tem o suficiente para recomprar todas as moedas em circulação pelo preço de piso. Qualquer titular pode vender ao mercado a qualquer momento e receber o preço de piso, menos a taxa de 5%.</p>
+<p>Cada moeda que sai do mercado deposita um preço de piso na <strong>reserva do piso</strong> dessa moeda. Por isso a reserva sempre tem o suficiente para recomprar todas as moedas em circulação pelo preço de piso. Qualquer titular pode vender ao mercado a qualquer momento e receber o preço de piso, menos a taxa de 1.25%.</p>
 <p>Exemplo com reserva em dólares:</p>
 <div class="tw"><table>
 <thead>
@@ -2950,53 +2950,53 @@
 <td>$1,000.00</td>
 </tr>
 <tr>
-<td>Taxa da compra (5%)</td>
-<td>$50.00</td>
+<td>Taxa da compra (1.25%)</td>
+<td>$12.50</td>
 </tr>
 <tr>
 <td>Moedas que você recebe</td>
-<td>9,500,000</td>
+<td>9,875,000</td>
 </tr>
 <tr>
 <td>Você vende todas pelo preço de piso</td>
-<td>$950.00 antes da taxa</td>
+<td>$987.50 antes da taxa</td>
 </tr>
 <tr>
-<td>Taxa da venda (5%)</td>
-<td>$47.50</td>
+<td>Taxa da venda (1.25%)</td>
+<td>$12.34</td>
 </tr>
 <tr>
 <td>Você recebe</td>
-<td>$902.50</td>
+<td>$975.16</td>
 </tr>
 </tbody></table></div>
-<p>Comprar e depois vender pelo preço de piso custa 9.75% em taxas. Isso é o máximo que um comprador ao preço de piso pode perder pelo mecanismo em si. Os riscos da seção 6 são à parte.</p>
+<p>Comprar e depois vender pelo preço de piso custa 2.48% em taxas. Isso é o máximo que um comprador ao preço de piso pode perder pelo mecanismo em si. Os riscos da seção 6 são à parte.</p>
 
 <figure class="fig"><figcaption><span class="fig-n">Figura 2</span> Para onde vão US$ 1.000</figcaption>
 <div class="fig-bar"><div class="fig-bar-t">Você compra com US$ 1.000</div>
-<div class="segs" dir="ltr" role="img" aria-label="Você compra com US$ 1.000: Reserva do piso: paga suas moedas se você vender $950, Fica na reserva (2%) $20, Plataforma (2%) $20, Criador (1%) $10"><i class="seg sw-floor" style="flex:950 0 0" title="Reserva do piso: paga suas moedas se você vender: $950"></i><i class="seg sw-extra" style="flex:20 0 0" title="Fica na reserva (2%): $20"></i><i class="seg sw-plat" style="flex:20 0 0" title="Plataforma (2%): $20"></i><i class="seg sw-crea" style="flex:10 0 0" title="Criador (1%): $10"></i></div>
-<ul class="fig-key"><li><i class="sw sw-floor"></i><span>Reserva do piso: paga suas moedas se você vender</span><b class="num">$950</b></li><li><i class="sw sw-extra"></i><span>Fica na reserva (2%)</span><b class="num">$20</b></li><li><i class="sw sw-plat"></i><span>Plataforma (2%)</span><b class="num">$20</b></li><li><i class="sw sw-crea"></i><span>Criador (1%)</span><b class="num">$10</b></li></ul></div>
+<div class="segs" dir="ltr" role="img" aria-label="Você compra com US$ 1.000: Reserva do piso: paga suas moedas se você vender $987.50, Fica na reserva (0,45%) $4.50, Plataforma (0,50%) $5, Criador (0,30%) $3"><i class="seg sw-floor" style="flex:987.5 0 0" title="Reserva do piso: paga suas moedas se você vender: $987.50"></i><i class="seg sw-extra" style="flex:4.5 0 0" title="Fica na reserva (0,45%): $4.50"></i><i class="seg sw-plat" style="flex:5 0 0" title="Plataforma (0,50%): $5"></i><i class="seg sw-crea" style="flex:3 0 0" title="Criador (0,30%): $3"></i></div>
+<ul class="fig-key"><li><i class="sw sw-floor"></i><span>Reserva do piso: paga suas moedas se você vender</span><b class="num">$987.50</b></li><li><i class="sw sw-extra"></i><span>Fica na reserva (0,45%)</span><b class="num">$4.50</b></li><li><i class="sw sw-plat"></i><span>Plataforma (0,50%)</span><b class="num">$5</b></li><li><i class="sw sw-crea"></i><span>Criador (0,30%)</span><b class="num">$3</b></li></ul></div>
 <div class="fig-bar"><div class="fig-bar-t">Você vende as mesmas moedas</div>
-<div class="segs" dir="ltr" role="img" aria-label="Você vende as mesmas moedas: Você recebe $902.50, Fica na reserva (2%) $19, Plataforma (2%) $19, Criador (1%) $9.50"><i class="seg sw-you" style="flex:902.5 0 0" title="Você recebe: $902.50"></i><i class="seg sw-extra" style="flex:19 0 0" title="Fica na reserva (2%): $19"></i><i class="seg sw-plat" style="flex:19 0 0" title="Plataforma (2%): $19"></i><i class="seg sw-crea" style="flex:9.5 0 0" title="Criador (1%): $9.50"></i></div>
-<ul class="fig-key"><li><i class="sw sw-you"></i><span>Você recebe</span><b class="num">$902.50</b></li><li><i class="sw sw-extra"></i><span>Fica na reserva (2%)</span><b class="num">$19</b></li><li><i class="sw sw-plat"></i><span>Plataforma (2%)</span><b class="num">$19</b></li><li><i class="sw sw-crea"></i><span>Criador (1%)</span><b class="num">$9.50</b></li></ul></div>
-<p class="fig-note">Depois da compra, a reserva guarda US$ 970 por moedas que pode recomprar por US$ 950.</p></figure>
+<div class="segs" dir="ltr" role="img" aria-label="Você vende as mesmas moedas: Você recebe $975.16, Fica na reserva (0,45%) $4.44, Plataforma (0,50%) $4.94, Criador (0,30%) $2.96"><i class="seg sw-you" style="flex:975.16 0 0" title="Você recebe: $975.16"></i><i class="seg sw-extra" style="flex:4.44 0 0" title="Fica na reserva (0,45%): $4.44"></i><i class="seg sw-plat" style="flex:4.94 0 0" title="Plataforma (0,50%): $4.94"></i><i class="seg sw-crea" style="flex:2.96 0 0" title="Criador (0,30%): $2.96"></i></div>
+<ul class="fig-key"><li><i class="sw sw-you"></i><span>Você recebe</span><b class="num">$975.16</b></li><li><i class="sw sw-extra"></i><span>Fica na reserva (0,45%)</span><b class="num">$4.44</b></li><li><i class="sw sw-plat"></i><span>Plataforma (0,50%)</span><b class="num">$4.94</b></li><li><i class="sw sw-crea"></i><span>Criador (0,30%)</span><b class="num">$2.96</b></li></ul></div>
+<p class="fig-note">Depois da compra, a reserva guarda US$ 992 por moedas que pode recomprar por US$ 987,50.</p></figure>
 <h3>2.3 Graduação e piso crescente</h3>
-<p>Quando todas as 800 milhões de moedas da venda forem vendidas, a moeda está <strong>graduada</strong>. A partir daí, os 2% de cada negociação que ficam na reserva a tornam maior do que o necessário, e o preço de piso é elevado para acompanhar:</p>
+<p>Quando todas as 800 milhões de moedas da venda forem vendidas, a moeda está <strong>graduada</strong>. A partir daí, os 0.45% de cada negociação que ficam na reserva a tornam maior do que o necessário, e o preço de piso é elevado para acompanhar:</p>
 <blockquote>
 <p>preço de piso = reserva do piso ÷ o maior entre (moedas em circulação, 800,000,000)</p>
 </blockquote>
-<p>O preço de piso nunca é reduzido. Na graduação a reserva tem cerca de $81,684 para uma moeda de $100,000, então o piso começa cerca de 2.1% acima do preço de venda e sobe com o volume negociado.</p>
+<p>O preço de piso nunca é reduzido. Na graduação a reserva tem cerca de $80,365 para uma moeda de $100,000, então o piso começa cerca de 0.46% acima do preço de venda e sobe com o volume negociado.</p>
 
 <figure class="fig"><figcaption><span class="fig-n">Figura 3</span> O piso após a graduação</figcaption>
 <p class="fig-axis">Preço do piso, como múltiplo do preço de venda</p>
 <div class="fig-chart" dir="ltr" data-fig="floor" data-name="O piso após a graduação">
-<svg viewBox="0 0 640 300" role="img" aria-label="O piso após a graduação. 2% de cada negociação ficam na reserva, e o piso é elevado na mesma medida. Ele nunca é reduzido. Calculado para 800 M de moedas em circulação."><line class="grid" x1="46" x2="610" y1="270" y2="270"/><text class="tick" x="38" y="274" text-anchor="end">1.00×</text><line class="grid" x1="46" x2="610" y1="212.3" y2="212.3"/><text class="tick" x="38" y="216.3" text-anchor="end">1.25×</text><line class="grid" x1="46" x2="610" y1="154.5" y2="154.5"/><text class="tick" x="38" y="158.5" text-anchor="end">1.50×</text><line class="grid" x1="46" x2="610" y1="96.8" y2="96.8"/><text class="tick" x="38" y="100.8" text-anchor="end">1.75×</text><line class="grid" x1="46" x2="610" y1="39.1" y2="39.1"/><text class="tick" x="38" y="43.1" text-anchor="end">2.00×</text><text class="tick" x="46" y="291" text-anchor="middle">0</text><text class="tick" x="187" y="291" text-anchor="middle">1</text><text class="tick" x="328" y="291" text-anchor="middle">2</text><text class="tick" x="469" y="291" text-anchor="middle">3</text><text class="tick" x="610" y="291" text-anchor="middle">4</text>
-<path class="wash-floor" d="M46 265.1 L187 207.4 L328 149.7 L469 92 L610 34.2 L610 270 L46 270 Z"/><path class="ln ln-floor" d="M46 265.1 L187 207.4 L328 149.7 L469 92 L610 34.2"/><circle class="ring" cx="610" cy="34.2" r="6"/><circle class="dot-floor" cx="610" cy="34.2" r="4"/>
-<text class="val" x="600" y="24.200000000000003" text-anchor="end">2.02×</text>
+<svg viewBox="0 0 640 300" role="img" aria-label="O piso após a graduação. 0,45% de cada negociação ficam na reserva, e o piso é elevado na mesma medida. Ele nunca é reduzido. Calculado para 800 M de moedas em circulação."><line class="grid" x1="46" x2="610" y1="270" y2="270"/><text class="tick" x="38" y="274" text-anchor="end">1.00×</text><line class="grid" x1="46" x2="610" y1="217.1" y2="217.1"/><text class="tick" x="38" y="221.1" text-anchor="end">1.25×</text><line class="grid" x1="46" x2="610" y1="164.2" y2="164.2"/><text class="tick" x="38" y="168.2" text-anchor="end">1.50×</text><line class="grid" x1="46" x2="610" y1="111.3" y2="111.3"/><text class="tick" x="38" y="115.3" text-anchor="end">1.75×</text><line class="grid" x1="46" x2="610" y1="58.3" y2="58.3"/><text class="tick" x="38" y="62.3" text-anchor="end">2.00×</text><text class="tick" x="46" y="291" text-anchor="middle">0</text><text class="tick" x="187" y="291" text-anchor="middle">5</text><text class="tick" x="328" y="291" text-anchor="middle">10</text><text class="tick" x="469" y="291" text-anchor="middle">15</text><text class="tick" x="610" y="291" text-anchor="middle">20</text>
+<path class="wash-floor" d="M46 269 L187 209.5 L328 150 L469 90.4 L610 30.9 L610 270 L46 270 Z"/><path class="ln ln-floor" d="M46 269 L187 209.5 L328 150 L469 90.4 L610 30.9"/><circle class="ring" cx="610" cy="30.9" r="6"/><circle class="dot-floor" cx="610" cy="30.9" r="4"/>
+<text class="val" x="600" y="20.9" text-anchor="end">2.13×</text>
 <line class="cross" y1="16" y2="270" hidden/></svg><div class="fig-tip" hidden></div></div>
 <p class="fig-axis x">Valor negociado após a graduação, em milhões de dólares</p>
-<p class="fig-note">2% de cada negociação ficam na reserva, e o piso é elevado na mesma medida. Ele nunca é reduzido. Calculado para 800 M de moedas em circulação.</p>
-<details class="fig-tbl"><summary>Números</summary><div class="tw"><table><thead><tr><th>Valor negociado após a graduação, em milhões de dólares</th><th>Preço do piso, como múltiplo do preço de venda</th></tr></thead><tbody><tr><td class="num">$0M</td><td class="num">1.02×</td></tr><tr><td class="num">$1M</td><td class="num">1.27×</td></tr><tr><td class="num">$2M</td><td class="num">1.52×</td></tr><tr><td class="num">$3M</td><td class="num">1.77×</td></tr><tr><td class="num">$4M</td><td class="num">2.02×</td></tr></tbody></table></div></details></figure>
+<p class="fig-note">0,45% de cada negociação ficam na reserva, e o piso é elevado na mesma medida. Ele nunca é reduzido. Calculado para 800 M de moedas em circulação.</p>
+<details class="fig-tbl"><summary>Números</summary><div class="tw"><table><thead><tr><th>Valor negociado após a graduação, em milhões de dólares</th><th>Preço do piso, como múltiplo do preço de venda</th></tr></thead><tbody><tr><td class="num">$0M</td><td class="num">1.00×</td></tr><tr><td class="num">$5M</td><td class="num">1.29×</td></tr><tr><td class="num">$10M</td><td class="num">1.57×</td></tr><tr><td class="num">$15M</td><td class="num">1.85×</td></tr><tr><td class="num">$20M</td><td class="num">2.13×</td></tr></tbody></table></div></details></figure>
 <h3>2.4 Acima do piso</h3>
 <p>As últimas 200 milhões de moedas custam o preço de piso mais um prêmio que cresce à medida que se esgotam. O prêmio fica numa <strong>reserva de prêmios</strong> separada e é devolvido quando as moedas são vendidas ao longo da mesma linha.</p>
 <div class="tw"><table>
@@ -3047,7 +3047,7 @@
 <p class="fig-axis x">Moedas vendidas, em milhões</p>
 <p class="fig-note">A curva continua até 990 M de moedas, onde o preço chega a 400 vezes o preço de venda.</p>
 <details class="fig-tbl"><summary>Números</summary><div class="tw"><table><thead><tr><th>Moedas vendidas, em milhões</th><th>Preço de compra da próxima moeda</th><th>Preço do piso</th></tr></thead><tbody><tr><td class="num">0M</td><td class="num">1×</td><td class="num">1×</td></tr><tr><td class="num">800M</td><td class="num">1×</td><td class="num">1×</td></tr><tr><td class="num">850M</td><td class="num">1.78×</td><td class="num">1×</td></tr><tr><td class="num">900M</td><td class="num">4×</td><td class="num">1×</td></tr><tr><td class="num">950M</td><td class="num">16×</td><td class="num">1×</td></tr><tr><td class="num">990M</td><td class="num">400×</td><td class="num">1×</td></tr></tbody></table></div></details></figure>
-<h3>2.5 Para onde vão os 5%</h3>
+<h3>2.5 Para onde vão os 1.25%</h3>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -3057,17 +3057,17 @@
 </tr>
 </thead>
 <tbody><tr>
-<td>1%</td>
+<td>0.30%</td>
 <td>O criador da moeda</td>
 <td>Pago apenas quando as pessoas negociam a moeda</td>
 </tr>
 <tr>
-<td>2%</td>
+<td>0.45%</td>
 <td>A reserva do piso da moeda</td>
 <td>Eleva o piso para todos os titulares após a graduação</td>
 </tr>
 <tr>
-<td>2%</td>
+<td>0.50%</td>
 <td>A carteira da plataforma</td>
 <td>Mantém a plataforma</td>
 </tr>
@@ -3118,7 +3118,7 @@
 </thead>
 <tbody><tr>
 <td>As reservas de uma moeda</td>
-<td>Ninguém. O dinheiro sai apenas para um vendedor conforme a fórmula, para o criador como taxa de 1% ou para a carteira da plataforma como taxa de 2%</td>
+<td>Ninguém. O dinheiro sai apenas para um vendedor conforme a fórmula, para o criador como taxa de 0.30% ou para a carteira da plataforma como taxa de 0.50%</td>
 </tr>
 <tr>
 <td>Uma moeda</td>
@@ -3126,7 +3126,7 @@
 </tr>
 <tr>
 <td>A carteira da plataforma</td>
-<td>A equipe da plataforma. Recebe a taxa de 2%</td>
+<td>A equipe da plataforma. Recebe a taxa de 0.50%</td>
 </tr>
 <tr>
 <td>O dono da fábrica</td>
@@ -3140,7 +3140,7 @@
 <ul>
 <li>Lançar custa uma transação de rede. Não há taxa de listagem.</li>
 <li>O criador não recebe moedas. Para ter a moeda, ele compra pelo preço de venda como todo mundo, dentro do mesmo limite de 2.5%; com compras protegidas (plano 2) a carteira do criador para em 5%.</li>
-<li>O criador ganha 1% de cada negociação da sua moeda, pago automaticamente na sua carteira à medida que a moeda é negociada.</li>
+<li>O criador ganha 0.30% de cada negociação da sua moeda, pago automaticamente na sua carteira à medida que a moeda é negociada.</li>
 <li>Regras de lançamento para a carteira do próprio criador, impostas pelos contratos: não vende nada nos 30 dias após o lançamento; depois disso, 3% das moedas que comprou são liberadas a cada dia (99% no dia 63, todas no dia 64); e não pode mover moedas para outra carteira antes do dia 64. As regras valem para uma carteira. Um criador que compra por outras carteiras não é impedido por elas; o relatório dos primeiros 100 compradores, na página de cada moeda, mostra as carteiras ligadas ao criador.</li>
 </ul>
 <h2>5. Redes e moedas de reserva</h2>
@@ -3155,7 +3155,7 @@
 <ul>
 <li><strong>Sem auditoria.</strong> Os contratos passaram nos próprios testes, incluindo negociação aleatória e simulações de ataque. Não foram revisados por um auditor de segurança independente. Um erro pode causar perda de fundos.</li>
 <li><strong>Sem resgate.</strong> Ninguém pode pausar ou consertar um mercado em funcionamento. Isso protege a reserva das pessoas e remove a rede de segurança contra erros.</li>
-<li><strong>Taxas.</strong> Comprar e vender pelo preço de piso custa 9.75% no total.</li>
+<li><strong>Taxas.</strong> Comprar e vender pelo preço de piso custa 2.48% no total.</li>
 <li><strong>Risco do prêmio.</strong> O piso protege o preço de piso. O dinheiro pago acima do piso não está protegido.</li>
 <li><strong>Risco do token de reserva.</strong> Uma stablecoin pode perder a paridade e seu emissor pode congelar um endereço. Uma ação tokenizada acompanha sua ação e pode restringir quem pode tê-la. Os contratos não conseguem defender contra nada disso.</li>
 <li><strong>Risco de troca.</strong> Pagar com a moeda própria da rede depende do roteador e da sua liquidez, e pode custar mais do que pagar com o token de reserva.</li>
@@ -3313,7 +3313,7 @@
 </tr>
 <tr>
 <td>İşlem ücreti</td>
-<td>Her alımdan ve her satımdan %5</td>
+<td>Her alımdan ve her satımdan %1.25</td>
 </tr>
 <tr>
 <td>Cüzdan sınırı</td>
@@ -3326,12 +3326,12 @@
 </tbody></table></div>
 
 <figure class="fig"><figcaption><span class="fig-n">Şekil 1</span> Bir coinin yaşamı</figcaption>
-<ol class="fig-steps"><li><b>Çıkış</b><span>Oluşturan kişi ağ ücretini öder ve hiç coin almaz.</span></li><li><b>Satış</b><span>800 milyon coin tek bir sabit fiyattan. Satılan her coinin değeri rezerve girer.</span></li><li><b>Mezuniyet</b><span>Satış tükenir. Rezerv bu 800 milyon coin için yaklaşık 81.684 $ tutar.</span></li><li><b>Mezuniyetten sonra</b><span>Son 200 milyon coin tabanın üstünde satılır ve işlem ücretleri tabanı yükseltmeye devam eder.</span></li></ol>
-<p class="fig-any"><i class="sw sw-floor"></i>Coin sahibi istediği zaman, %5 ücret düşülerek, taban fiyattan rezerve geri satabilir.</p></figure>
+<ol class="fig-steps"><li><b>Çıkış</b><span>Oluşturan kişi ağ ücretini öder ve hiç coin almaz.</span></li><li><b>Satış</b><span>800 milyon coin tek bir sabit fiyattan. Satılan her coinin değeri rezerve girer.</span></li><li><b>Mezuniyet</b><span>Satış tükenir. Rezerv bu 800 milyon coin için yaklaşık 80.365 $ tutar.</span></li><li><b>Mezuniyetten sonra</b><span>Son 200 milyon coin tabanın üstünde satılır ve işlem ücretleri tabanı yükseltmeye devam eder.</span></li></ol>
+<p class="fig-any"><i class="sw sw-floor"></i>Coin sahibi istediği zaman, %1,25 ücret düşülerek, taban fiyattan rezerve geri satabilir.</p></figure>
 <h3>2.1 Herkese tek fiyat</h3>
 <p>İlk 800 milyon coin, oluşturan dahil herkese aynı fiyattan satılır. Ucuz bir erken tur yoktur; bu yüzden kimse sizinkinden daha ucuza gelmiş coin tutmaz.</p>
 <h3>2.2 Karşılığı olan taban</h3>
-<p>Piyasadan çıkan her coin, o coinin <strong>taban rezervine</strong> bir taban fiyatı yatırır. Bu yüzden rezervde, dolaşımdaki bütün coinleri taban fiyattan geri almaya yetecek para her zaman bulunur. Her sahip, coinlerini istediği zaman piyasaya geri satabilir ve %5 ücret düşüldükten sonra taban fiyatı alır.</p>
+<p>Piyasadan çıkan her coin, o coinin <strong>taban rezervine</strong> bir taban fiyatı yatırır. Bu yüzden rezervde, dolaşımdaki bütün coinleri taban fiyattan geri almaya yetecek para her zaman bulunur. Her sahip, coinlerini istediği zaman piyasaya geri satabilir ve %1.25 ücret düşüldükten sonra taban fiyatı alır.</p>
 <p>Dolar rezerviyle örnek:</p>
 <div class="tw"><table>
 <thead>
@@ -3345,53 +3345,53 @@
 <td>$1,000.00</td>
 </tr>
 <tr>
-<td>Alım ücreti (%5)</td>
-<td>$50.00</td>
+<td>Alım ücreti (%1.25)</td>
+<td>$12.50</td>
 </tr>
 <tr>
 <td>Aldığınız coin</td>
-<td>9,500,000</td>
+<td>9,875,000</td>
 </tr>
 <tr>
 <td>Hepsini taban fiyattan geri satarsınız</td>
-<td>Ücretten önce $950.00</td>
+<td>Ücretten önce $987.50</td>
 </tr>
 <tr>
-<td>Satım ücreti (%5)</td>
-<td>$47.50</td>
+<td>Satım ücreti (%1.25)</td>
+<td>$12.34</td>
 </tr>
 <tr>
 <td>Elinize geçen</td>
-<td>$902.50</td>
+<td>$975.16</td>
 </tr>
 </tbody></table></div>
-<p>Taban fiyattan alıp sonra satmak toplam %9.75 ücrete mal olur. Taban fiyattan alan birinin mekanizmanın kendisi yüzünden kaybedebileceği en fazla tutar budur. 6. bölümdeki riskler ayrıdır.</p>
+<p>Taban fiyattan alıp sonra satmak toplam %2.48 ücrete mal olur. Taban fiyattan alan birinin mekanizmanın kendisi yüzünden kaybedebileceği en fazla tutar budur. 6. bölümdeki riskler ayrıdır.</p>
 
 <figure class="fig"><figcaption><span class="fig-n">Şekil 2</span> 1.000 $ nereye gider</figcaption>
 <div class="fig-bar"><div class="fig-bar-t">1.000 $ ile alırsınız</div>
-<div class="segs" dir="ltr" role="img" aria-label="1.000 $ ile alırsınız: Taban rezervi: satarsanız coinlerinizin karşılığını öder $950, Rezervde kalır (%2) $20, Platform (%2) $20, Oluşturan (%1) $10"><i class="seg sw-floor" style="flex:950 0 0" title="Taban rezervi: satarsanız coinlerinizin karşılığını öder: $950"></i><i class="seg sw-extra" style="flex:20 0 0" title="Rezervde kalır (%2): $20"></i><i class="seg sw-plat" style="flex:20 0 0" title="Platform (%2): $20"></i><i class="seg sw-crea" style="flex:10 0 0" title="Oluşturan (%1): $10"></i></div>
-<ul class="fig-key"><li><i class="sw sw-floor"></i><span>Taban rezervi: satarsanız coinlerinizin karşılığını öder</span><b class="num">$950</b></li><li><i class="sw sw-extra"></i><span>Rezervde kalır (%2)</span><b class="num">$20</b></li><li><i class="sw sw-plat"></i><span>Platform (%2)</span><b class="num">$20</b></li><li><i class="sw sw-crea"></i><span>Oluşturan (%1)</span><b class="num">$10</b></li></ul></div>
+<div class="segs" dir="ltr" role="img" aria-label="1.000 $ ile alırsınız: Taban rezervi: satarsanız coinlerinizin karşılığını öder $987.50, Rezervde kalır (%0,45) $4.50, Platform (%0,50) $5, Oluşturan (%0,30) $3"><i class="seg sw-floor" style="flex:987.5 0 0" title="Taban rezervi: satarsanız coinlerinizin karşılığını öder: $987.50"></i><i class="seg sw-extra" style="flex:4.5 0 0" title="Rezervde kalır (%0,45): $4.50"></i><i class="seg sw-plat" style="flex:5 0 0" title="Platform (%0,50): $5"></i><i class="seg sw-crea" style="flex:3 0 0" title="Oluşturan (%0,30): $3"></i></div>
+<ul class="fig-key"><li><i class="sw sw-floor"></i><span>Taban rezervi: satarsanız coinlerinizin karşılığını öder</span><b class="num">$987.50</b></li><li><i class="sw sw-extra"></i><span>Rezervde kalır (%0,45)</span><b class="num">$4.50</b></li><li><i class="sw sw-plat"></i><span>Platform (%0,50)</span><b class="num">$5</b></li><li><i class="sw sw-crea"></i><span>Oluşturan (%0,30)</span><b class="num">$3</b></li></ul></div>
 <div class="fig-bar"><div class="fig-bar-t">Aynı coinleri geri satarsınız</div>
-<div class="segs" dir="ltr" role="img" aria-label="Aynı coinleri geri satarsınız: Elinize geçen $902.50, Rezervde kalır (%2) $19, Platform (%2) $19, Oluşturan (%1) $9.50"><i class="seg sw-you" style="flex:902.5 0 0" title="Elinize geçen: $902.50"></i><i class="seg sw-extra" style="flex:19 0 0" title="Rezervde kalır (%2): $19"></i><i class="seg sw-plat" style="flex:19 0 0" title="Platform (%2): $19"></i><i class="seg sw-crea" style="flex:9.5 0 0" title="Oluşturan (%1): $9.50"></i></div>
-<ul class="fig-key"><li><i class="sw sw-you"></i><span>Elinize geçen</span><b class="num">$902.50</b></li><li><i class="sw sw-extra"></i><span>Rezervde kalır (%2)</span><b class="num">$19</b></li><li><i class="sw sw-plat"></i><span>Platform (%2)</span><b class="num">$19</b></li><li><i class="sw sw-crea"></i><span>Oluşturan (%1)</span><b class="num">$9.50</b></li></ul></div>
-<p class="fig-note">Alımdan sonra rezerv, 950 $'a geri alabileceği coinler için 970 $ tutar.</p></figure>
+<div class="segs" dir="ltr" role="img" aria-label="Aynı coinleri geri satarsınız: Elinize geçen $975.16, Rezervde kalır (%0,45) $4.44, Platform (%0,50) $4.94, Oluşturan (%0,30) $2.96"><i class="seg sw-you" style="flex:975.16 0 0" title="Elinize geçen: $975.16"></i><i class="seg sw-extra" style="flex:4.44 0 0" title="Rezervde kalır (%0,45): $4.44"></i><i class="seg sw-plat" style="flex:4.94 0 0" title="Platform (%0,50): $4.94"></i><i class="seg sw-crea" style="flex:2.96 0 0" title="Oluşturan (%0,30): $2.96"></i></div>
+<ul class="fig-key"><li><i class="sw sw-you"></i><span>Elinize geçen</span><b class="num">$975.16</b></li><li><i class="sw sw-extra"></i><span>Rezervde kalır (%0,45)</span><b class="num">$4.44</b></li><li><i class="sw sw-plat"></i><span>Platform (%0,50)</span><b class="num">$4.94</b></li><li><i class="sw sw-crea"></i><span>Oluşturan (%0,30)</span><b class="num">$2.96</b></li></ul></div>
+<p class="fig-note">Alımdan sonra rezerv, 987,50 $'a geri alabileceği coinler için 992 $ tutar.</p></figure>
 <h3>2.3 Mezuniyet ve yükselen taban</h3>
-<p>Satıştaki 800 milyon coinin tamamı satıldığında coin <strong>mezun</strong> olmuş sayılır. Bundan sonra her işlemden rezervde kalan %2, rezervi gerekenden büyük hale getirir ve taban fiyat buna göre yükseltilir:</p>
+<p>Satıştaki 800 milyon coinin tamamı satıldığında coin <strong>mezun</strong> olmuş sayılır. Bundan sonra her işlemden rezervde kalan %0.45, rezervi gerekenden büyük hale getirir ve taban fiyat buna göre yükseltilir:</p>
 <blockquote>
 <p>taban fiyat = taban rezervi ÷ (dolaşımdaki coin sayısı ile 800,000,000&#39;dan büyük olanı)</p>
 </blockquote>
-<p>Taban fiyat hiçbir zaman düşürülmez. Mezuniyet anında $100,000 değerindeki bir coin için rezervde yaklaşık $81,684 bulunur; yani taban, satış fiyatının yaklaşık %2.1 üstünde başlar ve işlem hacmiyle birlikte yükselir.</p>
+<p>Taban fiyat hiçbir zaman düşürülmez. Mezuniyet anında $100,000 değerindeki bir coin için rezervde yaklaşık $80,365 bulunur; yani taban, satış fiyatının yaklaşık %0.46 üstünde başlar ve işlem hacmiyle birlikte yükselir.</p>
 
 <figure class="fig"><figcaption><span class="fig-n">Şekil 3</span> Mezuniyetten sonra taban</figcaption>
 <p class="fig-axis">Taban fiyat, satış fiyatının katı olarak</p>
 <div class="fig-chart" dir="ltr" data-fig="floor" data-name="Mezuniyetten sonra taban">
-<svg viewBox="0 0 640 300" role="img" aria-label="Mezuniyetten sonra taban. Her işlemin %2'si rezervde kalır ve taban buna göre yükseltilir. Asla düşürülmez. Dolaşımdaki 800 milyon coin için gösterilmiştir."><line class="grid" x1="46" x2="610" y1="270" y2="270"/><text class="tick" x="38" y="274" text-anchor="end">1.00×</text><line class="grid" x1="46" x2="610" y1="212.3" y2="212.3"/><text class="tick" x="38" y="216.3" text-anchor="end">1.25×</text><line class="grid" x1="46" x2="610" y1="154.5" y2="154.5"/><text class="tick" x="38" y="158.5" text-anchor="end">1.50×</text><line class="grid" x1="46" x2="610" y1="96.8" y2="96.8"/><text class="tick" x="38" y="100.8" text-anchor="end">1.75×</text><line class="grid" x1="46" x2="610" y1="39.1" y2="39.1"/><text class="tick" x="38" y="43.1" text-anchor="end">2.00×</text><text class="tick" x="46" y="291" text-anchor="middle">0</text><text class="tick" x="187" y="291" text-anchor="middle">1</text><text class="tick" x="328" y="291" text-anchor="middle">2</text><text class="tick" x="469" y="291" text-anchor="middle">3</text><text class="tick" x="610" y="291" text-anchor="middle">4</text>
-<path class="wash-floor" d="M46 265.1 L187 207.4 L328 149.7 L469 92 L610 34.2 L610 270 L46 270 Z"/><path class="ln ln-floor" d="M46 265.1 L187 207.4 L328 149.7 L469 92 L610 34.2"/><circle class="ring" cx="610" cy="34.2" r="6"/><circle class="dot-floor" cx="610" cy="34.2" r="4"/>
-<text class="val" x="600" y="24.200000000000003" text-anchor="end">2.02×</text>
+<svg viewBox="0 0 640 300" role="img" aria-label="Mezuniyetten sonra taban. Her işlemin %2'si rezervde kalır ve taban buna göre yükseltilir. Asla düşürülmez. Dolaşımdaki 800 milyon coin için gösterilmiştir."><line class="grid" x1="46" x2="610" y1="270" y2="270"/><text class="tick" x="38" y="274" text-anchor="end">1.00×</text><line class="grid" x1="46" x2="610" y1="217.1" y2="217.1"/><text class="tick" x="38" y="221.1" text-anchor="end">1.25×</text><line class="grid" x1="46" x2="610" y1="164.2" y2="164.2"/><text class="tick" x="38" y="168.2" text-anchor="end">1.50×</text><line class="grid" x1="46" x2="610" y1="111.3" y2="111.3"/><text class="tick" x="38" y="115.3" text-anchor="end">1.75×</text><line class="grid" x1="46" x2="610" y1="58.3" y2="58.3"/><text class="tick" x="38" y="62.3" text-anchor="end">2.00×</text><text class="tick" x="46" y="291" text-anchor="middle">0</text><text class="tick" x="187" y="291" text-anchor="middle">5</text><text class="tick" x="328" y="291" text-anchor="middle">10</text><text class="tick" x="469" y="291" text-anchor="middle">15</text><text class="tick" x="610" y="291" text-anchor="middle">20</text>
+<path class="wash-floor" d="M46 269 L187 209.5 L328 150 L469 90.4 L610 30.9 L610 270 L46 270 Z"/><path class="ln ln-floor" d="M46 269 L187 209.5 L328 150 L469 90.4 L610 30.9"/><circle class="ring" cx="610" cy="30.9" r="6"/><circle class="dot-floor" cx="610" cy="30.9" r="4"/>
+<text class="val" x="600" y="20.9" text-anchor="end">2.13×</text>
 <line class="cross" y1="16" y2="270" hidden/></svg><div class="fig-tip" hidden></div></div>
 <p class="fig-axis x">Mezuniyetten sonraki işlem hacmi, milyon dolar</p>
 <p class="fig-note">Her işlemin %2'si rezervde kalır ve taban buna göre yükseltilir. Asla düşürülmez. Dolaşımdaki 800 milyon coin için gösterilmiştir.</p>
-<details class="fig-tbl"><summary>Rakamlar</summary><div class="tw"><table><thead><tr><th>Mezuniyetten sonraki işlem hacmi, milyon dolar</th><th>Taban fiyat, satış fiyatının katı olarak</th></tr></thead><tbody><tr><td class="num">$0M</td><td class="num">1.02×</td></tr><tr><td class="num">$1M</td><td class="num">1.27×</td></tr><tr><td class="num">$2M</td><td class="num">1.52×</td></tr><tr><td class="num">$3M</td><td class="num">1.77×</td></tr><tr><td class="num">$4M</td><td class="num">2.02×</td></tr></tbody></table></div></details></figure>
+<details class="fig-tbl"><summary>Rakamlar</summary><div class="tw"><table><thead><tr><th>Mezuniyetten sonraki işlem hacmi, milyon dolar</th><th>Taban fiyat, satış fiyatının katı olarak</th></tr></thead><tbody><tr><td class="num">$0M</td><td class="num">1.00×</td></tr><tr><td class="num">$5M</td><td class="num">1.29×</td></tr><tr><td class="num">$10M</td><td class="num">1.57×</td></tr><tr><td class="num">$15M</td><td class="num">1.85×</td></tr><tr><td class="num">$20M</td><td class="num">2.13×</td></tr></tbody></table></div></details></figure>
 <h3>2.4 Tabanın üstü</h3>
 <p>Son 200 milyon coin, taban fiyata ek olarak, bu coinler satıldıkça büyüyen bir prim karşılığında satılır. Prim ayrı bir <strong>prim rezervinde</strong> tutulur ve coinler aynı çizgi boyunca geri satıldığında iade edilir.</p>
 <div class="tw"><table>
@@ -3442,7 +3442,7 @@
 <p class="fig-axis x">Satılan coin, milyon</p>
 <p class="fig-note">Eğri 990 milyon coine kadar sürer; orada fiyat satış fiyatının 400 katına ulaşır.</p>
 <details class="fig-tbl"><summary>Rakamlar</summary><div class="tw"><table><thead><tr><th>Satılan coin, milyon</th><th>Bir sonraki coini alma fiyatı</th><th>Taban fiyat</th></tr></thead><tbody><tr><td class="num">0M</td><td class="num">1×</td><td class="num">1×</td></tr><tr><td class="num">800M</td><td class="num">1×</td><td class="num">1×</td></tr><tr><td class="num">850M</td><td class="num">1.78×</td><td class="num">1×</td></tr><tr><td class="num">900M</td><td class="num">4×</td><td class="num">1×</td></tr><tr><td class="num">950M</td><td class="num">16×</td><td class="num">1×</td></tr><tr><td class="num">990M</td><td class="num">400×</td><td class="num">1×</td></tr></tbody></table></div></details></figure>
-<h3>2.5 %5 nereye gider</h3>
+<h3>2.5 %1.25 nereye gider</h3>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -3452,17 +3452,17 @@
 </tr>
 </thead>
 <tbody><tr>
-<td>%1</td>
+<td>%0.30</td>
 <td>Coini oluşturan kişi</td>
 <td>Yalnızca coin işlem gördüğünde ödenir</td>
 </tr>
 <tr>
-<td>%2</td>
+<td>%0.45</td>
 <td>Coinin taban rezervi</td>
 <td>Mezuniyetten sonra tabanı bütün sahipler için yükseltir</td>
 </tr>
 <tr>
-<td>%2</td>
+<td>%0.50</td>
 <td>Platform cüzdanı</td>
 <td>Platformun işletilmesi</td>
 </tr>
@@ -3513,7 +3513,7 @@
 </thead>
 <tbody><tr>
 <td>Bir coinin rezervleri</td>
-<td>Hiç kimse. Para yalnızca formüle göre satıcıya, %1 ücret olarak oluşturana veya %2 ücret olarak platform cüzdanına çıkar</td>
+<td>Hiç kimse. Para yalnızca formüle göre satıcıya, %0.30 ücret olarak oluşturana veya %0.50 ücret olarak platform cüzdanına çıkar</td>
 </tr>
 <tr>
 <td>Bir coin</td>
@@ -3521,7 +3521,7 @@
 </tr>
 <tr>
 <td>Platform cüzdanı</td>
-<td>Platform ekibi. %2 ücreti alır</td>
+<td>Platform ekibi. %0.50 ücreti alır</td>
 </tr>
 <tr>
 <td>Fabrika sahibi</td>
@@ -3535,7 +3535,7 @@
 <ul>
 <li>Coin çıkarmak bir ağ işlemine mal olur. Listeleme ücreti yoktur.</li>
 <li>Oluşturan kişi coin almaz. Coini tutmak isterse herkes gibi satış fiyatından, aynı %2.5 sınırı içinde satın alır; korumalı alımlarla (plan 2) oluşturanın cüzdanı %5&#39;te durur.</li>
-<li>Oluşturan kişi coinindeki her işlemin %1&#39;ini kazanır; bu tutar coin işlem gördükçe cüzdanına otomatik olarak ödenir.</li>
+<li>Oluşturan kişi coinindeki her işlemin %0.30&#39;ini kazanır; bu tutar coin işlem gördükçe cüzdanına otomatik olarak ödenir.</li>
 <li>Oluşturanın kendi cüzdanı için sözleşmelerin uyguladığı çıkış kuralları: çıkıştan sonraki 30 gün hiçbir şey satmaz; ardından satın aldığı coinlerin %3&#39;ü her gün serbest kalır (63. günde %99, 64. günde hepsi); ve 64. günden önce başka bir cüzdana coin gönderemez. Kurallar tek bir cüzdanı bağlar. Başka cüzdanlardan alan bir oluşturanı durdurmazlar; her coin sayfasındaki ilk 100 alıcı raporu oluşturana bağlı cüzdanları gösterir.</li>
 </ul>
 <h2>5. Ağlar ve rezerv para birimleri</h2>
@@ -3550,7 +3550,7 @@
 <ul>
 <li><strong>Denetlenmedi.</strong> Sözleşmeler, rastgele işlem ve saldırı simülasyonları dahil kendi testlerinden geçti. Bağımsız bir güvenlik denetçisi tarafından incelenmedi. Bir hata para kaybına yol açabilir.</li>
 <li><strong>Kurtarma yok.</strong> Kimse çalışan bir piyasayı durduramaz veya onaramaz. Bu, rezervi insanlardan korur ve hatalara karşı güvenlik ağını ortadan kaldırır.</li>
-<li><strong>Ücretler.</strong> Taban fiyattan alıp satmak toplamda %9.75&#39;e mal olur.</li>
+<li><strong>Ücretler.</strong> Taban fiyattan alıp satmak toplamda %2.48&#39;e mal olur.</li>
 <li><strong>Prim riski.</strong> Taban, taban fiyatı korur. Tabanın üstünde ödenen para korunmaz.</li>
 <li><strong>Rezerv tokeni riski.</strong> Bir stablecoin sabitini kaybedebilir ve onu çıkaran kurum bir adresi dondurabilir. Tokenleştirilmiş bir hisse kendi hissesini izler ve kimin tutabileceğini kısıtlayabilir. Sözleşmeler bunların hiçbirine karşı savunma yapamaz.</li>
 <li><strong>Takas riski.</strong> Ağın kendi para birimiyle ödeme, yönlendiriciye ve onun likiditesine bağlıdır ve rezerv tokeniyle ödemekten pahalı olabilir.</li>
@@ -3708,7 +3708,7 @@
 </tr>
 <tr>
 <td>Biaya transaksi</td>
-<td>5% dari setiap pembelian dan setiap penjualan</td>
+<td>1.25% dari setiap pembelian dan setiap penjualan</td>
 </tr>
 <tr>
 <td>Batas dompet</td>
@@ -3721,12 +3721,12 @@
 </tbody></table></div>
 
 <figure class="fig"><figcaption><span class="fig-n">Gambar 1</span> Perjalanan sebuah koin</figcaption>
-<ol class="fig-steps"><li><b>Peluncuran</b><span>Pembuat membayar biaya jaringan dan tidak menerima koin.</span></li><li><b>Penjualan</b><span>800 juta koin dengan satu harga tetap. Nilai setiap koin yang terjual masuk ke cadangan.</span></li><li><b>Kelulusan</b><span>Penjualan habis. Cadangan memegang sekitar $81.684 untuk 800 juta koin itu.</span></li><li><b>Setelah kelulusan</b><span>200 juta koin terakhir dijual di atas harga dasar, dan biaya perdagangan terus menaikkan harga dasar.</span></li></ol>
-<p class="fig-any"><i class="sw sw-floor"></i>Kapan saja, pemegang dapat menjual kembali ke cadangan pada harga dasar, dikurangi biaya 5%.</p></figure>
+<ol class="fig-steps"><li><b>Peluncuran</b><span>Pembuat membayar biaya jaringan dan tidak menerima koin.</span></li><li><b>Penjualan</b><span>800 juta koin dengan satu harga tetap. Nilai setiap koin yang terjual masuk ke cadangan.</span></li><li><b>Kelulusan</b><span>Penjualan habis. Cadangan memegang sekitar $80.365 untuk 800 juta koin itu.</span></li><li><b>Setelah kelulusan</b><span>200 juta koin terakhir dijual di atas harga dasar, dan biaya perdagangan terus menaikkan harga dasar.</span></li></ol>
+<p class="fig-any"><i class="sw sw-floor"></i>Kapan saja, pemegang dapat menjual kembali ke cadangan pada harga dasar, dikurangi biaya 1,25%.</p></figure>
 <h3>2.1 Satu harga untuk semua</h3>
 <p>800 juta koin pertama dijual dengan harga yang sama kepada semua orang, termasuk pembuatnya. Tidak ada putaran awal yang murah, jadi tidak ada orang yang memegang koin dengan biaya lebih rendah daripada milik Anda.</p>
 <h3>2.2 Harga dasar yang dijamin</h3>
-<p>Setiap koin yang keluar dari pasar menyetor satu harga dasar ke <strong>cadangan harga dasar</strong> koin tersebut. Karena itu cadangan selalu cukup untuk membeli kembali semua koin yang beredar pada harga dasar. Setiap pemegang dapat menjual kembali ke pasar kapan saja dan menerima harga dasar dikurangi biaya 5%.</p>
+<p>Setiap koin yang keluar dari pasar menyetor satu harga dasar ke <strong>cadangan harga dasar</strong> koin tersebut. Karena itu cadangan selalu cukup untuk membeli kembali semua koin yang beredar pada harga dasar. Setiap pemegang dapat menjual kembali ke pasar kapan saja dan menerima harga dasar dikurangi biaya 1.25%.</p>
 <p>Contoh dengan cadangan dolar:</p>
 <div class="tw"><table>
 <thead>
@@ -3740,53 +3740,53 @@
 <td>$1,000.00</td>
 </tr>
 <tr>
-<td>Biaya pembelian (5%)</td>
-<td>$50.00</td>
+<td>Biaya pembelian (1.25%)</td>
+<td>$12.50</td>
 </tr>
 <tr>
 <td>Koin yang Anda terima</td>
-<td>9,500,000</td>
+<td>9,875,000</td>
 </tr>
 <tr>
 <td>Anda menjual semuanya pada harga dasar</td>
-<td>$950.00 sebelum biaya</td>
+<td>$987.50 sebelum biaya</td>
 </tr>
 <tr>
-<td>Biaya penjualan (5%)</td>
-<td>$47.50</td>
+<td>Biaya penjualan (1.25%)</td>
+<td>$12.34</td>
 </tr>
 <tr>
 <td>Anda menerima</td>
-<td>$902.50</td>
+<td>$975.16</td>
 </tr>
 </tbody></table></div>
-<p>Membeli lalu menjual pada harga dasar memakan biaya 9.75%. Itulah kerugian terbesar yang bisa dialami pembeli pada harga dasar akibat mekanisme itu sendiri. Risiko pada bagian 6 adalah hal terpisah.</p>
+<p>Membeli lalu menjual pada harga dasar memakan biaya 2.48%. Itulah kerugian terbesar yang bisa dialami pembeli pada harga dasar akibat mekanisme itu sendiri. Risiko pada bagian 6 adalah hal terpisah.</p>
 
 <figure class="fig"><figcaption><span class="fig-n">Gambar 2</span> Ke mana $1.000 pergi</figcaption>
 <div class="fig-bar"><div class="fig-bar-t">Anda membeli dengan $1.000</div>
-<div class="segs" dir="ltr" role="img" aria-label="Anda membeli dengan $1.000: Cadangan harga dasar: membayar koin Anda jika Anda menjual $950, Tetap di cadangan (2%) $20, Platform (2%) $20, Pembuat (1%) $10"><i class="seg sw-floor" style="flex:950 0 0" title="Cadangan harga dasar: membayar koin Anda jika Anda menjual: $950"></i><i class="seg sw-extra" style="flex:20 0 0" title="Tetap di cadangan (2%): $20"></i><i class="seg sw-plat" style="flex:20 0 0" title="Platform (2%): $20"></i><i class="seg sw-crea" style="flex:10 0 0" title="Pembuat (1%): $10"></i></div>
-<ul class="fig-key"><li><i class="sw sw-floor"></i><span>Cadangan harga dasar: membayar koin Anda jika Anda menjual</span><b class="num">$950</b></li><li><i class="sw sw-extra"></i><span>Tetap di cadangan (2%)</span><b class="num">$20</b></li><li><i class="sw sw-plat"></i><span>Platform (2%)</span><b class="num">$20</b></li><li><i class="sw sw-crea"></i><span>Pembuat (1%)</span><b class="num">$10</b></li></ul></div>
+<div class="segs" dir="ltr" role="img" aria-label="Anda membeli dengan $1.000: Cadangan harga dasar: membayar koin Anda jika Anda menjual $987.50, Tetap di cadangan (0,45%) $4.50, Platform (0,50%) $5, Pembuat (0,30%) $3"><i class="seg sw-floor" style="flex:987.5 0 0" title="Cadangan harga dasar: membayar koin Anda jika Anda menjual: $987.50"></i><i class="seg sw-extra" style="flex:4.5 0 0" title="Tetap di cadangan (0,45%): $4.50"></i><i class="seg sw-plat" style="flex:5 0 0" title="Platform (0,50%): $5"></i><i class="seg sw-crea" style="flex:3 0 0" title="Pembuat (0,30%): $3"></i></div>
+<ul class="fig-key"><li><i class="sw sw-floor"></i><span>Cadangan harga dasar: membayar koin Anda jika Anda menjual</span><b class="num">$987.50</b></li><li><i class="sw sw-extra"></i><span>Tetap di cadangan (0,45%)</span><b class="num">$4.50</b></li><li><i class="sw sw-plat"></i><span>Platform (0,50%)</span><b class="num">$5</b></li><li><i class="sw sw-crea"></i><span>Pembuat (0,30%)</span><b class="num">$3</b></li></ul></div>
 <div class="fig-bar"><div class="fig-bar-t">Anda menjual kembali koin yang sama</div>
-<div class="segs" dir="ltr" role="img" aria-label="Anda menjual kembali koin yang sama: Anda menerima $902.50, Tetap di cadangan (2%) $19, Platform (2%) $19, Pembuat (1%) $9.50"><i class="seg sw-you" style="flex:902.5 0 0" title="Anda menerima: $902.50"></i><i class="seg sw-extra" style="flex:19 0 0" title="Tetap di cadangan (2%): $19"></i><i class="seg sw-plat" style="flex:19 0 0" title="Platform (2%): $19"></i><i class="seg sw-crea" style="flex:9.5 0 0" title="Pembuat (1%): $9.50"></i></div>
-<ul class="fig-key"><li><i class="sw sw-you"></i><span>Anda menerima</span><b class="num">$902.50</b></li><li><i class="sw sw-extra"></i><span>Tetap di cadangan (2%)</span><b class="num">$19</b></li><li><i class="sw sw-plat"></i><span>Platform (2%)</span><b class="num">$19</b></li><li><i class="sw sw-crea"></i><span>Pembuat (1%)</span><b class="num">$9.50</b></li></ul></div>
-<p class="fig-note">Setelah pembelian, cadangan memegang $970 untuk koin yang dapat dibelinya kembali seharga $950.</p></figure>
+<div class="segs" dir="ltr" role="img" aria-label="Anda menjual kembali koin yang sama: Anda menerima $975.16, Tetap di cadangan (0,45%) $4.44, Platform (0,50%) $4.94, Pembuat (0,30%) $2.96"><i class="seg sw-you" style="flex:975.16 0 0" title="Anda menerima: $975.16"></i><i class="seg sw-extra" style="flex:4.44 0 0" title="Tetap di cadangan (0,45%): $4.44"></i><i class="seg sw-plat" style="flex:4.94 0 0" title="Platform (0,50%): $4.94"></i><i class="seg sw-crea" style="flex:2.96 0 0" title="Pembuat (0,30%): $2.96"></i></div>
+<ul class="fig-key"><li><i class="sw sw-you"></i><span>Anda menerima</span><b class="num">$975.16</b></li><li><i class="sw sw-extra"></i><span>Tetap di cadangan (0,45%)</span><b class="num">$4.44</b></li><li><i class="sw sw-plat"></i><span>Platform (0,50%)</span><b class="num">$4.94</b></li><li><i class="sw sw-crea"></i><span>Pembuat (0,30%)</span><b class="num">$2.96</b></li></ul></div>
+<p class="fig-note">Setelah pembelian, cadangan memegang $992 untuk koin yang dapat dibelinya kembali seharga $987,50.</p></figure>
 <h3>2.3 Kelulusan dan harga dasar yang naik</h3>
-<p>Ketika 800 juta koin penjualan sudah terjual semua, koin tersebut telah <strong>lulus</strong>. Sejak saat itu, 2% dari setiap transaksi yang tetap berada di cadangan membuat cadangan lebih besar daripada yang dibutuhkan, dan harga dasar dinaikkan agar sesuai:</p>
+<p>Ketika 800 juta koin penjualan sudah terjual semua, koin tersebut telah <strong>lulus</strong>. Sejak saat itu, 0.45% dari setiap transaksi yang tetap berada di cadangan membuat cadangan lebih besar daripada yang dibutuhkan, dan harga dasar dinaikkan agar sesuai:</p>
 <blockquote>
 <p>harga dasar = cadangan harga dasar ÷ yang lebih besar antara (koin beredar, 800,000,000)</p>
 </blockquote>
-<p>Harga dasar tidak pernah diturunkan. Saat kelulusan, cadangan berisi sekitar $81,684 untuk koin senilai $100,000, sehingga harga dasar dimulai sekitar 2.1% di atas harga jual dan naik seiring volume transaksi.</p>
+<p>Harga dasar tidak pernah diturunkan. Saat kelulusan, cadangan berisi sekitar $80,365 untuk koin senilai $100,000, sehingga harga dasar dimulai sekitar 0.46% di atas harga jual dan naik seiring volume transaksi.</p>
 
 <figure class="fig"><figcaption><span class="fig-n">Gambar 3</span> Harga dasar setelah kelulusan</figcaption>
 <p class="fig-axis">Harga dasar, sebagai kelipatan harga jual</p>
 <div class="fig-chart" dir="ltr" data-fig="floor" data-name="Harga dasar setelah kelulusan">
-<svg viewBox="0 0 640 300" role="img" aria-label="Harga dasar setelah kelulusan. 2% dari setiap transaksi tetap di cadangan, dan harga dasar dinaikkan mengikutinya. Harga dasar tidak pernah diturunkan. Ditampilkan untuk 800 juta koin yang beredar."><line class="grid" x1="46" x2="610" y1="270" y2="270"/><text class="tick" x="38" y="274" text-anchor="end">1.00×</text><line class="grid" x1="46" x2="610" y1="212.3" y2="212.3"/><text class="tick" x="38" y="216.3" text-anchor="end">1.25×</text><line class="grid" x1="46" x2="610" y1="154.5" y2="154.5"/><text class="tick" x="38" y="158.5" text-anchor="end">1.50×</text><line class="grid" x1="46" x2="610" y1="96.8" y2="96.8"/><text class="tick" x="38" y="100.8" text-anchor="end">1.75×</text><line class="grid" x1="46" x2="610" y1="39.1" y2="39.1"/><text class="tick" x="38" y="43.1" text-anchor="end">2.00×</text><text class="tick" x="46" y="291" text-anchor="middle">0</text><text class="tick" x="187" y="291" text-anchor="middle">1</text><text class="tick" x="328" y="291" text-anchor="middle">2</text><text class="tick" x="469" y="291" text-anchor="middle">3</text><text class="tick" x="610" y="291" text-anchor="middle">4</text>
-<path class="wash-floor" d="M46 265.1 L187 207.4 L328 149.7 L469 92 L610 34.2 L610 270 L46 270 Z"/><path class="ln ln-floor" d="M46 265.1 L187 207.4 L328 149.7 L469 92 L610 34.2"/><circle class="ring" cx="610" cy="34.2" r="6"/><circle class="dot-floor" cx="610" cy="34.2" r="4"/>
-<text class="val" x="600" y="24.200000000000003" text-anchor="end">2.02×</text>
+<svg viewBox="0 0 640 300" role="img" aria-label="Harga dasar setelah kelulusan. 0,45% dari setiap transaksi tetap di cadangan, dan harga dasar dinaikkan mengikutinya. Harga dasar tidak pernah diturunkan. Ditampilkan untuk 800 juta koin yang beredar."><line class="grid" x1="46" x2="610" y1="270" y2="270"/><text class="tick" x="38" y="274" text-anchor="end">1.00×</text><line class="grid" x1="46" x2="610" y1="217.1" y2="217.1"/><text class="tick" x="38" y="221.1" text-anchor="end">1.25×</text><line class="grid" x1="46" x2="610" y1="164.2" y2="164.2"/><text class="tick" x="38" y="168.2" text-anchor="end">1.50×</text><line class="grid" x1="46" x2="610" y1="111.3" y2="111.3"/><text class="tick" x="38" y="115.3" text-anchor="end">1.75×</text><line class="grid" x1="46" x2="610" y1="58.3" y2="58.3"/><text class="tick" x="38" y="62.3" text-anchor="end">2.00×</text><text class="tick" x="46" y="291" text-anchor="middle">0</text><text class="tick" x="187" y="291" text-anchor="middle">5</text><text class="tick" x="328" y="291" text-anchor="middle">10</text><text class="tick" x="469" y="291" text-anchor="middle">15</text><text class="tick" x="610" y="291" text-anchor="middle">20</text>
+<path class="wash-floor" d="M46 269 L187 209.5 L328 150 L469 90.4 L610 30.9 L610 270 L46 270 Z"/><path class="ln ln-floor" d="M46 269 L187 209.5 L328 150 L469 90.4 L610 30.9"/><circle class="ring" cx="610" cy="30.9" r="6"/><circle class="dot-floor" cx="610" cy="30.9" r="4"/>
+<text class="val" x="600" y="20.9" text-anchor="end">2.13×</text>
 <line class="cross" y1="16" y2="270" hidden/></svg><div class="fig-tip" hidden></div></div>
 <p class="fig-axis x">Nilai perdagangan setelah kelulusan, dalam juta dolar</p>
-<p class="fig-note">2% dari setiap transaksi tetap di cadangan, dan harga dasar dinaikkan mengikutinya. Harga dasar tidak pernah diturunkan. Ditampilkan untuk 800 juta koin yang beredar.</p>
-<details class="fig-tbl"><summary>Angka</summary><div class="tw"><table><thead><tr><th>Nilai perdagangan setelah kelulusan, dalam juta dolar</th><th>Harga dasar, sebagai kelipatan harga jual</th></tr></thead><tbody><tr><td class="num">$0M</td><td class="num">1.02×</td></tr><tr><td class="num">$1M</td><td class="num">1.27×</td></tr><tr><td class="num">$2M</td><td class="num">1.52×</td></tr><tr><td class="num">$3M</td><td class="num">1.77×</td></tr><tr><td class="num">$4M</td><td class="num">2.02×</td></tr></tbody></table></div></details></figure>
+<p class="fig-note">0,45% dari setiap transaksi tetap di cadangan, dan harga dasar dinaikkan mengikutinya. Harga dasar tidak pernah diturunkan. Ditampilkan untuk 800 juta koin yang beredar.</p>
+<details class="fig-tbl"><summary>Angka</summary><div class="tw"><table><thead><tr><th>Nilai perdagangan setelah kelulusan, dalam juta dolar</th><th>Harga dasar, sebagai kelipatan harga jual</th></tr></thead><tbody><tr><td class="num">$0M</td><td class="num">1.00×</td></tr><tr><td class="num">$5M</td><td class="num">1.29×</td></tr><tr><td class="num">$10M</td><td class="num">1.57×</td></tr><tr><td class="num">$15M</td><td class="num">1.85×</td></tr><tr><td class="num">$20M</td><td class="num">2.13×</td></tr></tbody></table></div></details></figure>
 <h3>2.4 Di atas harga dasar</h3>
 <p>200 juta koin terakhir berharga sebesar harga dasar ditambah premi yang membesar seiring koin-koin itu terjual. Premi disimpan di <strong>cadangan premi</strong> yang terpisah dan dikembalikan ketika koin dijual kembali di sepanjang garis yang sama.</p>
 <div class="tw"><table>
@@ -3837,7 +3837,7 @@
 <p class="fig-axis x">Koin terjual, dalam juta</p>
 <p class="fig-note">Kurva berlanjut hingga 990 juta koin, saat harga mencapai 400 kali harga jual.</p>
 <details class="fig-tbl"><summary>Angka</summary><div class="tw"><table><thead><tr><th>Koin terjual, dalam juta</th><th>Harga beli koin berikutnya</th><th>Harga dasar</th></tr></thead><tbody><tr><td class="num">0M</td><td class="num">1×</td><td class="num">1×</td></tr><tr><td class="num">800M</td><td class="num">1×</td><td class="num">1×</td></tr><tr><td class="num">850M</td><td class="num">1.78×</td><td class="num">1×</td></tr><tr><td class="num">900M</td><td class="num">4×</td><td class="num">1×</td></tr><tr><td class="num">950M</td><td class="num">16×</td><td class="num">1×</td></tr><tr><td class="num">990M</td><td class="num">400×</td><td class="num">1×</td></tr></tbody></table></div></details></figure>
-<h3>2.5 Ke mana 5% itu pergi</h3>
+<h3>2.5 Ke mana 1.25% itu pergi</h3>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -3847,17 +3847,17 @@
 </tr>
 </thead>
 <tbody><tr>
-<td>1%</td>
+<td>0.30%</td>
 <td>Pembuat koin</td>
 <td>Dibayarkan hanya ketika koin diperdagangkan</td>
 </tr>
 <tr>
-<td>2%</td>
+<td>0.45%</td>
 <td>Cadangan harga dasar koin</td>
 <td>Menaikkan harga dasar bagi semua pemegang setelah kelulusan</td>
 </tr>
 <tr>
-<td>2%</td>
+<td>0.50%</td>
 <td>Dompet platform</td>
 <td>Menjalankan platform</td>
 </tr>
@@ -3908,7 +3908,7 @@
 </thead>
 <tbody><tr>
 <td>Cadangan sebuah koin</td>
-<td>Tidak ada. Dana hanya keluar kepada penjual sesuai rumus, kepada pembuat sebagai biaya 1%, atau ke dompet platform sebagai biaya 2%</td>
+<td>Tidak ada. Dana hanya keluar kepada penjual sesuai rumus, kepada pembuat sebagai biaya 0.30%, atau ke dompet platform sebagai biaya 0.50%</td>
 </tr>
 <tr>
 <td>Sebuah koin</td>
@@ -3916,7 +3916,7 @@
 </tr>
 <tr>
 <td>Dompet platform</td>
-<td>Tim platform. Dompet ini menerima biaya 2%</td>
+<td>Tim platform. Dompet ini menerima biaya 0.50%</td>
 </tr>
 <tr>
 <td>Pemilik pabrik (factory)</td>
@@ -3930,7 +3930,7 @@
 <ul>
 <li>Peluncuran memerlukan satu transaksi jaringan. Tidak ada biaya listing.</li>
 <li>Pembuat tidak menerima koin. Untuk memegang koin, pembuat membeli pada harga jual seperti orang lain, dalam batas 2.5% yang sama; dengan pembelian terlindungi (rencana 2) dompet pembuat berhenti di 5%.</li>
-<li>Pembuat memperoleh 1% dari setiap transaksi koinnya, dibayarkan otomatis ke dompetnya seiring koin diperdagangkan.</li>
+<li>Pembuat memperoleh 0.30% dari setiap transaksi koinnya, dibayarkan otomatis ke dompetnya seiring koin diperdagangkan.</li>
 <li>Aturan peluncuran untuk dompet pembuat sendiri, ditegakkan oleh kontrak: tidak menjual apa pun selama 30 hari setelah peluncuran; sesudah itu 3% dari koin yang dibelinya terbuka setiap hari (99% pada hari ke-63, semuanya pada hari ke-64); dan tidak dapat memindahkan koin ke dompet lain sebelum hari ke-64. Aturan ini mengikat satu dompet. Pembuat yang membeli lewat dompet lain tidak dihentikan olehnya; laporan 100 pembeli pertama di halaman setiap koin menunjukkan dompet yang terkait dengan pembuat.</li>
 </ul>
 <h2>5. Jaringan dan mata uang cadangan</h2>
@@ -3945,7 +3945,7 @@
 <ul>
 <li><strong>Belum diaudit.</strong> Kontrak telah lulus pengujiannya sendiri, termasuk perdagangan acak dan simulasi serangan. Kontrak belum ditinjau oleh auditor keamanan independen. Bug bisa menyebabkan hilangnya dana.</li>
 <li><strong>Tidak ada penyelamatan.</strong> Tidak ada yang bisa menjeda atau memperbaiki pasar yang sedang berjalan. Ini melindungi cadangan dari campur tangan manusia dan menghilangkan jaring pengaman terhadap bug.</li>
-<li><strong>Biaya.</strong> Membeli dan menjual pada harga dasar memakan biaya total 9.75%.</li>
+<li><strong>Biaya.</strong> Membeli dan menjual pada harga dasar memakan biaya total 2.48%.</li>
 <li><strong>Risiko premi.</strong> Harga dasar melindungi harga dasar. Uang yang dibayarkan di atas harga dasar tidak dilindungi.</li>
 <li><strong>Risiko token cadangan.</strong> Stablecoin bisa kehilangan patokannya, dan penerbitnya bisa membekukan alamat. Saham yang ditokenisasi mengikuti sahamnya dan bisa membatasi siapa yang boleh memegangnya. Kontrak tidak bisa melindungi dari hal-hal ini.</li>
 <li><strong>Risiko pertukaran.</strong> Membayar dengan mata uang asli jaringan bergantung pada router dan likuiditasnya, dan bisa lebih mahal daripada membayar dengan token cadangan.</li>
@@ -4090,9 +4090,9 @@
 })();
 
 (function () {
-  var W = 640, L = 46, R = 30, G = 81684.2105263158;
+  var W = 640, L = 46, R = 30, G = 80364.55696202531;
   var defs = {
-    floor: { max: 4, x: function (v) { return "$" + v.toFixed(1) + "M"; }, rows: function (v, el) { return [["sw-floor", el.getAttribute("data-name"), ((G + 20000 * v) / 80000).toFixed(2) + "\u00d7"]]; } },
+    floor: { max: 20, x: function (v) { return "$" + v.toFixed(1) + "M"; }, rows: function (v, el) { return [["sw-floor", el.getAttribute("data-name"), ((G + 4500 * v) / 80000).toFixed(2) + "\u00d7"]]; } },
     price: { max: 950, x: function (v) { return Math.round(v) + "M"; }, rows: function (v, el) { var p = v <= 800 ? 1 : Math.pow(200 / (1000 - v), 2); return [["sw-plat", el.getAttribute("data-a"), p.toFixed(2) + "\u00d7"], ["sw-floor", el.getAttribute("data-b"), "1.00\u00d7"]]; } }
   };
   Array.prototype.forEach.call(document.querySelectorAll(".fig-chart[data-fig]"), function (el) {

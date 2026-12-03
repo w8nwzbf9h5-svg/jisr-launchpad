@@ -71,7 +71,7 @@ Price is one line over the number of coins outstanding (coins held outside the m
 
 Every coin that leaves the market puts one floor price into the **floor reserve**. So the reserve can always buy back every outstanding coin at the floor price. Premiums sit in a separate **premium reserve** and are paid back as the curve unwinds.
 
-**Fees.** 5% of every buy and every sell: 1% to the creator, 2% to the platform wallet, 2% stays in the floor reserve.
+**Fees.** 1.25% of every buy and every sell, the same as pump.fun: 0.30% to the creator, 0.50% to the platform wallet, 0.45% stays in the floor reserve. Deployments made before 3 December 2026 charge 5% (1%, 2%, 2%).
 
 **Rising floor.** After graduation, the 2% that stays makes the floor reserve bigger than it needs to be. After every trade the floor price is set to `floorReserve / max(outstanding, 800M)` if that is higher than the current floor. It is never lowered.
 

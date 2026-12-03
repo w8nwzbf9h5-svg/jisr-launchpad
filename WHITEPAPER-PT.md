@@ -20,7 +20,7 @@ Todas as moedas lançadas na Landing Pad têm as mesmas condições. O criador e
 | Venda | As primeiras 800,000,000 moedas a um único preço fixo |
 | Preço de venda (reserva em dólares) | $0.0001 por moeda, uma capitalização de $100,000 |
 | Acima do piso | As últimas 200,000,000 moedas, com preço numa curva crescente |
-| Taxa de negociação | 5% de cada compra e de cada venda |
+| Taxa de negociação | 1.25% de cada compra e de cada venda |
 | Limite por carteira | 2.5% da oferta (25,000,000 moedas) por carteira |
 | Moedas dadas ao criador | Nenhuma |
 
@@ -30,28 +30,28 @@ As primeiras 800 milhões de moedas são vendidas pelo mesmo preço para todo mu
 
 ### 2.2 O piso coberto
 
-Cada moeda que sai do mercado deposita um preço de piso na **reserva do piso** dessa moeda. Por isso a reserva sempre tem o suficiente para recomprar todas as moedas em circulação pelo preço de piso. Qualquer titular pode vender ao mercado a qualquer momento e receber o preço de piso, menos a taxa de 5%.
+Cada moeda que sai do mercado deposita um preço de piso na **reserva do piso** dessa moeda. Por isso a reserva sempre tem o suficiente para recomprar todas as moedas em circulação pelo preço de piso. Qualquer titular pode vender ao mercado a qualquer momento e receber o preço de piso, menos a taxa de 1.25%.
 
 Exemplo com reserva em dólares:
 
 | Etapa | Valor |
 |---|---|
 | Você paga | $1,000.00 |
-| Taxa da compra (5%) | $50.00 |
-| Moedas que você recebe | 9,500,000 |
-| Você vende todas pelo preço de piso | $950.00 antes da taxa |
-| Taxa da venda (5%) | $47.50 |
-| Você recebe | $902.50 |
+| Taxa da compra (1.25%) | $12.50 |
+| Moedas que você recebe | 9,875,000 |
+| Você vende todas pelo preço de piso | $987.50 antes da taxa |
+| Taxa da venda (1.25%) | $12.34 |
+| Você recebe | $975.16 |
 
-Comprar e depois vender pelo preço de piso custa 9.75% em taxas. Isso é o máximo que um comprador ao preço de piso pode perder pelo mecanismo em si. Os riscos da seção 6 são à parte.
+Comprar e depois vender pelo preço de piso custa 2.48% em taxas. Isso é o máximo que um comprador ao preço de piso pode perder pelo mecanismo em si. Os riscos da seção 6 são à parte.
 
 ### 2.3 Graduação e piso crescente
 
-Quando todas as 800 milhões de moedas da venda forem vendidas, a moeda está **graduada**. A partir daí, os 2% de cada negociação que ficam na reserva a tornam maior do que o necessário, e o preço de piso é elevado para acompanhar:
+Quando todas as 800 milhões de moedas da venda forem vendidas, a moeda está **graduada**. A partir daí, os 0.45% de cada negociação que ficam na reserva a tornam maior do que o necessário, e o preço de piso é elevado para acompanhar:
 
 > preço de piso = reserva do piso ÷ o maior entre (moedas em circulação, 800,000,000)
 
-O preço de piso nunca é reduzido. Na graduação a reserva tem cerca de $81,684 para uma moeda de $100,000, então o piso começa cerca de 2.1% acima do preço de venda e sobe com o volume negociado.
+O preço de piso nunca é reduzido. Na graduação a reserva tem cerca de $80,365 para uma moeda de $100,000, então o piso começa cerca de 0.46% acima do preço de venda e sobe com o volume negociado.
 
 ### 2.4 Acima do piso
 
@@ -66,13 +66,13 @@ As últimas 200 milhões de moedas custam o preço de piso mais um prêmio que c
 
 O piso cobre apenas o preço de piso. Quem paga um prêmio acima do piso pode perder esse prêmio se outros venderem antes.
 
-### 2.5 Para onde vão os 5%
+### 2.5 Para onde vão os 1.25%
 
 | Parte | Vai para | Finalidade |
 |---|---|---|
-| 1% | O criador da moeda | Pago apenas quando as pessoas negociam a moeda |
-| 2% | A reserva do piso da moeda | Eleva o piso para todos os titulares após a graduação |
-| 2% | A carteira da plataforma | Mantém a plataforma |
+| 0.30% | O criador da moeda | Pago apenas quando as pessoas negociam a moeda |
+| 0.45% | A reserva do piso da moeda | Eleva o piso para todos os titulares após a graduação |
+| 0.50% | A carteira da plataforma | Mantém a plataforma |
 
 ### 2.6 O limite por carteira
 
@@ -99,9 +99,9 @@ Na segunda fase, mover o preço 1% exige cerca de 50 000 $ de compras a 100 milh
 
 | Item | Quem pode mover seus fundos ou alterá-lo |
 |---|---|
-| As reservas de uma moeda | Ninguém. O dinheiro sai apenas para um vendedor conforme a fórmula, para o criador como taxa de 1% ou para a carteira da plataforma como taxa de 2% |
+| As reservas de uma moeda | Ninguém. O dinheiro sai apenas para um vendedor conforme a fórmula, para o criador como taxa de 0.30% ou para a carteira da plataforma como taxa de 0.50% |
 | Uma moeda | Apenas seus titulares. Sem novas emissões, sem pausa, sem lista negra, sem mudança de taxas |
-| A carteira da plataforma | A equipe da plataforma. Recebe a taxa de 2% |
+| A carteira da plataforma | A equipe da plataforma. Recebe a taxa de 0.50% |
 | O dono da fábrica | Pode mudar qual endereço é a carteira da plataforma. Nada mais |
 
 Os contratos da moeda e do mercado não têm dono, nem atualização, nem pausa, nem função de saque. O criador não tem direitos especiais depois do lançamento. Os testes fixam a lista completa das funções que podem alterar o estado, de modo que adicionar uma função administrativa faz a compilação falhar.
@@ -114,7 +114,7 @@ O custo desse desenho: se um erro for encontrado depois do lançamento, ninguém
 
 - Lançar custa uma transação de rede. Não há taxa de listagem.
 - O criador não recebe moedas. Para ter a moeda, ele compra pelo preço de venda como todo mundo, dentro do mesmo limite de 2.5%; com compras protegidas (plano 2) a carteira do criador para em 5%.
-- O criador ganha 1% de cada negociação da sua moeda, pago automaticamente na sua carteira à medida que a moeda é negociada.
+- O criador ganha 0.30% de cada negociação da sua moeda, pago automaticamente na sua carteira à medida que a moeda é negociada.
 - Regras de lançamento para a carteira do próprio criador, impostas pelos contratos: não vende nada nos 30 dias após o lançamento; depois disso, 3% das moedas que comprou são liberadas a cada dia (99% no dia 63, todas no dia 64); e não pode mover moedas para outra carteira antes do dia 64. As regras valem para uma carteira. Um criador que compra por outras carteiras não é impedido por elas; o relatório dos primeiros 100 compradores, na página de cada moeda, mostra as carteiras ligadas ao criador.
 
 ## 5. Redes e moedas de reserva
@@ -130,7 +130,7 @@ Leia esta seção antes de usar a plataforma com qualquer coisa de valor.
 
 - **Sem auditoria.** Os contratos passaram nos próprios testes, incluindo negociação aleatória e simulações de ataque. Não foram revisados por um auditor de segurança independente. Um erro pode causar perda de fundos.
 - **Sem resgate.** Ninguém pode pausar ou consertar um mercado em funcionamento. Isso protege a reserva das pessoas e remove a rede de segurança contra erros.
-- **Taxas.** Comprar e vender pelo preço de piso custa 9.75% no total.
+- **Taxas.** Comprar e vender pelo preço de piso custa 2.48% no total.
 - **Risco do prêmio.** O piso protege o preço de piso. O dinheiro pago acima do piso não está protegido.
 - **Risco do token de reserva.** Uma stablecoin pode perder a paridade e seu emissor pode congelar um endereço. Uma ação tokenizada acompanha sua ação e pode restringir quem pode tê-la. Os contratos não conseguem defender contra nada disso.
 - **Risco de troca.** Pagar com a moeda própria da rede depende do roteador e da sua liquidez, e pode custar mais do que pagar com o token de reserva.

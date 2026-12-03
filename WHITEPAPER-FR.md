@@ -20,7 +20,7 @@ Tous les jetons lancés sur Landing Pad ont les mêmes conditions. Le créateur 
 | Vente | Les 800,000,000 premiers jetons à un prix fixe unique |
 | Prix de vente (réserve en dollars) | $0.0001 par jeton, soit une capitalisation de $100,000 |
 | Au-dessus du plancher | Les 200,000,000 derniers jetons, sur une courbe de prix croissante |
-| Frais de transaction | 5 % de chaque achat et de chaque vente |
+| Frais de transaction | 1.25 % de chaque achat et de chaque vente |
 | Limite par portefeuille | 2.5 % de l'offre (25,000,000 jetons) par portefeuille |
 | Jetons donnés au créateur | Aucun |
 
@@ -30,28 +30,28 @@ Les 800 premiers millions de jetons sont vendus au même prix à tout le monde, 
 
 ### 2.2 Le plancher couvert
 
-Chaque jeton qui sort du marché dépose un prix plancher dans la **réserve du plancher** de ce jeton. La réserve contient donc toujours de quoi racheter tous les jetons en circulation au prix plancher. Tout détenteur peut revendre au marché à tout moment et recevoir le prix plancher, moins les frais de 5 %.
+Chaque jeton qui sort du marché dépose un prix plancher dans la **réserve du plancher** de ce jeton. La réserve contient donc toujours de quoi racheter tous les jetons en circulation au prix plancher. Tout détenteur peut revendre au marché à tout moment et recevoir le prix plancher, moins les frais de 1.25 %.
 
 Exemple avec une réserve en dollars :
 
 | Étape | Montant |
 |---|---|
 | Vous payez | $1,000.00 |
-| Frais à l'achat (5 %) | $50.00 |
-| Jetons reçus | 9,500,000 |
-| Vous les revendez tous au prix plancher | $950.00 avant frais |
-| Frais à la vente (5 %) | $47.50 |
-| Vous recevez | $902.50 |
+| Frais à l'achat (1.25 %) | $12.50 |
+| Jetons reçus | 9,875,000 |
+| Vous les revendez tous au prix plancher | $987.50 avant frais |
+| Frais à la vente (1.25 %) | $12.34 |
+| Vous recevez | $975.16 |
 
-Un achat suivi d'une vente au prix plancher coûte 9.75 % de frais. C'est le maximum qu'un acheteur au prix plancher peut perdre du fait du mécanisme lui-même. Les risques de la section 6 sont distincts.
+Un achat suivi d'une vente au prix plancher coûte 2.48 % de frais. C'est le maximum qu'un acheteur au prix plancher peut perdre du fait du mécanisme lui-même. Les risques de la section 6 sont distincts.
 
 ### 2.3 Graduation et plancher croissant
 
-Quand les 800 millions de jetons de la vente sont vendus, le jeton est **gradué**. À partir de là, les 2 % de chaque transaction qui restent dans la réserve la rendent plus grande que nécessaire, et le prix plancher est relevé en conséquence :
+Quand les 800 millions de jetons de la vente sont vendus, le jeton est **gradué**. À partir de là, les 0.45 % de chaque transaction qui restent dans la réserve la rendent plus grande que nécessaire, et le prix plancher est relevé en conséquence :
 
 > prix plancher = réserve du plancher ÷ le plus grand de (jetons en circulation, 800,000,000)
 
-Le prix plancher ne baisse jamais. À la graduation, la réserve contient environ $81,684 pour un jeton à $100,000 : le plancher démarre donc environ 2.1 % au-dessus du prix de vente et monte avec le volume des échanges.
+Le prix plancher ne baisse jamais. À la graduation, la réserve contient environ $80,365 pour un jeton à $100,000 : le plancher démarre donc environ 0.46 % au-dessus du prix de vente et monte avec le volume des échanges.
 
 ### 2.4 Au-dessus du plancher
 
@@ -66,13 +66,13 @@ Les 200 derniers millions de jetons coûtent le prix plancher plus une prime qui
 
 Le plancher ne couvre que le prix plancher. Un acheteur qui paie une prime au-dessus du plancher peut perdre cette prime si d'autres vendent avant lui.
 
-### 2.5 Où vont les 5 %
+### 2.5 Où vont les 1.25 %
 
 | Part | Destinataire | But |
 |---|---|---|
-| 1 % | Le créateur du jeton | Versé seulement quand le jeton est échangé |
-| 2 % | La réserve du plancher du jeton | Relève le plancher pour tous les détenteurs après la graduation |
-| 2 % | Le portefeuille de la plateforme | Fait fonctionner la plateforme |
+| 0.30 % | Le créateur du jeton | Versé seulement quand le jeton est échangé |
+| 0.45 % | La réserve du plancher du jeton | Relève le plancher pour tous les détenteurs après la graduation |
+| 0.50 % | Le portefeuille de la plateforme | Fait fonctionner la plateforme |
 
 ### 2.6 La limite par portefeuille
 
@@ -99,9 +99,9 @@ Dans la seconde phase, faire bouger le prix de 1 % demande environ 50 000 $ d'ac
 
 | Élément | Qui peut déplacer ses fonds ou le modifier |
 |---|---|
-| Les réserves d'un jeton | Personne. L'argent ne sort que vers un vendeur selon la formule, vers le créateur au titre des frais de 1 %, ou vers le portefeuille de la plateforme au titre des frais de 2 % |
+| Les réserves d'un jeton | Personne. L'argent ne sort que vers un vendeur selon la formule, vers le créateur au titre des frais de 0.30 %, ou vers le portefeuille de la plateforme au titre des frais de 0.50 % |
 | Un jeton | Ses détenteurs uniquement. Pas de nouvelle émission, pas de pause, pas de liste noire, pas de changement de frais |
-| Le portefeuille de la plateforme | L'équipe de la plateforme. Il reçoit les frais de 2 % |
+| Le portefeuille de la plateforme | L'équipe de la plateforme. Il reçoit les frais de 0.50 % |
 | Le propriétaire de la fabrique | Peut changer l'adresse du portefeuille de la plateforme. Rien d'autre |
 
 Les contrats du jeton et du marché n'ont ni propriétaire, ni mise à jour, ni pause, ni fonction de retrait. Le créateur n'a aucun droit particulier après le lancement. Les tests figent la liste complète des fonctions qui peuvent modifier l'état : ajouter une fonction d'administration fait échouer la compilation.
@@ -114,7 +114,7 @@ Le coût de cette conception : si un bug est découvert après le lancement, per
 
 - Lancer un jeton coûte une transaction réseau. Il n'y a pas de frais de listing.
 - Le créateur ne reçoit aucun jeton. Pour en détenir, il achète au prix de vente comme tout le monde, dans la même limite de 2.5 % ; avec les achats protégés (plan 2), le portefeuille du créateur s'arrête à 5 %.
-- Le créateur gagne 1 % de chaque transaction sur son jeton, versé automatiquement dans son portefeuille au fil des transactions.
+- Le créateur gagne 0.30 % de chaque transaction sur son jeton, versé automatiquement dans son portefeuille au fil des transactions.
 - Règles de lancement pour le portefeuille du créateur lui-même, imposées par les contrats : il ne vend rien pendant 30 jours après le lancement ; ensuite, 3 % des jetons qu'il a achetés se libèrent chaque jour (99 % au jour 63, tous au jour 64) ; et il ne peut pas envoyer de jetons vers un autre portefeuille avant le jour 64. Ces règles lient un seul portefeuille. Un créateur qui achète par d'autres portefeuilles n'est pas arrêté par elles ; le rapport des 100 premiers acheteurs, sur la page de chaque jeton, montre les portefeuilles liés au créateur.
 
 ## 5. Réseaux et monnaies de réserve
@@ -130,7 +130,7 @@ Lisez cette section avant d'utiliser la plateforme avec quoi que ce soit de vale
 
 - **Non audité.** Les contrats ont passé leurs propres tests, dont des échanges aléatoires et des simulations d'attaques. Ils n'ont pas été examinés par un auditeur de sécurité indépendant. Un bug pourrait entraîner une perte de fonds.
 - **Pas de secours.** Personne ne peut mettre en pause ni réparer un marché en service. Cela protège la réserve contre les personnes et supprime le filet de sécurité contre les bugs.
-- **Frais.** Acheter puis vendre au prix plancher coûte 9.75 % au total.
+- **Frais.** Acheter puis vendre au prix plancher coûte 2.48 % au total.
 - **Risque de prime.** Le plancher protège le prix plancher. L'argent payé au-dessus du plancher n'est pas protégé.
 - **Risque du token de réserve.** Un stablecoin peut perdre sa parité et son émetteur peut geler une adresse. Une action tokenisée suit son action et peut restreindre qui a le droit de la détenir. Les contrats ne peuvent se défendre contre rien de cela.
 - **Risque d'échange.** Payer avec la monnaie du réseau dépend du routeur et de sa liquidité, et peut coûter plus cher que payer avec le token de réserve.

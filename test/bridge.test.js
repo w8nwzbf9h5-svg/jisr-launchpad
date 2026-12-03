@@ -44,7 +44,7 @@ describe("BridgeSeller: sell here, receive on another network", function () {
     const b = await c.messenger.burns(0);
     expect(b.from).to.equal(c.seller.target);
     expect(b.amount).to.equal(quote.net);
-    expect(b.amount).to.equal(380n * U); // 4M coins x $0.0001 = $400, less the 5% fee
+    expect(b.amount).to.equal(395n * U); // 4M coins x $0.0001 = $400, less the 1.25% fee
     expect(b.destinationDomain).to.equal(6n);
     expect(b.mintRecipient).to.equal(pad(dest));
     expect(b.burnToken).to.equal(c.usdc.target);
@@ -114,15 +114,15 @@ describe("BridgeSeller: sell here, receive on another network", function () {
     const outBefore = await c.market.outstanding();
     const fl = await eventOf(c.seller.connect(u).sellAndBridge(c.coin.target, 25n * M, 0, 6, pad(u.address), 0, 2000, true, FAR), c.seller, "Flushed");
     expect(fl.coins).to.equal(25n * M);
-    expect(fl.addedToFloor).to.equal(2375n * U); // the stray lot's sale price, kept by the reserve
+    expect(fl.addedToFloor).to.equal((246875n * U) / 100n); // the stray lot's sale value less the fee, kept by the reserve
     expect(await c.coin.balanceOf(c.seller.target)).to.equal(0n);
     expect(await c.usdc.balanceOf(c.seller.target)).to.equal(0n);
     // both lots left circulation; the griefer's money stayed in the reserve instead of being paid out
     expect(await c.market.outstanding()).to.equal(outBefore - 50n * M);
     const floorAfter = await c.market.floorReserve();
     const paidOutForUser = (await c.messenger.burns(0)).amount;
-    expect(paidOutForUser).to.equal(2375n * U); // 25M x $0.0001 less 5%
-    expect(floorBefore - floorAfter).to.equal(2525n * U); // one lot paid out ($2,450 after the reserve's 2%), plus $75 of creator and platform fees on the stray lot
+    expect(paidOutForUser).to.equal((246875n * U) / 100n); // 25M x $0.0001 less 1.25%
+    expect(floorBefore - floorAfter).to.equal((250875n * U) / 100n); // one lot paid out ($2,488.75 after the reserve's 0.45%), plus $20 of creator and platform fees on the stray lot
     // the reserve still covers every coin in circulation
     expect((await c.market.floorReserve()) >= (await c.market.floorLiability())).to.equal(true);
   });

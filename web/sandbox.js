@@ -11,7 +11,7 @@
   const COIN = 1000000n, USD = 1000000n;
   const TOTAL_SUPPLY = 1000000000n * COIN, SALE_SUPPLY = 800000000n * COIN, CURVE_SUPPLY = 200000000n * COIN;
   const CURVE_MAX = 190000000n * COIN, MAX_WALLET = 25000000n * COIN;
-  const BPS = 10000n, FEE_BPS = 500n, CREATOR_BPS = 100n, PLATFORM_BPS = 200n, PRICE_SCALE = 10n ** 18n;
+  const BPS = 10000n, FEE_BPS = 125n, CREATOR_BPS = 30n, PLATFORM_BPS = 50n, PRICE_SCALE = 10n ** 18n;
   const SALE_PRICE = USD * PRICE_SCALE / (10000n * COIN); // $0.0001 a coin
   const LEVELS = [0, 3000, 5000, 7000];
   const mulDiv = (a, b, d, up) => { const p = a * b, q = p / d; return up && p % d !== 0n ? q + 1n : q; };
@@ -290,7 +290,7 @@
         if (q.premiumPart > 0n) row("Premium above the floor (can be lost)", usd(q.premiumPart, 2));
         if (q.kept > 0n) row("Kept in your name (plan 2), back when you sell", usd(q.kept, 2), "prot");
         if (UI.bps && q.kept === 0n) out.append(el("p", "hint", "This buy is still inside the sale, at the floor price: there is nothing above the floor to protect."));
-        row("Fee 5%: creator, launchpad, reserve", usd(q.creatorFee + q.platformFee + q.communityFee, 2));
+        row("Fee 1.25%: creator, launchpad, reserve", usd(q.creatorFee + q.platformFee + q.communityFee, 2));
         if (q.total < budget - budget / 200n) out.append(el("p", "hint", q.kept > 0n ? "Trimmed: the coins above the floor are nearly sold out." : "Trimmed by the 2.5% wallet limit or the coins left. A protected buy above the threshold has no wallet limit."));
         go.textContent = "Buy " + c.symbol; go.disabled = false; go.className = "btn primary";
       } else {
@@ -299,7 +299,7 @@
         const coins = UI.sellPct === 100 ? h.coins : h.coins * BigInt(UI.sellPct) / 100n;
         const q = quoteSell(c.m, coins), back = protectionBack(h.kept, coins, h.coins);
         row("You sell", coinsTxt(coins) + " " + c.symbol);
-        row("From the market, after the 5% fee", usd(q.net, 2));
+        row("From the market, after the 1.25% fee", usd(q.net, 2));
         if (back > 0n) row("Your protected money, with no fee", usd(back, 2), "prot");
         row("You receive", usd(q.net + back, 2), "big");
         go.textContent = "Sell " + c.symbol; go.disabled = false; go.className = "btn sell";

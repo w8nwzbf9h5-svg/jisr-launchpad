@@ -35,12 +35,12 @@ const PHASE_TWO: u64 = CURVE_SUPPLY - PHASE_ONE;
 pub const MAX_WALLET: u64 = 25_000_000 * COIN;
 
 pub const BPS: u64 = 10_000;
-/// 5% of every trade.
-pub const FEE_BPS: u64 = 500;
-/// 1% to the creator.
-pub const CREATOR_BPS: u64 = 100;
-/// 2% to the launchpad. The remaining 2% stays in the floor reserve.
-pub const PLATFORM_BPS: u64 = 200;
+/// 1.25% of every trade, the same as pump.fun.
+pub const FEE_BPS: u64 = 125;
+/// 0.30% to the creator.
+pub const CREATOR_BPS: u64 = 30;
+/// 0.50% to the launchpad. The remaining 0.45% stays in the floor reserve.
+pub const PLATFORM_BPS: u64 = 50;
 
 /// Prices are stablecoin base units per coin base unit, scaled by 1e18.
 pub const PRICE_SCALE: u128 = 1_000_000_000_000_000_000;
@@ -544,17 +544,17 @@ mod tests {
     }
 
     #[test]
-    fn one_thousand_dollars_in_nine_hundred_two_fifty_out() {
+    fn one_thousand_dollars_in_nine_hundred_seventy_five_out() {
         let mut w = World::new(2);
-        let coins = 9_500_000 * COIN;
+        let coins = 9_875_000 * COIN;
         let q = w.buy(0, coins);
         assert_eq!(q.total, 1000 * USD);
-        assert_eq!((q.creator_fee, q.platform_fee, q.community_fee), (10 * USD, 20 * USD, 20 * USD));
-        assert_eq!(w.m.floor_reserve, 970 * USD);
+        assert_eq!((q.creator_fee, q.platform_fee, q.community_fee), (3 * USD, 5 * USD, 4_500_000));
+        assert_eq!(w.m.floor_reserve, 992 * USD);
         // a later buyer pays exactly the same
         assert_eq!(w.buy(1, coins).total, 1000 * USD);
         assert_eq!(w.m.floor_price, w.m.sale_price);
-        assert_eq!(w.sell(0, coins).net, 902_500_000);
+        assert_eq!(w.sell(0, coins).net, 975_156_250);
     }
 
     #[test]
@@ -563,7 +563,7 @@ mod tests {
         w.sell_out();
         assert!(w.m.graduated);
         assert_eq!(w.m.floor_out, SALE_SUPPLY);
-        assert_eq!(w.m.floor_price * 10_000 / w.m.sale_price, 10_210); // +2.1% from the fees kept during the sale
+        assert_eq!(w.m.floor_price * 10_000 / w.m.sale_price, 10_045); // +0.46% from the fees kept during the sale
         let q = w.m.quote_buy(20 * M).unwrap();
         assert_eq!(q.from_curve, 20 * M);
         assert!(q.premium_part / (USD / 100) == 48_048 || q.premium_part / (USD / 100) == 48_049); // $480.48 in phase one

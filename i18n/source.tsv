@@ -136,7 +136,7 @@ p89uw6	<1/>What you put in
 cebpbe	Plan 1 is the launchpad as it first ran. The core we are building is plan 3's curve with plan 2's protection. They run on the test networks only. These cards show today's test contracts, where the protected part still pays the trading fee.
 1rocpa2	Plans 1 and 2 end near a $40M market cap, where their curve ends; past it only plan 3 has a price. Plan 3 rises faster than plan 1 below $100M and much more slowly above it.
 157cvuo	Up to a $100K market cap every coin sells at the floor price, so the whole buy is backed by the floor and protection changes nothing there.
-lqskrh	A 5% fee is taken on the buy and on the sale. Without protection one wallet may hold 25M coins, 2.5% of a coin; a protected buy has no wallet limit.
+1ouah99	A 1.25% fee is taken on the buy and on the sale, the same as on pump.fun. Without protection one wallet may hold 25M coins, 2.5% of a coin; a protected buy has no wallet limit.
 uwpu3o	You sell everything at once. Selling a large position moves the price down, and the numbers count that.
 1jh7cpi	The floor is kept at the sale price. In real trading the fees raise it a little, so these numbers are cautious.
 1a84xqm	This is arithmetic, not a forecast. The price may never reach these levels.
@@ -170,7 +170,7 @@ r7q8wl	The core: what we are building
 5oem5y	<1>One fixed price to $100K, then a floor.</1> The first 800 million coins sell at one price for everyone, the creator included. Every coin sold puts the floor price into a reserve nobody can withdraw, and any holder can sell back to it at any time.
 1b15or4	<1>Room to grow to tens of billions.</1> Above $100K the curve rises fast to about $100M, then trades like a deep pool, so the price moves slowly, up to about $100B.
 1e0wk1d	<1>Protection is your choice.</1> On every buy above $100K you choose to protect none, 30%, 50% or 70% of what you pay. The protected part is kept in your name, pays no trading fee and comes back in full when you sell.
-3j0l7n	<1>Protection earns from panic.</1> When the price falls from its recent high, the fee on selling above the floor climbs from 5% up to 25%. Part of that extra is paid to the holders who chose protection. The rest lifts the floor.
+1rwnf8a	<1>Protection earns from panic.</1> When the price falls from its recent high, the fee on selling above the floor climbs from 1.25% up to 25%. Part of that extra is paid to the holders who chose protection. The rest lifts the floor.
 4rbmh6	<1>Checked by PoEF.</1> Every coin market is checked by PoEF: fixed supply, the published contracts, no hidden minting, and a reserve that covers what it owes.
 gslbrp	What it means for $1,000 put in at a $1M market cap, in a model of the rules above (30% of other buyers protect half, half of the brake's extra goes to protected holders):
 8i2gs7	Then the market
@@ -179,7 +179,7 @@ p8j9hh	50% protected
 g5t8m0	$500 in, $500 kept in cash
 oy529k	Panics: everyone else sells first
 1jk9icz	Drifts up a little
-308w8p	Rises to about $3.4M
+30kkce	Rises to about $3.3M
 16s8unn	<1>The cost.</1> Protection gives up part of the rise. In a calm or rising market it does exactly what keeping cash aside would do; in a panic it pays more, from the sellers' brake fee. These are model results, not a promise.
 8urei1	Today the floor, the two-phase curve and protection run on the test networks. The fee-free protected part, the brake and its share for protected holders are being built next. Nothing here is audited yet.
 1569fdk	Video: the two-phase curve explained
@@ -193,7 +193,7 @@ qhud7f	Not sure
 1fqw8ek	<1>The cost.</1> The more that goes to protected holders, the less lifts the floor for everyone who stays.
 j61v8g	A share of every premium for the floor
 hsd11t	10% of every dollar paid above the floor goes straight into the floor reserve and stays there, so the floor rises as the price does.
-18chau2	<1>The cost.</1> Someone who buys above the floor and sells straight back gets about 81% back instead of 90%.
+n9tksl	<1>The cost.</1> Someone who buys above the floor and sells straight back gets about 88% back instead of 97.5%.
 r863bb	Anything to add? You can leave this empty.
 b6t6rl	Send my vote
 1v34vmd	Try the numbers first
@@ -241,7 +241,7 @@ btutcn	A plain account, including what is not done.
 8wk9df	Ethereum contracts
 1dnrzl0	47 automated contract tests and 26 browser test steps. Markets have no owner, no pause and no withdrawal.
 ej8700	Fees
-173t4gs	5% of each trade: 1% to the coin's creator, 2% to the launchpad, 2% into the coin's own reserve. Paid out automatically as the coin trades.
+r5wekb	1.25% of each trade, the same as pump.fun: 0.30% to the coin's creator, 0.50% to the launchpad, 0.45% into the coin's own reserve. Paid out automatically as the coin trades.
 jf0dkt	Security review
 154ibsr	Done internally in November 2026: no critical or high-severity issues found. <1>Read the report</1>.
 135p1au	Independent audit
@@ -504,7 +504,7 @@ txa49l	<1>Sell it back.</1> Check that the floor paid what the page promised.
 1o9mihf	<1>Then give feedback.</1> A bug, a confusing step, a number that looks wrong: all of it helps. <2><3>Send us a message</3>, right here on the site.</2>
 186hb75	Look around first
 ptpecv	{n}M of 1,000M
-1v4bxes	2% of every trade stays in the reserve, and the floor is raised to match.
+1pkeev9	0.45% of every trade stays in the reserve, and the floor is raised to match.
 stlzdj	This starts once the sale has sold out, at 800M coins.
 u6rtyg	No coins sold yet
 cv1xsp	Nothing is owed until a coin is sold.
@@ -516,9 +516,9 @@ w4qi33	You pay {pay} and receive {coins} coins. Sell them straight back and you 
 1i9sh3s	One wallet may hold 25M coins at most, so the buy stops there.
 1jceg0x	Into the floor reserve, to buy these coins back
 1bnolev	Premium above the floor, held for when coins are sold back
-f7bdzp	Stays in the reserve (2%)
-nbyalh	Launchpad (2%)
-13qe0n8	Creator (1%)
+gpc7vs	Stays in the reserve (0.45%)
+1wfw0pq	Launchpad (0.50%)
+pgyn2s	Creator (0.30%)
 ic52is	You buy
 b4oown	Still in the sale: every coin at the floor price, so both plans are the same.
 1j43nc3	Plans 1 and 2 end near $40M. Only plan 3 still has a price here.

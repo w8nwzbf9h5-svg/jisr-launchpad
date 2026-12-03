@@ -80,6 +80,7 @@
         const ex = (kind, v) => SOL.explorer + "/" + kind + "/" + v + (SOL.clusterParam || "");
         // the pricing library holds one curve at a time: set this program's for the prices worked out here
         if (J.setCurveVersion) J.setCurveVersion(pr.curveVersion);
+        if (J.setFees) J.setFees(pr.feeBps || 500);
         if (J.setHookProgram) J.setHookProgram(pr.hookProgramId || null);
         try {
           ms.forEach((m) => {
@@ -93,7 +94,7 @@
               trade: "solana.html" + (pr.key && pr.key !== "devnet" ? "?net=" + pr.key : "") + "#coin/" + mint, addrUrl: (a) => ex("address", a), txUrl: (t) => ex("tx", t), created: null
             });
           });
-        } finally { if (J.setCurveVersion) J.setCurveVersion(SOL.curveVersion); if (J.setHookProgram) J.setHookProgram(SOL.hookProgramId || null); }
+        } finally { if (J.setFees) J.setFees(SOL.feeBps || 500); if (J.setCurveVersion) J.setCurveVersion(SOL.curveVersion); if (J.setHookProgram) J.setHookProgram(SOL.hookProgramId || null); }
       } catch (e) { if (pr.programId === SOL.programId) throw e; S.notes.push((pr.name || "Solana") + " did not answer."); }
     }
     return out;

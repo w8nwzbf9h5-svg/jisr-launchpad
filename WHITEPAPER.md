@@ -20,7 +20,7 @@ Every coin launched on Landing Pad has the same terms. The creator chooses only 
 | Sale | The first 800,000,000 coins at one fixed price |
 | Sale price (dollar reserve) | $0.0001 per coin, a $100,000 market cap |
 | Above the floor | The last 200,000,000 coins, priced on a rising curve |
-| Trading fee | 5% of every buy and every sell |
+| Trading fee | 1.25% of every buy and every sell |
 | Wallet limit | 2.5% of supply (25,000,000 coins) per wallet |
 | Coins given to the creator | None |
 
@@ -30,28 +30,28 @@ The first 800 million coins are sold at the same price to everybody, the creator
 
 ### 2.2 The covered floor
 
-Each coin that leaves the market puts one floor price into the coin's **floor reserve**. The reserve therefore always holds enough to buy back every coin in circulation at the floor price. Any holder can sell back to the market at any time and receive the floor price, less the 5% fee.
+Each coin that leaves the market puts one floor price into the coin's **floor reserve**. The reserve therefore always holds enough to buy back every coin in circulation at the floor price. Any holder can sell back to the market at any time and receive the floor price, less the 1.25% fee.
 
 Worked example with a dollar reserve:
 
 | Step | Amount |
 |---|---|
 | You pay | $1,000.00 |
-| Fee on the buy (5%) | $50.00 |
-| Coins you receive | 9,500,000 |
-| You sell all of them back at the floor | $950.00 before the fee |
-| Fee on the sale (5%) | $47.50 |
-| You receive | $902.50 |
+| Fee on the buy (1.25%) | $12.50 |
+| Coins you receive | 9,875,000 |
+| You sell all of them back at the floor | $987.50 before the fee |
+| Fee on the sale (1.25%) | $12.34 |
+| You receive | $975.16 |
 
-A buy followed by a sale at the floor costs 9.75% in fees. That is the most a floor-price buyer can lose to the mechanism itself. The risks in section 6 are separate.
+A buy followed by a sale at the floor costs 2.48% in fees. That is the most a floor-price buyer can lose to the mechanism itself. The risks in section 6 are separate.
 
 ### 2.3 Graduation and the rising floor
 
-When all 800 million sale coins have been sold, the coin has **graduated**. From then on, the 2% of every trade that stays in the reserve makes the reserve larger than it needs to be, and the floor price is raised to match:
+When all 800 million sale coins have been sold, the coin has **graduated**. From then on, the 0.45% of every trade that stays in the reserve makes the reserve larger than it needs to be, and the floor price is raised to match:
 
 > floor price = floor reserve ÷ the larger of (coins in circulation, 800,000,000)
 
-The floor price is never lowered. At graduation the reserve holds about $81,684 for a $100,000 coin, so the floor starts about 2.1% above the sale price and climbs with trading volume.
+The floor price is never lowered. At graduation the reserve holds about $80,365 for a $100,000 coin, so the floor starts about 0.46% above the sale price and climbs with trading volume.
 
 ### 2.4 Above the floor
 
@@ -66,13 +66,13 @@ The last 200 million coins cost the floor price plus a premium that grows as the
 
 The floor covers the floor price only. A buyer who pays a premium above the floor can lose that premium if others sell first.
 
-### 2.5 Where the 5% goes
+### 2.5 Where the 1.25% goes
 
 | Share | Goes to | Purpose |
 |---|---|---|
-| 1% | The coin's creator | Paid only when people trade the coin |
-| 2% | The coin's floor reserve | Raises the floor for every holder after graduation |
-| 2% | The launchpad's platform wallet | Runs the launchpad |
+| 0.30% | The coin's creator | Paid only when people trade the coin |
+| 0.45% | The coin's floor reserve | Raises the floor for every holder after graduation |
+| 0.50% | The launchpad's platform wallet | Runs the launchpad |
 
 ### 2.6 The wallet limit
 
@@ -99,9 +99,9 @@ In phase two, moving the price by 1% takes about $50,000 of buying at $100 milli
 
 | Thing | Who can move its funds or change it |
 |---|---|
-| A coin's reserves | Nobody. Money leaves only to a seller by the formula, to the creator as the 1% fee, or to the platform wallet as the 2% fee |
+| A coin's reserves | Nobody. Money leaves only to a seller by the formula, to the creator as the 0.30% fee, or to the platform wallet as the 0.50% fee |
 | A coin | Its holders only. No new coins, no pause, no blacklist, no fee switch |
-| The platform wallet | The launchpad team. It receives the 2% fee |
+| The platform wallet | The launchpad team. It receives the 0.50% fee |
 | The factory owner | Can change which address is the platform wallet. Nothing else |
 
 The coin and market contracts have no owner, no upgrade path, no pause and no withdrawal function. The creator has no special rights after launch. The test suite pins the full list of functions that can change state, so adding an admin function fails the build.
@@ -114,7 +114,7 @@ The cost of this design: if a bug is found after launch, nobody can pause or pat
 
 - Launching costs one network transaction. There is no listing fee.
 - The creator receives no coins. To hold the coin, the creator buys at the sale price like everyone else, within the same 2.5% limit; with protected buys (plan 2) the creator's wallet stops at 5%.
-- The creator earns 1% of every trade in the coin, paid out to the creator's wallet automatically as the coin trades.
+- The creator earns 0.30% of every trade in the coin, paid out to the creator's wallet automatically as the coin trades.
 - Launch rules for the creator's own wallet, enforced by the contracts: it sells nothing for 30 days after launch; from then on 3% of the coins it bought unlocks each day (99% on day 63, all of them on day 64); and it cannot move coins to another wallet until day 64. The rules bind one wallet. A creator who buys through other wallets is not stopped by them; the first-100-buyers report on each coin page shows wallets linked to the creator.
 
 ## 5. Networks and currencies
@@ -130,7 +130,7 @@ Read this section before using the launchpad with anything of value.
 
 - **Not audited.** The contracts have passed their own tests, including randomised trading and attack simulations. They have not been reviewed by an independent security auditor. A bug could lose funds.
 - **No rescue.** Nobody can pause or fix a live market. This protects the reserve from people and removes the safety net against bugs.
-- **Fees.** Buying and selling at the floor costs 9.75% in total.
+- **Fees.** Buying and selling at the floor costs 2.48% in total.
 - **Premium risk.** The floor protects the floor price. Money paid above the floor is not protected.
 - **Reserve token risk.** A stablecoin can lose its peg, and its issuer can freeze an address. A stock token follows its stock and may restrict who can hold it. The contracts cannot defend against any of these.
 - **Swap risk.** Paying in the network's own currency depends on the router and its liquidity, and can cost more than paying in the reserve token.

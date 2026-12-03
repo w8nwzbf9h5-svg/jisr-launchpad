@@ -62,9 +62,9 @@ contract CoinMarket is Initializable, ReentrancyGuard {
     uint256 private constant PHASE_TWO = CURVE_SUPPLY - PHASE_ONE; // 100M coins, also the pool's virtual coin reserve
 
     uint256 public constant BPS = 10_000;
-    uint256 public constant FEE_BPS = 500; // 5% of every trade
-    uint256 public constant CREATOR_BPS = 100; // 1% to the creator
-    uint256 public constant PLATFORM_BPS = 200; // 2% to the launchpad; the remaining 2% stays in the floor reserve
+    uint256 public constant FEE_BPS = 125; // 1.25% of every trade, the same as pump.fun
+    uint256 public constant CREATOR_BPS = 30; // 0.30% to the creator
+    uint256 public constant PLATFORM_BPS = 50; // 0.50% to the launchpad; the remaining 0.45% stays in the floor reserve
 
     /// Prices are stablecoin base units per whole coin (1e18 coin units), scaled by 1e18.
     uint256 private constant PRICE_SCALE = 1e36;

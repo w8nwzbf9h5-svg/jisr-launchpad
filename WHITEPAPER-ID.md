@@ -20,7 +20,7 @@ Semua koin yang diluncurkan di Landing Pad memiliki ketentuan yang sama. Pembuat
 | Penjualan | 800,000,000 koin pertama dengan satu harga tetap |
 | Harga jual (cadangan dolar) | $0.0001 per koin, kapitalisasi pasar $100,000 |
 | Di atas harga dasar | 200,000,000 koin terakhir, dengan harga pada kurva yang naik |
-| Biaya transaksi | 5% dari setiap pembelian dan setiap penjualan |
+| Biaya transaksi | 1.25% dari setiap pembelian dan setiap penjualan |
 | Batas dompet | 2.5% dari pasokan (25,000,000 koin) per dompet |
 | Koin yang diberikan kepada pembuat | Tidak ada |
 
@@ -30,28 +30,28 @@ Semua koin yang diluncurkan di Landing Pad memiliki ketentuan yang sama. Pembuat
 
 ### 2.2 Harga dasar yang dijamin
 
-Setiap koin yang keluar dari pasar menyetor satu harga dasar ke **cadangan harga dasar** koin tersebut. Karena itu cadangan selalu cukup untuk membeli kembali semua koin yang beredar pada harga dasar. Setiap pemegang dapat menjual kembali ke pasar kapan saja dan menerima harga dasar dikurangi biaya 5%.
+Setiap koin yang keluar dari pasar menyetor satu harga dasar ke **cadangan harga dasar** koin tersebut. Karena itu cadangan selalu cukup untuk membeli kembali semua koin yang beredar pada harga dasar. Setiap pemegang dapat menjual kembali ke pasar kapan saja dan menerima harga dasar dikurangi biaya 1.25%.
 
 Contoh dengan cadangan dolar:
 
 | Langkah | Jumlah |
 |---|---|
 | Anda membayar | $1,000.00 |
-| Biaya pembelian (5%) | $50.00 |
-| Koin yang Anda terima | 9,500,000 |
-| Anda menjual semuanya pada harga dasar | $950.00 sebelum biaya |
-| Biaya penjualan (5%) | $47.50 |
-| Anda menerima | $902.50 |
+| Biaya pembelian (1.25%) | $12.50 |
+| Koin yang Anda terima | 9,875,000 |
+| Anda menjual semuanya pada harga dasar | $987.50 sebelum biaya |
+| Biaya penjualan (1.25%) | $12.34 |
+| Anda menerima | $975.16 |
 
-Membeli lalu menjual pada harga dasar memakan biaya 9.75%. Itulah kerugian terbesar yang bisa dialami pembeli pada harga dasar akibat mekanisme itu sendiri. Risiko pada bagian 6 adalah hal terpisah.
+Membeli lalu menjual pada harga dasar memakan biaya 2.48%. Itulah kerugian terbesar yang bisa dialami pembeli pada harga dasar akibat mekanisme itu sendiri. Risiko pada bagian 6 adalah hal terpisah.
 
 ### 2.3 Kelulusan dan harga dasar yang naik
 
-Ketika 800 juta koin penjualan sudah terjual semua, koin tersebut telah **lulus**. Sejak saat itu, 2% dari setiap transaksi yang tetap berada di cadangan membuat cadangan lebih besar daripada yang dibutuhkan, dan harga dasar dinaikkan agar sesuai:
+Ketika 800 juta koin penjualan sudah terjual semua, koin tersebut telah **lulus**. Sejak saat itu, 0.45% dari setiap transaksi yang tetap berada di cadangan membuat cadangan lebih besar daripada yang dibutuhkan, dan harga dasar dinaikkan agar sesuai:
 
 > harga dasar = cadangan harga dasar ÷ yang lebih besar antara (koin beredar, 800,000,000)
 
-Harga dasar tidak pernah diturunkan. Saat kelulusan, cadangan berisi sekitar $81,684 untuk koin senilai $100,000, sehingga harga dasar dimulai sekitar 2.1% di atas harga jual dan naik seiring volume transaksi.
+Harga dasar tidak pernah diturunkan. Saat kelulusan, cadangan berisi sekitar $80,365 untuk koin senilai $100,000, sehingga harga dasar dimulai sekitar 0.46% di atas harga jual dan naik seiring volume transaksi.
 
 ### 2.4 Di atas harga dasar
 
@@ -66,13 +66,13 @@ Harga dasar tidak pernah diturunkan. Saat kelulusan, cadangan berisi sekitar $81
 
 Harga dasar hanya menjamin harga dasar. Pembeli yang membayar premi di atas harga dasar bisa kehilangan premi itu jika orang lain menjual lebih dulu.
 
-### 2.5 Ke mana 5% itu pergi
+### 2.5 Ke mana 1.25% itu pergi
 
 | Bagian | Tujuan | Kegunaan |
 |---|---|---|
-| 1% | Pembuat koin | Dibayarkan hanya ketika koin diperdagangkan |
-| 2% | Cadangan harga dasar koin | Menaikkan harga dasar bagi semua pemegang setelah kelulusan |
-| 2% | Dompet platform | Menjalankan platform |
+| 0.30% | Pembuat koin | Dibayarkan hanya ketika koin diperdagangkan |
+| 0.45% | Cadangan harga dasar koin | Menaikkan harga dasar bagi semua pemegang setelah kelulusan |
+| 0.50% | Dompet platform | Menjalankan platform |
 
 ### 2.6 Batas dompet
 
@@ -99,9 +99,9 @@ Pada fase kedua, menggerakkan harga 1% butuh sekitar 50.000 $ pembelian di 100 j
 
 | Hal | Siapa yang bisa memindahkan dananya atau mengubahnya |
 |---|---|
-| Cadangan sebuah koin | Tidak ada. Dana hanya keluar kepada penjual sesuai rumus, kepada pembuat sebagai biaya 1%, atau ke dompet platform sebagai biaya 2% |
+| Cadangan sebuah koin | Tidak ada. Dana hanya keluar kepada penjual sesuai rumus, kepada pembuat sebagai biaya 0.30%, atau ke dompet platform sebagai biaya 0.50% |
 | Sebuah koin | Hanya para pemegangnya. Tidak ada pencetakan baru, tidak ada jeda, tidak ada daftar hitam, tidak ada perubahan biaya |
-| Dompet platform | Tim platform. Dompet ini menerima biaya 2% |
+| Dompet platform | Tim platform. Dompet ini menerima biaya 0.50% |
 | Pemilik pabrik (factory) | Dapat mengganti alamat dompet platform. Tidak ada yang lain |
 
 Kontrak koin dan kontrak pasar tidak memiliki pemilik, tidak bisa ditingkatkan, tidak bisa dijeda, dan tidak punya fungsi penarikan. Pembuat tidak memiliki hak khusus setelah peluncuran. Rangkaian pengujian mengunci daftar lengkap fungsi yang bisa mengubah keadaan, sehingga menambahkan fungsi admin akan menggagalkan proses build.
@@ -114,7 +114,7 @@ Harga dari rancangan ini: jika ditemukan bug setelah peluncuran, tidak ada yang 
 
 - Peluncuran memerlukan satu transaksi jaringan. Tidak ada biaya listing.
 - Pembuat tidak menerima koin. Untuk memegang koin, pembuat membeli pada harga jual seperti orang lain, dalam batas 2.5% yang sama; dengan pembelian terlindungi (rencana 2) dompet pembuat berhenti di 5%.
-- Pembuat memperoleh 1% dari setiap transaksi koinnya, dibayarkan otomatis ke dompetnya seiring koin diperdagangkan.
+- Pembuat memperoleh 0.30% dari setiap transaksi koinnya, dibayarkan otomatis ke dompetnya seiring koin diperdagangkan.
 - Aturan peluncuran untuk dompet pembuat sendiri, ditegakkan oleh kontrak: tidak menjual apa pun selama 30 hari setelah peluncuran; sesudah itu 3% dari koin yang dibelinya terbuka setiap hari (99% pada hari ke-63, semuanya pada hari ke-64); dan tidak dapat memindahkan koin ke dompet lain sebelum hari ke-64. Aturan ini mengikat satu dompet. Pembuat yang membeli lewat dompet lain tidak dihentikan olehnya; laporan 100 pembeli pertama di halaman setiap koin menunjukkan dompet yang terkait dengan pembuat.
 
 ## 5. Jaringan dan mata uang cadangan
@@ -130,7 +130,7 @@ Baca bagian ini sebelum menggunakan platform dengan apa pun yang bernilai.
 
 - **Belum diaudit.** Kontrak telah lulus pengujiannya sendiri, termasuk perdagangan acak dan simulasi serangan. Kontrak belum ditinjau oleh auditor keamanan independen. Bug bisa menyebabkan hilangnya dana.
 - **Tidak ada penyelamatan.** Tidak ada yang bisa menjeda atau memperbaiki pasar yang sedang berjalan. Ini melindungi cadangan dari campur tangan manusia dan menghilangkan jaring pengaman terhadap bug.
-- **Biaya.** Membeli dan menjual pada harga dasar memakan biaya total 9.75%.
+- **Biaya.** Membeli dan menjual pada harga dasar memakan biaya total 2.48%.
 - **Risiko premi.** Harga dasar melindungi harga dasar. Uang yang dibayarkan di atas harga dasar tidak dilindungi.
 - **Risiko token cadangan.** Stablecoin bisa kehilangan patokannya, dan penerbitnya bisa membekukan alamat. Saham yang ditokenisasi mengikuti sahamnya dan bisa membatasi siapa yang boleh memegangnya. Kontrak tidak bisa melindungi dari hal-hal ini.
 - **Risiko pertukaran.** Membayar dengan mata uang asli jaringan bergantung pada router dan likuiditasnya, dan bisa lebih mahal daripada membayar dengan token cadangan.

@@ -20,7 +20,7 @@ Todas las monedas lanzadas en Landing Pad tienen las mismas condiciones. El crea
 | Venta | Las primeras 800,000,000 monedas a un único precio fijo |
 | Precio de venta (reserva en dólares) | $0.0001 por moneda, una capitalización de $100,000 |
 | Por encima del mínimo | Las últimas 200,000,000 monedas, con precio en una curva ascendente |
-| Comisión de operación | 5% de cada compra y de cada venta |
+| Comisión de operación | 1.25% de cada compra y de cada venta |
 | Límite por billetera | 2.5% del suministro (25,000,000 monedas) por billetera |
 | Monedas entregadas al creador | Ninguna |
 
@@ -30,28 +30,28 @@ Las primeras 800 millones de monedas se venden al mismo precio a todo el mundo, 
 
 ### 2.2 El mínimo cubierto
 
-Cada moneda que sale del mercado deposita un precio mínimo en la **reserva del mínimo** de esa moneda. Por eso la reserva siempre tiene lo suficiente para recomprar todas las monedas en circulación al precio mínimo. Cualquier titular puede vender al mercado en cualquier momento y recibir el precio mínimo, menos la comisión del 5%.
+Cada moneda que sale del mercado deposita un precio mínimo en la **reserva del mínimo** de esa moneda. Por eso la reserva siempre tiene lo suficiente para recomprar todas las monedas en circulación al precio mínimo. Cualquier titular puede vender al mercado en cualquier momento y recibir el precio mínimo, menos la comisión del 1.25%.
 
 Ejemplo con reserva en dólares:
 
 | Paso | Importe |
 |---|---|
 | Pagas | $1,000.00 |
-| Comisión de la compra (5%) | $50.00 |
-| Monedas que recibes | 9,500,000 |
-| Las vendes todas al precio mínimo | $950.00 antes de la comisión |
-| Comisión de la venta (5%) | $47.50 |
-| Recibes | $902.50 |
+| Comisión de la compra (1.25%) | $12.50 |
+| Monedas que recibes | 9,875,000 |
+| Las vendes todas al precio mínimo | $987.50 antes de la comisión |
+| Comisión de la venta (1.25%) | $12.34 |
+| Recibes | $975.16 |
 
-Comprar y luego vender al precio mínimo cuesta un 9.75% en comisiones. Eso es lo máximo que un comprador al precio mínimo puede perder por el mecanismo en sí. Los riesgos de la sección 6 son aparte.
+Comprar y luego vender al precio mínimo cuesta un 2.48% en comisiones. Eso es lo máximo que un comprador al precio mínimo puede perder por el mecanismo en sí. Los riesgos de la sección 6 son aparte.
 
 ### 2.3 Graduación y mínimo ascendente
 
-Cuando se han vendido las 800 millones de monedas de la venta, la moneda se ha **graduado**. A partir de ahí, el 2% de cada operación que se queda en la reserva la hace mayor de lo necesario, y el precio mínimo se sube para igualarla:
+Cuando se han vendido las 800 millones de monedas de la venta, la moneda se ha **graduado**. A partir de ahí, el 0.45% de cada operación que se queda en la reserva la hace mayor de lo necesario, y el precio mínimo se sube para igualarla:
 
 > precio mínimo = reserva del mínimo ÷ el mayor entre (monedas en circulación, 800,000,000)
 
-El precio mínimo nunca baja. En la graduación la reserva tiene unos $81,684 para una moneda de $100,000, así que el mínimo empieza alrededor de un 2.1% por encima del precio de venta y sube con el volumen de operaciones.
+El precio mínimo nunca baja. En la graduación la reserva tiene unos $80,365 para una moneda de $100,000, así que el mínimo empieza alrededor de un 0.46% por encima del precio de venta y sube con el volumen de operaciones.
 
 ### 2.4 Por encima del mínimo
 
@@ -66,13 +66,13 @@ Las últimas 200 millones de monedas cuestan el precio mínimo más una prima qu
 
 El mínimo cubre solo el precio mínimo. Quien paga una prima por encima del mínimo puede perder esa prima si otros venden antes.
 
-### 2.5 A dónde va el 5%
+### 2.5 A dónde va el 1.25%
 
 | Parte | Destino | Finalidad |
 |---|---|---|
-| 1% | El creador de la moneda | Se paga solo cuando la gente opera con la moneda |
-| 2% | La reserva del mínimo de la moneda | Sube el mínimo para todos los titulares tras la graduación |
-| 2% | La billetera de la plataforma | Mantiene la plataforma |
+| 0.30% | El creador de la moneda | Se paga solo cuando la gente opera con la moneda |
+| 0.45% | La reserva del mínimo de la moneda | Sube el mínimo para todos los titulares tras la graduación |
+| 0.50% | La billetera de la plataforma | Mantiene la plataforma |
 
 ### 2.6 El límite por billetera
 
@@ -99,9 +99,9 @@ En la segunda fase, mover el precio un 1% requiere unos 50.000 $ de compras a 10
 
 | Elemento | Quién puede mover sus fondos o cambiarlo |
 |---|---|
-| Las reservas de una moneda | Nadie. El dinero sale solo hacia un vendedor según la fórmula, hacia el creador como comisión del 1% o hacia la billetera de la plataforma como comisión del 2% |
+| Las reservas de una moneda | Nadie. El dinero sale solo hacia un vendedor según la fórmula, hacia el creador como comisión del 0.30% o hacia la billetera de la plataforma como comisión del 0.50% |
 | Una moneda | Solo sus titulares. Sin nuevas emisiones, sin pausa, sin lista negra, sin cambio de comisiones |
-| La billetera de la plataforma | El equipo de la plataforma. Recibe la comisión del 2% |
+| La billetera de la plataforma | El equipo de la plataforma. Recibe la comisión del 0.50% |
 | El propietario de la fábrica | Puede cambiar qué dirección es la billetera de la plataforma. Nada más |
 
 Los contratos de la moneda y del mercado no tienen propietario, ni actualización, ni pausa, ni función de retiro. El creador no tiene derechos especiales después del lanzamiento. Las pruebas fijan la lista completa de funciones que pueden cambiar el estado, de modo que añadir una función de administración hace fallar la compilación.
@@ -114,7 +114,7 @@ El coste de este diseño: si se encuentra un error después del lanzamiento, nad
 
 - Lanzar cuesta una transacción de red. No hay comisión de listado.
 - El creador no recibe monedas. Para tener la moneda, compra al precio de venta como todos, dentro del mismo límite del 2.5%; con compras protegidas (plan 2) la billetera del creador se detiene en el 5%.
-- El creador gana el 1% de cada operación con su moneda, y se le paga automáticamente en su billetera a medida que la moneda se negocia.
+- El creador gana el 0.30% de cada operación con su moneda, y se le paga automáticamente en su billetera a medida que la moneda se negocia.
 - Reglas de lanzamiento para la billetera del propio creador, impuestas por los contratos: no vende nada durante 30 días tras el lanzamiento; desde entonces se libera cada día el 3% de las monedas que compró (99% el día 63, todas el día 64); y no puede mover monedas a otra billetera hasta el día 64. Las reglas atan a una billetera. Un creador que compra con otras billeteras no queda frenado por ellas; el informe de los primeros 100 compradores en la página de cada moneda muestra las billeteras vinculadas al creador.
 
 ## 5. Redes y monedas de reserva
@@ -130,7 +130,7 @@ Lee esta sección antes de usar la plataforma con algo de valor.
 
 - **Sin auditoría.** Los contratos han superado sus propias pruebas, incluidas operaciones aleatorias y simulaciones de ataques. No han sido revisados por un auditor de seguridad independiente. Un error podría causar pérdida de fondos.
 - **Sin rescate.** Nadie puede pausar ni arreglar un mercado en marcha. Esto protege la reserva de las personas y elimina la red de seguridad frente a errores.
-- **Comisiones.** Comprar y vender al precio mínimo cuesta un 9.75% en total.
+- **Comisiones.** Comprar y vender al precio mínimo cuesta un 2.48% en total.
 - **Riesgo de la prima.** El mínimo protege el precio mínimo. El dinero pagado por encima del mínimo no está protegido.
 - **Riesgo del token de reserva.** Una stablecoin puede perder su paridad y su emisor puede congelar una dirección. Una acción tokenizada sigue a su acción y puede restringir quién puede tenerla. Los contratos no pueden defender contra nada de esto.
 - **Riesgo de intercambio.** Pagar con la moneda propia de la red depende del enrutador y de su liquidez, y puede costar más que pagar con el token de reserva.

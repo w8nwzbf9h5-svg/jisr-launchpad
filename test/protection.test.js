@@ -32,7 +32,7 @@ describe("Optional protection (draft)", function () {
     const [total, kept] = await market.quoteBuyProtected(coins, 5000);
     const base = plain.floorPart + plain.premiumPart;
     expect(kept).to.equal(base); // 50%: as much set aside as goes into the coins
-    expect(total).to.equal((base + kept) * 10000n / 9500n + ((base + kept) * 10000n % 9500n ? 1n : 0n));
+    expect(total).to.equal((base + kept) * 10000n / 9875n + ((base + kept) * 10000n % 9875n ? 1n : 0n));
 
     const snap = await ethers.provider.send("evm_snapshot", []);
     await market.connect(b).buy(coins, MAXU, FAR);

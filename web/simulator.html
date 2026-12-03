@@ -109,13 +109,13 @@ h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;letter-spacing:-.025em
     </div>
     <div>
       <label for="iFee">Highest fee on selling above the floor <output id="oFee"></output></label>
-      <input type="range" id="iFee" min="5" max="45" step="1" value="25">
-      <small>The brake on mass selling. Everything above 5% goes into the floor reserve.</small>
+      <input type="range" id="iFee" min="2" max="45" step="1" value="25">
+      <small>The brake on mass selling. Everything above the basic 1.25% goes into the floor reserve.</small>
     </div>
     <div class="wide">
       <label for="iDd">Fall from the top at which the fee is highest <output id="oDd"></output></label>
       <input type="range" id="iDd" min="10" max="90" step="5" value="50">
-      <small>The fee climbs gradually from 5% as the price falls, so there is no line to race to sell ahead of.</small>
+      <small>The fee climbs gradually from 1.25% as the price falls, so there is no line to race to sell ahead of.</small>
     </div>
   </div>
 
@@ -147,8 +147,8 @@ h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;letter-spacing:-.025em
   <h2>What the model assumes</h2>
   <ul class="fine">
     <li>One billion coins: 800 million at the fixed price of <span class="n">$0.0001</span>, then today's curve on the last 200 million, without the stop at 190 million.</li>
-    <li>The basic fee is 5% of every buy and every sell: 2% to the reserve and 3% to the creator and the launchpad, as today.</li>
-    <li>A step counts once the market cap is 10% past it. Selling at the floor price always costs 5%; the brake applies only to what is paid above the floor.</li>
+    <li>The basic fee is 1.25% of every buy and every sell, the same as pump.fun: 0.45% to the reserve and 0.80% to the creator and the launchpad.</li>
+    <li>A step counts once the market cap is 10% past it. Selling at the floor price always costs 1.25%; the brake applies only to what is paid above the floor.</li>
     <li>The top is reached by buying with no selling, then everyone sells with no buying. A real market moves both ways.</li>
     <li>This is arithmetic in your browser, not a contract. The figures are approximate, and new contracts would need their own tests and an audit before any real money.</li>
   </ul>
@@ -156,7 +156,7 @@ h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;letter-spacing:-.025em
 </main>
 <script>
 /* The model behind the simulator. One coin priced in dollars, after its sale has sold out.
-   Money is conserved: every dollar paid in is in a reserve, paid to a seller, or paid out as the 3% fee. */
+   Money is conserved: every dollar paid in is in a reserve, paid to a seller, or paid out as the 0.80% creator and launchpad fee. */
 const P = 0.0001, C = 200e6, SALE = 800e6, R0 = 81684.21;
 const prem = (s) => P * s * s / (C - s);                        // premium held when s curve coins are out
 const spot = (F, s) => F + P * (Math.pow(C / (C - s), 2) - 1);  // price of the next coin
@@ -171,12 +171,12 @@ function simulate(o) {
     if (ds <= 0) break;
     const dP = prem(s + ds) - prem(s), base = F * ds + dP;
     const sk = (o.skim || 0) * dP;                                  // the share of each premium dollar that goes straight to the floor
-    Rf += F * ds + 0.02 * base + sk; Rp += dP - sk; paidOut3 += 0.03 * base; paidIn += 1.05 * base; s += ds; lift();
+    Rf += F * ds + 0.0045 * base + sk; Rp += dP - sk; paidOut3 += 0.008 * base; paidIn += 1.0125 * base; s += ds; lift();
     while (o.lock > 0 && o.mode !== "none" && spot(F, s) * 1e9 >= (o.mode === "double" ? o.step * Math.pow(2, locks) : (locks + 1) * o.step) * (1 + o.margin)) { const m = o.lock * Rp; Rp -= m; Rf += m; locks++; lift(); }
   }
   const kTop = prem(s) > 0 ? Math.min(1, Rp / prem(s)) : 1, pTop = spot(F, s);
   // someone who buys the next coin at the top and sells it straight back: what they pay and what they get
-  const top = { s, F, Rf, Rp, price: pTop, cap: pTop * 1e9, locks, real: Rf + Rp, coins: SALE + s, paidIn, buyNow: pTop * 1.05, sellNow: (F + kTop * (pTop - F)) * 0.95 };
+  const top = { s, F, Rf, Rp, price: pTop, cap: pTop * 1e9, locks, real: Rf + Rp, coins: SALE + s, paidIn, buyNow: pTop * 1.0125, sellNow: (F + kTop * (pTop - F)) * 0.9875 };
   // everyone sells, one after another
   const N = 400, total = SALE + s, chunk = total / N, out = [];
   let coins = total, paid = 0, extraAll = 0;
@@ -188,12 +188,12 @@ function simulate(o) {
         const k = prem(s) > 0 ? Math.min(1, Rp / prem(s)) : 0;
         const gp = k * (prem(s) - prem(s - ds)), gf = F * ds;
         const mid = spot(F, s - ds / 2), dd = Math.max(0, 1 - mid / top.price);
-        const extra = Math.min(1, dd / o.ddFull) * o.feeMax * gp, fee = 0.05 * (gf + gp - extra);
-        got += gf + gp - extra - fee; extraAll += extra; paidOut3 += 0.6 * fee;
-        Rf += -gf + extra + 0.4 * fee; Rp -= gp; s -= ds; coins -= ds; need -= ds; lift();
+        const extra = Math.min(1, dd / o.ddFull) * o.feeMax * gp, fee = 0.0125 * (gf + gp - extra);
+        got += gf + gp - extra - fee; extraAll += extra; paidOut3 += 0.64 * fee;
+        Rf += -gf + extra + 0.36 * fee; Rp -= gp; s -= ds; coins -= ds; need -= ds; lift();
       } else {
-        const dc = Math.min(need, coins), gf = F * dc, fee = 0.05 * gf;
-        got += gf - fee; paidOut3 += 0.6 * fee; Rf += -gf + 0.4 * fee; coins -= dc; need -= dc; lift();
+        const dc = Math.min(need, coins), gf = F * dc, fee = 0.0125 * gf;
+        got += gf - fee; paidOut3 += 0.64 * fee; Rf += -gf + 0.36 * fee; coins -= dc; need -= dc; lift();
         if (dc <= 0) break;
       }
     }
@@ -226,7 +226,7 @@ function simulate(o) {
   function read() {
     var target = 2e5 * Math.pow(5e4, Number($("#iCap").value) / 1000);
     return { target: target, mode: mode, skim: Number($("#iSkim").value) / 100, lock: Number($("#iLock").value) / 100, step: 5e5, margin: 0.1,
-      feeMax: (Number($("#iFee").value) - 5) / 100, ddFull: Number($("#iDd").value) / 100 };
+      feeMax: (Number($("#iFee").value) - 1.25) / 100, ddFull: Number($("#iDd").value) / 100 };
   }
   function draw(base, mine) {
     // one unit of the drawing is one pixel on the screen, so the labels keep their size on a phone
@@ -263,12 +263,12 @@ function simulate(o) {
     $("#oCap").textContent = "$" + (o.target >= 1e9 ? (o.target / 1e9).toFixed(2) + "B" : o.target >= 1e6 ? (o.target / 1e6).toFixed(1) + "M" : Math.round(o.target / 1e3) + "K");
     $("#oLock").textContent = Math.round(o.lock * 100) + "%";
     $("#oSkim").textContent = Math.round(o.skim * 100) + "%";
-    $("#oFee").textContent = Math.round(o.feeMax * 100 + 5) + "%";
+    $("#oFee").textContent = Math.round(o.feeMax * 100 + 1.25) + "%";
     $("#oDd").textContent = Math.round(o.ddFull * 100) + "%";
     $("#iLock").disabled = mode === "none";
     $("#sMode").textContent = mode === "fixed" ? "At $500K, $1M, $1.5M and so on. Steps locked on the way to the top: " + t.locks + "."
       : mode === "double" ? "At $500K, $1M, $2M, $4M and so on. Steps locked on the way to the top: " + t.locks + "."
-      : "No steps: the floor rises from the share above, from the 2% fee, and from the brake.";
+      : "No steps: the floor rises from the share above, from the 0.45% fee share, and from the brake.";
     $("#sPrice").textContent = coin(t.price);
     $("#sPriceNote").innerHTML = n((t.s / 1e6).toFixed(2) + "M") + " of the last 200M sold";
     $("#sReal").innerHTML = big(t.real);

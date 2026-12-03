@@ -5,6 +5,7 @@
   const web3 = window.solanaWeb3, J = window.JisrSolana, C = window.JISR_SOLANA;
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const tr = (window.JISR_I18N && window.JISR_I18N.t) || ((text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) : text));
   const short = (k) => { const s = String(k); return s.slice(0, 4) + "…" + s.slice(-4); };
   const SLIP_BPS = 100n; // 1%
   /* A buy that moves the price a lot is worth sandwiching: a bot buys just before it and sells right after. The bot's
@@ -336,7 +337,7 @@
           '<div class="kv"><span>Coins you receive</span><b>' + fTok(coins) + " $" + esc(m.symbol) + "</b></div>" +
           (q.kept > 0n ? '<div class="kv"><span>Kept in your name, back when you sell</span><b>' + fUsd(q.kept) + "</b></div>" : "") +
           (bps && !q.kept ? '<div class="sub">This buy is still inside the sale, at the floor price, so there is nothing above the floor to protect.</div>' : "") +
-          '<div class="kv"><span>Fee (5%)</span><b>' + fUsd(q.fee) + "</b></div>" +
+          '<div class="kv"><span>' + esc(tr("Fee ({p}%)", { p: String(J.feeBps() / 100) })) + '</span><b>' + fUsd(q.fee) + "</b></div>" +
           '<div class="kv big"><span>You pay</span><b>' + fUsd(q.total) + "</b></div>" +
           (capped ? '<div class="sub">Limited to the 2.5% a wallet may hold.</div>' : "") +
           (big ? '<div class="warn">This buy moves the price by ' + Math.round(move * 100) + '%. A trading bot could buy just before you and sell right after, taking part of that move. To limit that, this buy goes through only if the price is within 0.2% of this quote. Smaller buys are safer: about ' + parts + ' buys of ' + fUsd(q.total / BigInt(parts)) + ' each would each move the price by less than 8%.</div>' : "") +
@@ -348,13 +349,15 @@
       const q = J.quoteSell(m, coins), back = J.protectionReturn(S.kept, coins, S.held);
       return { ok: true, kind: "sell", coins, q, back, html:
         '<div class="kv"><span>Sale value</span><b>' + fUsd(q.gross) + "</b></div>" +
-        '<div class="kv"><span>Fee (5%)</span><b>' + fUsd(q.fee) + "</b></div>" +
+        '<div class="kv"><span>' + esc(tr("Fee ({p}%)", { p: String(J.feeBps() / 100) })) + '</span><b>' + fUsd(q.fee) + "</b></div>" +
         (back > 0n ? '<div class="kv"><span>Your protected money, with no fee</span><b>' + fUsd(back) + "</b></div>" : "") +
         '<div class="kv big"><span>You receive</span><b>' + fUsd(q.net + back) + "</b></div>" };
     } catch (e) { return { html: '<div class="warn">' + esc(explain(/SoldOut/.test(String(e.message)) ? { message: '"Custom":6002' } : /NotOutstanding/.test(String(e.message)) ? { message: '"Custom":6003' } : e)) + "</div>" }; }
   }
   function renderQuote() { const p = plan(), q = $("#quote"), b = $("#goBtn"); if (q) q.innerHTML = p.html; if (b) b.disabled = !p.ok; }
   function renderLaunch() {
+    const lo = J.feeBps() === 125;
+    [["#tFee", lo ? "1.25" : "5"], ["#tFeeCreator", lo ? "0.30" : "1"], ["#tFeeReserve", lo ? "0.45" : "2"], ["#tFeePlatform", lo ? "0.50" : "2"]].forEach(([id, v]) => { const e = $(id); if (e) e.textContent = id === "#tFeeCreator" ? tr("{p}% of every trade", { p: v }) : v + "%"; });
     const l = $("#lTerms"); if (l) l.textContent = S.cfg ? "Every coin sells its first 800M coins at " + fPrice(S.cfg.salePrice) + " each, a " + fUsd(J.marketCap(S.cfg.salePrice)) + " market cap." : "";
   }
 
@@ -619,6 +622,7 @@
   route();
   if (C.programId) {
     J.setCurveVersion(C.curveVersion);
+    if (J.setFees) J.setFees(C.feeBps || 500);
     J.setHookProgram(C.hookProgramId || null);
     if (J.setStamps) J.setStamps(!!C.stamps);
     try { S.programId = new web3.PublicKey(C.programId); S.conn = new web3.Connection(C.rpcUrl, "confirmed"); } catch (_) { S.programId = null; }

@@ -9,6 +9,9 @@ const MAXU = ethers.MaxUint256;
 // chai 4 does not compare BigInt values with gt/gte, so compare directly
 function gte(a, b) { if (!(a >= b)) throw new Error(`expected ${a} >= ${b}`); }
 function gt(a, b) { if (!(a > b)) throw new Error(`expected ${a} > ${b}`); }
+// an amount of dollars with up to five decimals, in reserve-token units
+const usd = (x, unit) => (BigInt(Math.round(x * 1e5)) * unit) / 100000n;
+// 9.875M coins cost $987.50 at the sale price: $1,000 with the 1.25% fee
 
 async function reverts(promise, name) {
   try {
@@ -72,19 +75,19 @@ for (const R of RESERVES) {
       expect(await market.outstanding()).to.equal(0n);
     });
 
-    it("sells at one fixed price and buys back at that price: $1,000 in, $902.50 out", async function () {
+    it("sells at one fixed price and buys back at that price: $1,000 in, $975.16 out", async function () {
       const { market, stable, coin, users, unit } = await setupR();
       const [a, b] = users;
-      const coins = (95n * M) / 10n; // 9.5M coins = $950 at the sale price
+      const coins = (9875n * M) / 1000n; // 9.875M coins = $987.50 at the sale price
       const before = await stable.balanceOf(a.address);
       await market.connect(a).buy(coins, 1000n * unit, FAR);
       expect(before - (await stable.balanceOf(a.address))).to.equal(1000n * unit);
       expect(await coin.balanceOf(a.address)).to.equal(coins);
-      expect(await market.floorReserve()).to.equal(970n * unit); // $950 + 2% community fee
+      expect(await market.floorReserve()).to.equal(992n * unit); // $987.50 + the 0.45% community fee
       // the trade paid the two fees out as its last step: nothing waits in the market
       expect(await market.creatorFees()).to.equal(0n);
       expect(await market.platformFees()).to.equal(0n);
-      expect(await stable.balanceOf(market.target)).to.equal(970n * unit);
+      expect(await stable.balanceOf(market.target)).to.equal(992n * unit);
 
       // a later buyer pays exactly the same price
       await market.connect(b).buy(coins, 1000n * unit, FAR);
@@ -92,7 +95,7 @@ for (const R of RESERVES) {
 
       const mid = await stable.balanceOf(a.address);
       await market.connect(a).sell(coins, 0n, a.address, FAR);
-      expect((await stable.balanceOf(a.address)) - mid).to.equal((9025n * unit) / 10n);
+      expect((await stable.balanceOf(a.address)) - mid).to.equal(usd(975.15625, unit));
     });
 
     it("enforces the 2.5% wallet limit on buys and on transfers", async function () {
@@ -123,8 +126,8 @@ for (const R of RESERVES) {
       expect(await market.floorOut()).to.equal(800n * M);
       const sale = await market.salePrice();
       const floor = await market.floorPrice();
-      // the 2% community fee collected during the sale lifts the floor by about 2.1%
-      expect(floor * 10000n / sale).to.equal(10210n);
+      // the 0.45% community fee collected during the sale lifts the floor by about 0.46%
+      expect(floor * 10000n / sale).to.equal(10045n);
       gte(await market.floorReserve(), await market.floorLiability());
 
       // 20M coins off the curve: floor price each, plus a phase-one premium of salePrice * s^2 / (103.25M - s) = $480.48
@@ -144,63 +147,63 @@ for (const R of RESERVES) {
     it("takes ETH or BNB in and pays ETH or BNB out through the swap router", async function () {
       const { market, coin, users, unit } = await setupR();
       const a = users[0];
-      const coins = (95n * M) / 10n; // costs $1,000 = 0.3125 native at the mock rate of $3,200
+      const coins = (9875n * M) / 1000n; // costs $1,000 = 0.3125 native at the mock rate of $3,200
       const bal0 = await ethers.provider.getBalance(a.address);
       const tx = await market.connect(a).buyWithNative(coins, FAR, { value: E18 });
       const rc = await tx.wait();
       const spent = bal0 - (await ethers.provider.getBalance(a.address)) - rc.gasUsed * rc.gasPrice;
       expect(spent).to.equal(3125n * 10n ** 14n); // the unused 0.6875 came back
       expect(await coin.balanceOf(a.address)).to.equal(coins);
-      expect(await market.floorReserve()).to.equal(970n * unit);
+      expect(await market.floorReserve()).to.equal(992n * unit);
       expect(await ethers.provider.getBalance(market.target)).to.equal(0n);
 
       const bal1 = await ethers.provider.getBalance(a.address);
       const tx2 = await market.connect(a).sellForNative(coins, 0n, a.address, FAR);
       const rc2 = await tx2.wait();
       const got = (await ethers.provider.getBalance(a.address)) - bal1 + rc2.gasUsed * rc2.gasPrice;
-      expect(got).to.equal(((9025n * unit) / 10n) * E18 / (3200n * unit)); // $902.50 of native
+      expect(got).to.equal(usd(975.15625, unit) * E18 / (3200n * unit)); // $975.16 of native
       await reverts(market.connect(a).buyWithNative(coins, FAR, { value: E18 / 10n }), "EXCESSIVE_INPUT_AMOUNT");
       await reverts(a.sendTransaction({ to: market.target, value: 1n }), "OnlyRouter");
     });
 
     it("pays the fees out with every trade, only to the creator and to the platform wallet", async function () {
       const { market, stable, factory, owner, platform, creator, users, unit } = await setupR();
-      const coins = (95n * M) / 10n;
-      // a $1,000 buy: $10 to the creator and $20 to the launchpad, in the same transaction
+      const coins = (9875n * M) / 1000n;
+      // a $1,000 buy: $3 to the creator and $5 to the launchpad, in the same transaction
       const rc = await (await market.connect(users[0]).buy(coins, MAXU, FAR)).wait();
       const names = rc.logs.map((l) => { try { return market.interface.parseLog(l).name; } catch { return null; } }).filter(Boolean);
       expect(names).to.deep.equal(["Bought", "CreatorFeesClaimed", "PlatformFeesSwept"]);
-      expect(await stable.balanceOf(creator.address)).to.equal(10n * unit);
-      expect(await stable.balanceOf(platform.address)).to.equal(20n * unit);
+      expect(await stable.balanceOf(creator.address)).to.equal(3n * unit);
+      expect(await stable.balanceOf(platform.address)).to.equal(5n * unit);
       expect([await market.creatorFees(), await market.platformFees()]).to.deep.equal([0n, 0n]);
-      // selling pays them too: 1% and 2% of the $950 the coins are worth
+      // selling pays them too: 0.30% and 0.50% of the $987.50 the coins are worth
       await market.connect(users[0]).sell(coins, 0n, users[0].address, FAR);
-      expect(await stable.balanceOf(creator.address)).to.equal((195n * unit) / 10n);
-      expect(await stable.balanceOf(platform.address)).to.equal(39n * unit);
+      expect(await stable.balanceOf(creator.address)).to.equal(usd(5.9625, unit));
+      expect(await stable.balanceOf(platform.address)).to.equal(usd(9.9375, unit));
       // so does a trade in the native currency
       await market.connect(users[2]).buyWithNative(coins, FAR, { value: E18 });
-      expect(await stable.balanceOf(creator.address)).to.equal((295n * unit) / 10n);
+      expect(await stable.balanceOf(creator.address)).to.equal(usd(8.9625, unit));
       await market.connect(users[2]).sellForNative(coins, 0n, users[2].address, FAR);
-      expect(await stable.balanceOf(creator.address)).to.equal(39n * unit);
-      expect(await stable.balanceOf(platform.address)).to.equal(78n * unit);
+      expect(await stable.balanceOf(creator.address)).to.equal(usd(11.925, unit));
+      expect(await stable.balanceOf(platform.address)).to.equal(usd(19.875, unit));
       // with nothing waiting, the manual payouts move nothing; a bystander who calls them gains nothing
       await market.connect(users[5]).claimCreatorFees();
       await market.connect(users[5]).sweepPlatformFees();
-      expect(await stable.balanceOf(creator.address)).to.equal(39n * unit);
+      expect(await stable.balanceOf(creator.address)).to.equal(usd(11.925, unit));
       expect(await stable.balanceOf(users[5].address)).to.equal(1_000_000_000n * unit);
 
       // only the factory owner can move the platform wallet, and that is all the owner can do
       await reverts(factory.connect(users[0]).setPlatformWallet(users[0].address), "OwnableUnauthorizedAccount");
       await factory.connect(owner).setPlatformWallet(users[9].address);
       await market.connect(users[1]).buy(coins, MAXU, FAR);
-      expect(await stable.balanceOf(users[9].address)).to.equal(1_000_000_000n * unit + 20n * unit);
-      expect(await stable.balanceOf(platform.address)).to.equal(78n * unit);
+      expect(await stable.balanceOf(users[9].address)).to.equal(1_000_000_000n * unit + 5n * unit);
+      expect(await stable.balanceOf(platform.address)).to.equal(usd(19.875, unit));
     });
 
     it("never lets a fee wallet that cannot receive stop a trade", async function () {
       const { market, stable, coin, platform, creator, users, unit } = await setup(R.decimals, R.capTokens, Object.assign({}, R.opts, { odd: true }));
       const [a, b] = users;
-      const coins = (95n * M) / 10n;
+      const coins = (9875n * M) / 1000n;
       const fees = async () => [await market.creatorFees(), await market.platformFees()].map(String);
       const held = async () => [await stable.balanceOf(creator.address), await stable.balanceOf(platform.address)].map(String);
 
@@ -208,23 +211,23 @@ for (const R of RESERVES) {
       await stable.setQuirk(creator.address, 1);
       await market.connect(a).buy(coins, MAXU, FAR);
       expect(await coin.balanceOf(a.address)).to.equal(coins);
-      expect(await fees()).to.deep.equal([String(10n * unit), "0"]); // the creator's $10 waits; the launchpad was paid
-      expect(await held()).to.deep.equal(["0", String(20n * unit)]);
+      expect(await fees()).to.deep.equal([String(3n * unit), "0"]); // the creator's $3 waits; the launchpad was paid
+      expect(await held()).to.deep.equal(["0", String(5n * unit)]);
       await reverts(market.claimCreatorFees(), "ReceiverBlocked"); // the manual payout cannot go through either
       // every later trade still works, and the amount that waits grows
       await market.connect(a).sell(coins, 0n, a.address, FAR);
-      expect(await fees()).to.deep.equal([String((195n * unit) / 10n), "0"]);
+      expect(await fees()).to.deep.equal([String(usd(5.9625, unit)), "0"]);
       // once the block is lifted, the next trade pays everything that waited
       await stable.setQuirk(creator.address, 0);
       await market.connect(b).buy(coins, MAXU, FAR);
       expect(await fees()).to.deep.equal(["0", "0"]);
-      expect(await held()).to.deep.equal([String((295n * unit) / 10n), String(59n * unit)]);
+      expect(await held()).to.deep.equal([String(usd(8.9625, unit)), String(usd(14.9375, unit))]);
 
       // 2. The stablecoin answers "false" for transfers to the launchpad's wallet and moves nothing.
       await stable.setQuirk(platform.address, 2);
       await market.connect(b).sell(coins, 0n, b.address, FAR);
-      expect(await fees()).to.deep.equal(["0", String(19n * unit)]);
-      expect(await held()).to.deep.equal([String(39n * unit), String(59n * unit)]);
+      expect(await fees()).to.deep.equal(["0", String(usd(4.9375, unit))]);
+      expect(await held()).to.deep.equal([String(usd(11.925, unit)), String(usd(14.9375, unit))]);
 
       // 3. A transfer to the launchpad's wallet burns all the gas it is given. The payout is given a fixed
       //    amount of gas, so the trade still completes and stays affordable.
@@ -232,18 +235,18 @@ for (const R of RESERVES) {
       const rc = await (await market.connect(a).buy(coins, MAXU, FAR)).wait();
       gt(rc.gasUsed, 200_000n);
       gt(600_000n, rc.gasUsed);
-      expect(await fees()).to.deep.equal(["0", String(39n * unit)]);
+      expect(await fees()).to.deep.equal(["0", String(usd(9.9375, unit))]);
       // the money that waits is still set aside: the market holds its reserve plus exactly those fees
-      expect(await stable.balanceOf(market.target)).to.equal((await market.floorReserve()) + 39n * unit);
+      expect(await stable.balanceOf(market.target)).to.equal((await market.floorReserve()) + usd(9.9375, unit));
       await stable.setQuirk(platform.address, 0);
       await market.connect(users[7]).sweepPlatformFees(); // anyone may send the payout that waited
-      expect(await held()).to.deep.equal([String(49n * unit), String(98n * unit)]);
+      expect(await held()).to.deep.equal([String(usd(14.925, unit)), String(usd(24.875, unit))]);
 
       // 4. A stablecoin whose transfer returns no data at all (as USDT does) is paid out normally.
       await stable.setSilent(true);
       await market.connect(a).sell(coins, 0n, a.address, FAR);
       expect(await fees()).to.deep.equal(["0", "0"]);
-      expect(await held()).to.deep.equal([String((585n * unit) / 10n), String(117n * unit)]);
+      expect(await held()).to.deep.equal([String(usd(17.8875, unit)), String(usd(29.8125, unit))]);
       expect(await market.outstanding()).to.equal(0n);
       expect(await stable.balanceOf(market.target)).to.equal(await market.floorReserve());
     });
@@ -417,7 +420,7 @@ describe("Options", function () {
   it("works without a swap router: reserve-token trading only, native functions switched off", async function () {
     const { market, coin, users, unit, factory } = await setup(6, 100000n, { noRouter: true });
     expect(await factory.wrappedNative()).to.equal(ethers.ZeroAddress);
-    const coins = (95n * M) / 10n;
+    const coins = (9875n * M) / 1000n;
     await market.connect(users[0]).buy(coins, 1000n * unit, FAR);
     await reverts(market.connect(users[0]).buyWithNative(coins, FAR, { value: E18 }), "NativeNotSupported");
     await reverts(market.connect(users[0]).sellForNative(coins, 0n, users[0].address, FAR), "NativeNotSupported");
@@ -430,7 +433,7 @@ describe("Options", function () {
     expect(await stock.factory.saleMarketCap()).to.equal(400n * E18);
     // all 1B coins at the sale price cost exactly the market cap, before fees
     expect((1000n * M * (await stock.factory.salePrice())) / 10n ** 36n).to.equal(400n * E18);
-    const q = await stock.market.quoteBuy(25n * M); // 2.5% of supply = 10 tokens, plus the 5% fee
+    const q = await stock.market.quoteBuy(25n * M); // 2.5% of supply = 10 tokens, plus the 1.25% fee
     expect(q.floorPart).to.equal(10n * E18);
   });
 

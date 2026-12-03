@@ -263,7 +263,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
         <li>Plan 1 is the launchpad as it first ran. The core we are building is plan 3's curve with plan 2's protection. They run on the test networks only. These cards show today's test contracts, where the protected part still pays the trading fee.</li>
         <li>Plans 1 and 2 end near a $40M market cap, where their curve ends; past it only plan 3 has a price. Plan 3 rises faster than plan 1 below $100M and much more slowly above it.</li>
         <li>Up to a $100K market cap every coin sells at the floor price, so the whole buy is backed by the floor and protection changes nothing there.</li>
-        <li>A 5% fee is taken on the buy and on the sale. Without protection one wallet may hold 25M coins, 2.5% of a coin; a protected buy has no wallet limit.</li>
+        <li>A 1.25% fee is taken on the buy and on the sale, the same as on pump.fun. Without protection one wallet may hold 25M coins, 2.5% of a coin; a protected buy has no wallet limit.</li>
         <li>You sell everything at once. Selling a large position moves the price down, and the numbers count that.</li>
         <li>The floor is kept at the sale price. In real trading the fees raise it a little, so these numbers are cautious.</li>
         <li>This is arithmetic, not a forecast. The price may never reach these levels.</li>
@@ -346,16 +346,16 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
         <li><b>One fixed price to $100K, then a floor.</b> The first 800 million coins sell at one price for everyone, the creator included. Every coin sold puts the floor price into a reserve nobody can withdraw, and any holder can sell back to it at any time.</li>
         <li><b>Room to grow to tens of billions.</b> Above $100K the curve rises fast to about $100M, then trades like a deep pool, so the price moves slowly, up to about $100B.</li>
         <li><b>Protection is your choice.</b> On every buy above $100K you choose to protect none, 30%, 50% or 70% of what you pay. The protected part is kept in your name, pays no trading fee and comes back in full when you sell.</li>
-        <li><b>Protection earns from panic.</b> When the price falls from its recent high, the fee on selling above the floor climbs from 5% up to 25%. Part of that extra is paid to the holders who chose protection. The rest lifts the floor.</li>
+        <li><b>Protection earns from panic.</b> When the price falls from its recent high, the fee on selling above the floor climbs from 1.25% up to 25%. Part of that extra is paid to the holders who chose protection. The rest lifts the floor.</li>
         <li><b>Checked by PoEF.</b> Every coin market is checked by PoEF: fixed supply, the published contracts, no hidden minting, and a reserve that covers what it owes.</li>
       </ul>
       <p>What it means for $1,000 put in at a $1M market cap, in a model of the rules above (30% of other buyers protect half, half of the brake's extra goes to protected holders):</p>
       <div class="v-tbl"><table>
         <thead><tr><th>Then the market</th><th>All in, no protection</th><th>50% protected</th><th>$500 in, $500 kept in cash</th></tr></thead>
         <tbody>
-          <tr><td>Panics: everyone else sells first</td><td>$73</td><td>$606</td><td>$537</td></tr>
-          <tr><td>Drifts up a little</td><td>$903</td><td>$951</td><td>$951</td></tr>
-          <tr><td>Rises to about $3.4M</td><td>$2,169</td><td>$1,602</td><td>$1,602</td></tr>
+          <tr><td>Panics: everyone else sells first</td><td>$91</td><td>$679</td><td>$546</td></tr>
+          <tr><td>Drifts up a little</td><td>$1,115</td><td>$1,059</td><td>$1,059</td></tr>
+          <tr><td>Rises to about $3.3M</td><td>$2,781</td><td>$1,920</td><td>$1,920</td></tr>
         </tbody>
       </table></div>
       <p class="v-cost"><b>The cost.</b> Protection gives up part of the rise. In a calm or rising market it does exactly what keeping cash aside would do; in a panic it pays more, from the sellers' brake fee. These are model results, not a promise.</p>
@@ -377,7 +377,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
       <fieldset class="v-card">
         <legend>A share of every premium for the floor</legend>
         <p>10% of every dollar paid above the floor goes straight into the floor reserve and stays there, so the floor rises as the price does.</p>
-        <p class="v-cost"><b>The cost.</b> Someone who buys above the floor and sells straight back gets about 81% back instead of 90%.</p>
+        <p class="v-cost"><b>The cost.</b> Someone who buys above the floor and sells straight back gets about 88% back instead of 97.5%.</p>
         <div class="v-pick"><label><input type="radio" name="vShare" value="Yes"><span>Yes</span></label><label><input type="radio" name="vShare" value="No"><span>No</span></label><label><input type="radio" name="vShare" value="Not sure"><span>Not sure</span></label></div>
       </fieldset>
       <div class="v-end">
@@ -455,7 +455,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
       <div><dt>Networks</dt><dd>Solana devnet and Ethereum Sepolia. Both are test networks.</dd></div>
       <div><dt>Solana program</dt><dd>Deployed with its upgrade authority removed, so nobody can change it. The check above reads that from the network.</dd></div>
       <div><dt>Ethereum contracts</dt><dd>47 automated contract tests and 26 browser test steps. Markets have no owner, no pause and no withdrawal.</dd></div>
-      <div><dt>Fees</dt><dd>5% of each trade: 1% to the coin's creator, 2% to the launchpad, 2% into the coin's own reserve. Paid out automatically as the coin trades.</dd></div>
+      <div><dt>Fees</dt><dd>1.25% of each trade, the same as pump.fun: 0.30% to the coin's creator, 0.50% to the launchpad, 0.45% into the coin's own reserve. Paid out automatically as the coin trades.</dd></div>
       <div><dt>Security review</dt><dd>Done internally in November 2026: no critical or high-severity issues found. <a href="https://github.com/w8nwzbf9h5-svg/jisr-launchpad/blob/main/SECURITY-REVIEW.md" target="_blank" rel="noopener">Read the report</a>.</dd></div>
       <div><dt>Independent audit</dt><dd class="no">Not done yet.</dd></div>
       <div><dt>Real money</dt><dd class="no">Not yet. Nothing is deployed on a real network.</dd></div>
@@ -816,7 +816,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <script>
 /* Load the scripts in order. */
 (function () {
-  var files = ["deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=fdf48ab4", "solana/config.js?v=71832810", "solana/risk.js?v=90d36345", "solana/fairness.js?v=05b48264", "trust.js?v=8a518713", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "feedback.js?v=525c4016", "home.js?v=2f9a6582"];
+  var files = ["deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=42e99227", "solana/config.js?v=31cd7b69", "solana/risk.js?v=90d36345", "solana/fairness.js?v=05b48264", "trust.js?v=8a518713", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "feedback.js?v=525c4016", "home.js?v=e597d2be"];
   function next(i) {
     if (i >= files.length) return;
     var s = document.createElement("script");

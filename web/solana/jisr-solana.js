@@ -33,7 +33,12 @@
   const COIN = 1000000n, COIN_DECIMALS = 6;
   const TOTAL_SUPPLY = 1000000000n * COIN, SALE_SUPPLY = 800000000n * COIN, CURVE_SUPPLY = 200000000n * COIN;
   const CURVE_MAX = 190000000n * COIN, MAX_WALLET = 25000000n * COIN;
-  const BPS = 10000n, FEE_BPS = 500n, CREATOR_BPS = 100n, PLATFORM_BPS = 200n, PRICE_SCALE = 10n ** 18n;
+  const BPS = 10000n, PRICE_SCALE = 10n ** 18n;
+  // The fee a program charges: 1.25% (0.30% creator, 0.50% launchpad, 0.45% reserve) for the program in this
+  // repository; deployments made before 3 December 2026 charge 5% (1%, 2%, 2%). Pages set it per deployment.
+  let FEE_BPS = 125n, CREATOR_BPS = 30n, PLATFORM_BPS = 50n;
+  const setFees = (bps) => { if (Number(bps) === 500) { FEE_BPS = 500n; CREATOR_BPS = 100n; PLATFORM_BPS = 200n; } else { FEE_BPS = 125n; CREATOR_BPS = 30n; PLATFORM_BPS = 50n; } };
+  const feeBps = () => Number(FEE_BPS);
   const U64_MAX = 2n ** 64n - 1n;
   const mulDiv = (a, b, d, up) => { const p = a * b, q = p / d; return up && p % d !== 0n ? q + 1n : q; };
   const u64 = (v) => { if (v < 0n || v > U64_MAX) throw new Error("Overflow"); return v; };
@@ -493,6 +498,6 @@
     configAddress, coinMintAddress, marketAddress, protectionAddress, getProtection, decodeProtection, metadataAddress, metadataUri, ata,
     decodeConfig, decodeMarket, decodeMint, decodeMetadata, tokenAmount, getConfig, getMarkets, getMarket, getBalances,
     ensureAtaIx, initializeIx, setPlatformWalletIx, proposeAdminIx, acceptAdminIx, createCoinIxs, buyIxs, sellIxs, buyProtectedIxs, sellProtectedIxs, reclaimProtectionIxs, claimCreatorFeesIxs, sweepPlatformFeesIxs, readyPayoutIxs, reinforceIx,
-    TEST_DOLLAR, createTestDollarIxs, testDollarFaucetIxs, packMeta, unpackMeta, photoUrl, byteLength, setCurveVersion, curveMax
+    TEST_DOLLAR, createTestDollarIxs, testDollarFaucetIxs, packMeta, unpackMeta, photoUrl, byteLength, setCurveVersion, curveMax, setFees, feeBps
   };
 });

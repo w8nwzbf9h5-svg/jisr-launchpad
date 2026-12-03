@@ -17,7 +17,7 @@
   const networks = {
     devnet: {
       name: "Solana devnet", rpcUrl: "https://api.devnet.solana.com", readCache: true, explorer: "https://explorer.solana.com", clusterParam: "?cluster=devnet",
-      programId: "GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W", test: true, protection: true,
+      programId: "GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W", test: true, feeBps: 500, protection: true,
       // Where wallets fetch a coin's picture and description: files published with this site, made from the
       // chain each time the site is published (scripts/build-metadata.js). The link is written into a coin for good.
       metadataBase: "https://landingpad.fun/meta",
@@ -29,7 +29,7 @@
     // slow, up to about $100B). Deployment 7.
     devnet3: {
       name: "Solana devnet · plan 3", rpcUrl: "https://api.devnet.solana.com", readCache: true, explorer: "https://explorer.solana.com", clusterParam: "?cluster=devnet",
-      programId: "DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ", test: true, protection: true, curveVersion: 3,
+      programId: "DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ", test: true, feeBps: 500, protection: true, curveVersion: 3,
       metadataBase: "https://landingpad.fun/meta",
       feeHelperSeed: "064291e20f163c014a27b8e346d730d9d73d4d8c55365839b7b563c6f602c19f"
     },
@@ -38,7 +38,7 @@
     // for the creator's wallet (5% at most, 30-day lock, then 3% a day, free on day 64). Deployment 11.
     devnet4: {
       name: "Solana devnet · deployment 11", rpcUrl: "https://api.devnet.solana.com", readCache: true, explorer: "https://explorer.solana.com", clusterParam: "?cluster=devnet",
-      programId: "5mwpLr3QWLMD3yqUj8ZU8oVMX4GjJiC5boTNnQtNRKAW", hookProgramId: "4J8N88Ha14xmm8uRMyqgLHS57u8mpsRa3Pc2gkzv8CKz", test: true, protection: true, curveVersion: 3,
+      programId: "5mwpLr3QWLMD3yqUj8ZU8oVMX4GjJiC5boTNnQtNRKAW", hookProgramId: "4J8N88Ha14xmm8uRMyqgLHS57u8mpsRa3Pc2gkzv8CKz", test: true, feeBps: 500, protection: true, curveVersion: 3,
       metadataBase: "https://landingpad.fun/meta",
       feeHelperSeed: "064291e20f163c014a27b8e346d730d9d73d4d8c55365839b7b563c6f602c19f"
     },
@@ -46,13 +46,13 @@
     // after its last buy, kept in a per-wallet stamp. Deployment 13 (it replaces 12, which held one slot).
     devnet5: {
       name: "Solana devnet · newest build", rpcUrl: "https://api.devnet.solana.com", readCache: true, explorer: "https://explorer.solana.com", clusterParam: "?cluster=devnet",
-      programId: "8uAFoyVEg86TBust7virbEXh7dDHaxffUGiMY2a2gtVr", hookProgramId: "Hgb4kfnpmkUM7ydx7L344n9qub1Uf5usXzTQAKKsfdZK", test: true, protection: true, curveVersion: 3, stamps: true,
+      programId: "8uAFoyVEg86TBust7virbEXh7dDHaxffUGiMY2a2gtVr", hookProgramId: "Hgb4kfnpmkUM7ydx7L344n9qub1Uf5usXzTQAKKsfdZK", test: true, feeBps: 500, protection: true, curveVersion: 3, stamps: true,
       metadataBase: "https://landingpad.fun/meta",
       feeHelperSeed: "064291e20f163c014a27b8e346d730d9d73d4d8c55365839b7b563c6f602c19f"
     },
     mainnet: {
       name: "Solana", rpcUrl: "https://api.mainnet-beta.solana.com", explorer: "https://explorer.solana.com", clusterParam: "",
-      programId: "", test: false, stableName: "USDC",
+      programId: "", test: false, feeBps: 125, stableName: "USDC",
       // Where wallets fetch a coin's picture: the address of the metadata service (metadata-service/README.md),
       // or of the files published with this site. It must be an address that will never move.
       // Set it BEFORE coins are launched: the link is written into each coin once and can never be changed.
@@ -67,6 +67,6 @@
   const peer = peers[key] && networks[peers[key].key].programId ? peers[key] : null;
   // every program on the same cluster as the chosen network, the chosen one first: the charts and the coin count cover them all
   const programs = Object.keys(networks).filter((k) => networks[k].programId && networks[k].rpcUrl === networks[key].rpcUrl).sort((a, b) => (b === key) - (a === key))
-    .map((k) => ({ key: k, name: networks[k].name, programId: networks[k].programId, curveVersion: networks[k].curveVersion === 3 ? 3 : 1, hookProgramId: networks[k].hookProgramId || "" }));
+    .map((k) => ({ key: k, name: networks[k].name, programId: networks[k].programId, curveVersion: networks[k].curveVersion === 3 ? 3 : 1, feeBps: networks[k].feeBps || 500, hookProgramId: networks[k].hookProgramId || "" }));
   window.JISR_SOLANA = Object.assign({ key, peer, programs, other: networks[other].programId || asked ? { key: other, name: networks[other].name } : null }, networks[key]);
 })();

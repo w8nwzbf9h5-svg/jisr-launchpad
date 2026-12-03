@@ -15,6 +15,7 @@ const crypto = require("crypto");
 const web3 = require("@solana/web3.js");
 const J = require("../../web/solana/jisr-solana.js");
 J.setCurveVersion(3);
+J.setFees(Number(process.env.FEE_BPS || 125)); // 500 for deployments made before 3 December 2026
 J.setHookProgram(process.env.HOOK_PROGRAM_ID || null);
 J.setStamps(process.env.STAMPS === "1");
 const { Connection, Keypair, PublicKey, Transaction, SystemProgram, TransactionInstruction, LAMPORTS_PER_SOL } = web3;

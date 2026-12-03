@@ -125,23 +125,23 @@ function raise(n) {
   assert.equal(res.status, 404, "a wallet address gets no answer");
   step("launch: coin created with its details, listed, whole supply in the market; wallet metadata written and unchangeable; the metadata service answers its link");
 
-  // 3. the white paper example: $1,000 buys 9.5M coins; selling them returns $902.50
+  // 3. the white paper example: $1,000 buys 9.875M coins; selling them returns $975.16 (1.25% each way)
   await dollars(alice, 5000n * U);
   let m = await market(coin);
-  let q = J.quoteBuy(m, 9500000n * J.COIN);
+  let q = J.quoteBuy(m, 9875000n * J.COIN);
   assert.equal(q.total, 1000n * U);
-  await send(J.buyIxs(programId, alice.publicKey, stableMint, coin, 9500000n * J.COIN, q.total), alice);
+  await send(J.buyIxs(programId, alice.publicKey, stableMint, coin, 9875000n * J.COIN, q.total), alice);
   let b = await bal(alice, coin);
-  assert.deepEqual([b.stable, b.coin], [4000n * U, 9500000n * J.COIN]);
+  assert.deepEqual([b.stable, b.coin], [4000n * U, 9875000n * J.COIN]);
   let predicted = afterBuy(m, q); m = await market(coin);
   assert.deepEqual(state(m), state(predicted), "the market after the buy is what the page's math says");
   await fails(send(J.buyIxs(programId, alice.publicKey, stableMint, coin, M, J.quoteBuy(m, M).total - 1n), alice), "paying less than the price");
-  q = J.quoteSell(m, 9500000n * J.COIN);
-  assert.equal(q.net, 902500000n);
-  await fails(send(J.sellIxs(programId, alice.publicKey, stableMint, coin, 9500000n * J.COIN, q.net + 1n), alice), "asking for more than the sale returns");
-  await send(J.sellIxs(programId, alice.publicKey, stableMint, coin, 9500000n * J.COIN, q.net), alice);
+  q = J.quoteSell(m, 9875000n * J.COIN);
+  assert.equal(q.net, 975156250n);
+  await fails(send(J.sellIxs(programId, alice.publicKey, stableMint, coin, 9875000n * J.COIN, q.net + 1n), alice), "asking for more than the sale returns");
+  await send(J.sellIxs(programId, alice.publicKey, stableMint, coin, 9875000n * J.COIN, q.net), alice);
   b = await bal(alice, coin);
-  assert.deepEqual([b.stable, b.coin], [4000n * U + 902500000n, 0n]);
+  assert.deepEqual([b.stable, b.coin], [4000n * U + 975156250n, 0n]);
   predicted = afterSell(m, q); m = await market(coin);
   assert.deepEqual(state(m), state(predicted));
   step("trade: $1,000 buys 9.5M coins and sells back for $902.50, to the cent");

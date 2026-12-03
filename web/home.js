@@ -45,7 +45,7 @@
   function stateAt(soldM, volume) {
     let m = fresh();
     if (soldM > 0) m = applyBuy(m, J.quoteBuy(m, BigInt(soldM) * 1000000n * J.COIN));
-    if (m.graduated && volume > 0) { m.floorReserve += BigInt(volume) * USD * 2n / 100n; raise(m); }
+    if (m.graduated && volume > 0) { m.floorReserve += BigInt(volume) * USD * 45n / 10000n; raise(m); }
     return m;
   }
   const liability = (m) => { const v = J.outstanding(m) * m.floorPrice; return v / J.PRICE_SCALE + (v % J.PRICE_SCALE ? 1n : 0n); };
@@ -88,7 +88,7 @@
     $("#mVolOut").textContent = "$" + (S.volume / 1e6).toFixed(1) + "M";
     const volOn = m.graduated;
     $("#mVol").disabled = !volOn; $("#mVolBox").classList.toggle("off", !volOn);
-    $("#mVolHint").textContent = volOn ? tr("2% of every trade stays in the reserve, and the floor is raised to match.") : tr("This starts once the sale has sold out, at 800M coins.");
+    $("#mVolHint").textContent = volOn ? tr("0.45% of every trade stays in the reserve, and the floor is raised to match.") : tr("This starts once the sale has sold out, at 800M coins.");
     const p = J.currentPrice(m), need = liability(m);
     $("#rPrice").textContent = price(p);
     $("#rCap").textContent = "$" + Math.round(Number(p) / 1e18 * 1e9).toLocaleString("en-US");
@@ -116,7 +116,7 @@
     if (coins === J.MAX_WALLET) out.append(" " + tr("One wallet may hold 25M coins at most, so the buy stops there."));
     const parts = [["sw-floor", tr("Into the floor reserve, to buy these coins back"), q.floorPart]];
     if (q.premiumPart > 0n) parts.push(["sw-prem", tr("Premium above the floor, held for when coins are sold back"), q.premiumPart]);
-    parts.push(["sw-extra", tr("Stays in the reserve (2%)"), q.communityFee], ["sw-plat", tr("Launchpad (2%)"), q.platformFee], ["sw-crea", tr("Creator (1%)"), q.creatorFee]);
+    parts.push(["sw-extra", tr("Stays in the reserve (0.45%)"), q.communityFee], ["sw-plat", tr("Launchpad (0.50%)"), q.platformFee], ["sw-crea", tr("Creator (0.30%)"), q.creatorFee]);
     parts.forEach((p) => {
       const seg = el("i", p[0]); seg.style.flex = Number(p[2]) + " 0 0"; bar.append(seg);
       const li = el("li"); li.append(el("i", p[0]), el("span", "", p[1]), el("b", "", usd(p[2]))); key.append(li);
@@ -130,7 +130,7 @@
      price, then 200M on the curve; the floor held at the sale price. */
   function wirePlans() {
     const svg = $("#plSvg"); if (!svg) return;
-    const A = 1e-4, N = 1e9, CAP = 25e6, FEE = 0.05;
+    const A = 1e-4, N = 1e9, CAP = 25e6, FEE = 0.0125;
     // one curve: premium above the sale price when s curve coins are out, the position for a market cap, and its end
     const ONE = { pf: (s) => A * s * s / (200e6 - s), at: (mc) => 200e6 * (1 - 1 / Math.sqrt(mc / N / A)), end: 190e6 };
     const V = 103.25e6, P1 = 100e6, G = V - P1, R2 = (V / G) * (V / G);

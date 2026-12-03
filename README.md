@@ -18,7 +18,7 @@ floor price at any time.
 | A floor that rises | Once the sale has sold out, 2% of every trade stays in the reserve and the floor is raised to match. It is never lowered. |
 | Nobody holds the keys | Reserves have no owner, no pause and no withdrawal. On Solana the program itself cannot be changed. |
 | No free coins | The creator receives none. A wallet may hold 2.5% of a coin at most. |
-| Fees | 5% of each trade: 1% to the coin's creator, 2% to the launchpad, 2% into the coin's reserve. Paid out automatically. |
+| Fees | 1.25% of each trade, the same as pump.fun: 0.30% to the coin's creator, 0.50% to the launchpad, 0.45% into the coin's reserve. Paid out automatically. Test deployments made before 3 December 2026 charge 5%. |
 
 Worked example: $1,000 buys 9,500,000 coins; selling them straight back returns $902.50.
 

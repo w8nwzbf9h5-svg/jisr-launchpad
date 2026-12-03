@@ -18,16 +18,16 @@ const T = {
     t1: "The life of a coin",
     l1a: "Launch", l1a2: "The creator pays the network fee and receives no coins.",
     l1b: "Sale", l1b2: "800M coins at one fixed price. The value of every coin sold goes into the reserve.",
-    l1c: "Graduation", l1c2: "The sale sells out. The reserve holds about $81,684 for those 800M coins.",
+    l1c: "Graduation", l1c2: "The sale sells out. The reserve holds about $80,365 for those 800M coins.",
     l1d: "After graduation", l1d2: "The last 200M coins sell above the floor, and fees from trading keep raising the floor.",
-    l1e: "At any time, a holder can sell back to the reserve at the floor price, less the 5% fee.",
+    l1e: "At any time, a holder can sell back to the reserve at the floor price, less the 1.25% fee.",
     t2: "Where $1,000 goes",
     b2: "You buy with $1,000", s2: "You sell the same coins back",
-    r1: "Floor reserve: pays for your coins if you sell", r2: "Stays in the reserve (2%)", r3: "Launchpad (2%)", r4: "Creator (1%)", r5: "You receive",
-    c2: "After the buy the reserve holds $970 for coins it can buy back for $950.",
+    r1: "Floor reserve: pays for your coins if you sell", r2: "Stays in the reserve (0.45%)", r3: "Launchpad (0.50%)", r4: "Creator (0.30%)", r5: "You receive",
+    c2: "After the buy the reserve holds $992 for coins it can buy back for $987.50.",
     t3: "The floor after graduation",
     x3: "Money traded after graduation, in millions of dollars", y3: "Floor price, as a multiple of the sale price",
-    n3: "2% of every trade stays in the reserve, and the floor is raised to match. It is never lowered. Shown for 800M coins in circulation.",
+    n3: "0.45% of every trade stays in the reserve, and the floor is raised to match. It is never lowered. Shown for 800M coins in circulation.",
     t4: "The price of the next coin",
     x4: "Coins sold, in millions", y4: "Price, as a multiple of the sale price",
     k4a: "Price to buy the next coin", k4b: "Floor price",
@@ -39,16 +39,16 @@ const T = {
     t1: "حياة العملة",
     l1a: "الإطلاق", l1a2: "المطوّر يدفع رسوم الشبكة ولا يحصل على أي عملات.",
     l1b: "البيع", l1b2: "800 مليون عملة بسعر واحد ثابت. قيمة كل عملة تُباع تدخل الاحتياطي.",
-    l1c: "التخرّج", l1c2: "يكتمل بيع الحصة. الاحتياطي يحمل نحو 81,684$ مقابل تلك الـ800 مليون عملة.",
+    l1c: "التخرّج", l1c2: "يكتمل بيع الحصة. الاحتياطي يحمل نحو 80,365$ مقابل تلك الـ800 مليون عملة.",
     l1d: "بعد التخرّج", l1d2: "آخر 200 مليون عملة تُباع فوق الأرضية، ورسوم التداول ترفع الأرضية باستمرار.",
-    l1e: "في أي وقت يستطيع الحامل أن يبيع للاحتياطي بسعر الأرضية، ناقص رسم 5%.",
+    l1e: "في أي وقت يستطيع الحامل أن يبيع للاحتياطي بسعر الأرضية، ناقص رسم 1.25%.",
     t2: "أين تذهب 1,000$",
     b2: "تشتري بـ1,000$", s2: "تبيع العملات نفسها",
-    r1: "احتياطي الأرضية: يدفع ثمن عملاتك إذا بعت", r2: "يبقى في الاحتياطي (2%)", r3: "المنصة (2%)", r4: "المطوّر (1%)", r5: "تستلم",
-    c2: "بعد الشراء يحمل الاحتياطي 970$ مقابل عملات يستطيع إعادة شرائها بـ950$.",
+    r1: "احتياطي الأرضية: يدفع ثمن عملاتك إذا بعت", r2: "يبقى في الاحتياطي (0.45%)", r3: "المنصة (0.50%)", r4: "المطوّر (0.30%)", r5: "تستلم",
+    c2: "بعد الشراء يحمل الاحتياطي 992$ مقابل عملات يستطيع إعادة شرائها بـ987.50$.",
     t3: "الأرضية بعد التخرّج",
     x3: "حجم التداول بعد التخرّج، بملايين الدولارات", y3: "سعر الأرضية، كمضاعف لسعر البيع",
-    n3: "2% من كل صفقة تبقى في الاحتياطي، وتُرفع الأرضية بما يطابقها، ولا تُخفَّض أبداً. الرسم لحالة 800 مليون عملة متداولة.",
+    n3: "0.45% من كل صفقة تبقى في الاحتياطي، وتُرفع الأرضية بما يطابقها، ولا تُخفَّض أبداً. الرسم لحالة 800 مليون عملة متداولة.",
     t4: "سعر العملة التالية",
     x4: "العملات المباعة، بالملايين", y4: "السعر، كمضاعف لسعر البيع",
     k4a: "سعر شراء العملة التالية", k4b: "سعر الأرضية",
@@ -60,16 +60,16 @@ const T = {
     t1: "一枚代币的生命周期",
     l1a: "发行", l1a2: "创建者支付网络费用，不获得任何代币。",
     l1b: "发售", l1b2: "8 亿枚代币以同一固定价格出售。每售出一枚，其价值都进入储备。",
-    l1c: "毕业", l1c2: "发售部分售罄。储备为这 8 亿枚代币持有约 81,684 美元。",
+    l1c: "毕业", l1c2: "发售部分售罄。储备为这 8 亿枚代币持有约 80,365 美元。",
     l1d: "毕业之后", l1d2: "最后 2 亿枚在底价之上出售，交易费用不断抬高底价。",
-    l1e: "持有者可随时按底价卖回给储备，扣除 5% 的费用。",
+    l1e: "持有者可随时按底价卖回给储备，扣除 1.25% 的费用。",
     t2: "1,000 美元的去向",
     b2: "你用 1,000 美元买入", s2: "你把同样的代币卖回",
-    r1: "底价储备：你卖出时用它支付", r2: "留在储备中（2%）", r3: "平台（2%）", r4: "创建者（1%）", r5: "你收到",
-    c2: "买入后，储备持有 970 美元，而买回这些代币只需 950 美元。",
+    r1: "底价储备：你卖出时用它支付", r2: "留在储备中（0.45%）", r3: "平台（0.50%）", r4: "创建者（0.30%）", r5: "你收到",
+    c2: "买入后，储备持有 992 美元，而买回这些代币只需 987.50 美元。",
     t3: "毕业后的底价",
     x3: "毕业后的交易额（百万美元）", y3: "底价，相对于发售价的倍数",
-    n3: "每笔交易的 2% 留在储备中，底价随之上调，且永不下调。图中按 8 亿枚流通代币计算。",
+    n3: "每笔交易的 0.45% 留在储备中，底价随之上调，且永不下调。图中按 8 亿枚流通代币计算。",
     t4: "下一枚代币的价格",
     x4: "已售出的代币（百万枚）", y4: "价格，相对于发售价的倍数",
     k4a: "买入下一枚代币的价格", k4b: "底价",
@@ -81,16 +81,16 @@ const T = {
     t1: "La vida de una moneda",
     l1a: "Lanzamiento", l1a2: "El creador paga la comisión de la red y no recibe monedas.",
     l1b: "Venta", l1b2: "800 M de monedas a un único precio fijo. El valor de cada moneda vendida entra en la reserva.",
-    l1c: "Graduación", l1c2: "La venta se agota. La reserva guarda unos 81.684 $ por esos 800 M de monedas.",
+    l1c: "Graduación", l1c2: "La venta se agota. La reserva guarda unos 80.365 $ por esos 800 M de monedas.",
     l1d: "Tras la graduación", l1d2: "Los últimos 200 M se venden por encima del mínimo, y las comisiones de las operaciones siguen subiendo el mínimo.",
-    l1e: "En cualquier momento, un titular puede vender a la reserva al precio mínimo, menos la comisión del 5%.",
+    l1e: "En cualquier momento, un titular puede vender a la reserva al precio mínimo, menos la comisión del 1,25%.",
     t2: "A dónde van 1.000 $",
     b2: "Compras con 1.000 $", s2: "Vendes esas mismas monedas",
-    r1: "Reserva del mínimo: paga tus monedas si vendes", r2: "Se queda en la reserva (2%)", r3: "Plataforma (2%)", r4: "Creador (1%)", r5: "Recibes",
-    c2: "Tras la compra, la reserva guarda 970 $ por monedas que puede recomprar por 950 $.",
+    r1: "Reserva del mínimo: paga tus monedas si vendes", r2: "Se queda en la reserva (0,45%)", r3: "Plataforma (0,50%)", r4: "Creador (0,30%)", r5: "Recibes",
+    c2: "Tras la compra, la reserva guarda 992 $ por monedas que puede recomprar por 987,50 $.",
     t3: "El mínimo tras la graduación",
     x3: "Dinero negociado tras la graduación, en millones de dólares", y3: "Precio mínimo, como múltiplo del precio de venta",
-    n3: "El 2% de cada operación se queda en la reserva y el mínimo sube en consecuencia. Nunca baja. Calculado para 800 M de monedas en circulación.",
+    n3: "El 0,45% de cada operación se queda en la reserva y el mínimo sube en consecuencia. Nunca baja. Calculado para 800 M de monedas en circulación.",
     t4: "El precio de la siguiente moneda",
     x4: "Monedas vendidas, en millones", y4: "Precio, como múltiplo del precio de venta",
     k4a: "Precio de compra de la siguiente moneda", k4b: "Precio mínimo",
@@ -102,16 +102,16 @@ const T = {
     t1: "एक कॉइन का जीवन",
     l1a: "लॉन्च", l1a2: "बनाने वाला नेटवर्क शुल्क देता है और उसे कोई कॉइन नहीं मिलता।",
     l1b: "बिक्री", l1b2: "80 करोड़ कॉइन एक ही तय कीमत पर। बिके हर कॉइन का मूल्य रिज़र्व में जाता है।",
-    l1c: "ग्रेजुएशन", l1c2: "बिक्री पूरी हो जाती है। उन 80 करोड़ कॉइन के लिए रिज़र्व में लगभग $81,684 होते हैं।",
+    l1c: "ग्रेजुएशन", l1c2: "बिक्री पूरी हो जाती है। उन 80 करोड़ कॉइन के लिए रिज़र्व में लगभग $80,365 होते हैं।",
     l1d: "ग्रेजुएशन के बाद", l1d2: "आख़िरी 20 करोड़ कॉइन फ़्लोर से ऊपर बिकते हैं, और ट्रेडिंग की फ़ीस फ़्लोर को बढ़ाती रहती है।",
-    l1e: "धारक किसी भी समय फ़्लोर कीमत पर, 5% फ़ीस घटाकर, रिज़र्व को वापस बेच सकता है।",
+    l1e: "धारक किसी भी समय फ़्लोर कीमत पर, 1.25% फ़ीस घटाकर, रिज़र्व को वापस बेच सकता है।",
     t2: "$1,000 कहाँ जाता है",
     b2: "आप $1,000 से ख़रीदते हैं", s2: "आप वही कॉइन वापस बेचते हैं",
-    r1: "फ़्लोर रिज़र्व: बेचने पर आपके कॉइन का भुगतान यहीं से", r2: "रिज़र्व में रहता है (2%)", r3: "प्लेटफ़ॉर्म (2%)", r4: "बनाने वाला (1%)", r5: "आपको मिलता है",
-    c2: "ख़रीद के बाद रिज़र्व में $970 होते हैं, जबकि वे कॉइन $950 में वापस ख़रीदे जा सकते हैं।",
+    r1: "फ़्लोर रिज़र्व: बेचने पर आपके कॉइन का भुगतान यहीं से", r2: "रिज़र्व में रहता है (0.45%)", r3: "प्लेटफ़ॉर्म (0.50%)", r4: "बनाने वाला (0.30%)", r5: "आपको मिलता है",
+    c2: "ख़रीद के बाद रिज़र्व में $992 होते हैं, जबकि वे कॉइन $987.50 में वापस ख़रीदे जा सकते हैं।",
     t3: "ग्रेजुएशन के बाद फ़्लोर",
     x3: "ग्रेजुएशन के बाद हुआ कारोबार, दस लाख डॉलर में", y3: "फ़्लोर कीमत, बिक्री कीमत के गुणज में",
-    n3: "हर ट्रेड का 2% रिज़र्व में रहता है और फ़्लोर उसी के अनुसार बढ़ाया जाता है। इसे कभी घटाया नहीं जाता। चित्र 80 करोड़ चलन में मौजूद कॉइन के लिए है।",
+    n3: "हर ट्रेड का 0.45% रिज़र्व में रहता है और फ़्लोर उसी के अनुसार बढ़ाया जाता है। इसे कभी घटाया नहीं जाता। चित्र 80 करोड़ चलन में मौजूद कॉइन के लिए है।",
     t4: "अगले कॉइन की कीमत",
     x4: "बिके कॉइन, दस लाख में", y4: "कीमत, बिक्री कीमत के गुणज में",
     k4a: "अगला कॉइन ख़रीदने की कीमत", k4b: "फ़्लोर कीमत",
@@ -123,16 +123,16 @@ const T = {
     t1: "La vie d'un jeton",
     l1a: "Lancement", l1a2: "Le créateur paie les frais de réseau et ne reçoit aucun jeton.",
     l1b: "Vente", l1b2: "800 M de jetons à un prix fixe unique. La valeur de chaque jeton vendu entre dans la réserve.",
-    l1c: "Graduation", l1c2: "La vente est épuisée. La réserve détient environ 81 684 $ pour ces 800 M de jetons.",
+    l1c: "Graduation", l1c2: "La vente est épuisée. La réserve détient environ 80 365 $ pour ces 800 M de jetons.",
     l1d: "Après la graduation", l1d2: "Les 200 derniers millions se vendent au-dessus du plancher, et les frais des échanges continuent de relever le plancher.",
-    l1e: "À tout moment, un détenteur peut revendre à la réserve au prix plancher, moins les frais de 5 %.",
+    l1e: "À tout moment, un détenteur peut revendre à la réserve au prix plancher, moins les frais de 1,25 %.",
     t2: "Où vont 1 000 $",
     b2: "Vous achetez pour 1 000 $", s2: "Vous revendez ces mêmes jetons",
-    r1: "Réserve du plancher : paie vos jetons si vous vendez", r2: "Reste dans la réserve (2 %)", r3: "Plateforme (2 %)", r4: "Créateur (1 %)", r5: "Vous recevez",
-    c2: "Après l'achat, la réserve détient 970 $ pour des jetons qu'elle peut racheter 950 $.",
+    r1: "Réserve du plancher : paie vos jetons si vous vendez", r2: "Reste dans la réserve (0,45 %)", r3: "Plateforme (0,50 %)", r4: "Créateur (0,30 %)", r5: "Vous recevez",
+    c2: "Après l'achat, la réserve détient 992 $ pour des jetons qu'elle peut racheter 987,50 $.",
     t3: "Le plancher après la graduation",
     x3: "Montant échangé après la graduation, en millions de dollars", y3: "Prix plancher, en multiple du prix de vente",
-    n3: "2 % de chaque échange restent dans la réserve, et le plancher est relevé en conséquence. Il n'est jamais abaissé. Calculé pour 800 M de jetons en circulation.",
+    n3: "0,45 % de chaque échange restent dans la réserve, et le plancher est relevé en conséquence. Il n'est jamais abaissé. Calculé pour 800 M de jetons en circulation.",
     t4: "Le prix du jeton suivant",
     x4: "Jetons vendus, en millions", y4: "Prix, en multiple du prix de vente",
     k4a: "Prix d'achat du jeton suivant", k4b: "Prix plancher",
@@ -144,16 +144,16 @@ const T = {
     t1: "Жизнь монеты",
     l1a: "Запуск", l1a2: "Создатель платит комиссию сети и не получает монет.",
     l1b: "Продажа", l1b2: "800 млн монет по одной фиксированной цене. Стоимость каждой проданной монеты идёт в резерв.",
-    l1c: "Выпуск", l1c2: "Продажа завершена. В резерве около $81 684 под эти 800 млн монет.",
+    l1c: "Выпуск", l1c2: "Продажа завершена. В резерве около $80 365 под эти 800 млн монет.",
     l1d: "После выпуска", l1d2: "Последние 200 млн монет продаются выше нижней границы, а комиссии с торговли продолжают её поднимать.",
-    l1e: "В любой момент держатель может продать монеты резерву по цене нижней границы за вычетом комиссии 5%.",
+    l1e: "В любой момент держатель может продать монеты резерву по цене нижней границы за вычетом комиссии 1,25%.",
     t2: "Куда идут $1 000",
     b2: "Вы покупаете на $1 000", s2: "Вы продаёте те же монеты обратно",
-    r1: "Резерв нижней границы: из него оплачиваются ваши монеты при продаже", r2: "Остаётся в резерве (2%)", r3: "Площадка (2%)", r4: "Создатель (1%)", r5: "Вы получаете",
-    c2: "После покупки в резерве $970 под монеты, которые он может выкупить за $950.",
+    r1: "Резерв нижней границы: из него оплачиваются ваши монеты при продаже", r2: "Остаётся в резерве (0,45%)", r3: "Площадка (0,50%)", r4: "Создатель (0,30%)", r5: "Вы получаете",
+    c2: "После покупки в резерве $992 под монеты, которые он может выкупить за $987,50.",
     t3: "Нижняя граница после выпуска",
     x3: "Объём торгов после выпуска, млн долларов", y3: "Цена нижней границы, в долях цены продажи",
-    n3: "2% с каждой сделки остаются в резерве, и нижняя граница поднимается соответственно. Она никогда не снижается. Показано для 800 млн монет в обращении.",
+    n3: "0,45% с каждой сделки остаются в резерве, и нижняя граница поднимается соответственно. Она никогда не снижается. Показано для 800 млн монет в обращении.",
     t4: "Цена следующей монеты",
     x4: "Продано монет, млн", y4: "Цена, в долях цены продажи",
     k4a: "Цена покупки следующей монеты", k4b: "Цена нижней границы",
@@ -165,16 +165,16 @@ const T = {
     t1: "A vida de uma moeda",
     l1a: "Lançamento", l1a2: "O criador paga a taxa da rede e não recebe moedas.",
     l1b: "Venda", l1b2: "800 M de moedas a um único preço fixo. O valor de cada moeda vendida entra na reserva.",
-    l1c: "Graduação", l1c2: "A venda esgota. A reserva guarda cerca de US$ 81.684 por essas 800 M de moedas.",
+    l1c: "Graduação", l1c2: "A venda esgota. A reserva guarda cerca de US$ 80.365 por essas 800 M de moedas.",
     l1d: "Após a graduação", l1d2: "As últimas 200 M são vendidas acima do piso, e as taxas das negociações continuam elevando o piso.",
-    l1e: "A qualquer momento, um titular pode vender à reserva pelo preço do piso, menos a taxa de 5%.",
+    l1e: "A qualquer momento, um titular pode vender à reserva pelo preço do piso, menos a taxa de 1,25%.",
     t2: "Para onde vão US$ 1.000",
     b2: "Você compra com US$ 1.000", s2: "Você vende as mesmas moedas",
-    r1: "Reserva do piso: paga suas moedas se você vender", r2: "Fica na reserva (2%)", r3: "Plataforma (2%)", r4: "Criador (1%)", r5: "Você recebe",
-    c2: "Depois da compra, a reserva guarda US$ 970 por moedas que pode recomprar por US$ 950.",
+    r1: "Reserva do piso: paga suas moedas se você vender", r2: "Fica na reserva (0,45%)", r3: "Plataforma (0,50%)", r4: "Criador (0,30%)", r5: "Você recebe",
+    c2: "Depois da compra, a reserva guarda US$ 992 por moedas que pode recomprar por US$ 987,50.",
     t3: "O piso após a graduação",
     x3: "Valor negociado após a graduação, em milhões de dólares", y3: "Preço do piso, como múltiplo do preço de venda",
-    n3: "2% de cada negociação ficam na reserva, e o piso é elevado na mesma medida. Ele nunca é reduzido. Calculado para 800 M de moedas em circulação.",
+    n3: "0,45% de cada negociação ficam na reserva, e o piso é elevado na mesma medida. Ele nunca é reduzido. Calculado para 800 M de moedas em circulação.",
     t4: "O preço da próxima moeda",
     x4: "Moedas vendidas, em milhões", y4: "Preço, como múltiplo do preço de venda",
     k4a: "Preço de compra da próxima moeda", k4b: "Preço do piso",
@@ -186,13 +186,13 @@ const T = {
     t1: "Bir coinin yaşamı",
     l1a: "Çıkış", l1a2: "Oluşturan kişi ağ ücretini öder ve hiç coin almaz.",
     l1b: "Satış", l1b2: "800 milyon coin tek bir sabit fiyattan. Satılan her coinin değeri rezerve girer.",
-    l1c: "Mezuniyet", l1c2: "Satış tükenir. Rezerv bu 800 milyon coin için yaklaşık 81.684 $ tutar.",
+    l1c: "Mezuniyet", l1c2: "Satış tükenir. Rezerv bu 800 milyon coin için yaklaşık 80.365 $ tutar.",
     l1d: "Mezuniyetten sonra", l1d2: "Son 200 milyon coin tabanın üstünde satılır ve işlem ücretleri tabanı yükseltmeye devam eder.",
-    l1e: "Coin sahibi istediği zaman, %5 ücret düşülerek, taban fiyattan rezerve geri satabilir.",
+    l1e: "Coin sahibi istediği zaman, %1,25 ücret düşülerek, taban fiyattan rezerve geri satabilir.",
     t2: "1.000 $ nereye gider",
     b2: "1.000 $ ile alırsınız", s2: "Aynı coinleri geri satarsınız",
-    r1: "Taban rezervi: satarsanız coinlerinizin karşılığını öder", r2: "Rezervde kalır (%2)", r3: "Platform (%2)", r4: "Oluşturan (%1)", r5: "Elinize geçen",
-    c2: "Alımdan sonra rezerv, 950 $'a geri alabileceği coinler için 970 $ tutar.",
+    r1: "Taban rezervi: satarsanız coinlerinizin karşılığını öder", r2: "Rezervde kalır (%0,45)", r3: "Platform (%0,50)", r4: "Oluşturan (%0,30)", r5: "Elinize geçen",
+    c2: "Alımdan sonra rezerv, 987,50 $'a geri alabileceği coinler için 992 $ tutar.",
     t3: "Mezuniyetten sonra taban",
     x3: "Mezuniyetten sonraki işlem hacmi, milyon dolar", y3: "Taban fiyat, satış fiyatının katı olarak",
     n3: "Her işlemin %2'si rezervde kalır ve taban buna göre yükseltilir. Asla düşürülmez. Dolaşımdaki 800 milyon coin için gösterilmiştir.",
@@ -207,16 +207,16 @@ const T = {
     t1: "Perjalanan sebuah koin",
     l1a: "Peluncuran", l1a2: "Pembuat membayar biaya jaringan dan tidak menerima koin.",
     l1b: "Penjualan", l1b2: "800 juta koin dengan satu harga tetap. Nilai setiap koin yang terjual masuk ke cadangan.",
-    l1c: "Kelulusan", l1c2: "Penjualan habis. Cadangan memegang sekitar $81.684 untuk 800 juta koin itu.",
+    l1c: "Kelulusan", l1c2: "Penjualan habis. Cadangan memegang sekitar $80.365 untuk 800 juta koin itu.",
     l1d: "Setelah kelulusan", l1d2: "200 juta koin terakhir dijual di atas harga dasar, dan biaya perdagangan terus menaikkan harga dasar.",
-    l1e: "Kapan saja, pemegang dapat menjual kembali ke cadangan pada harga dasar, dikurangi biaya 5%.",
+    l1e: "Kapan saja, pemegang dapat menjual kembali ke cadangan pada harga dasar, dikurangi biaya 1,25%.",
     t2: "Ke mana $1.000 pergi",
     b2: "Anda membeli dengan $1.000", s2: "Anda menjual kembali koin yang sama",
-    r1: "Cadangan harga dasar: membayar koin Anda jika Anda menjual", r2: "Tetap di cadangan (2%)", r3: "Platform (2%)", r4: "Pembuat (1%)", r5: "Anda menerima",
-    c2: "Setelah pembelian, cadangan memegang $970 untuk koin yang dapat dibelinya kembali seharga $950.",
+    r1: "Cadangan harga dasar: membayar koin Anda jika Anda menjual", r2: "Tetap di cadangan (0,45%)", r3: "Platform (0,50%)", r4: "Pembuat (0,30%)", r5: "Anda menerima",
+    c2: "Setelah pembelian, cadangan memegang $992 untuk koin yang dapat dibelinya kembali seharga $987,50.",
     t3: "Harga dasar setelah kelulusan",
     x3: "Nilai perdagangan setelah kelulusan, dalam juta dolar", y3: "Harga dasar, sebagai kelipatan harga jual",
-    n3: "2% dari setiap transaksi tetap di cadangan, dan harga dasar dinaikkan mengikutinya. Harga dasar tidak pernah diturunkan. Ditampilkan untuk 800 juta koin yang beredar.",
+    n3: "0,45% dari setiap transaksi tetap di cadangan, dan harga dasar dinaikkan mengikutinya. Harga dasar tidak pernah diturunkan. Ditampilkan untuk 800 juta koin yang beredar.",
     t4: "Harga koin berikutnya",
     x4: "Koin terjual, dalam juta", y4: "Harga, sebagai kelipatan harga jual",
     k4a: "Harga beli koin berikutnya", k4b: "Harga dasar",
@@ -231,8 +231,8 @@ const money = (n) => "$" + (Number.isInteger(n) ? n.toLocaleString("en-US") : n.
 /* ---- the model, as in the contracts ---- */
 const SALE = 800, CURVE = 200;                       // millions of coins
 const priceMultiple = (sold) => (sold <= SALE ? 1 : Math.pow(CURVE / (CURVE - (sold - SALE)), 2)); // price of the next coin / sale price
-const GRAD_RESERVE = 80000 / 0.95 * 0.97;            // $ in the reserve when the sale sells out: 81,684.21
-const floorMultiple = (volumeM) => (GRAD_RESERVE + 0.02 * volumeM * 1e6) / 80000; // floor / sale price, 800M coins out
+const GRAD_RESERVE = 80000 / 0.9875 * 0.9920;        // $ in the reserve when the sale sells out: 80,364.56 (sale money plus the 0.45% fee share)
+const floorMultiple = (volumeM) => (GRAD_RESERVE + 0.0045 * volumeM * 1e6) / 80000; // floor / sale price, 800M coins out
 
 /* ---- chart scaffolding: one size, hairline grid, numbers only ---- */
 const W = 640, H = 300, M = { l: 46, r: 30, t: 16, b: 30 };
@@ -262,25 +262,25 @@ function split(t) {
 <div class="segs" dir="ltr" role="img" aria-label="${esc(title + ": " + parts.map((p) => p[1] + " " + money(p[2])).join(", "))}">${parts.map((p) => `<i class="seg ${p[0]}" style="flex:${p[2]} 0 0" title="${esc(p[1] + ": " + money(p[2]))}"></i>`).join("")}</div>
 <ul class="fig-key">${parts.map((p) => `<li><i class="sw ${p[0]}"></i><span>${esc(p[1])}</span><b class="num">${money(p[2])}</b></li>`).join("")}</ul></div>`;
   return `<figure class="fig">${cap(t, 2, t.t2)}
-${bar(t.b2, 1000, [["sw-floor", t.r1, 950], ["sw-extra", t.r2, 20], ["sw-plat", t.r3, 20], ["sw-crea", t.r4, 10]])}
-${bar(t.s2, 950, [["sw-you", t.r5, 902.5], ["sw-extra", t.r2, 19], ["sw-plat", t.r3, 19], ["sw-crea", t.r4, 9.5]])}
+${bar(t.b2, 1000, [["sw-floor", t.r1, 987.5], ["sw-extra", t.r2, 4.5], ["sw-plat", t.r3, 5], ["sw-crea", t.r4, 3]])}
+${bar(t.s2, 987.5, [["sw-you", t.r5, 975.16], ["sw-extra", t.r2, 4.44], ["sw-plat", t.r3, 4.94], ["sw-crea", t.r4, 2.96]])}
 <p class="fig-note">${esc(t.c2)}</p></figure>`;
 }
 
 function floor(t) {
-  const sc = scales(4, 1, 2.1), pts = [0, 1, 2, 3, 4].map((v) => [sc.px(v), sc.py(floorMultiple(v))]);
-  const area = path(pts) + ` L${r1(sc.px(4))} ${r1(sc.py(1))} L${r1(sc.px(0))} ${r1(sc.py(1))} Z`;
+  const VOL = [0, 5, 10, 15, 20], sc = scales(20, 1, 2.2), pts = VOL.map((v) => [sc.px(v), sc.py(floorMultiple(v))]);
+  const area = path(pts) + ` L${r1(sc.px(20))} ${r1(sc.py(1))} L${r1(sc.px(0))} ${r1(sc.py(1))} Z`;
   const f = (y) => y.toFixed(2) + "×", end = pts[pts.length - 1];
   return `<figure class="fig">${cap(t, 3, t.t3)}
 <p class="fig-axis">${esc(t.y3)}</p>
 <div class="fig-chart" dir="ltr" data-fig="floor" data-name="${esc(t.t3)}">
-<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t.t3 + ". " + t.n3)}">${frame(sc, [0, 1, 2, 3, 4], [1, 1.25, 1.5, 1.75, 2], f)}
+<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t.t3 + ". " + t.n3)}">${frame(sc, VOL, [1, 1.25, 1.5, 1.75, 2], f)}
 <path class="wash-floor" d="${area}"/><path class="ln ln-floor" d="${path(pts)}"/>${endDot(end[0], end[1], "dot-floor")}
-<text class="val" x="${r1(end[0]) - 10}" y="${r1(end[1]) - 10}" text-anchor="end">${f(floorMultiple(4))}</text>
+<text class="val" x="${r1(end[0]) - 10}" y="${r1(end[1]) - 10}" text-anchor="end">${f(floorMultiple(20))}</text>
 <line class="cross" y1="${M.t}" y2="${H - M.b}" hidden/></svg><div class="fig-tip" hidden></div></div>
 <p class="fig-axis x">${esc(t.x3)}</p>
 <p class="fig-note">${esc(t.n3)}</p>
-${table(t, [t.x3, t.y3], [0, 1, 2, 3, 4].map((v) => ["$" + v + "M", f(floorMultiple(v))]))}</figure>`;
+${table(t, [t.x3, t.y3], VOL.map((v) => ["$" + v + "M", f(floorMultiple(v))]))}</figure>`;
 }
 
 function price(t) {
@@ -375,7 +375,7 @@ const JS = `
 (function () {
   var W = ${W}, L = ${M.l}, R = ${M.r}, G = ${GRAD_RESERVE};
   var defs = {
-    floor: { max: 4, x: function (v) { return "$" + v.toFixed(1) + "M"; }, rows: function (v, el) { return [["sw-floor", el.getAttribute("data-name"), ((G + 20000 * v) / 80000).toFixed(2) + "\\u00d7"]]; } },
+    floor: { max: 20, x: function (v) { return "$" + v.toFixed(1) + "M"; }, rows: function (v, el) { return [["sw-floor", el.getAttribute("data-name"), ((G + 4500 * v) / 80000).toFixed(2) + "\\u00d7"]]; } },
     price: { max: 950, x: function (v) { return Math.round(v) + "M"; }, rows: function (v, el) { var p = v <= 800 ? 1 : Math.pow(200 / (1000 - v), 2); return [["sw-plat", el.getAttribute("data-a"), p.toFixed(2) + "\\u00d7"], ["sw-floor", el.getAttribute("data-b"), "1.00\\u00d7"]]; } }
   };
   Array.prototype.forEach.call(document.querySelectorAll(".fig-chart[data-fig]"), function (el) {

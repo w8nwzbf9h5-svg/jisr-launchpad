@@ -295,20 +295,20 @@ async fn full_lifecycle_of_a_coin() {
     env.sell(&bare, &carol, M).await.unwrap();
     env.check(&bare).await;
 
-    // $1,000 buys 9.5M coins; a later buyer pays the same; selling back returns $902.50.
-    let coins = 9_500_000 * COIN;
+    // $1,000 buys 9.875M coins (1.25% fee); a later buyer pays the same; selling back returns $975.16.
+    let coins = 9_875_000 * COIN;
     assert!(env.buy(&coin, &alice, coins, 999 * USD).await.is_err(), "price limit is enforced");
     env.buy(&coin, &alice, coins, 1000 * USD).await.unwrap();
     assert_eq!(env.stable_of(&alice.pubkey()).await, 9_000 * USD);
     assert_eq!(env.tokens(coin_ata(&alice.pubkey(), &coin.mint)).await, coins);
     let m = env.check(&coin).await;
-    assert_eq!((m.floor_reserve, m.creator_fees, m.platform_fees), (970 * USD, 10 * USD, 20 * USD));
+    assert_eq!((m.floor_reserve, m.creator_fees, m.platform_fees), (992 * USD, 3 * USD, 5 * USD));
     env.buy(&coin, &bob, coins, 1000 * USD).await.unwrap();
     assert_eq!(env.stable_of(&bob.pubkey()).await, 9_000 * USD);
     let alice_stable = get_associated_token_address(&alice.pubkey(), &env.stable_mint);
-    assert!(env.sell_to(&coin, &alice, coins, 903 * USD, alice_stable).await.is_err(), "minimum payout is enforced");
+    assert!(env.sell_to(&coin, &alice, coins, 976 * USD, alice_stable).await.is_err(), "minimum payout is enforced");
     env.sell(&coin, &alice, coins).await.unwrap();
-    assert_eq!(env.stable_of(&alice.pubkey()).await, 9_000 * USD + 902_500_000);
+    assert_eq!(env.stable_of(&alice.pubkey()).await, 9_000 * USD + 975_156_250);
     env.check(&coin).await;
 
     // The 2.5% wallet limit.
@@ -418,7 +418,7 @@ async fn graduation_rising_floor_and_everyone_exits() {
     }
     let m = env.check(&coin).await;
     assert!(m.graduated);
-    assert_eq!(m.floor_price * 10_000 / m.sale_price, 10_210, "the fees kept during the sale lift the floor about 2.1%");
+    assert_eq!(m.floor_price * 10_000 / m.sale_price, 10_045, "the fees kept during the sale lift the floor about 0.46%");
     let other_m: jisr::Market = env.load(other.market).await;
     assert_eq!(other_m.floor_out, 0, "the other coin is untouched");
 
@@ -507,13 +507,13 @@ async fn a_vault_made_in_advance_cannot_block_a_launch() {
     let m = env.check(&coin).await;
     assert_eq!(m.floor_reserve, 5 * USD);
 
-    // and the coin trades as usual: $1,000 buys 9.5M coins and they sell back for $902.50
+    // and the coin trades as usual: $1,000 buys 9.875M coins and they sell back for $975.16
     let alice = env.user(10_000).await;
-    env.buy(&coin, &alice, 9_500_000 * COIN, 1000 * USD).await.unwrap();
-    env.sell(&coin, &alice, 9_500_000 * COIN).await.unwrap();
-    assert_eq!(env.stable_of(&alice.pubkey()).await, 9_000 * USD + 902_500_000);
+    env.buy(&coin, &alice, 9_875_000 * COIN, 1000 * USD).await.unwrap();
+    env.sell(&coin, &alice, 9_875_000 * COIN).await.unwrap();
+    assert_eq!(env.stable_of(&alice.pubkey()).await, 9_000 * USD + 975_156_250);
     let m = env.check(&coin).await;
-    assert_eq!(m.floor_reserve, 5 * USD + 39 * USD, "the gift plus the 2% of both trades");
+    assert_eq!(m.floor_reserve, 5 * USD + 8_943_750, "the gift plus the 0.45% of both trades");
 
     // the next coin, with no account made in advance, launches too
     let next = env.create_coin(&creator, "Second Coin", "TWO").await.unwrap();

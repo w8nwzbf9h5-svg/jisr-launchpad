@@ -20,7 +20,7 @@ Landing Pad'de çıkarılan her coinin koşulları aynıdır. Oluşturan kişi y
 | Satış | İlk 800,000,000 coin tek bir sabit fiyattan |
 | Satış fiyatı (dolar rezervi) | Coin başına $0.0001, yani $100,000 piyasa değeri |
 | Tabanın üstü | Son 200,000,000 coin, yükselen bir eğriyle fiyatlanır |
-| İşlem ücreti | Her alımdan ve her satımdan %5 |
+| İşlem ücreti | Her alımdan ve her satımdan %1.25 |
 | Cüzdan sınırı | Cüzdan başına arzın %2.5'i (25,000,000 coin) |
 | Oluşturana verilen coin | Yok |
 
@@ -30,28 +30,28 @@ Landing Pad'de çıkarılan her coinin koşulları aynıdır. Oluşturan kişi y
 
 ### 2.2 Karşılığı olan taban
 
-Piyasadan çıkan her coin, o coinin **taban rezervine** bir taban fiyatı yatırır. Bu yüzden rezervde, dolaşımdaki bütün coinleri taban fiyattan geri almaya yetecek para her zaman bulunur. Her sahip, coinlerini istediği zaman piyasaya geri satabilir ve %5 ücret düşüldükten sonra taban fiyatı alır.
+Piyasadan çıkan her coin, o coinin **taban rezervine** bir taban fiyatı yatırır. Bu yüzden rezervde, dolaşımdaki bütün coinleri taban fiyattan geri almaya yetecek para her zaman bulunur. Her sahip, coinlerini istediği zaman piyasaya geri satabilir ve %1.25 ücret düşüldükten sonra taban fiyatı alır.
 
 Dolar rezerviyle örnek:
 
 | Adım | Tutar |
 |---|---|
 | Ödediğiniz | $1,000.00 |
-| Alım ücreti (%5) | $50.00 |
-| Aldığınız coin | 9,500,000 |
-| Hepsini taban fiyattan geri satarsınız | Ücretten önce $950.00 |
-| Satım ücreti (%5) | $47.50 |
-| Elinize geçen | $902.50 |
+| Alım ücreti (%1.25) | $12.50 |
+| Aldığınız coin | 9,875,000 |
+| Hepsini taban fiyattan geri satarsınız | Ücretten önce $987.50 |
+| Satım ücreti (%1.25) | $12.34 |
+| Elinize geçen | $975.16 |
 
-Taban fiyattan alıp sonra satmak toplam %9.75 ücrete mal olur. Taban fiyattan alan birinin mekanizmanın kendisi yüzünden kaybedebileceği en fazla tutar budur. 6. bölümdeki riskler ayrıdır.
+Taban fiyattan alıp sonra satmak toplam %2.48 ücrete mal olur. Taban fiyattan alan birinin mekanizmanın kendisi yüzünden kaybedebileceği en fazla tutar budur. 6. bölümdeki riskler ayrıdır.
 
 ### 2.3 Mezuniyet ve yükselen taban
 
-Satıştaki 800 milyon coinin tamamı satıldığında coin **mezun** olmuş sayılır. Bundan sonra her işlemden rezervde kalan %2, rezervi gerekenden büyük hale getirir ve taban fiyat buna göre yükseltilir:
+Satıştaki 800 milyon coinin tamamı satıldığında coin **mezun** olmuş sayılır. Bundan sonra her işlemden rezervde kalan %0.45, rezervi gerekenden büyük hale getirir ve taban fiyat buna göre yükseltilir:
 
 > taban fiyat = taban rezervi ÷ (dolaşımdaki coin sayısı ile 800,000,000'dan büyük olanı)
 
-Taban fiyat hiçbir zaman düşürülmez. Mezuniyet anında $100,000 değerindeki bir coin için rezervde yaklaşık $81,684 bulunur; yani taban, satış fiyatının yaklaşık %2.1 üstünde başlar ve işlem hacmiyle birlikte yükselir.
+Taban fiyat hiçbir zaman düşürülmez. Mezuniyet anında $100,000 değerindeki bir coin için rezervde yaklaşık $80,365 bulunur; yani taban, satış fiyatının yaklaşık %0.46 üstünde başlar ve işlem hacmiyle birlikte yükselir.
 
 ### 2.4 Tabanın üstü
 
@@ -66,13 +66,13 @@ Son 200 milyon coin, taban fiyata ek olarak, bu coinler satıldıkça büyüyen 
 
 Taban yalnızca taban fiyatı karşılar. Tabanın üstünde prim ödeyen bir alıcı, başkaları ondan önce satarsa bu primi kaybedebilir.
 
-### 2.5 %5 nereye gider
+### 2.5 %1.25 nereye gider
 
 | Pay | Gittiği yer | Amaç |
 |---|---|---|
-| %1 | Coini oluşturan kişi | Yalnızca coin işlem gördüğünde ödenir |
-| %2 | Coinin taban rezervi | Mezuniyetten sonra tabanı bütün sahipler için yükseltir |
-| %2 | Platform cüzdanı | Platformun işletilmesi |
+| %0.30 | Coini oluşturan kişi | Yalnızca coin işlem gördüğünde ödenir |
+| %0.45 | Coinin taban rezervi | Mezuniyetten sonra tabanı bütün sahipler için yükseltir |
+| %0.50 | Platform cüzdanı | Platformun işletilmesi |
 
 ### 2.6 Cüzdan sınırı
 
@@ -99,9 +99,9 @@ Plan 1, yukarıda anlatılan coindir. İki değişiklik yalnızca test ağların
 
 | Unsur | Parasını kim hareket ettirebilir veya onu kim değiştirebilir |
 |---|---|
-| Bir coinin rezervleri | Hiç kimse. Para yalnızca formüle göre satıcıya, %1 ücret olarak oluşturana veya %2 ücret olarak platform cüzdanına çıkar |
+| Bir coinin rezervleri | Hiç kimse. Para yalnızca formüle göre satıcıya, %0.30 ücret olarak oluşturana veya %0.50 ücret olarak platform cüzdanına çıkar |
 | Bir coin | Yalnızca sahipleri. Yeni basım yok, durdurma yok, kara liste yok, ücret değişikliği yok |
-| Platform cüzdanı | Platform ekibi. %2 ücreti alır |
+| Platform cüzdanı | Platform ekibi. %0.50 ücreti alır |
 | Fabrika sahibi | Platform cüzdanının hangi adres olduğunu değiştirebilir. Başka hiçbir şey yapamaz |
 
 Coin ve piyasa sözleşmelerinin sahibi yoktur; yükseltme, durdurma ve para çekme işlevleri de yoktur. Oluşturanın çıkıştan sonra hiçbir özel yetkisi kalmaz. Testler, durumu değiştirebilen işlevlerin tam listesini sabitler; bu yüzden bir yönetici işlevi eklemek derlemeyi başarısız kılar.
@@ -114,7 +114,7 @@ Bu tasarımın bedeli: çıkıştan sonra bir hata bulunursa, kimse çalışan b
 
 - Coin çıkarmak bir ağ işlemine mal olur. Listeleme ücreti yoktur.
 - Oluşturan kişi coin almaz. Coini tutmak isterse herkes gibi satış fiyatından, aynı %2.5 sınırı içinde satın alır; korumalı alımlarla (plan 2) oluşturanın cüzdanı %5'te durur.
-- Oluşturan kişi coinindeki her işlemin %1'ini kazanır; bu tutar coin işlem gördükçe cüzdanına otomatik olarak ödenir.
+- Oluşturan kişi coinindeki her işlemin %0.30'ini kazanır; bu tutar coin işlem gördükçe cüzdanına otomatik olarak ödenir.
 - Oluşturanın kendi cüzdanı için sözleşmelerin uyguladığı çıkış kuralları: çıkıştan sonraki 30 gün hiçbir şey satmaz; ardından satın aldığı coinlerin %3'ü her gün serbest kalır (63. günde %99, 64. günde hepsi); ve 64. günden önce başka bir cüzdana coin gönderemez. Kurallar tek bir cüzdanı bağlar. Başka cüzdanlardan alan bir oluşturanı durdurmazlar; her coin sayfasındaki ilk 100 alıcı raporu oluşturana bağlı cüzdanları gösterir.
 
 ## 5. Ağlar ve rezerv para birimleri
@@ -130,7 +130,7 @@ Platformu değeri olan herhangi bir şeyle kullanmadan önce bu bölümü okuyun
 
 - **Denetlenmedi.** Sözleşmeler, rastgele işlem ve saldırı simülasyonları dahil kendi testlerinden geçti. Bağımsız bir güvenlik denetçisi tarafından incelenmedi. Bir hata para kaybına yol açabilir.
 - **Kurtarma yok.** Kimse çalışan bir piyasayı durduramaz veya onaramaz. Bu, rezervi insanlardan korur ve hatalara karşı güvenlik ağını ortadan kaldırır.
-- **Ücretler.** Taban fiyattan alıp satmak toplamda %9.75'e mal olur.
+- **Ücretler.** Taban fiyattan alıp satmak toplamda %2.48'e mal olur.
 - **Prim riski.** Taban, taban fiyatı korur. Tabanın üstünde ödenen para korunmaz.
 - **Rezerv tokeni riski.** Bir stablecoin sabitini kaybedebilir ve onu çıkaran kurum bir adresi dondurabilir. Tokenleştirilmiş bir hisse kendi hissesini izler ve kimin tutabileceğini kısıtlayabilir. Sözleşmeler bunların hiçbirine karşı savunma yapamaz.
 - **Takas riski.** Ağın kendi para birimiyle ödeme, yönlendiriciye ve onun likiditesine bağlıdır ve rezerv tokeniyle ödemekten pahalı olabilir.
