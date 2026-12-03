@@ -18,7 +18,7 @@
 /* Addresses of the launchpad that used to live here (#board, #coin-0x…, #launch) now belong to app.html. */
 if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html" + location.hash);
 </script>
-<script src="i18n.js?v=25be7f7f"></script>
+<script src="i18n.js?v=4ff655e3"></script>
 <script src="runway.js?v=4e161fe8" defer></script>
 <script src="robot.js?v=39372c41" defer></script>
 <script src="ticker.js?v=c2519743" defer></script>
@@ -279,7 +279,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
     <img class="p-coin" src="icon-180.png" width="60" height="60" alt="">
     <div class="p-say">
       <h2 id="pTitle">LPAD is live on pump.fun</h2>
-      <p>The project's meme coin. Mainnet opens at a $1M market cap or 100 pieces of feedback, whichever comes first.</p>
+      <p>The project's meme coin. Mainnet opens only after an independent audit, which follows the first of two marks: a $1M market cap or 100 pieces of feedback.</p>
     </div>
     <div class="p-cap">
       <span>Market cap</span><b class="num is-words" id="pCap">reading…</b>
@@ -304,7 +304,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 
   <section class="sec" id="road">
     <h2>The road to mainnet</h2>
-    <p class="say">The launchpad opens with real money when the first of two marks is reached: 100 pieces of feedback from testers, or the project's meme coin LPAD at a $1M market cap.</p>
+    <p class="say">The launchpad opens with real money only after an independent audit of the contracts. The audit follows the first of two marks: 100 pieces of feedback from testers, or the project's meme coin LPAD at a $1M market cap.</p>
     <p class="say">Reaching a mark does not make the contracts safe. Real money is switched on only after an independent security audit and a reviewed deployment, whichever mark comes first.</p>
     <div class="road">
       <div class="r-card">
@@ -628,7 +628,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
         <span class="t-name">Tester feedback</span>
         <span class="t-fig"><b class="num is-words" id="nFb">counting…</b><i id="nFbOf">of 100</i></span>
         <span class="t-bar" aria-hidden="true"><i id="nFbBar"></i></span>
-        <span class="t-note" id="nFbNote">100 pieces of feedback open the launchpad.</span>
+        <span class="t-note" id="nFbNote">100 pieces of feedback lead to the audit, then mainnet.</span>
         <span class="t-go">Send yours</span>
       </a>
       <a class="tile" href="#lpad" id="tCap">
@@ -816,7 +816,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <script>
 /* Load the scripts in order. */
 (function () {
-  var files = ["deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=42e99227", "solana/config.js?v=31cd7b69", "solana/risk.js?v=90d36345", "solana/fairness.js?v=05b48264", "trust.js?v=8a518713", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "feedback.js?v=525c4016", "home.js?v=e597d2be"];
+  var files = ["deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=42e99227", "solana/config.js?v=31cd7b69", "solana/risk.js?v=90d36345", "solana/fairness.js?v=05b48264", "trust.js?v=8a518713", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "feedback.js?v=525c4016", "home.js?v=eabc4644"];
   function next(i) {
     if (i >= files.length) return;
     var s = document.createElement("script");
