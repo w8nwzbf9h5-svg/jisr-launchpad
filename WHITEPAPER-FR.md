@@ -108,7 +108,7 @@ Les contrats du jeton et du marché n'ont ni propriétaire, ni mise à jour, ni 
 
 Le coût de cette conception : si un bug est découvert après le lancement, personne ne peut mettre en pause ni corriger un marché en service.
 
-**Règles contre les attaques sandwich.** Un sandwich, c'est un bot qui achète juste avant un trader et revend juste après, en gardant la différence. Les versions de test les plus récentes refusent sa forme rapide. Sur les réseaux EVM, un portefeuille ne peut ni vendre ni envoyer une pièce dans le bloc où il l'a achetée (fabrique `0x556c50F2531088Ad9346a17Df325fdC792B098ac` sur Sepolia). Sur Solana, une pièce doit être conservée 10 slots, environ 4 secondes, avant d'être vendue ou envoyée ; le transfer hook de Token-2022 le vérifie à chaque transfert entre portefeuilles. Un test d'attaque de 718 transactions sur Solana devnet n'a enfreint aucune des deux règles. Un sandwich plus lent, qui attend la fin du délai, peut encore gagner aux dépens d'un trader qui accepte un large glissement de prix. Le supprimer complètement exige un règlement par lots, ce que fait PoEF (section 7).
+**Règles contre les attaques sandwich.** Un sandwich, c'est un bot qui achète juste avant un trader et revend juste après, en gardant la différence. Les versions de test les plus récentes refusent sa forme rapide. Sur les réseaux EVM, un portefeuille ne peut ni vendre ni envoyer une pièce dans le bloc où il l'a achetée (fabrique `0x457E3C01DDD350600015CA1c8481631dFDffe4Ac` sur Sepolia). Sur Solana, une pièce doit être conservée 10 slots, environ 4 secondes, avant d'être vendue ou envoyée ; le transfer hook de Token-2022 le vérifie à chaque transfert entre portefeuilles. Un test d'attaque de 718 transactions sur Solana devnet n'a enfreint aucune des deux règles. Un sandwich plus lent, qui attend la fin du délai, peut encore gagner aux dépens d'un trader qui accepte un large glissement de prix. Le supprimer complètement exige un règlement par lots, ce que fait PoEF (section 7).
 
 ## 4. Pour les créateurs
 
@@ -188,7 +188,7 @@ Sur le marché de test Sepolia, le lot 8 a passé sept moteurs ; Accountability 
 
 Déploiement de test sur Sepolia :
 
-- Fabrique de la plateforme : `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x556c50F2531088Ad9346a17Df325fdC792B098ac` (la plus récente, avec la règle du même bloc)
+- Fabrique de la plateforme : `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x457E3C01DDD350600015CA1c8481631dFDffe4Ac` (la plus récente, avec la règle du même bloc)
 - Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3), `6bvnGVQJxHsXz1HE3hW97mxXAKk2bL5R7zyWXrjbsmDi` (la plus récente : Token-2022 avec l'attente de 10 slots)
 - Site : https://landingpad.fun/
 - Code : https://github.com/w8nwzbf9h5-svg/jisr-launchpad

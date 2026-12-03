@@ -108,7 +108,7 @@ Coin ve piyasa sözleşmelerinin sahibi yoktur; yükseltme, durdurma ve para çe
 
 Bu tasarımın bedeli: çıkıştan sonra bir hata bulunursa, kimse çalışan bir piyasayı durduramaz veya düzeltemez.
 
-**Sandviç işlemlerine karşı kurallar.** Sandviç, bir botun bir trader'dan hemen önce alıp hemen sonra satması ve farkı cebine koymasıdır. En yeni test sürümleri bunun hızlı biçimini reddeder. EVM ağlarında bir cüzdan, bir coini satın aldığı blokta satamaz ve gönderemez (Sepolia'da fabrika `0x556c50F2531088Ad9346a17Df325fdC792B098ac`). Solana'da bir coin satılmadan veya gönderilmeden önce 10 slot, yaklaşık 4 saniye tutulmalıdır; Token-2022 transfer hook'u bunu cüzdanlar arasındaki her transferde kontrol eder. Solana devnet'te 718 işlemlik bir saldırı testi iki kuraldan hiçbirini bozamadı. Bekleme süresinin bitmesini bekleyen daha yavaş bir sandviç, geniş fiyat kaymasına izin veren bir trader'dan hâlâ kâr edebilir. Bunu tamamen ortadan kaldırmak toplu (batch) mutabakat gerektirir; PoEF'in yaptığı da budur (bölüm 7).
+**Sandviç işlemlerine karşı kurallar.** Sandviç, bir botun bir trader'dan hemen önce alıp hemen sonra satması ve farkı cebine koymasıdır. En yeni test sürümleri bunun hızlı biçimini reddeder. EVM ağlarında bir cüzdan, bir coini satın aldığı blokta satamaz ve gönderemez (Sepolia'da fabrika `0x457E3C01DDD350600015CA1c8481631dFDffe4Ac`). Solana'da bir coin satılmadan veya gönderilmeden önce 10 slot, yaklaşık 4 saniye tutulmalıdır; Token-2022 transfer hook'u bunu cüzdanlar arasındaki her transferde kontrol eder. Solana devnet'te 718 işlemlik bir saldırı testi iki kuraldan hiçbirini bozamadı. Bekleme süresinin bitmesini bekleyen daha yavaş bir sandviç, geniş fiyat kaymasına izin veren bir trader'dan hâlâ kâr edebilir. Bunu tamamen ortadan kaldırmak toplu (batch) mutabakat gerektirir; PoEF'in yaptığı da budur (bölüm 7).
 
 ## 4. Oluşturanlar için
 
@@ -188,7 +188,7 @@ Sepolia test piyasasında 8 numaralı toplu işlem yedi motordan geçti; Account
 
 Sepolia'daki test kurulumu:
 
-- Platform fabrikası: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x556c50F2531088Ad9346a17Df325fdC792B098ac` (en yeni, aynı blok kuralıyla)
+- Platform fabrikası: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x457E3C01DDD350600015CA1c8481631dFDffe4Ac` (en yeni, aynı blok kuralıyla)
 - Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3), `6bvnGVQJxHsXz1HE3hW97mxXAKk2bL5R7zyWXrjbsmDi` (en yeni: 10 slot beklemeli Token-2022)
 - Site: https://landingpad.fun/
 - Kod: https://github.com/w8nwzbf9h5-svg/jisr-launchpad

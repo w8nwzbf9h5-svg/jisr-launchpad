@@ -371,7 +371,7 @@
 </tbody></table></div>
 <p>The coin and market contracts have no owner, no upgrade path, no pause and no withdrawal function. The creator has no special rights after launch. The test suite pins the full list of functions that can change state, so adding an admin function fails the build.</p>
 <p>The cost of this design: if a bug is found after launch, nobody can pause or patch a live market.</p>
-<p><strong>Rules against sandwich trades.</strong> A sandwich is a bot buying just before a trader and selling just after, keeping the difference. The newest test builds refuse the fast version of it. On EVM networks a wallet cannot sell or send a coin in the same block in which it bought it (factory <code>0x556c50F2531088Ad9346a17Df325fdC792B098ac</code> on Sepolia). On Solana a coin must be held for 10 slots, about 4 seconds, before it can be sold or sent; the Token-2022 transfer hook checks this on every wallet-to-wallet transfer. An attack run of 718 transactions on Solana devnet broke neither rule. A slower sandwich that waits past the hold can still profit from a trader who allows a wide price slippage. Removing it completely needs batch settlement, which is what PoEF does (section 7).</p>
+<p><strong>Rules against sandwich trades.</strong> A sandwich is a bot buying just before a trader and selling just after, keeping the difference. The newest test builds refuse the fast version of it. On EVM networks a wallet cannot sell or send a coin in the same block in which it bought it (factory <code>0x457E3C01DDD350600015CA1c8481631dFDffe4Ac</code> on Sepolia). On Solana a coin must be held for 10 slots, about 4 seconds, before it can be sold or sent; the Token-2022 transfer hook checks this on every wallet-to-wallet transfer. An attack run of 718 transactions on Solana devnet broke neither rule. A slower sandwich that waits past the hold can still profit from a trader who allows a wide price slippage. Removing it completely needs batch settlement, which is what PoEF does (section 7).</p>
 <h2>4. For creators</h2>
 <ul>
 <li>Launching costs one network transaction. There is no listing fee.</li>
@@ -505,7 +505,7 @@
 </tbody></table></div>
 <p>Test deployment on Sepolia:</p>
 <ul>
-<li>Launchpad factory: <code>0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6</code> (plan 2), <code>0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19</code> (plan 3), <code>0x556c50F2531088Ad9346a17Df325fdC792B098ac</code> (newest, with the same-block rule)</li>
+<li>Launchpad factory: <code>0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6</code> (plan 2), <code>0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19</code> (plan 3), <code>0x457E3C01DDD350600015CA1c8481631dFDffe4Ac</code> (newest, with the same-block rule)</li>
 <li>Solana devnet: <code>GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W</code> (plan 2), <code>DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ</code> (plan 3), <code>6bvnGVQJxHsXz1HE3hW97mxXAKk2bL5R7zyWXrjbsmDi</code> (newest: Token-2022 with the 10-slot hold)</li>
 <li>Site: <a rel="noopener" href="https://landingpad.fun/">https://landingpad.fun/</a></li>
 <li>Code: <a rel="noopener" href="https://github.com/w8nwzbf9h5-svg/jisr-launchpad">https://github.com/w8nwzbf9h5-svg/jisr-launchpad</a></li>
@@ -765,7 +765,7 @@
 </tbody></table></div>
 <p>عقدا العملة والسوق بلا مالك، وبلا ترقية، وبلا إيقاف، وبلا دالة سحب. والمطوّر ليس له أي صلاحية خاصة بعد الإطلاق. الاختبارات تثبّت القائمة الكاملة للدوال التي تغيّر الحالة، فإضافة أي دالة إدارية تُفشل البناء.</p>
 <p>ثمن هذا التصميم: إذا اكتُشف خلل بعد الإطلاق، لا يستطيع أحد إيقاف سوق قائم أو إصلاحه.</p>
-<p><strong>قواعد ضد صفقات الساندويتش.</strong> الساندويتش هو أن يشتري بوت قبل المتداول مباشرة ويبيع بعده مباشرة ويحتفظ بالفرق. أحدث نسخ الاختبار ترفض النوع السريع منه. على شبكات EVM لا تستطيع المحفظة بيع العملة أو إرسالها في البلوك نفسه الذي اشترتها فيه (المصنع <code>0x556c50F2531088Ad9346a17Df325fdC792B098ac</code> على Sepolia). وعلى Solana يجب الاحتفاظ بالعملة 10 slots، أي نحو 4 ثوانٍ، قبل بيعها أو إرسالها، ويتحقق من ذلك الـtransfer hook في Token-2022 عند كل تحويل بين محفظتين. اختبار هجوم من 718 معاملة على Solana devnet لم يكسر أياً من القاعدتين. لكن الساندويتش الأبطأ الذي ينتظر انتهاء مدة الاحتفاظ ما زال يمكنه الربح من متداول يسمح بانزلاق سعري واسع. إزالته تماماً تحتاج تسوية بالدفعات، وهذا ما يفعله PoEF (القسم 7).</p>
+<p><strong>قواعد ضد صفقات الساندويتش.</strong> الساندويتش هو أن يشتري بوت قبل المتداول مباشرة ويبيع بعده مباشرة ويحتفظ بالفرق. أحدث نسخ الاختبار ترفض النوع السريع منه. على شبكات EVM لا تستطيع المحفظة بيع العملة أو إرسالها في البلوك نفسه الذي اشترتها فيه (المصنع <code>0x457E3C01DDD350600015CA1c8481631dFDffe4Ac</code> على Sepolia). وعلى Solana يجب الاحتفاظ بالعملة 10 slots، أي نحو 4 ثوانٍ، قبل بيعها أو إرسالها، ويتحقق من ذلك الـtransfer hook في Token-2022 عند كل تحويل بين محفظتين. اختبار هجوم من 718 معاملة على Solana devnet لم يكسر أياً من القاعدتين. لكن الساندويتش الأبطأ الذي ينتظر انتهاء مدة الاحتفاظ ما زال يمكنه الربح من متداول يسمح بانزلاق سعري واسع. إزالته تماماً تحتاج تسوية بالدفعات، وهذا ما يفعله PoEF (القسم 7).</p>
 <h2>4. للمطوّرين</h2>
 <ul>
 <li>الإطلاق يكلّف عملية واحدة على الشبكة. لا توجد رسوم إدراج.</li>
@@ -899,7 +899,7 @@
 </tbody></table></div>
 <p>النشر التجريبي على Sepolia:</p>
 <ul>
-<li>مصنع المنصة: <code>0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6</code> (plan 2), <code>0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19</code> (plan 3), <code>0x556c50F2531088Ad9346a17Df325fdC792B098ac</code> (الأحدث، مع قاعدة البلوك الواحد)</li>
+<li>مصنع المنصة: <code>0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6</code> (plan 2), <code>0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19</code> (plan 3), <code>0x457E3C01DDD350600015CA1c8481631dFDffe4Ac</code> (الأحدث، مع قاعدة البلوك الواحد)</li>
 <li>Solana devnet: <code>GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W</code> (plan 2), <code>DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ</code> (plan 3), <code>6bvnGVQJxHsXz1HE3hW97mxXAKk2bL5R7zyWXrjbsmDi</code> (الأحدث: Token-2022 مع الاحتفاظ 10 slots)</li>
 <li>الموقع: <a rel="noopener" href="https://landingpad.fun/">https://landingpad.fun/</a></li>
 <li>الكود: <a rel="noopener" href="https://github.com/w8nwzbf9h5-svg/jisr-launchpad">https://github.com/w8nwzbf9h5-svg/jisr-launchpad</a></li>
@@ -1160,7 +1160,7 @@
 </tbody></table></div>
 <p>代币合约和市场合约没有所有者、不能升级、不能暂停，也没有提款函数。发行之后，创建者没有任何特殊权限。测试套件固定了所有能改变状态的函数清单，因此添加任何管理函数都会导致构建失败。</p>
 <p>这种设计的代价是：如果发行后发现漏洞，没有人能够暂停或修补正在运行的市场。</p>
-<p><strong>防三明治交易规则。</strong> 三明治攻击是指机器人在交易者之前买入、紧接着在其之后卖出，赚取差价。最新的测试版本拒绝这种攻击的快速形式。在 EVM 网络上，钱包不能在买入代币的同一个区块内卖出或转出该代币（Sepolia 上的工厂合约 <code>0x556c50F2531088Ad9346a17Df325fdC792B098ac</code>）。在 Solana 上，代币必须持有 10 个 slot（约 4 秒）后才能卖出或转出；Token-2022 的 transfer hook 会在每次钱包间转账时检查。在 Solana devnet 上进行的 718 笔攻击交易测试没有打破任何一条规则。等待持有期结束的较慢三明治，仍可能从允许较大价格滑点的交易者身上获利。要彻底消除它，需要批量结算，而这正是 PoEF 所做的（第 7 节）。</p>
+<p><strong>防三明治交易规则。</strong> 三明治攻击是指机器人在交易者之前买入、紧接着在其之后卖出，赚取差价。最新的测试版本拒绝这种攻击的快速形式。在 EVM 网络上，钱包不能在买入代币的同一个区块内卖出或转出该代币（Sepolia 上的工厂合约 <code>0x457E3C01DDD350600015CA1c8481631dFDffe4Ac</code>）。在 Solana 上，代币必须持有 10 个 slot（约 4 秒）后才能卖出或转出；Token-2022 的 transfer hook 会在每次钱包间转账时检查。在 Solana devnet 上进行的 718 笔攻击交易测试没有打破任何一条规则。等待持有期结束的较慢三明治，仍可能从允许较大价格滑点的交易者身上获利。要彻底消除它，需要批量结算，而这正是 PoEF 所做的（第 7 节）。</p>
 <h2>4. 给创建者</h2>
 <ul>
 <li>发行只需一笔链上交易，没有上币费。</li>
@@ -1294,7 +1294,7 @@
 </tbody></table></div>
 <p>Sepolia 上的测试部署：</p>
 <ul>
-<li>平台工厂合约：<code>0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6</code> (plan 2), <code>0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19</code> (plan 3), <code>0x556c50F2531088Ad9346a17Df325fdC792B098ac</code> （最新，含同区块规则）</li>
+<li>平台工厂合约：<code>0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6</code> (plan 2), <code>0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19</code> (plan 3), <code>0x457E3C01DDD350600015CA1c8481631dFDffe4Ac</code> （最新，含同区块规则）</li>
 <li>Solana devnet: <code>GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W</code> (plan 2), <code>DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ</code> (plan 3), <code>6bvnGVQJxHsXz1HE3hW97mxXAKk2bL5R7zyWXrjbsmDi</code> （最新：带 10 slot 持有期的 Token-2022）</li>
 <li>网站：<a rel="noopener" href="https://landingpad.fun/">https://landingpad.fun/</a></li>
 <li>代码：<a rel="noopener" href="https://github.com/w8nwzbf9h5-svg/jisr-launchpad">https://github.com/w8nwzbf9h5-svg/jisr-launchpad</a></li>
@@ -1555,7 +1555,7 @@
 </tbody></table></div>
 <p>Los contratos de la moneda y del mercado no tienen propietario, ni actualización, ni pausa, ni función de retiro. El creador no tiene derechos especiales después del lanzamiento. Las pruebas fijan la lista completa de funciones que pueden cambiar el estado, de modo que añadir una función de administración hace fallar la compilación.</p>
 <p>El coste de este diseño: si se encuentra un error después del lanzamiento, nadie puede pausar ni corregir un mercado en marcha.</p>
-<p><strong>Reglas contra los ataques sándwich.</strong> Un sándwich es un bot que compra justo antes que un trader y vende justo después, quedándose con la diferencia. Las versiones de prueba más nuevas rechazan su forma rápida. En las redes EVM una cartera no puede vender ni enviar una moneda en el mismo bloque en que la compró (fábrica <code>0x556c50F2531088Ad9346a17Df325fdC792B098ac</code> en Sepolia). En Solana una moneda debe mantenerse 10 slots, unos 4 segundos, antes de venderse o enviarse; el transfer hook de Token-2022 lo comprueba en cada transferencia entre carteras. Una prueba de ataque de 718 transacciones en Solana devnet no rompió ninguna de las dos reglas. Un sándwich más lento, que espera a que pase el plazo, todavía puede ganar a costa de un trader que acepta un deslizamiento de precio amplio. Eliminarlo del todo requiere liquidación por lotes, que es lo que hace PoEF (sección 7).</p>
+<p><strong>Reglas contra los ataques sándwich.</strong> Un sándwich es un bot que compra justo antes que un trader y vende justo después, quedándose con la diferencia. Las versiones de prueba más nuevas rechazan su forma rápida. En las redes EVM una cartera no puede vender ni enviar una moneda en el mismo bloque en que la compró (fábrica <code>0x457E3C01DDD350600015CA1c8481631dFDffe4Ac</code> en Sepolia). En Solana una moneda debe mantenerse 10 slots, unos 4 segundos, antes de venderse o enviarse; el transfer hook de Token-2022 lo comprueba en cada transferencia entre carteras. Una prueba de ataque de 718 transacciones en Solana devnet no rompió ninguna de las dos reglas. Un sándwich más lento, que espera a que pase el plazo, todavía puede ganar a costa de un trader que acepta un deslizamiento de precio amplio. Eliminarlo del todo requiere liquidación por lotes, que es lo que hace PoEF (sección 7).</p>
 <h2>4. Para creadores</h2>
 <ul>
 <li>Lanzar cuesta una transacción de red. No hay comisión de listado.</li>
@@ -1689,7 +1689,7 @@
 </tbody></table></div>
 <p>Despliegue de prueba en Sepolia:</p>
 <ul>
-<li>Fábrica de la plataforma: <code>0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6</code> (plan 2), <code>0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19</code> (plan 3), <code>0x556c50F2531088Ad9346a17Df325fdC792B098ac</code> (la más nueva, con la regla del mismo bloque)</li>
+<li>Fábrica de la plataforma: <code>0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6</code> (plan 2), <code>0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19</code> (plan 3), <code>0x457E3C01DDD350600015CA1c8481631dFDffe4Ac</code> (la más nueva, con la regla del mismo bloque)</li>
 <li>Solana devnet: <code>GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W</code> (plan 2), <code>DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ</code> (plan 3), <code>6bvnGVQJxHsXz1HE3hW97mxXAKk2bL5R7zyWXrjbsmDi</code> (la más nueva: Token-2022 con la espera de 10 slots)</li>
 <li>Sitio: <a rel="noopener" href="https://landingpad.fun/">https://landingpad.fun/</a></li>
 <li>Código: <a rel="noopener" href="https://github.com/w8nwzbf9h5-svg/jisr-launchpad">https://github.com/w8nwzbf9h5-svg/jisr-launchpad</a></li>
@@ -1950,7 +1950,7 @@
 </tbody></table></div>
 <p>कॉइन और मार्केट कॉन्ट्रैक्ट का कोई मालिक नहीं है, न अपग्रेड है, न रोकने का विकल्प, न पैसा निकालने का फ़ंक्शन। लॉन्च के बाद बनाने वाले के पास कोई विशेष अधिकार नहीं रहता। टेस्ट उन सभी फ़ंक्शन की पूरी सूची तय रखते हैं जो स्थिति बदल सकते हैं, इसलिए कोई एडमिन फ़ंक्शन जोड़ने पर बिल्ड फ़ेल हो जाता है।</p>
 <p>इस डिज़ाइन की कीमत: अगर लॉन्च के बाद कोई बग मिलता है, तो कोई भी चालू मार्केट को रोक या ठीक नहीं कर सकता।</p>
-<p><strong>सैंडविच ट्रेड के ख़िलाफ़ नियम।</strong> सैंडविच का मतलब है कि कोई बॉट किसी ट्रेडर से ठीक पहले ख़रीदे और ठीक बाद बेच दे, और अंतर अपने पास रख ले। सबसे नए टेस्ट बिल्ड इसके तेज़ रूप को अस्वीकार करते हैं। EVM नेटवर्क पर कोई वॉलेट उसी ब्लॉक में कॉइन न बेच सकता है न भेज सकता है जिसमें उसने उसे ख़रीदा (Sepolia पर फ़ैक्टरी <code>0x556c50F2531088Ad9346a17Df325fdC792B098ac</code>)। Solana पर कॉइन को बेचने या भेजने से पहले 10 स्लॉट, लगभग 4 सेकंड, रखना ज़रूरी है; Token-2022 का transfer hook हर वॉलेट-से-वॉलेट ट्रांसफ़र पर इसकी जाँच करता है। Solana devnet पर 718 लेनदेन के हमले के परीक्षण में दोनों में से कोई नियम नहीं टूटा। एक धीमा सैंडविच, जो रोक की अवधि ख़त्म होने तक इंतज़ार करता है, अब भी उस ट्रेडर से मुनाफ़ा कमा सकता है जो कीमत में ज़्यादा फिसलन (slippage) की अनुमति देता है। इसे पूरी तरह हटाने के लिए बैच सेटलमेंट चाहिए, और यही PoEF करता है (खंड 7)।</p>
+<p><strong>सैंडविच ट्रेड के ख़िलाफ़ नियम।</strong> सैंडविच का मतलब है कि कोई बॉट किसी ट्रेडर से ठीक पहले ख़रीदे और ठीक बाद बेच दे, और अंतर अपने पास रख ले। सबसे नए टेस्ट बिल्ड इसके तेज़ रूप को अस्वीकार करते हैं। EVM नेटवर्क पर कोई वॉलेट उसी ब्लॉक में कॉइन न बेच सकता है न भेज सकता है जिसमें उसने उसे ख़रीदा (Sepolia पर फ़ैक्टरी <code>0x457E3C01DDD350600015CA1c8481631dFDffe4Ac</code>)। Solana पर कॉइन को बेचने या भेजने से पहले 10 स्लॉट, लगभग 4 सेकंड, रखना ज़रूरी है; Token-2022 का transfer hook हर वॉलेट-से-वॉलेट ट्रांसफ़र पर इसकी जाँच करता है। Solana devnet पर 718 लेनदेन के हमले के परीक्षण में दोनों में से कोई नियम नहीं टूटा। एक धीमा सैंडविच, जो रोक की अवधि ख़त्म होने तक इंतज़ार करता है, अब भी उस ट्रेडर से मुनाफ़ा कमा सकता है जो कीमत में ज़्यादा फिसलन (slippage) की अनुमति देता है। इसे पूरी तरह हटाने के लिए बैच सेटलमेंट चाहिए, और यही PoEF करता है (खंड 7)।</p>
 <h2>4. बनाने वालों के लिए</h2>
 <ul>
 <li>लॉन्च में एक नेटवर्क ट्रांज़ैक्शन का ख़र्च आता है। कोई लिस्टिंग शुल्क नहीं है।</li>
@@ -2084,7 +2084,7 @@
 </tbody></table></div>
 <p>Sepolia पर टेस्ट डिप्लॉयमेंट:</p>
 <ul>
-<li>प्लेटफ़ॉर्म फ़ैक्टरी: <code>0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6</code> (plan 2), <code>0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19</code> (plan 3), <code>0x556c50F2531088Ad9346a17Df325fdC792B098ac</code> (सबसे नया, एक-ब्लॉक नियम के साथ)</li>
+<li>प्लेटफ़ॉर्म फ़ैक्टरी: <code>0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6</code> (plan 2), <code>0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19</code> (plan 3), <code>0x457E3C01DDD350600015CA1c8481631dFDffe4Ac</code> (सबसे नया, एक-ब्लॉक नियम के साथ)</li>
 <li>Solana devnet: <code>GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W</code> (plan 2), <code>DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ</code> (plan 3), <code>6bvnGVQJxHsXz1HE3hW97mxXAKk2bL5R7zyWXrjbsmDi</code> (सबसे नया: 10 स्लॉट की रोक वाला Token-2022)</li>
 <li>साइट: <a rel="noopener" href="https://landingpad.fun/">https://landingpad.fun/</a></li>
 <li>कोड: <a rel="noopener" href="https://github.com/w8nwzbf9h5-svg/jisr-launchpad">https://github.com/w8nwzbf9h5-svg/jisr-launchpad</a></li>
@@ -2345,7 +2345,7 @@
 </tbody></table></div>
 <p>Les contrats du jeton et du marché n&#39;ont ni propriétaire, ni mise à jour, ni pause, ni fonction de retrait. Le créateur n&#39;a aucun droit particulier après le lancement. Les tests figent la liste complète des fonctions qui peuvent modifier l&#39;état : ajouter une fonction d&#39;administration fait échouer la compilation.</p>
 <p>Le coût de cette conception : si un bug est découvert après le lancement, personne ne peut mettre en pause ni corriger un marché en service.</p>
-<p><strong>Règles contre les attaques sandwich.</strong> Un sandwich, c&#39;est un bot qui achète juste avant un trader et revend juste après, en gardant la différence. Les versions de test les plus récentes refusent sa forme rapide. Sur les réseaux EVM, un portefeuille ne peut ni vendre ni envoyer une pièce dans le bloc où il l&#39;a achetée (fabrique <code>0x556c50F2531088Ad9346a17Df325fdC792B098ac</code> sur Sepolia). Sur Solana, une pièce doit être conservée 10 slots, environ 4 secondes, avant d&#39;être vendue ou envoyée ; le transfer hook de Token-2022 le vérifie à chaque transfert entre portefeuilles. Un test d&#39;attaque de 718 transactions sur Solana devnet n&#39;a enfreint aucune des deux règles. Un sandwich plus lent, qui attend la fin du délai, peut encore gagner aux dépens d&#39;un trader qui accepte un large glissement de prix. Le supprimer complètement exige un règlement par lots, ce que fait PoEF (section 7).</p>
+<p><strong>Règles contre les attaques sandwich.</strong> Un sandwich, c&#39;est un bot qui achète juste avant un trader et revend juste après, en gardant la différence. Les versions de test les plus récentes refusent sa forme rapide. Sur les réseaux EVM, un portefeuille ne peut ni vendre ni envoyer une pièce dans le bloc où il l&#39;a achetée (fabrique <code>0x457E3C01DDD350600015CA1c8481631dFDffe4Ac</code> sur Sepolia). Sur Solana, une pièce doit être conservée 10 slots, environ 4 secondes, avant d&#39;être vendue ou envoyée ; le transfer hook de Token-2022 le vérifie à chaque transfert entre portefeuilles. Un test d&#39;attaque de 718 transactions sur Solana devnet n&#39;a enfreint aucune des deux règles. Un sandwich plus lent, qui attend la fin du délai, peut encore gagner aux dépens d&#39;un trader qui accepte un large glissement de prix. Le supprimer complètement exige un règlement par lots, ce que fait PoEF (section 7).</p>
 <h2>4. Pour les créateurs</h2>
 <ul>
 <li>Lancer un jeton coûte une transaction réseau. Il n&#39;y a pas de frais de listing.</li>
@@ -2479,7 +2479,7 @@
 </tbody></table></div>
 <p>Déploiement de test sur Sepolia :</p>
 <ul>
-<li>Fabrique de la plateforme : <code>0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6</code> (plan 2), <code>0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19</code> (plan 3), <code>0x556c50F2531088Ad9346a17Df325fdC792B098ac</code> (la plus récente, avec la règle du même bloc)</li>
+<li>Fabrique de la plateforme : <code>0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6</code> (plan 2), <code>0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19</code> (plan 3), <code>0x457E3C01DDD350600015CA1c8481631dFDffe4Ac</code> (la plus récente, avec la règle du même bloc)</li>
 <li>Solana devnet: <code>GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W</code> (plan 2), <code>DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ</code> (plan 3), <code>6bvnGVQJxHsXz1HE3hW97mxXAKk2bL5R7zyWXrjbsmDi</code> (la plus récente : Token-2022 avec l&#39;attente de 10 slots)</li>
 <li>Site : <a rel="noopener" href="https://landingpad.fun/">https://landingpad.fun/</a></li>
 <li>Code : <a rel="noopener" href="https://github.com/w8nwzbf9h5-svg/jisr-launchpad">https://github.com/w8nwzbf9h5-svg/jisr-launchpad</a></li>
@@ -2740,7 +2740,7 @@
 </tbody></table></div>
 <p>У контрактов монеты и рынка нет владельца, нет обновления, нет паузы и нет функции вывода. После запуска у создателя нет особых прав. Тесты фиксируют полный список функций, которые могут менять состояние, поэтому добавление административной функции ломает сборку.</p>
 <p>Цена такого решения: если после запуска найдётся ошибка, никто не сможет приостановить или исправить работающий рынок.</p>
-<p><strong>Правила против сэндвич-атак.</strong> Сэндвич — это бот, который покупает прямо перед трейдером и продаёт сразу после него, забирая разницу. Новейшие тестовые версии отклоняют его быструю форму. В сетях EVM кошелёк не может продать или отправить монету в том же блоке, в котором купил её (фабрика <code>0x556c50F2531088Ad9346a17Df325fdC792B098ac</code> в Sepolia). В Solana монету нужно держать 10 слотов, около 4 секунд, прежде чем продать или отправить; transfer hook Token-2022 проверяет это при каждом переводе между кошельками. Тест из 718 атакующих транзакций в Solana devnet не нарушил ни одного из двух правил. Более медленный сэндвич, который ждёт окончания срока, всё ещё может заработать на трейдере, допускающем большое проскальзывание цены. Полностью убрать его можно только расчётом партиями — это и делает PoEF (раздел 7).</p>
+<p><strong>Правила против сэндвич-атак.</strong> Сэндвич — это бот, который покупает прямо перед трейдером и продаёт сразу после него, забирая разницу. Новейшие тестовые версии отклоняют его быструю форму. В сетях EVM кошелёк не может продать или отправить монету в том же блоке, в котором купил её (фабрика <code>0x457E3C01DDD350600015CA1c8481631dFDffe4Ac</code> в Sepolia). В Solana монету нужно держать 10 слотов, около 4 секунд, прежде чем продать или отправить; transfer hook Token-2022 проверяет это при каждом переводе между кошельками. Тест из 718 атакующих транзакций в Solana devnet не нарушил ни одного из двух правил. Более медленный сэндвич, который ждёт окончания срока, всё ещё может заработать на трейдере, допускающем большое проскальзывание цены. Полностью убрать его можно только расчётом партиями — это и делает PoEF (раздел 7).</p>
 <h2>4. Для создателей</h2>
 <ul>
 <li>Запуск стоит одну транзакцию в сети. Платы за листинг нет.</li>
@@ -2874,7 +2874,7 @@
 </tbody></table></div>
 <p>Тестовое развёртывание в Sepolia:</p>
 <ul>
-<li>Фабрика площадки: <code>0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6</code> (plan 2), <code>0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19</code> (plan 3), <code>0x556c50F2531088Ad9346a17Df325fdC792B098ac</code> (новейшая, с правилом одного блока)</li>
+<li>Фабрика площадки: <code>0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6</code> (plan 2), <code>0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19</code> (plan 3), <code>0x457E3C01DDD350600015CA1c8481631dFDffe4Ac</code> (новейшая, с правилом одного блока)</li>
 <li>Solana devnet: <code>GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W</code> (plan 2), <code>DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ</code> (plan 3), <code>6bvnGVQJxHsXz1HE3hW97mxXAKk2bL5R7zyWXrjbsmDi</code> (новейшая: Token-2022 с удержанием 10 слотов)</li>
 <li>Сайт: <a rel="noopener" href="https://landingpad.fun/">https://landingpad.fun/</a></li>
 <li>Код: <a rel="noopener" href="https://github.com/w8nwzbf9h5-svg/jisr-launchpad">https://github.com/w8nwzbf9h5-svg/jisr-launchpad</a></li>
@@ -3135,7 +3135,7 @@
 </tbody></table></div>
 <p>Os contratos da moeda e do mercado não têm dono, nem atualização, nem pausa, nem função de saque. O criador não tem direitos especiais depois do lançamento. Os testes fixam a lista completa das funções que podem alterar o estado, de modo que adicionar uma função administrativa faz a compilação falhar.</p>
 <p>O custo desse desenho: se um erro for encontrado depois do lançamento, ninguém pode pausar nem corrigir um mercado em funcionamento.</p>
-<p><strong>Regras contra ataques sanduíche.</strong> Um sanduíche é um bot que compra logo antes de um trader e vende logo depois, ficando com a diferença. As versões de teste mais recentes recusam a forma rápida. Nas redes EVM uma carteira não pode vender nem enviar uma moeda no mesmo bloco em que a comprou (fábrica <code>0x556c50F2531088Ad9346a17Df325fdC792B098ac</code> na Sepolia). Na Solana uma moeda tem de ser mantida por 10 slots, cerca de 4 segundos, antes de ser vendida ou enviada; o transfer hook do Token-2022 verifica isso em cada transferência entre carteiras. Um teste de ataque com 718 transações na Solana devnet não quebrou nenhuma das duas regras. Um sanduíche mais lento, que espera o prazo passar, ainda pode lucrar com um trader que aceita uma derrapagem de preço larga. Eliminá-lo por completo exige liquidação em lotes, que é o que o PoEF faz (secção 7).</p>
+<p><strong>Regras contra ataques sanduíche.</strong> Um sanduíche é um bot que compra logo antes de um trader e vende logo depois, ficando com a diferença. As versões de teste mais recentes recusam a forma rápida. Nas redes EVM uma carteira não pode vender nem enviar uma moeda no mesmo bloco em que a comprou (fábrica <code>0x457E3C01DDD350600015CA1c8481631dFDffe4Ac</code> na Sepolia). Na Solana uma moeda tem de ser mantida por 10 slots, cerca de 4 segundos, antes de ser vendida ou enviada; o transfer hook do Token-2022 verifica isso em cada transferência entre carteiras. Um teste de ataque com 718 transações na Solana devnet não quebrou nenhuma das duas regras. Um sanduíche mais lento, que espera o prazo passar, ainda pode lucrar com um trader que aceita uma derrapagem de preço larga. Eliminá-lo por completo exige liquidação em lotes, que é o que o PoEF faz (secção 7).</p>
 <h2>4. Para criadores</h2>
 <ul>
 <li>Lançar custa uma transação de rede. Não há taxa de listagem.</li>
@@ -3269,7 +3269,7 @@
 </tbody></table></div>
 <p>Implantação de teste na Sepolia:</p>
 <ul>
-<li>Fábrica da plataforma: <code>0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6</code> (plan 2), <code>0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19</code> (plan 3), <code>0x556c50F2531088Ad9346a17Df325fdC792B098ac</code> (a mais recente, com a regra do mesmo bloco)</li>
+<li>Fábrica da plataforma: <code>0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6</code> (plan 2), <code>0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19</code> (plan 3), <code>0x457E3C01DDD350600015CA1c8481631dFDffe4Ac</code> (a mais recente, com a regra do mesmo bloco)</li>
 <li>Solana devnet: <code>GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W</code> (plan 2), <code>DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ</code> (plan 3), <code>6bvnGVQJxHsXz1HE3hW97mxXAKk2bL5R7zyWXrjbsmDi</code> (a mais recente: Token-2022 com a espera de 10 slots)</li>
 <li>Site: <a rel="noopener" href="https://landingpad.fun/">https://landingpad.fun/</a></li>
 <li>Código: <a rel="noopener" href="https://github.com/w8nwzbf9h5-svg/jisr-launchpad">https://github.com/w8nwzbf9h5-svg/jisr-launchpad</a></li>
@@ -3530,7 +3530,7 @@
 </tbody></table></div>
 <p>Coin ve piyasa sözleşmelerinin sahibi yoktur; yükseltme, durdurma ve para çekme işlevleri de yoktur. Oluşturanın çıkıştan sonra hiçbir özel yetkisi kalmaz. Testler, durumu değiştirebilen işlevlerin tam listesini sabitler; bu yüzden bir yönetici işlevi eklemek derlemeyi başarısız kılar.</p>
 <p>Bu tasarımın bedeli: çıkıştan sonra bir hata bulunursa, kimse çalışan bir piyasayı durduramaz veya düzeltemez.</p>
-<p><strong>Sandviç işlemlerine karşı kurallar.</strong> Sandviç, bir botun bir trader&#39;dan hemen önce alıp hemen sonra satması ve farkı cebine koymasıdır. En yeni test sürümleri bunun hızlı biçimini reddeder. EVM ağlarında bir cüzdan, bir coini satın aldığı blokta satamaz ve gönderemez (Sepolia&#39;da fabrika <code>0x556c50F2531088Ad9346a17Df325fdC792B098ac</code>). Solana&#39;da bir coin satılmadan veya gönderilmeden önce 10 slot, yaklaşık 4 saniye tutulmalıdır; Token-2022 transfer hook&#39;u bunu cüzdanlar arasındaki her transferde kontrol eder. Solana devnet&#39;te 718 işlemlik bir saldırı testi iki kuraldan hiçbirini bozamadı. Bekleme süresinin bitmesini bekleyen daha yavaş bir sandviç, geniş fiyat kaymasına izin veren bir trader&#39;dan hâlâ kâr edebilir. Bunu tamamen ortadan kaldırmak toplu (batch) mutabakat gerektirir; PoEF&#39;in yaptığı da budur (bölüm 7).</p>
+<p><strong>Sandviç işlemlerine karşı kurallar.</strong> Sandviç, bir botun bir trader&#39;dan hemen önce alıp hemen sonra satması ve farkı cebine koymasıdır. En yeni test sürümleri bunun hızlı biçimini reddeder. EVM ağlarında bir cüzdan, bir coini satın aldığı blokta satamaz ve gönderemez (Sepolia&#39;da fabrika <code>0x457E3C01DDD350600015CA1c8481631dFDffe4Ac</code>). Solana&#39;da bir coin satılmadan veya gönderilmeden önce 10 slot, yaklaşık 4 saniye tutulmalıdır; Token-2022 transfer hook&#39;u bunu cüzdanlar arasındaki her transferde kontrol eder. Solana devnet&#39;te 718 işlemlik bir saldırı testi iki kuraldan hiçbirini bozamadı. Bekleme süresinin bitmesini bekleyen daha yavaş bir sandviç, geniş fiyat kaymasına izin veren bir trader&#39;dan hâlâ kâr edebilir. Bunu tamamen ortadan kaldırmak toplu (batch) mutabakat gerektirir; PoEF&#39;in yaptığı da budur (bölüm 7).</p>
 <h2>4. Oluşturanlar için</h2>
 <ul>
 <li>Coin çıkarmak bir ağ işlemine mal olur. Listeleme ücreti yoktur.</li>
@@ -3664,7 +3664,7 @@
 </tbody></table></div>
 <p>Sepolia&#39;daki test kurulumu:</p>
 <ul>
-<li>Platform fabrikası: <code>0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6</code> (plan 2), <code>0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19</code> (plan 3), <code>0x556c50F2531088Ad9346a17Df325fdC792B098ac</code> (en yeni, aynı blok kuralıyla)</li>
+<li>Platform fabrikası: <code>0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6</code> (plan 2), <code>0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19</code> (plan 3), <code>0x457E3C01DDD350600015CA1c8481631dFDffe4Ac</code> (en yeni, aynı blok kuralıyla)</li>
 <li>Solana devnet: <code>GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W</code> (plan 2), <code>DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ</code> (plan 3), <code>6bvnGVQJxHsXz1HE3hW97mxXAKk2bL5R7zyWXrjbsmDi</code> (en yeni: 10 slot beklemeli Token-2022)</li>
 <li>Site: <a rel="noopener" href="https://landingpad.fun/">https://landingpad.fun/</a></li>
 <li>Kod: <a rel="noopener" href="https://github.com/w8nwzbf9h5-svg/jisr-launchpad">https://github.com/w8nwzbf9h5-svg/jisr-launchpad</a></li>
@@ -3925,7 +3925,7 @@
 </tbody></table></div>
 <p>Kontrak koin dan kontrak pasar tidak memiliki pemilik, tidak bisa ditingkatkan, tidak bisa dijeda, dan tidak punya fungsi penarikan. Pembuat tidak memiliki hak khusus setelah peluncuran. Rangkaian pengujian mengunci daftar lengkap fungsi yang bisa mengubah keadaan, sehingga menambahkan fungsi admin akan menggagalkan proses build.</p>
 <p>Harga dari rancangan ini: jika ditemukan bug setelah peluncuran, tidak ada yang bisa menjeda atau memperbaiki pasar yang sedang berjalan.</p>
-<p><strong>Aturan melawan serangan sandwich.</strong> Sandwich adalah bot yang membeli tepat sebelum seorang trader lalu menjual tepat sesudahnya, dan mengambil selisihnya. Versi uji terbaru menolak bentuk cepatnya. Di jaringan EVM, sebuah dompet tidak dapat menjual atau mengirim koin di blok yang sama saat koin itu dibeli (factory <code>0x556c50F2531088Ad9346a17Df325fdC792B098ac</code> di Sepolia). Di Solana, koin harus disimpan selama 10 slot, sekitar 4 detik, sebelum dapat dijual atau dikirim; transfer hook Token-2022 memeriksanya di setiap transfer antardompet. Uji serangan 718 transaksi di Solana devnet tidak melanggar satu pun dari kedua aturan itu. Sandwich yang lebih lambat, yang menunggu masa simpan berakhir, masih bisa untung dari trader yang mengizinkan slippage harga yang lebar. Menghapusnya sepenuhnya memerlukan penyelesaian per batch, dan itulah yang dilakukan PoEF (bagian 7).</p>
+<p><strong>Aturan melawan serangan sandwich.</strong> Sandwich adalah bot yang membeli tepat sebelum seorang trader lalu menjual tepat sesudahnya, dan mengambil selisihnya. Versi uji terbaru menolak bentuk cepatnya. Di jaringan EVM, sebuah dompet tidak dapat menjual atau mengirim koin di blok yang sama saat koin itu dibeli (factory <code>0x457E3C01DDD350600015CA1c8481631dFDffe4Ac</code> di Sepolia). Di Solana, koin harus disimpan selama 10 slot, sekitar 4 detik, sebelum dapat dijual atau dikirim; transfer hook Token-2022 memeriksanya di setiap transfer antardompet. Uji serangan 718 transaksi di Solana devnet tidak melanggar satu pun dari kedua aturan itu. Sandwich yang lebih lambat, yang menunggu masa simpan berakhir, masih bisa untung dari trader yang mengizinkan slippage harga yang lebar. Menghapusnya sepenuhnya memerlukan penyelesaian per batch, dan itulah yang dilakukan PoEF (bagian 7).</p>
 <h2>4. Untuk pembuat koin</h2>
 <ul>
 <li>Peluncuran memerlukan satu transaksi jaringan. Tidak ada biaya listing.</li>
@@ -4059,7 +4059,7 @@
 </tbody></table></div>
 <p>Pemasangan uji di Sepolia:</p>
 <ul>
-<li>Pabrik platform: <code>0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6</code> (plan 2), <code>0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19</code> (plan 3), <code>0x556c50F2531088Ad9346a17Df325fdC792B098ac</code> (terbaru, dengan aturan blok yang sama)</li>
+<li>Pabrik platform: <code>0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6</code> (plan 2), <code>0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19</code> (plan 3), <code>0x457E3C01DDD350600015CA1c8481631dFDffe4Ac</code> (terbaru, dengan aturan blok yang sama)</li>
 <li>Solana devnet: <code>GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W</code> (plan 2), <code>DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ</code> (plan 3), <code>6bvnGVQJxHsXz1HE3hW97mxXAKk2bL5R7zyWXrjbsmDi</code> (terbaru: Token-2022 dengan masa simpan 10 slot)</li>
 <li>Situs: <a rel="noopener" href="https://landingpad.fun/">https://landingpad.fun/</a></li>
 <li>Kode: <a rel="noopener" href="https://github.com/w8nwzbf9h5-svg/jisr-launchpad">https://github.com/w8nwzbf9h5-svg/jisr-launchpad</a></li>

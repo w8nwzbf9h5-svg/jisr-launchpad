@@ -108,7 +108,7 @@ Landing Pad 取消了早期的低价代币，并在每个代币下面放入真�
 
 这种设计的代价是：如果发行后发现漏洞，没有人能够暂停或修补正在运行的市场。
 
-**防三明治交易规则。** 三明治攻击是指机器人在交易者之前买入、紧接着在其之后卖出，赚取差价。最新的测试版本拒绝这种攻击的快速形式。在 EVM 网络上，钱包不能在买入代币的同一个区块内卖出或转出该代币（Sepolia 上的工厂合约 `0x556c50F2531088Ad9346a17Df325fdC792B098ac`）。在 Solana 上，代币必须持有 10 个 slot（约 4 秒）后才能卖出或转出；Token-2022 的 transfer hook 会在每次钱包间转账时检查。在 Solana devnet 上进行的 718 笔攻击交易测试没有打破任何一条规则。等待持有期结束的较慢三明治，仍可能从允许较大价格滑点的交易者身上获利。要彻底消除它，需要批量结算，而这正是 PoEF 所做的（第 7 节）。
+**防三明治交易规则。** 三明治攻击是指机器人在交易者之前买入、紧接着在其之后卖出，赚取差价。最新的测试版本拒绝这种攻击的快速形式。在 EVM 网络上，钱包不能在买入代币的同一个区块内卖出或转出该代币（Sepolia 上的工厂合约 `0x457E3C01DDD350600015CA1c8481631dFDffe4Ac`）。在 Solana 上，代币必须持有 10 个 slot（约 4 秒）后才能卖出或转出；Token-2022 的 transfer hook 会在每次钱包间转账时检查。在 Solana devnet 上进行的 718 笔攻击交易测试没有打破任何一条规则。等待持有期结束的较慢三明治，仍可能从允许较大价格滑点的交易者身上获利。要彻底消除它，需要批量结算，而这正是 PoEF 所做的（第 7 节）。
 
 ## 4. 给创建者
 
@@ -188,7 +188,7 @@ PoEF 是 Landing Pad 面向可验证市场的研究协议。它由两部分组�
 
 Sepolia 上的测试部署：
 
-- 平台工厂合约：`0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x556c50F2531088Ad9346a17Df325fdC792B098ac` （最新，含同区块规则）
+- 平台工厂合约：`0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x457E3C01DDD350600015CA1c8481631dFDffe4Ac` （最新，含同区块规则）
 - Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3), `6bvnGVQJxHsXz1HE3hW97mxXAKk2bL5R7zyWXrjbsmDi` （最新：带 10 slot 持有期的 Token-2022）
 - 网站：https://landingpad.fun/
 - 代码：https://github.com/w8nwzbf9h5-svg/jisr-launchpad

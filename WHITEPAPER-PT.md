@@ -108,7 +108,7 @@ Os contratos da moeda e do mercado não têm dono, nem atualização, nem pausa,
 
 O custo desse desenho: se um erro for encontrado depois do lançamento, ninguém pode pausar nem corrigir um mercado em funcionamento.
 
-**Regras contra ataques sanduíche.** Um sanduíche é um bot que compra logo antes de um trader e vende logo depois, ficando com a diferença. As versões de teste mais recentes recusam a forma rápida. Nas redes EVM uma carteira não pode vender nem enviar uma moeda no mesmo bloco em que a comprou (fábrica `0x556c50F2531088Ad9346a17Df325fdC792B098ac` na Sepolia). Na Solana uma moeda tem de ser mantida por 10 slots, cerca de 4 segundos, antes de ser vendida ou enviada; o transfer hook do Token-2022 verifica isso em cada transferência entre carteiras. Um teste de ataque com 718 transações na Solana devnet não quebrou nenhuma das duas regras. Um sanduíche mais lento, que espera o prazo passar, ainda pode lucrar com um trader que aceita uma derrapagem de preço larga. Eliminá-lo por completo exige liquidação em lotes, que é o que o PoEF faz (secção 7).
+**Regras contra ataques sanduíche.** Um sanduíche é um bot que compra logo antes de um trader e vende logo depois, ficando com a diferença. As versões de teste mais recentes recusam a forma rápida. Nas redes EVM uma carteira não pode vender nem enviar uma moeda no mesmo bloco em que a comprou (fábrica `0x457E3C01DDD350600015CA1c8481631dFDffe4Ac` na Sepolia). Na Solana uma moeda tem de ser mantida por 10 slots, cerca de 4 segundos, antes de ser vendida ou enviada; o transfer hook do Token-2022 verifica isso em cada transferência entre carteiras. Um teste de ataque com 718 transações na Solana devnet não quebrou nenhuma das duas regras. Um sanduíche mais lento, que espera o prazo passar, ainda pode lucrar com um trader que aceita uma derrapagem de preço larga. Eliminá-lo por completo exige liquidação em lotes, que é o que o PoEF faz (secção 7).
 
 ## 4. Para criadores
 
@@ -188,7 +188,7 @@ No mercado de teste da Sepolia, o lote 8 passou em sete motores; Accountability 
 
 Implantação de teste na Sepolia:
 
-- Fábrica da plataforma: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x556c50F2531088Ad9346a17Df325fdC792B098ac` (a mais recente, com a regra do mesmo bloco)
+- Fábrica da plataforma: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x457E3C01DDD350600015CA1c8481631dFDffe4Ac` (a mais recente, com a regra do mesmo bloco)
 - Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3), `6bvnGVQJxHsXz1HE3hW97mxXAKk2bL5R7zyWXrjbsmDi` (a mais recente: Token-2022 com a espera de 10 slots)
 - Site: https://landingpad.fun/
 - Código: https://github.com/w8nwzbf9h5-svg/jisr-launchpad

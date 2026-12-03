@@ -108,7 +108,7 @@ The coin and market contracts have no owner, no upgrade path, no pause and no wi
 
 The cost of this design: if a bug is found after launch, nobody can pause or patch a live market.
 
-**Rules against sandwich trades.** A sandwich is a bot buying just before a trader and selling just after, keeping the difference. The newest test builds refuse the fast version of it. On EVM networks a wallet cannot sell or send a coin in the same block in which it bought it (factory `0x556c50F2531088Ad9346a17Df325fdC792B098ac` on Sepolia). On Solana a coin must be held for 10 slots, about 4 seconds, before it can be sold or sent; the Token-2022 transfer hook checks this on every wallet-to-wallet transfer. An attack run of 718 transactions on Solana devnet broke neither rule. A slower sandwich that waits past the hold can still profit from a trader who allows a wide price slippage. Removing it completely needs batch settlement, which is what PoEF does (section 7).
+**Rules against sandwich trades.** A sandwich is a bot buying just before a trader and selling just after, keeping the difference. The newest test builds refuse the fast version of it. On EVM networks a wallet cannot sell or send a coin in the same block in which it bought it (factory `0x457E3C01DDD350600015CA1c8481631dFDffe4Ac` on Sepolia). On Solana a coin must be held for 10 slots, about 4 seconds, before it can be sold or sent; the Token-2022 transfer hook checks this on every wallet-to-wallet transfer. An attack run of 718 transactions on Solana devnet broke neither rule. A slower sandwich that waits past the hold can still profit from a trader who allows a wide price slippage. Removing it completely needs batch settlement, which is what PoEF does (section 7).
 
 ## 4. For creators
 
@@ -188,7 +188,7 @@ On the Sepolia test market, batch 8 passed seven engines; Accountability did not
 
 Test deployment on Sepolia:
 
-- Launchpad factory: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x556c50F2531088Ad9346a17Df325fdC792B098ac` (newest, with the same-block rule)
+- Launchpad factory: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x457E3C01DDD350600015CA1c8481631dFDffe4Ac` (newest, with the same-block rule)
 - Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3), `6bvnGVQJxHsXz1HE3hW97mxXAKk2bL5R7zyWXrjbsmDi` (newest: Token-2022 with the 10-slot hold)
 - Site: https://landingpad.fun/
 - Code: https://github.com/w8nwzbf9h5-svg/jisr-launchpad

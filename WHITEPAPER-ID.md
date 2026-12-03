@@ -108,7 +108,7 @@ Kontrak koin dan kontrak pasar tidak memiliki pemilik, tidak bisa ditingkatkan, 
 
 Harga dari rancangan ini: jika ditemukan bug setelah peluncuran, tidak ada yang bisa menjeda atau memperbaiki pasar yang sedang berjalan.
 
-**Aturan melawan serangan sandwich.** Sandwich adalah bot yang membeli tepat sebelum seorang trader lalu menjual tepat sesudahnya, dan mengambil selisihnya. Versi uji terbaru menolak bentuk cepatnya. Di jaringan EVM, sebuah dompet tidak dapat menjual atau mengirim koin di blok yang sama saat koin itu dibeli (factory `0x556c50F2531088Ad9346a17Df325fdC792B098ac` di Sepolia). Di Solana, koin harus disimpan selama 10 slot, sekitar 4 detik, sebelum dapat dijual atau dikirim; transfer hook Token-2022 memeriksanya di setiap transfer antardompet. Uji serangan 718 transaksi di Solana devnet tidak melanggar satu pun dari kedua aturan itu. Sandwich yang lebih lambat, yang menunggu masa simpan berakhir, masih bisa untung dari trader yang mengizinkan slippage harga yang lebar. Menghapusnya sepenuhnya memerlukan penyelesaian per batch, dan itulah yang dilakukan PoEF (bagian 7).
+**Aturan melawan serangan sandwich.** Sandwich adalah bot yang membeli tepat sebelum seorang trader lalu menjual tepat sesudahnya, dan mengambil selisihnya. Versi uji terbaru menolak bentuk cepatnya. Di jaringan EVM, sebuah dompet tidak dapat menjual atau mengirim koin di blok yang sama saat koin itu dibeli (factory `0x457E3C01DDD350600015CA1c8481631dFDffe4Ac` di Sepolia). Di Solana, koin harus disimpan selama 10 slot, sekitar 4 detik, sebelum dapat dijual atau dikirim; transfer hook Token-2022 memeriksanya di setiap transfer antardompet. Uji serangan 718 transaksi di Solana devnet tidak melanggar satu pun dari kedua aturan itu. Sandwich yang lebih lambat, yang menunggu masa simpan berakhir, masih bisa untung dari trader yang mengizinkan slippage harga yang lebar. Menghapusnya sepenuhnya memerlukan penyelesaian per batch, dan itulah yang dilakukan PoEF (bagian 7).
 
 ## 4. Untuk pembuat koin
 
@@ -188,7 +188,7 @@ Di pasar uji Sepolia, batch 8 lolos tujuh mesin; Accountability tidak berlaku, k
 
 Pemasangan uji di Sepolia:
 
-- Pabrik platform: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x556c50F2531088Ad9346a17Df325fdC792B098ac` (terbaru, dengan aturan blok yang sama)
+- Pabrik platform: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x457E3C01DDD350600015CA1c8481631dFDffe4Ac` (terbaru, dengan aturan blok yang sama)
 - Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3), `6bvnGVQJxHsXz1HE3hW97mxXAKk2bL5R7zyWXrjbsmDi` (terbaru: Token-2022 dengan masa simpan 10 slot)
 - Situs: https://landingpad.fun/
 - Kode: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
