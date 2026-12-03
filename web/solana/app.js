@@ -58,7 +58,11 @@
     6006: "Only the admin can do this.", 6007: "This stablecoin is not supported.", 6008: "The amount is too large.",
     6011: "The creator's wallet can hold 5% of the supply at most.",
     6012: "The creator's coins are locked: nothing can be sold for 30 days after launch, then 3% of what was bought unlocks each day.",
-    6013: "You bought this coin a moment ago. A wallet can sell or send a coin about 4 seconds after buying it; wait a moment and try again."
+    6013: "You bought this coin a moment ago. A wallet can sell or send a coin about 4 seconds after buying it; wait a moment and try again.",
+    6014: "Buying and launching are paused on this network for now. Selling to the floor is always open.",
+    6015: "This is a limited launch: one buy can cost at most the cap shown on the page. Buy a smaller amount.",
+    6016: "This is a limited launch: this coin's reserve has reached its cap for now. You can still sell, and buying opens again when others sell or the cap is raised.",
+    6017: "Caps can only be raised or removed once a coin exists."
   };
   function explain(e) {
     const t = String((e && (e.message || e)) || "");
@@ -162,7 +166,9 @@
       (S.wallet && S.sol < LOW_SOL ? " Your wallet has almost no SOL for network fees" + (!TEST ? "." : ": ") + (!TEST ? "" : helperKey()
         ? '<button class="linkbtn" data-act="solFaucet">Get SOL for fees</button>.'
         : '<a class="linkbtn" href="https://faucet.solana.com" target="_blank" rel="noopener">get devnet SOL</a>.') : "") +
-      (C.peer ? ' <a class="linkbtn" href="solana.html?net=' + esc(C.peer.key) + '">' + esc(C.peer.label) + "</a>" : "");
+      (C.peer ? ' <a class="linkbtn" href="solana.html?net=' + esc(C.peer.key) + '">' + esc(C.peer.label) + "</a>" : "") +
+      (S.cfg && S.cfg.buysPaused ? " Buying and launching are paused for now; selling to the floor is open." :
+        S.cfg && (S.cfg.maxBuy || S.cfg.maxReserve) ? " Limited launch: " + [S.cfg.maxBuy ? "at most " + fUsd(S.cfg.maxBuy) + " per buy" : "", S.cfg.maxReserve ? "at most " + fUsd(S.cfg.maxReserve) + " in each coin's reserve" : ""].filter(Boolean).join(", ") + "." : "");
     $("#specPay").textContent = TEST ? "Test dollars" : CUR;
     for (const v of ["board", "coin", "launch", "setup"]) $("#v-" + v).hidden = v !== shown();
     document.querySelectorAll("nav [data-act=nav]").forEach((b) => b.setAttribute("aria-current", b.dataset.v === S.view ? "page" : "false"));
@@ -202,7 +208,7 @@
       '<span class="st">' + pills(m) + "</span></button>").join("");
   }
   /* Shown only to the admin wallet and to a wallet named as the next admin. The admin can change the wallet
-     that receives the launchpad's 2% fee and hand the admin role on. The program gives the admin no other power. */
+     that receives the launchpad's 0.50% fee, hand the admin role on, and run a limited launch (pause buying, cap buys). It cannot touch a coin or a reserve, or stop a sale. */
   function renderAdmin() {
     const el = $("#adminBox"), c = S.cfg, w = S.wallet;
     const isAdmin = w && c && c.admin.equals(w), isNext = w && c && c.pendingAdmin.equals(w);
@@ -210,12 +216,18 @@
     const waiting = !c.pendingAdmin.equals(web3.PublicKey.default);
     el.innerHTML = '<div class="card"><span class="label">Launchpad admin</span>' +
       (isNext ? '<p class="note">This wallet has been named the next admin of the launchpad. Accepting takes the role over from <span class="num">' + short(c.admin.toBase58()) + '</span>.</p><button class="btn primary" data-act="admAccept">Accept the admin role</button>' : "") +
-      (isAdmin ? '<p class="note">Your wallet is the admin. The admin can change the wallet that receives the launchpad&#39;s 2% fee and hand the admin role on. It cannot touch any coin or any reserve.</p>' +
+      (isAdmin ? '<p class="note">Your wallet is the admin. The admin can change the wallet that receives the launchpad&#39;s 0.50% fee, hand the admin role on, and run a limited launch. It cannot touch any coin or any reserve, or stop anyone selling.</p>' +
         '<div class="kv"><span>Platform wallet now</span><b class="num">' + short(c.platformWallet.toBase58()) + "</b></div>" +
         '<div class="field"><label for="admWallet">New platform wallet</label><input type="text" id="admWallet" autocomplete="off" placeholder="Solana wallet address"></div>' +
         '<button class="btn" data-act="admWallet">Change the platform wallet</button>' +
         '<div class="field"><label for="admNext">Hand the admin role to</label><input type="text" id="admNext" autocomplete="off" placeholder="Solana wallet address"></div>' +
         '<button class="btn" data-act="admNext">Name the next admin</button>' +
+        '<span class="label" style="margin-top:14px">Limited launch</span>' +
+        '<p class="note">Buying is ' + (c.buysPaused ? "<b>paused</b>" : "open") + '. Cap per buy: ' + (c.maxBuy ? fUsd(c.maxBuy) : "none") + '. Cap per coin reserve: ' + (c.maxReserve ? fUsd(c.maxReserve) : "none") + '. Selling is never paused. Before the first coin any caps can be set; after it they can only be raised or removed.</p>' +
+        '<button class="btn" data-act="admPause">' + (c.buysPaused ? "Reopen buying" : "Pause buying and launching") + "</button>" +
+        '<div class="field"><label for="admMaxBuy">Cap per buy, in dollars (0 = none)</label><input type="text" id="admMaxBuy" inputmode="decimal" value="' + (c.maxBuy ? Number(c.maxBuy) / 1e6 : 500) + '"></div>' +
+        '<div class="field"><label for="admMaxRes">Cap per coin reserve, in dollars (0 = none)</label><input type="text" id="admMaxRes" inputmode="decimal" value="' + (c.maxReserve ? Number(c.maxReserve) / 1e6 : 50000) + '"></div>' +
+        '<button class="btn" data-act="admLimits">Set the caps</button>' +
         '<p class="hint">' + (waiting ? 'Waiting for <span class="num">' + short(c.pendingAdmin.toBase58()) + "</span> to accept. Until then you stay the admin." : "The wallet you name becomes the admin only after it accepts here. Until then you stay the admin.") + "</p>" : "") +
       '<div class="err" id="admErr" role="alert" hidden></div></div>';
   }
@@ -526,6 +538,20 @@
       toast("The platform wallet is now " + short(key.toBase58()) + ".");
     });
   }
+  const dollars = (id) => { const v = ($(id).value || "0").trim(); if (!/^\d+(\.\d{1,6})?$/.test(v)) return null; const [w, f = ""] = v.split("."); return BigInt(w) * 1000000n + BigInt((f + "000000").slice(0, 6)); };
+  const doAdmPause = () => run("Confirm in your wallet…", async () => {
+    const paused = !S.cfg.buysPaused;
+    await send([J.setBuysPausedIx(S.programId, S.wallet, paused)]);
+    toast(paused ? "Buying and launching are paused. Selling stays open." : "Buying is open again.");
+  });
+  function doAdmLimits() {
+    const b = dollars("#admMaxBuy"), r = dollars("#admMaxRes"), err = $("#admErr");
+    if (b === null || r === null) { if (err) { err.textContent = "Enter the caps as dollar amounts."; err.hidden = false; } return; }
+    run("Confirm in your wallet to set the caps…", async () => {
+      await send([J.setLimitsIx(S.programId, S.wallet, b, r)]);
+      toast("The caps are set.");
+    });
+  }
   function doAdmNext() {
     const key = addressFrom("#admNext"); if (!key) return;
     run("Confirm in your wallet to name the next admin…", async () => {
@@ -604,6 +630,8 @@
     else if (a === "payCreator") doPay(true);
     else if (a === "payPlatform") doPay(false);
     else if (a === "admWallet") doAdmWallet();
+    else if (a === "admPause") doAdmPause();
+    else if (a === "admLimits") doAdmLimits();
     else if (a === "admNext") doAdmNext();
     else if (a === "admAccept") doAdmAccept();
   });

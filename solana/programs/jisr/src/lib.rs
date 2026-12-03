@@ -73,6 +73,9 @@ pub mod jisr {
         config.sale_price = sale_price;
         config.coin_count = 0;
         config.bump = ctx.bumps.config;
+        config.buys_paused = false;
+        config.max_buy = 0;
+        config.max_reserve = 0;
         Ok(())
     }
 
@@ -80,6 +83,25 @@ pub mod jisr {
     pub fn set_platform_wallet(ctx: Context<AdminOnly>, new_wallet: Pubkey) -> Result<()> {
         ctx.accounts.config.platform_wallet = new_wallet;
         emit!(PlatformWalletChanged { new_wallet });
+        Ok(())
+    }
+
+    /// Limited launch: pause or resume buying and launching. Selling is never paused. Admin only.
+    pub fn set_buys_paused(ctx: Context<AdminOnly>, paused: bool) -> Result<()> {
+        ctx.accounts.config.buys_paused = paused;
+        emit!(BuysPaused { paused });
+        Ok(())
+    }
+
+    /// Limited launch: cap each buy and each coin's reserve (0 = no cap). Any values before the first coin;
+    /// after it each cap can only be raised or removed, never lowered. Admin only.
+    pub fn set_limits(ctx: Context<AdminOnly>, max_buy: u64, max_reserve: u64) -> Result<()> {
+        let config = &mut ctx.accounts.config;
+        let rises = |old: u64, new: u64| new == 0 || (old != 0 && new >= old);
+        require!(config.coin_count == 0 || (rises(config.max_buy, max_buy) && rises(config.max_reserve, max_reserve)), JisrError::LimitsOnlyRise);
+        config.max_buy = max_buy;
+        config.max_reserve = max_reserve;
+        emit!(LimitsChanged { max_buy, max_reserve });
         Ok(())
     }
 
@@ -107,6 +129,7 @@ pub mod jisr {
     /// someone else and can be changed by them; this program cannot be changed. If that program ever stops
     /// accepting this call, coins can still be launched without it, and trading never depends on it.
     pub fn create_coin(ctx: Context<CreateCoin>, name: String, symbol: String, uri: String, metadata_uri: Option<String>) -> Result<()> {
+        require!(!ctx.accounts.config.buys_paused, JisrError::BuyingPaused);
         require!(
             (2..=32).contains(&name.len())
                 && (2..=10).contains(&symbol.len())
@@ -247,6 +270,7 @@ pub mod jisr {
         let floor_before = m.floor_price;
         let graduated_now = m.apply_buy(&q).map_err(JisrError::from)?;
         ctx.accounts.market.store(&m);
+        check_buy(&ctx.accounts.config, q.total, m.floor_reserve, m.premium_reserve)?;
 
         let coin_mint = ctx.accounts.market.coin_mint;
         let bump = [ctx.accounts.market.bump];
@@ -338,6 +362,7 @@ pub mod jisr {
         let floor_before = m.floor_price;
         let graduated_now = m.apply_buy_protected(&q, kept).map_err(JisrError::from)?;
         ctx.accounts.market.store(&m);
+        check_buy(&ctx.accounts.config, q.total, m.floor_reserve, m.premium_reserve)?;
         let p = &mut ctx.accounts.protection;
         p.owner = ctx.accounts.buyer.key();
         p.market = ctx.accounts.market.key();
@@ -570,6 +595,12 @@ pub struct Config {
     pub sale_price: u128,
     pub coin_count: u64,
     pub bump: u8,
+    /// Limited launch. While true, nobody can buy or launch a coin; selling is never affected.
+    pub buys_paused: bool,
+    /// Most one buy may cost, fees included, in stablecoin base units. 0 means no cap.
+    pub max_buy: u64,
+    /// Most one coin's reserves (floor plus premium) may hold after a buy. 0 means no cap.
+    pub max_reserve: u64,
 }
 
 #[account]
@@ -979,6 +1010,17 @@ pub struct PlatformWalletChanged {
     pub new_wallet: Pubkey,
 }
 
+#[event]
+pub struct BuysPaused {
+    pub paused: bool,
+}
+
+#[event]
+pub struct LimitsChanged {
+    pub max_buy: u64,
+    pub max_reserve: u64,
+}
+
 #[error_code]
 pub enum JisrError {
     #[msg("Enter an amount greater than zero")]
@@ -1009,6 +1051,23 @@ pub enum JisrError {
     CreatorLocked,
     #[msg("A wallet can sell or send a coin only about 4 seconds (10 slots) after buying it")]
     SameSlot,
+    #[msg("Buying and launching are paused for now; selling is open")]
+    BuyingPaused,
+    #[msg("Limited launch: this buy is above the cap per buy")]
+    BuyTooLarge,
+    #[msg("Limited launch: this coin's reserve has reached its cap")]
+    ReserveFull,
+    #[msg("Caps can only be raised or removed once a coin exists")]
+    LimitsOnlyRise,
+}
+
+/// Limited launch: refuse a buy while buying is paused or when it passes a cap. Never used on a sale.
+fn check_buy(config: &Config, paid: u64, floor_reserve: u64, premium_reserve: u64) -> Result<()> {
+    require!(!config.buys_paused, JisrError::BuyingPaused);
+    require!(config.max_buy == 0 || paid <= config.max_buy, JisrError::BuyTooLarge);
+    let reserve = floor_reserve.checked_add(premium_reserve).ok_or(JisrError::Overflow)?;
+    require!(config.max_reserve == 0 || reserve <= config.max_reserve, JisrError::ReserveFull);
+    Ok(())
 }
 
 impl From<MathError> for JisrError {

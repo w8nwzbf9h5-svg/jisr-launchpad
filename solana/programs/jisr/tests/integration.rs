@@ -768,3 +768,50 @@ async fn no_sell_or_send_in_the_slot_of_a_buy() {
     env.send(vec![coin_transfer(&coin, &a_coin, &b_coin, &a.pubkey(), M)], &[&a]).await.unwrap();
     env.check(&coin).await;
 }
+
+#[tokio::test]
+async fn limited_launch_pauses_buying_and_caps_buys_never_sales() {
+    let mut env = Env::new().await;
+    let admin = env.user(0).await;
+    let platform = Keypair::new();
+    env.initialize(&admin, platform.pubkey()).await;
+    let admin_ix = |data: Vec<u8>, signer: Pubkey, env: &Env| Instruction {
+        program_id: jisr::ID,
+        accounts: jisr::accounts::AdminOnly { admin: signer, config: env.config }.to_account_metas(None),
+        data,
+    };
+    let limits = |b: u64, r: u64| jisr::instruction::SetLimits { max_buy: b, max_reserve: r }.data();
+    let pause = |p: bool| jisr::instruction::SetBuysPaused { paused: p }.data();
+    // caps are free before the first coin: $500 a buy, $2,000 a coin's reserve
+    env.send(vec![admin_ix(limits(1_000 * USD, 50_000 * USD), admin.pubkey(), &env)], &[&admin]).await.unwrap();
+    env.send(vec![admin_ix(limits(500 * USD, 2_000 * USD), admin.pubkey(), &env)], &[&admin]).await.unwrap();
+    let stranger = env.user(0).await;
+    assert!(env.send(vec![admin_ix(limits(0, 0), stranger.pubkey(), &env)], &[&stranger]).await.is_err(), "only the admin sets caps");
+
+    let creator = env.user(0).await;
+    let coin = env.create_coin(&creator, "Cap Coin", "CAP").await.unwrap();
+    let buyers = [env.user(10_000).await, env.user(10_000).await, env.user(10_000).await, env.user(10_000).await, env.user(10_000).await];
+    let lot = 4_937_500 * COIN; // $500 with the 1.25% fee: exactly the cap
+    assert!(env.buy(&coin, &buyers[0], lot + COIN, u64::MAX).await.is_err(), "a buy above the cap is refused");
+    for b in buyers.iter().take(4) {
+        env.buy(&coin, b, lot, u64::MAX).await.unwrap();
+    }
+    assert!(env.buy(&coin, &buyers[4], lot, u64::MAX).await.is_err(), "the fifth $500 buy would pass the $2,000 reserve cap");
+    // a sale is never capped, and frees room for the next buyer
+    env.sell(&coin, &buyers[0], lot).await.unwrap();
+    env.buy(&coin, &buyers[4], lot, u64::MAX).await.unwrap();
+
+    // once a coin exists, caps only rise or go
+    assert!(env.send(vec![admin_ix(limits(400 * USD, 2_000 * USD), admin.pubkey(), &env)], &[&admin]).await.is_err(), "a lower cap is refused");
+    env.send(vec![admin_ix(limits(1_000 * USD, 0), admin.pubkey(), &env)], &[&admin]).await.unwrap();
+    assert!(env.send(vec![admin_ix(limits(1_000 * USD, 90_000 * USD), admin.pubkey(), &env)], &[&admin]).await.is_err(), "a removed cap does not come back");
+
+    // the pause stops buying and launching, never selling
+    env.send(vec![admin_ix(pause(true), admin.pubkey(), &env)], &[&admin]).await.unwrap();
+    assert!(env.buy(&coin, &buyers[1], COIN, u64::MAX).await.is_err(), "no buys while paused");
+    assert!(env.create_coin(&creator, "Second", "TWO").await.is_err(), "no launches while paused");
+    env.sell(&coin, &buyers[1], lot).await.unwrap();
+    env.send(vec![admin_ix(pause(false), admin.pubkey(), &env)], &[&admin]).await.unwrap();
+    env.buy(&coin, &buyers[1], COIN, u64::MAX).await.unwrap();
+    env.check(&coin).await;
+}

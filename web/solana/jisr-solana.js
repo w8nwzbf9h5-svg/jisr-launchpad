@@ -176,7 +176,7 @@
   /* ---------- reading accounts ---------- */
   const DISC = {
     initialize: [175, 175, 109, 31, 13, 152, 155, 237], set_platform_wallet: [148, 153, 158, 72, 12, 69, 43, 12],
-    propose_admin: [121, 214, 199, 212, 87, 39, 117, 234], accept_admin: [112, 42, 45, 90, 116, 181, 13, 170],
+    propose_admin: [121, 214, 199, 212, 87, 39, 117, 234], set_buys_paused: [198, 216, 178, 80, 242, 57, 217, 40], set_limits: [207, 50, 250, 67, 211, 33, 70, 91], accept_admin: [112, 42, 45, 90, 116, 181, 13, 170],
     create_coin: [208, 85, 34, 37, 235, 182, 111, 78], buy: [102, 6, 61, 18, 1, 218, 235, 234], sell: [51, 230, 133, 164, 1, 127, 131, 173],
     claim_creator_fees: [0, 23, 125, 234, 156, 118, 134, 89], sweep_platform_fees: [190, 168, 25, 182, 75, 123, 135, 189], reinforce: [254, 170, 163, 213, 240, 38, 189, 205],
     buy_protected: [7, 97, 46, 240, 88, 144, 191, 88], sell_protected: [33, 1, 6, 27, 110, 5, 98, 127], reclaim_protection: [64, 14, 172, 171, 78, 11, 194, 60],
@@ -199,7 +199,12 @@
   }
   function decodeConfig(data) {
     const r = reader(data, "Config");
-    return { admin: r.key(), pendingAdmin: r.key(), platformWallet: r.key(), stableMint: r.key(), salePrice: r.u128(), coinCount: r.u64(), bump: r.u8() };
+    const c = { admin: r.key(), pendingAdmin: r.key(), platformWallet: r.key(), stableMint: r.key(), salePrice: r.u128(), coinCount: r.u64(), bump: r.u8() };
+    // limited launch (programs from deployment 15 on); older configs end before it
+    c.buysPaused = r.left() >= 1 ? r.u8() !== 0 : false;
+    c.maxBuy = r.left() >= 8 ? r.u64() : 0n;
+    c.maxReserve = r.left() >= 8 ? r.u64() : 0n;
+    return c;
   }
   function decodeMarket(data) {
     const r = reader(data, "Market");
@@ -315,6 +320,13 @@
 
   function initializeIx(programId, admin, stableMint, platformWallet) {
     return ix(programId, "initialize", [meta(admin, true, true), meta(configAddress(programId), true), meta(stableMint), meta(SystemProgram.programId)], [platformWallet.toBytes()]);
+  }
+  /* Limited launch, admin only: pause buying and launching (never selling), and set the caps (0 = none). */
+  function setBuysPausedIx(programId, admin, paused) {
+    return ix(programId, "set_buys_paused", [meta(admin, false, true), meta(configAddress(programId), true)], [Uint8Array.of(paused ? 1 : 0)]);
+  }
+  function setLimitsIx(programId, admin, maxBuy, maxReserve) {
+    return ix(programId, "set_limits", [meta(admin, false, true), meta(configAddress(programId), true)], [le8(maxBuy), le8(maxReserve)]);
   }
   function setPlatformWalletIx(programId, admin, newWallet) {
     return ix(programId, "set_platform_wallet", [meta(admin, false, true), meta(configAddress(programId), true)], [newWallet.toBytes()]);
@@ -497,7 +509,7 @@
     quoteBuy, quoteBuyProtected, protectionReturn, buyImpact, safeParts, quoteSell, coinsForBudget, currentPrice, marketCap, outstanding,
     configAddress, coinMintAddress, marketAddress, protectionAddress, getProtection, decodeProtection, metadataAddress, metadataUri, ata,
     decodeConfig, decodeMarket, decodeMint, decodeMetadata, tokenAmount, getConfig, getMarkets, getMarket, getBalances,
-    ensureAtaIx, initializeIx, setPlatformWalletIx, proposeAdminIx, acceptAdminIx, createCoinIxs, buyIxs, sellIxs, buyProtectedIxs, sellProtectedIxs, reclaimProtectionIxs, claimCreatorFeesIxs, sweepPlatformFeesIxs, readyPayoutIxs, reinforceIx,
+    ensureAtaIx, initializeIx, setPlatformWalletIx, setBuysPausedIx, setLimitsIx, proposeAdminIx, acceptAdminIx, createCoinIxs, buyIxs, sellIxs, buyProtectedIxs, sellProtectedIxs, reclaimProtectionIxs, claimCreatorFeesIxs, sweepPlatformFeesIxs, readyPayoutIxs, reinforceIx,
     TEST_DOLLAR, createTestDollarIxs, testDollarFaucetIxs, packMeta, unpackMeta, photoUrl, byteLength, setCurveVersion, curveMax, setFees, feeBps
   };
 });
