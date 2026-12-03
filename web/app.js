@@ -177,6 +177,7 @@
     chainId: null, cfg: null, ro: null, wallet: null, signer: null, account: null,
     factory: null, stable: null, router: null, weth: null,
     view: "board", cur: null, m: null, board: [],
+    mode: "instant", laneTol: 200,
     tab: "buy", protect: 0, payWith: "stable", recvIn: "stable", recvOn: "", feeCache: {}, buyAmt: "", sellAmt: "", plan: null, busy: false, quoteSeq: 0
   };
   const $ = s => document.querySelector(s);
@@ -331,11 +332,11 @@
         const absent = e => { if (e && (e.code === "CALL_EXCEPTION" || e.code === "BAD_DATA")) return null; throw e; };
         const tpl = await new ethers.Contract(factory, ["function marketTemplate() view returns (address)"], ro).marketTemplate();
         const t = new ethers.Contract(tpl, ["function CURVE_VERSION() view returns (uint256)", "function FEE_BPS() view returns (uint256)", "function protectedTotal() view returns (uint256)", "function uncappedOf(address) view returns (uint256)"], ro);
-        const fs = new ethers.Contract(factory, ["function currentFees() view returns (uint256, uint256, uint256)"], ro);
-        const [ver, prot, unc, fee, cur] = await Promise.all([t.CURVE_VERSION().catch(absent), t.protectedTotal().catch(absent), t.uncappedOf(ethers.ZeroAddress).catch(absent), t.FEE_BPS().catch(absent), fs.currentFees().catch(absent)]);
+        const fs = new ethers.Contract(factory, ["function currentFees() view returns (uint256, uint256, uint256)", "function batchLane() view returns (address)"], ro);
+        const [ver, prot, unc, fee, cur, lane] = await Promise.all([t.CURVE_VERSION().catch(absent), t.protectedTotal().catch(absent), t.uncappedOf(ethers.ZeroAddress).catch(absent), t.FEE_BPS().catch(absent), fs.currentFees().catch(absent), fs.batchLane().catch(absent)]);
         // factories from 3 December 2026 on set the fee themselves (at most 2%); before, it was fixed in the market
         const parts = cur ? cur.map(Number) : fee !== null && Number(fee) === 125 ? [30, 50, 45] : [100, 200, 200];
-        const f = { protection: prot !== null, noCap: prot !== null && unc !== null, plan3: ver === 3n, feeBps: parts[0] + parts[1] + parts[2], feeParts: parts };
+        const f = { protection: prot !== null, noCap: prot !== null && unc !== null, plan3: ver === 3n, feeBps: parts[0] + parts[1] + parts[2], feeParts: parts, lane: lane && lane !== ethers.ZeroAddress ? lane : null };
         featNow.set(key, f); return f;
       } catch (_) { featAsked.delete(key); return featListed(id, factory); } // the network did not answer: ask again next time
     })());
@@ -623,8 +624,9 @@
           ((S.trades || []).length ? S.trades.map(t => '<div class="tr"><span class="pill ' + t.side + '">' + t.side + "</span><span>" + (t.side === "buy" ? "paid " : "to ") + esc(t.native ? S.cfg.native : S.stable.symbol) +
             '<br><span class="who">' + short(t.who) + "</span></span><span class=\"amt\">" + fUsd(t.usd) + "<small>" + fTok(t.coins) + "</small></span></div>").join("") : '<p class="note">No recent trades.</p>') +
         "</div></div>" +
-      '</div><div class="side"><div class="card" id="trade"></div></div></div>';
+      '</div><div class="side"><div class="card" id="trade"></div><div class="card" id="laneCard" hidden></div></div></div>';
     renderTrade();
+    renderLane().catch(() => {});
   }
   function payChips(act, sel) {
     return [["stable", S.stable.symbol]].concat(S.hasNative ? [["native", S.cfg.native]] : []).map(([v, l]) => '<button class="chip" data-act="' + act + '" data-v="' + v + '" aria-pressed="' + (sel === v) + '">' + esc(l) + "</button>").join("");
@@ -633,6 +635,12 @@
     const m = S.m, el = $("#trade"); if (!m || !el) return;
     let h = '<div class="tabs" role="tablist"><button role="tab" data-act="tab" data-v="buy" aria-selected="' + (S.tab === "buy") + '">Buy</button><button role="tab" data-act="tab" data-v="sell" aria-selected="' + (S.tab === "sell") + '">Sell</button></div>';
     const unit = S.payWith === "stable" ? S.stable.symbol : S.cfg.native;
+    if (S.cfg.lane) {
+      h += '<div class="stack"><div class="chips" role="group" aria-label="How to trade">' + [["instant", "Instant"], ["batch", "Fair batch"]].map(([v, l]) => '<button class="chip" data-act="mode" data-v="' + v + '" aria-pressed="' + (S.mode === v) + '">' + l + "</button>").join("") +
+        '</div><div class="hint">' + (S.mode === "batch" ? "Orders are collected for 2 minutes. Buys and sells in the batch are matched first, and everyone in it gets one price. Nobody can trade between two orders of the same batch. Paid in " + esc(S.stable.symbol) + " only." : "Your trade goes through now, at the price of this moment.") + "</div>" +
+        (S.mode === "batch" ? '<div class="chips" role="group" aria-label="Price tolerance">' + [[100, "1%"], [200, "2%"], [500, "5%"], [1000, "10%"]].map(([v, l]) => '<button class="chip sm" data-act="laneTol" data-v="' + v + '" aria-pressed="' + (S.laneTol === v) + '">' + l + "</button>").join("") +
+          '</div><div class="hint">How far the batch price may be from this quote. Further away, your order is left out and you get everything back.' + (S.laneTol > 500 ? " <b>Above 5%, a bot that trades just before the batch could take part of the difference.</b>" : "") + "</div>" : "") + "</div>";
+    }
     if (S.tab === "buy") {
       const bal = S.bal ? (S.payWith === "stable" ? fStable(S.bal.stable) : fNative(S.bal.native)) : "connect a wallet to see it";
       h += '<div class="field"><label for="buyAmt">You pay</label><div class="amt-in"><input id="buyAmt" inputmode="decimal" autocomplete="off" placeholder="0.0" value="' + esc(S.buyAmt) + '"><span>' + esc(unit) + "</span></div>" +
@@ -691,6 +699,15 @@
         (!m.graduated && m.floorOut + q.fromFloor === SALE ? '<div class="flag"><b>This buy sells out the sale.</b> The coin graduates.</div>' : "") +
         (trimmed ? '<div class="flag"><b>Trimmed.</b> The wallet limit of 2.5%, or the coins left, caps this buy at ' + fUsd(q.total) + ". The rest stays in your wallet.</div>" : "");
       if (S.bal && amt > (S.payWith === "stable" ? S.bal.stable : S.bal.native)) return { html: html + '<div class="warn">Your balance is lower than this amount.</div>' };
+      if (S.cfg.lane && S.mode === "batch") {
+        if (S.payWith !== "stable" || bps) return { html: '<div class="warn">The fair batch takes ' + esc(S.stable.symbol) + " only, with no protection.</div>" };
+        const most = q.total + q.total * BigInt(S.laneTol) / BPS;
+        return { ok: true, plan: { kind: "buy", coins, q, batch: true, most }, html:
+          '<div class="kv"><span>Price now, fee included</span><b>' + fUsd(q.total) + "</b></div>" +
+          '<div class="kv big"><span>You receive</span><b>' + fTok(coins) + " " + esc(m.symbol) + "</b></div>" +
+          '<div class="kv"><span>You deposit, at most</span><b>' + fUsd(most) + "</b></div>" +
+          '<div class="sub">The batch closes in ' + laneLeft() + ". You pay the batch price, the same for every buyer in it; the rest of your deposit comes back with your coins.</div>" };
+      }
       return { ok: true, html, plan: { kind: "buy", coins, q, value: amt, bps } };
     }
     const amt = parseAmt(S.sellAmt, 18);
@@ -711,6 +728,13 @@
         '<div class="sub">' + (f.forward
           ? "Sent to your own address on " + esc(dest.name) + ". Circle delivers it there, usually within a few minutes."
           : "Sent to your own address on " + esc(dest.name) + ". When Circle confirms it, usually within 20 minutes, you claim it from this page. Claiming needs a little " + esc(CFG.chains[dest.id].native) + " on " + esc(dest.name) + " for the network fee.") + "</div>" };
+    }
+    if (S.cfg.lane && S.mode === "batch") {
+      const least = q.net - q.net * BigInt(S.laneTol) / BPS;
+      return { ok: true, plan: { kind: "sell", coins: amt, q, batch: true, least }, html:
+        '<div class="kv"><span>Price now, after the fee</span><b>' + fUsd(q.net) + "</b></div>" +
+        '<div class="kv big"><span>You receive, at least</span><b>' + fUsd(least) + "</b></div>" +
+        '<div class="sub">The batch closes in ' + laneLeft() + ". Every seller in it gets the same price. Your coins are held for the batch and come back if your order is left out.</div>" };
     }
     let back = 0n;
     if (S.cfg.protection && S.account && m.kept > 0n) back = await new ethers.Contract(m.marketAddr, MARKET_ABI, S.ro).protectionReturnFor(S.account, amt);
@@ -866,12 +890,61 @@
     toast("Step 1 of 2: allow this trade in your wallet…", 60000);
     await (await t.approve(spender, need)).wait();
   }
+  /* ---------- the fair lane (factories that have it) ---------- */
+  const LANE_ABI = ["function orderBuy(address market, uint256 coins, uint256 maxStable) returns (uint256)", "function orderSell(address market, uint256 coins, uint256 minStable) returns (uint256)",
+    "function settle(address market, uint256 id)", "function currentBatch() view returns (uint256)", "function stableOwed(address) view returns (uint256)", "function coinsOwed(address, address) view returns (uint256)",
+    "function withdrawStable(address to) returns (uint256)", "function withdrawCoins(address coin, address to, uint256 amount) returns (uint256)",
+    "function ordersOf(address market, uint256 id) view returns ((address owner, uint256 coins, uint256 limit)[] buys, (address owner, uint256 coins, uint256 limit)[] sells, bool settled)"];
+  const laneC = (runner) => new ethers.Contract(S.cfg.lane, LANE_ABI, runner);
+  const laneKey = () => "jisr.lane:" + S.chainId + ":" + (S.account || "") + ":" + (S.m ? S.m.marketAddr : "");
+  const laneIds = () => { try { return JSON.parse(localStorage.getItem(laneKey()) || "[]"); } catch (_) { return []; } };
+  const laneRemember = (id) => { try { const n = Number(id); localStorage.setItem(laneKey(), JSON.stringify(laneIds().filter((x) => x !== n).concat([n]).slice(-30))); } catch (_) {} };
+  const laneForget = (id) => { try { localStorage.setItem(laneKey(), JSON.stringify(laneIds().filter((x) => x !== id))); } catch (_) {} };
+  function laneLeft() { return (120 - Math.floor(Date.now() / 1000) % 120) + " seconds"; }
+  async function renderLane() {
+    const el = $("#laneCard"); if (!el) return;
+    if (!S.cfg.lane || !S.m) { el.hidden = true; return; }
+    el.hidden = false;
+    if (!S.account) { el.innerHTML = '<span class="label">Your batch orders</span><p class="note">Connect a wallet to see them.</p>'; return; }
+    const c = laneC(S.ro), rows = [], now = Math.floor(Date.now() / 1000), me = S.account.toLowerCase();
+    for (const id of laneIds()) {
+      const [buys, sells, settled] = await c.ordersOf(S.m.marketAddr, id).catch(() => [[], [], true]);
+      const mine = buys.filter((o) => o.owner.toLowerCase() === me).length + sells.filter((o) => o.owner.toLowerCase() === me).length;
+      if (!mine || settled) { laneForget(id); continue; }
+      const closed = now >= (id + 1) * 120;
+      rows.push('<div class="kv"><span>' + mine + " order" + (mine > 1 ? "s" : "") + " in the batch closing " + new Date((id + 1) * 120000).toLocaleTimeString() + "</span><b>" +
+        (closed ? '<button class="chip sm" data-act="laneSettle" data-v="' + id + '">Settle the batch</button>' : ((id + 1) * 120 - now) + " s left") + "</b></div>");
+    }
+    const [owedS, owedC] = await Promise.all([c.stableOwed(S.account), c.coinsOwed(S.m.coinAddr, S.account)]);
+    if (owedS > 0n || owedC > 0n) rows.push('<div class="kv"><span>Ready for you: ' + [owedC > 0n ? fTok(owedC) + " " + esc(S.m.symbol) : "", owedS > 0n ? fStable(owedS) : ""].filter(Boolean).join(" and ") + '</span><b><button class="chip sm" data-act="laneTake">Take it</button></b></div>');
+    el.innerHTML = '<span class="label">Your batch orders</span>' + (rows.length ? '<div class="wallbox">' + rows.join("") + "</div>" : '<p class="note">None open on this coin.</p>') +
+      '<p class="hint">Anyone may settle a closed batch. Coins can be taken from the block after the settlement; a wallet holds at most 2.5% of supply.</p>';
+  }
+  async function doLaneSettle(id) {
+    await run("Settle", async () => { const tx = await laneC(S.signer).settle(S.m.marketAddr, Number(id)); await tx.wait(); toast("The batch is settled."); });
+  }
+  async function doLaneTake() {
+    await run("Take", async () => {
+      const c = laneC(S.signer), [owedS, owedC] = await Promise.all([laneC(S.ro).stableOwed(S.account), laneC(S.ro).coinsOwed(S.m.coinAddr, S.account)]);
+      if (owedC > 0n) { const room = MAX_WALLET - (S.m.held || 0n); const take = owedC < room ? owedC : room; if (take > 0n) await (await c.withdrawCoins(S.m.coinAddr, S.account, take)).wait(); }
+      if (owedS > 0n) await (await c.withdrawStable(S.account)).wait();
+      toast("Back in your wallet.");
+    });
+  }
+
   const deadline = () => BigInt(Math.floor(Date.now() / 1000) + CFG.deadlineSeconds);
   async function doBuy() {
     await run("Buy", async () => {
       S.m = await readMarket(S.cur, true);
       const r = await buildPlan(); if (!r.ok) { toast("The quote changed. Check it and try again."); return; }
       const p = r.plan, mk = new ethers.Contract(S.m.marketAddr, MARKET_ABI, S.signer);
+      if (p.batch) {
+        await ensureAllowance(S.stable.addr, S.cfg.lane, p.most);
+        toast("Confirm the order in your wallet…", 60000);
+        const ltx = await laneC(S.signer).orderBuy(S.m.marketAddr, p.coins, p.most);
+        await ltx.wait(); laneRemember(await laneC(S.ro).currentBatch());
+        S.buyAmt = ""; toast("Your order is in the batch. Your coins come after it closes and is settled.", 8000); return;
+      }
       let tx;
       if (S.payWith === "stable") {
         const maxIn = slipUp(p.q.total);
@@ -892,6 +965,13 @@
       S.m = await readMarket(S.cur, true);
       const r = await buildPlan(); if (!r.ok) { toast("The quote changed. Check it and try again."); return; }
       const p = r.plan, mk = new ethers.Contract(S.m.marketAddr, MARKET_ABI, S.signer);
+      if (p.batch) {
+        await ensureAllowance(S.m.coinAddr, S.cfg.lane, p.coins);
+        toast("Confirm the order in your wallet…", 60000);
+        const ltx = await laneC(S.signer).orderSell(S.m.marketAddr, p.coins, p.least);
+        await ltx.wait(); laneRemember(await laneC(S.ro).currentBatch());
+        S.sellAmt = ""; toast("Your order is in the batch. Your money comes after it closes and is settled.", 8000); return;
+      }
       if (p.bridge) {
         const dest = p.bridge.dest, env = cctpEnv();
         const f = await bridgeFees(dest.domain, true), minOut = slipDown(p.q.net), maxFee = bridgeMaxFee(p.q.net, f);
@@ -981,6 +1061,10 @@
     else if (a === "tab") { S.tab = v; renderTrade(); }
     else if (a === "payWith") { S.payWith = v; S.buyAmt = ""; renderTrade(); }
     else if (a === "protect") { S.protect = Number(v); renderTrade(); }
+    else if (a === "mode") { S.mode = v; if (v === "batch") { S.payWith = "stable"; S.recvIn = "stable"; S.recvOn = ""; } renderTrade(); }
+    else if (a === "laneTol") { S.laneTol = Number(v); renderTrade(); }
+    else if (a === "laneSettle") doLaneSettle(v);
+    else if (a === "laneTake") doLaneTake();
     else if (a === "recvIn") { S.recvIn = v; renderTrade(); }
     else if (a === "recvOn") { S.recvOn = v; if (v) S.recvIn = "stable"; renderTrade(); }
     else if (a === "claimXfer") claimXfer(v);
