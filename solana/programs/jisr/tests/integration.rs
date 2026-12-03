@@ -942,9 +942,11 @@ async fn the_fair_lane_matches_orders_and_trades_only_the_difference() {
     assert_eq!(m.math().outstanding(), out_before + 4 * M, "only the 4M difference was bought from the market");
 
     // one price per side
-    let batch: jisr::LaneBatch = env.load(lane_batch(&coin, id)).await;
-    let cost = |coins: u64| ((coins as u128 * batch.buy_num + batch.den - 1) / batch.den) as u64;
-    let got = |coins: u64| (coins as u128 * batch.sell_num / batch.den) as u64;
+    let acc = env.banks.get_account(lane_batch(&coin, id)).await.unwrap().unwrap();
+    let batch: jisr::LaneBatch = *bytemuck::from_bytes(&acc.data[8..8 + core::mem::size_of::<jisr::LaneBatch>()]);
+    let p = batch.price();
+    let cost = |coins: u64| p.cost(coins).unwrap();
+    let got = |coins: u64| p.proceeds(coins).unwrap();
     assert!(cost(8 * M) <= 5_000 * USD && got(5 * M) > 0);
     // everyone takes their result
     let a0 = env.stable_of(&a.pubkey()).await;

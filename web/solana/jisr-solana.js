@@ -426,7 +426,7 @@
   const laneVaultAddress = (programId, market) => pda([enc.encode("lane_vault"), market.toBytes()], programId);
   const laneAccountAddress = (programId, market, owner) => pda([enc.encode("lane_account"), market.toBytes(), owner.toBytes()], programId);
   const laneBatchNow = (unixSecs) => Math.floor(unixSecs / LANE_WINDOW);
-  /* A batch as stored: orders per side, whether settled, which orders were filled and claimed, and the price. */
+  /* A batch as stored (zero-copy layout): orders per side, the price, which orders were filled and claimed, whether settled. */
   function decodeLaneBatch(data) {
     const u8 = data instanceof Uint8Array ? data : new Uint8Array(data), v = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
     if (u8.length < 8 || !DISC.LaneBatch.every((b, i) => u8[i] === b)) throw new Error("Not a LaneBatch account");
@@ -435,10 +435,10 @@
     const id = v.getBigUint64(o, true); o += 8;
     const slots = () => { const out = []; for (let i = 0; i < LANE_MAX; i++) { out.push({ owner: new PublicKey(u8.slice(o, o + 32)), coins: v.getBigUint64(o + 32, true), limit: v.getBigUint64(o + 40, true) }); o += 48; } return out; };
     const buys = slots(), sells = slots();
-    const nBuys = u8[o], nSells = u8[o + 1], settled = u8[o + 2] === 1; o += 3;
-    const filledBuys = v.getUint32(o, true), filledSells = v.getUint32(o + 4, true), claimedBuys = v.getUint32(o + 8, true), claimedSells = v.getUint32(o + 12, true); o += 16;
     const u128 = () => { const lo = v.getBigUint64(o, true), hi = v.getBigUint64(o + 8, true); o += 16; return (hi << 64n) + lo; };
     const buyNum = u128(), sellNum = u128(), den = u128();
+    const filledBuys = v.getUint32(o, true), filledSells = v.getUint32(o + 4, true), claimedBuys = v.getUint32(o + 8, true), claimedSells = v.getUint32(o + 12, true); o += 16;
+    const nBuys = u8[o], nSells = u8[o + 1], settled = u8[o + 2] === 1;
     return { market, id, buys: buys.slice(0, nBuys), sells: sells.slice(0, nSells), settled, filledBuys, filledSells, claimedBuys, claimedSells, buyNum, sellNum, den };
   }
   function decodeLaneAccount(data) {

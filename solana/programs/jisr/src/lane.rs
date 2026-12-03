@@ -21,7 +21,9 @@ pub const LANE_SEED: &[u8] = b"lane";
 pub const LANE_VAULT_SEED: &[u8] = b"lane_vault";
 pub const LANE_ACCOUNT_SEED: &[u8] = b"lane_account";
 
-#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Default, InitSpace)]
+#[zero_copy]
+#[derive(Default)]
+#[repr(C)]
 pub struct LaneSlot {
     pub owner: Pubkey,
     pub coins: u64,
@@ -29,25 +31,38 @@ pub struct LaneSlot {
     pub limit: u64,
 }
 
-#[account]
-#[derive(InitSpace)]
+/// One batch. Kept as raw memory (zero-copy): it is too large to copy onto the program's stack.
+/// The 128-bit price numbers are stored as two little-endian 64-bit halves.
+#[account(zero_copy)]
+#[repr(C)]
 pub struct LaneBatch {
     pub market: Pubkey,
     pub id: u64,
     pub buys: [LaneSlot; LANE_MAX_ORDERS],
     pub sells: [LaneSlot; LANE_MAX_ORDERS],
-    pub n_buys: u8,
-    pub n_sells: u8,
-    pub settled: bool,
+    pub buy_num: [u64; 2],
+    pub sell_num: [u64; 2],
+    pub den: [u64; 2],
     /// One bit per order: filled by the batch, and already claimed.
     pub filled_buys: u32,
     pub filled_sells: u32,
     pub claimed_buys: u32,
     pub claimed_sells: u32,
-    pub buy_num: u128,
-    pub sell_num: u128,
-    pub den: u128,
+    pub n_buys: u8,
+    pub n_sells: u8,
+    pub settled: u8,
     pub bump: u8,
+    pub _pad: [u8; 4],
+}
+
+pub const LANE_BATCH_SPACE: usize = 8 + core::mem::size_of::<LaneBatch>();
+const fn split(v: u128) -> [u64; 2] { [v as u64, (v >> 64) as u64] }
+const fn join(v: [u64; 2]) -> u128 { v[0] as u128 | ((v[1] as u128) << 64) }
+
+impl LaneBatch {
+    pub fn price(&self) -> LanePrice {
+        LanePrice { buy_num: join(self.buy_num), sell_num: join(self.sell_num), den: join(self.den), market_buy: 0, market_sell: 0 }
+    }
 }
 
 /// What the lane owes one wallet on one coin outside a batch: orders cancelled by a larger one.
@@ -66,8 +81,12 @@ pub fn current_batch() -> Result<u64> {
     Ok((now / LANE_WINDOW_SECS) as u64)
 }
 
-fn price_of(b: &LaneBatch) -> LanePrice {
-    LanePrice { buy_num: b.buy_num, sell_num: b.sell_num, den: b.den, market_buy: 0, market_sell: 0 }
+/// The batch account, created by this order or already there.
+fn open_batch<'a, 'info>(a: &'a AccountLoader<'info, LaneBatch>) -> Result<core::cell::RefMut<'a, LaneBatch>> {
+    match a.load_mut() {
+        Ok(b) => Ok(b),
+        Err(_) => a.load_init(),
+    }
 }
 
 /// Put an order on a side; returns the order it pushed out (a smaller one), if the side was full.
@@ -116,12 +135,6 @@ pub fn order_buy(ctx: Context<LaneOrderBuy>, id: u64, coins: u64, max_stable: u6
     require!(max_stable > 0, JisrError::ZeroAmount);
     require_keys_neq!(ctx.accounts.owner.key(), ctx.accounts.market.creator, JisrError::CreatorNotAllowed);
     let market_key = ctx.accounts.market.key();
-    let b: &mut LaneBatch = &mut ctx.accounts.batch;
-    if b.market == Pubkey::default() {
-        b.market = market_key;
-        b.id = id;
-        b.bump = ctx.bumps.batch;
-    }
     let acct = &mut ctx.accounts.displaced_account;
     init_lane_account(acct, market_key, displaced_owner, ctx.bumps.displaced_account);
 
@@ -132,8 +145,13 @@ pub fn order_buy(ctx: Context<LaneOrderBuy>, id: u64, coins: u64, max_stable: u6
         ),
         max_stable,
     )?;
-    let out = place(&mut b.buys, &mut b.n_buys, LaneSlot { owner: ctx.accounts.owner.key(), coins, limit: max_stable }, true)?;
-    credit_displaced(acct, out, true)?;
+    let out = {
+        let mut b = open_batch(&ctx.accounts.batch)?;
+        if b.market == Pubkey::default() { b.market = market_key; b.id = id; b.bump = ctx.bumps.batch; }
+        let b = &mut *b;
+        place(&mut b.buys, &mut b.n_buys, LaneSlot { owner: ctx.accounts.owner.key(), coins, limit: max_stable }, true)?
+    };
+    credit_displaced(&mut ctx.accounts.displaced_account, out, true)?;
     emit!(LaneOrdered { market: market_key, id, owner: ctx.accounts.owner.key(), buy: true, coins, limit: max_stable });
     Ok(())
 }
@@ -144,12 +162,6 @@ pub fn order_sell(ctx: Context<LaneOrderSell>, id: u64, coins: u64, min_stable: 
     require_keys_neq!(ctx.accounts.owner.key(), ctx.accounts.market.creator, JisrError::CreatorNotAllowed);
     held_long_enough(&ctx.accounts.stamp)?;
     let market_key = ctx.accounts.market.key();
-    let b: &mut LaneBatch = &mut ctx.accounts.batch;
-    if b.market == Pubkey::default() {
-        b.market = market_key;
-        b.id = id;
-        b.bump = ctx.bumps.batch;
-    }
     let acct = &mut ctx.accounts.displaced_account;
     init_lane_account(acct, market_key, displaced_owner, ctx.bumps.displaced_account);
 
@@ -163,8 +175,13 @@ pub fn order_sell(ctx: Context<LaneOrderSell>, id: u64, coins: u64, min_stable: 
         coins,
         &[],
     )?;
-    let out = place(&mut b.sells, &mut b.n_sells, LaneSlot { owner: ctx.accounts.owner.key(), coins, limit: min_stable }, false)?;
-    credit_displaced(acct, out, false)?;
+    let out = {
+        let mut b = open_batch(&ctx.accounts.batch)?;
+        if b.market == Pubkey::default() { b.market = market_key; b.id = id; b.bump = ctx.bumps.batch; }
+        let b = &mut *b;
+        place(&mut b.sells, &mut b.n_sells, LaneSlot { owner: ctx.accounts.owner.key(), coins, limit: min_stable }, false)?
+    };
+    credit_displaced(&mut ctx.accounts.displaced_account, out, false)?;
     emit!(LaneOrdered { market: market_key, id, owner: ctx.accounts.owner.key(), buy: false, coins, limit: min_stable });
     Ok(())
 }
@@ -172,9 +189,10 @@ pub fn order_sell(ctx: Context<LaneOrderSell>, id: u64, coins: u64, min_stable: 
 pub fn settle(ctx: Context<LaneSettle>, id: u64) -> Result<()> {
     let now = Clock::get()?.unix_timestamp;
     require!(now >= (id as i64 + 1) * LANE_WINDOW_SECS, JisrError::BatchOpen);
-    let b: &mut LaneBatch = &mut ctx.accounts.batch;
-    require!(!b.settled, JisrError::AlreadySettled);
-    b.settled = true;
+    let mut bref = ctx.accounts.batch.load_mut()?;
+    let b = &mut *bref;
+    require!(b.settled == 0, JisrError::AlreadySettled);
+    b.settled = 1;
 
     let mut m = ctx.accounts.market.math();
     m.fees = ctx.accounts.config.fees_now()?;
@@ -207,9 +225,10 @@ pub fn settle(ctx: Context<LaneSettle>, id: u64) -> Result<()> {
             sold += sells[i].coins;
         }
     }
-    b.buy_num = p.buy_num;
-    b.sell_num = p.sell_num;
-    b.den = p.den;
+    b.buy_num = split(p.buy_num);
+    b.sell_num = split(p.sell_num);
+    b.den = split(p.den);
+    drop(bref);
 
     let floor_before = m.floor_price;
     let (mut to_market, mut from_market) = (0u64, 0u64);
@@ -271,8 +290,9 @@ fn lane_pay<'info>(token_program: &Program<'info, Token>, from: &Account<'info, 
 /// whole deposit back; a filled sell gets its money; a sell left out gets its coins back.
 pub fn claim(ctx: Context<LaneClaim>, _id: u64, buy: bool, index: u8) -> Result<()> {
     let i = index as usize;
-    let b: &mut LaneBatch = &mut ctx.accounts.batch;
-    require!(b.settled, JisrError::BatchOpen);
+    let mut bref = ctx.accounts.batch.load_mut()?;
+    let b = &mut *bref;
+    require!(b.settled == 1, JisrError::BatchOpen);
     let bit = 1u32 << i;
     let slot = if buy {
         require!(i < b.n_buys as usize, JisrError::BadOrder);
@@ -287,7 +307,8 @@ pub fn claim(ctx: Context<LaneClaim>, _id: u64, buy: bool, index: u8) -> Result<
     };
     require_keys_eq!(slot.owner, ctx.accounts.owner.key(), JisrError::NotYourOrder);
     let filled = if buy { b.filled_buys & bit != 0 } else { b.filled_sells & bit != 0 };
-    let p = price_of(b);
+    let p = b.price();
+    drop(bref);
 
     let (stable_back, coins_back) = match (buy, filled) {
         (true, true) => (slot.limit - p.cost(slot.coins).map_err(JisrError::from)?, slot.coins),
@@ -348,8 +369,8 @@ pub struct LaneOrderBuy<'info> {
     pub config: Box<Account<'info, Config>>,
     #[account(seeds = [MARKET_SEED, market.coin_mint.as_ref()], bump = market.bump)]
     pub market: Box<Account<'info, Market>>,
-    #[account(init_if_needed, payer = owner, space = 8 + LaneBatch::INIT_SPACE, seeds = [LANE_SEED, market.key().as_ref(), &id.to_le_bytes()], bump)]
-    pub batch: Box<Account<'info, LaneBatch>>,
+    #[account(init_if_needed, payer = owner, space = LANE_BATCH_SPACE, seeds = [LANE_SEED, market.key().as_ref(), &id.to_le_bytes()], bump)]
+    pub batch: AccountLoader<'info, LaneBatch>,
     #[account(init_if_needed, payer = owner, space = 8 + LaneAccount::INIT_SPACE, seeds = [LANE_ACCOUNT_SEED, market.key().as_ref(), displaced_owner.as_ref()], bump)]
     pub displaced_account: Box<Account<'info, LaneAccount>>,
     #[account(init_if_needed, payer = owner, seeds = [LANE_VAULT_SEED, market.key().as_ref()], bump, token::mint = stable_mint, token::authority = market)]
@@ -372,8 +393,8 @@ pub struct LaneOrderSell<'info> {
     pub config: Box<Account<'info, Config>>,
     #[account(seeds = [MARKET_SEED, market.coin_mint.as_ref()], bump = market.bump)]
     pub market: Box<Account<'info, Market>>,
-    #[account(init_if_needed, payer = owner, space = 8 + LaneBatch::INIT_SPACE, seeds = [LANE_SEED, market.key().as_ref(), &id.to_le_bytes()], bump)]
-    pub batch: Box<Account<'info, LaneBatch>>,
+    #[account(init_if_needed, payer = owner, space = LANE_BATCH_SPACE, seeds = [LANE_SEED, market.key().as_ref(), &id.to_le_bytes()], bump)]
+    pub batch: AccountLoader<'info, LaneBatch>,
     #[account(init_if_needed, payer = owner, space = 8 + LaneAccount::INIT_SPACE, seeds = [LANE_ACCOUNT_SEED, market.key().as_ref(), displaced_owner.as_ref()], bump)]
     pub displaced_account: Box<Account<'info, LaneAccount>>,
     #[account(mut, associated_token::mint = market.coin_mint, associated_token::authority = market, associated_token::token_program = coin_token_program)]
@@ -405,8 +426,8 @@ pub struct LaneSettle<'info> {
     pub config: Box<Account<'info, Config>>,
     #[account(mut, seeds = [MARKET_SEED, market.coin_mint.as_ref()], bump = market.bump)]
     pub market: Box<Account<'info, Market>>,
-    #[account(mut, seeds = [LANE_SEED, market.key().as_ref(), &id.to_le_bytes()], bump = batch.bump)]
-    pub batch: Box<Account<'info, LaneBatch>>,
+    #[account(mut, seeds = [LANE_SEED, market.key().as_ref(), &id.to_le_bytes()], bump)]
+    pub batch: AccountLoader<'info, LaneBatch>,
     #[account(mut, seeds = [LANE_VAULT_SEED, market.key().as_ref()], bump, token::mint = config.stable_mint, token::authority = market)]
     pub lane_vault: Box<Account<'info, TokenAccount>>,
     #[account(mut, associated_token::mint = config.stable_mint, associated_token::authority = market)]
@@ -459,8 +480,8 @@ pub struct LaneClaim<'info> {
     /// The order's owner; the same wallet as `pay.payer`.
     #[account(address = pay.payer.key())]
     pub owner: Signer<'info>,
-    #[account(mut, seeds = [LANE_SEED, pay.market.key().as_ref(), &id.to_le_bytes()], bump = batch.bump)]
-    pub batch: Box<Account<'info, LaneBatch>>,
+    #[account(mut, seeds = [LANE_SEED, pay.market.key().as_ref(), &id.to_le_bytes()], bump)]
+    pub batch: AccountLoader<'info, LaneBatch>,
     pub pay: LanePay<'info>,
 }
 

@@ -2398,6 +2398,7 @@ version = "0.1.0"
 dependencies = [
  "anchor-lang",
  "anchor-spl",
+ "bytemuck",
  "jisr-hook",
  "jisr-math",
  "solana-program-test",
