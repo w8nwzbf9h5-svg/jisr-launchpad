@@ -41,7 +41,7 @@
     const d = r.body, tag = d.result === "fail" ? "fail" : d.result === "caution" ? "warn" : "pass";
     out.innerHTML = '<div class="panel"><div class="row"><span class="tag ' + tag + '">' + esc(d.result) + "</span><div><b>Free check: " + esc(d.checks_run) + " contract checks, " + esc(d.flags) + " raised a flag</b><small>" + esc((d.token && d.token.program) || "") + " · supply " + num(d.token && d.token.supply) + '</small></div></div>' +
       '<div id="free"><p class="loading">Reading holders, the dev, bundlers, snipers and insiders…</p></div>' +
-      '<div class="tier full" style="margin-top:16px"><h3>Full investigation</h3><div class="price">$25</div><ul><li>Every contract check with its evidence</li><li>The 100 largest holders, and every bundle, sniper and insider wallet</li><li>Market data and price history</li><li>The creator\'s wallet: tokens it launched, how many graduated, how many still traded after a day</li><li>Pumps: when they happened, how much money came in, whether the buyers still hold, and whether they are long-term holders or hot money</li><li>Trading: wallets that sell and buy back, bots, real volume share, average and median trade</li><li>Wallets: holders funded from one source, fresh wallets</li><li>A score out of 100, every point explained</li></ul><div id="trialbox"></div><button class="btn" data-tier="full">Buy the full investigation · $25</button></div>' +
+      '<div class="tier full" style="margin-top:16px"><h3>Full investigation</h3><div class="price">$25</div><ul><li>Before you buy: what it costs to get out ($1K, $10K, $50K), the links it publishes, other tokens with the same ticker, what the first 70 buyers did</li><li>Every contract check with its evidence</li><li>The 100 largest holders, and every bundle, sniper and insider wallet</li><li>Market data and price history</li><li>The creator\'s wallet: tokens it launched, how many graduated, how many still traded after a day</li><li>Pumps: when they happened, how much money came in, whether the buyers still hold, and whether they are long-term holders or hot money</li><li>Trading: wallets that sell and buy back, bots, real volume share, average and median trade</li><li>Wallets: holders funded from one source, fresh wallets</li><li>A score out of 100, every point explained</li></ul><div id="trialbox"></div><button class="btn" data-tier="full">Buy the full investigation · $25</button></div>' +
       "</div>";
     freeSummary(ca); trialOffer(ca);
     out.querySelectorAll("button[data-tier]").forEach((b) => b.addEventListener("click", () => order(ca, b.dataset.tier, b)));
@@ -137,7 +137,7 @@
   }
 
   // ---------- step 3: the report ----------
-  const SECTIONS = [["summary", "Score"], ["contract", "Contract"], ["market", "Market and price history"], ["holders", "The 100 largest holders"], ["launch", "The launch"], ["creator", "The creator's past tokens"], ["pumps", "Pumps: when, how much money, and who"], ["trading", "Trading patterns"], ["wallets", "Linked and fresh wallets"]];
+  const SECTIONS = [["summary", "Score"], ["before", "Before you buy"], ["contract", "Contract"], ["market", "Market and price history"], ["holders", "The 100 largest holders"], ["launch", "The launch"], ["creator", "The creator's past tokens"], ["pumps", "Pumps: when, how much money, and who"], ["trading", "Trading patterns"], ["wallets", "Linked and fresh wallets"]];
   const FULL_ONLY = { creator: 1, trading: 1, wallets: 1, pumps: 1 };
   function sec(id) { return $("s-" + id); }
   async function part(o, p) {
@@ -157,7 +157,7 @@
       SECTIONS.filter(([id]) => id !== "summary").map(([id, title]) => '<section class="part" id="s-' + id + '"><header><h2>' + esc(title) + "</h2></header>" + (FULL_ONLY[id] && !full ? '<div class="locked">In the full investigation.</div>' : '<div class="loading">Reading…</div>') + "</section>").join("");
     let core;
     try { core = await part(o, "core"); } catch (e) { $("hero").querySelector("p").innerHTML = '<span class="err">' + esc(e.message) + "</span>"; return; }
-    hero(o, core, null); contract(core); market(core); holders(core); launch(core);
+    hero(o, core, null); before(core); contract(core); market(core); holders(core); launch(core);
     if (!full) return;
     const fill = (id, fn) => part(o, id).then(fn).catch((e) => { sec(id).querySelector(".loading").outerHTML = '<p class="err">' + esc(e.message) + "</p>"; });
     // one part after another: the data provider allows a few requests a second
@@ -179,6 +179,30 @@
       (o.trial ? '<p class="small muted noprint" style="margin-top:12px">Free report: shown on this site only, until ' + date(o.expires_at) + '. The $25 full investigation adds a PDF and a link kept for 90 days.</p>'
         : '<div class="actions noprint"><button class="btn sm" type="button" onclick="window.print()">Save as PDF</button><button class="btn ghost sm" type="button" id="share">Copy report link</button></div>') + "</div>" + ring;
     const sh = $("share"); if (sh) sh.addEventListener("click", () => navigator.clipboard.writeText(o.report_url).then(() => { sh.textContent = "Link copied"; }));
+  }
+  function before(c) {
+    const d = c.diligence, l = c.launch || {};
+    if (!d) { body("before", '<p class="muted">Not in this report: it was read before these checks were added.</p>'); return; }
+    const row = (t, title, small) => '<div class="row"><span class="tag ' + t + '">' + ({ pass: "fine", warn: "watch", fail: "risk", gold: "note" }[t]) + "</span><div><b>" + title + "</b><small>" + small + "</small></div></div>";
+    let h = "";
+    if (d.exit) { const e = d.exit, t = e.sell_1k_impact_pct >= 10 ? "fail" : e.sell_10k_impact_pct >= 10 ? "warn" : "pass";
+      h += row(t, "Getting out: selling $1,000 moves the price about " + e.sell_1k_impact_pct + "%, $10,000 about " + e.sell_10k_impact_pct + "%, $50,000 about " + e.sell_50k_impact_pct + "%",
+        "The deepest pool holds " + usd(e.main_pool_liquidity_usd) + "; all pools " + usd(e.all_pools_liquidity_usd) + (e.liquidity_to_market_value_pct != null ? ", which is " + e.liquidity_to_market_value_pct + "% of the market value" : "") + ". " + esc(e.rule) + "."); }
+    if (d.links && !d.links.error) { const k = d.links, t = k.count === 0 ? "fail" : k.x_kind && k.x_kind !== "an account" ? "warn" : "pass";
+      const lk = (u, n) => (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener nofollow">' + n + "</a>" : '<span class="muted">no ' + n + "</span>");
+      h += row(t, k.count ? "Published links: " + k.count + " of 3" : "No website, X account or Telegram published", lk(k.website, "website") + " · " + lk(k.x, "X") + (k.x_kind && k.x_kind !== "an account" ? " (points to " + k.x_kind + ", not to an account)" : "") + " · " + lk(k.telegram, "Telegram") + ". Open them before you buy: a link only shows what the creator chose to publish."); }
+    if (d.copycats && !d.copycats.error) { const cc = d.copycats, t = cc.older && cc.deeper ? "fail" : cc.others ? "warn" : "pass";
+      h += row(t, cc.others ? cc.others + " other Solana token" + (cc.others > 1 ? "s" : "") + " use the ticker " + esc(cc.symbol) : "No other Solana token found with the ticker " + esc(cc.symbol),
+        cc.others ? (cc.older || 0) + " of them started trading earlier and " + (cc.deeper || 0) + " have deeper liquidity. Check the address, not the name: " + cc.list.slice(0, 5).map((o) => tok(o.mint) + " " + usd(o.liquidity_usd)).join(", ") : "Searched by ticker in public pool data."); }
+    if (l.first_buyers && l.first_buyers.read) { const f = l.first_buyers, t = f.sold_all / f.read >= 0.9 ? "warn" : "gold";
+      h += row(t, "The first " + f.read + " buyers: " + f.holds + " still hold, " + f.bought_more + " bought more, " + f.sold_part + " sold part, " + f.sold_all + " sold all",
+        "Together they hold " + pct(f.still_hold_pct) + " of the supply now. Early buyers who all sold leave the price to newer holders."); }
+    if (d.age_days != null) h += row("gold", "Launched " + num(d.age_days, 1) + " days ago" + (d.graduated === true ? ", graduated from the bonding curve" : d.graduated === false ? ", still on the bonding curve" : ""),
+      (d.dev_sold_pct != null ? "The creator has sold " + d.dev_sold_pct + "% of the coins it bought at launch. " : "") + "Created " + date(l.created_at) + ".");
+    if (d.activity) { const a = d.activity, ratio = a.volume_to_market_value_pct;
+      h += row(ratio != null && ratio > 300 ? "warn" : "gold", "Last 24 hours: volume " + (ratio != null ? ratio + "% of the market value" : "–") + ", " + num(a.buys) + " buys and " + num(a.sells) + " sells" + (a.buyers ? ", by " + num(a.buyers) + " buyers and " + num(a.sellers) + " sellers" : ""),
+        "Volume far above the market value often means bots trading back and forth; the trading section measures how much of it is real."); }
+    body("before", h || '<p class="muted">Nothing could be read for these checks just now.</p>');
   }
   function contract(c) {
     const f = (c.contract && c.contract.findings) || [];
@@ -230,7 +254,7 @@
     body("creator", '<div class="stats">' + stat(num(cr.launched), "tokens launched from this wallet (" + num(cr.transactions_read) + " transactions read)") + stat(num(cr.graduated) + " of " + num(cr.checked), "graduated from the bonding curve (" + pct(cr.graduated_pct) + ")") +
       stat(num(cr.lived_over_a_day) + " of " + num(cr.lived_checked), "still traded a day after launch") + (after != null ? stat(num(after), "launched after this token (in the list read)") : "") + "</div>" +
       '<div class="scroll" style="margin-top:12px"><table><thead><tr><th>Token</th><th>Created</th><th>Graduated</th><th>Last activity</th></tr></thead><tbody>' +
-      cr.coins.map((x) => '<tr><td><span class="coin">' + (x.image ? '<img src="' + esc(x.image) + '" width="28" height="28" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '<i class="noimg"></i>') +
+      cr.coins.map((x) => '<tr><td><span class="coin">' + (x.image ? '<img src="' + API + "/img?u=" + encodeURIComponent(x.image) + '" width="28" height="28" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '<i class="noimg"></i>') +
         "<span>" + (x.name ? "<b>" + esc(x.name) + "</b>" + (x.symbol ? ' <span class="muted">' + esc(x.symbol) + "</span>" : "") + "<br>" : "") + tok(x.mint) + "</span></span>" + (x.mint === core.address ? ' <span class="tag gold">this token</span>' : "") + "</td><td>" + date(x.created) + "</td><td>" + (x.graduated === true ? '<span class="ok">yes</span>' : x.graduated === false ? "no" : "–") + "</td><td>" + (x.last_activity ? date(x.last_activity) : "–") + "</td></tr>").join("") + "</tbody></table></div>");
   }
   function pumpsView(p, who) {
