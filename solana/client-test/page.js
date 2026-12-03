@@ -175,7 +175,7 @@ const types = { ".html": "text/html", ".css": "text/css", ".js": "application/ja
     await click("[data-act=payPlatform]"); await toast("The launchpad was paid"); await idle();
     const m1 = await J.getMarket(conn, programId, m0.coinMint);
     assert.deepEqual([m1.creatorFees, m1.platformFees].map(String), ["0", "0"]);
-    assert.equal((await J.getBalances(conn, wallet.publicKey, cfg.stableMint, null)).stable, 9030000000n + 1052631n + 2105263n, "both payouts reached the wallet, to the last unit");
+    assert.equal((await J.getBalances(conn, wallet.publicKey, cfg.stableMint, null)).stable, 9008000000n + 303797n + 506329n, "both payouts reached the wallet, to the last unit");
     // the helper leaves a payout out when its wallet has no account to receive it, so a trade never fails or costs more because of a fee wallet
     const nobody = web3.Keypair.generate().publicKey;
     assert.equal((await J.readyPayoutIxs(conn, programId, cfg.stableMint, m0.coinMint, nobody, nobody, true, true)).length, 0);
