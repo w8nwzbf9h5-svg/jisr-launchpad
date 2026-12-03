@@ -103,7 +103,7 @@ function deploy(env) {
   assert(refused, "after the hand-over the deployer key cannot change the platform wallet");
   step("hand-over: the admin wallet accepts, and the deployer key can no longer change anything");
 
-  // 4. the deployed program works: launch, buy $1,000, sell back for $902.50, pay the platform wallet
+  // 4. the deployed program works: launch, buy $1,000, sell back for $975.16, pay the platform wallet
   // launched by the admin wallet: the creator's own wallet may not sell for 30 days (launch rules), so another wallet trades
   const made = J.createCoinIxs(programId, admin.publicKey, stableMint, 0n, "Rehearsal Coin", "REH", "", "");
   await send(made.ixs, admin);
@@ -112,8 +112,8 @@ function deploy(env) {
   await send(J.sellIxs(programId, buyer.publicKey, stableMint, made.coinMint, 9875000n * J.COIN, 975156250n), buyer);
   assert.equal((await J.getBalances(conn, buyer.publicKey, stableMint, made.coinMint)).stable, 4000n * U + 975156250n);
   await send(J.sweepPlatformFeesIxs(programId, buyer.publicKey, stableMint, made.coinMint, platform.publicKey), buyer);
-  assert.equal((await J.getBalances(conn, platform.publicKey, stableMint, null)).stable, 39n * U, "2% of $1,000 and of $950");
-  step("the deployed program trades: $1,000 in, $902.50 back, the platform wallet paid");
+  assert.equal((await J.getBalances(conn, platform.publicKey, stableMint, null)).stable, 9937500n, "0.50% of $1,000 and of $987.50");
+  step("the deployed program trades: $1,000 in, $975.16 back, the platform wallet paid");
 
   // 5. running the start step again is harmless, and settings that are not ours are noticed
   r = startOnly([deployerFile, stableMint.toBase58(), platform.publicKey.toBase58(), admin.publicKey.toBase58()]);
