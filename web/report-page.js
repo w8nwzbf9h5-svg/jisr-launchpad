@@ -40,9 +40,9 @@
     const d = r.body, tag = d.result === "fail" ? "fail" : d.result === "caution" ? "warn" : "pass";
     out.innerHTML = '<div class="panel"><div class="row"><span class="tag ' + tag + '">' + esc(d.result) + "</span><div><b>Free check: " + esc(d.checks_run) + " contract checks, " + esc(d.flags) + " raised a flag</b><small>" + esc((d.token && d.token.program) || "") + " · supply " + num(d.token && d.token.supply) + '</small></div></div>' +
       '<div id="free"><p class="loading">Reading holders, the dev, bundlers, snipers and insiders…</p></div>' +
-      '<div class="tier full" style="margin-top:16px"><h3>Full investigation</h3><div class="price">$25</div><ul><li>Every contract check with its evidence</li><li>The 100 largest holders, and every bundle, sniper and insider wallet</li><li>Market data and price history</li><li>The creator\'s wallet: tokens it launched, how many graduated, how many still traded after a day</li><li>Trading: wallets that sell and buy back, bots, real volume share, average and median trade</li><li>Wallets: holders funded from one source, fresh wallets</li><li>A score out of 100, every point explained</li></ul><button class="btn" data-tier="full">Buy the full investigation · $25</button></div>' +
+      '<div class="tier full" style="margin-top:16px"><h3>Full investigation</h3><div class="price">$25</div><ul><li>Every contract check with its evidence</li><li>The 100 largest holders, and every bundle, sniper and insider wallet</li><li>Market data and price history</li><li>The creator\'s wallet: tokens it launched, how many graduated, how many still traded after a day</li><li>Trading: wallets that sell and buy back, bots, real volume share, average and median trade</li><li>Wallets: holders funded from one source, fresh wallets</li><li>A score out of 100, every point explained</li></ul><div id="trialbox"></div><button class="btn" data-tier="full">Buy the full investigation · $25</button></div>' +
       "</div>";
-    freeSummary(ca);
+    freeSummary(ca); trialOffer(ca);
     out.querySelectorAll("button[data-tier]").forEach((b) => b.addEventListener("click", () => order(ca, b.dataset.tier, b)));
   });
 
@@ -54,11 +54,20 @@
       (f.dev ? stat(pct(f.dev.holds_pct), "the dev holds") : "") + (f.bundlers ? stat(pct(f.bundlers.hold_pct), "bundlers hold (" + f.bundlers.wallets + " wallets, took " + pct(f.bundlers.took_pct) + ")") : "") +
       (f.snipers ? stat(pct(f.snipers.hold_pct), "snipers hold (" + f.snipers.wallets + " wallets, took " + pct(f.snipers.took_pct) + ")") : "") + (f.insiders ? stat(pct(f.insiders.hold_pct), "insiders hold (" + f.insiders.wallets + " wallets from the dev)") : "") + "</div>";
   }
+  // the first full report each day is free for each visitor, on the site only
+  async function trialOffer(ca) {
+    const box = $("trialbox"), r = await api("/orders/trial");
+    if (r.status !== 200) return;
+    if (r.body.available) {
+      box.innerHTML = '<p style="margin:4px 0 10px"><b class="ok">Your first full report today is free.</b> <span class="muted small">One a day for each visitor, shown on this site only.</span></p><button class="btn" data-trial="1" style="margin-bottom:8px">Open my free full report</button>';
+      box.querySelector("button").addEventListener("click", (e) => order(ca, "trial", e.target));
+    } else box.innerHTML = '<p class="muted small" style="margin:4px 0 10px">You have used today\'s free full report. The next one is free from ' + date(r.body.next_at) + ". To see the rest of the information now, the full report costs $25.</p>";
+  }
   async function order(address, tier, btn) {
     btn.disabled = true;
     const r = await api("/orders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ address, tier }) });
     btn.disabled = false;
-    if (r.status !== 201) { $("pick").insertAdjacentHTML("beforeend", '<p class="err">' + esc(r.body.detail || "The order could not be created just now. Try again in a minute.") + "</p>"); return; }
+    if (r.status !== 201) { $("pick").insertAdjacentHTML("beforeend", '<p class="err">' + esc(r.body.error === "trial_used" ? "You have used today's free full report. To see the rest of the information now, the full report costs $25." : (r.body.detail || "The order could not be created just now. Try again in a minute.")) + "</p>"); return; }
     history.replaceState(null, "", "report.html?order=" + encodeURIComponent(r.body.order));
     showOrder(r.body);
   }
@@ -142,6 +151,7 @@
   }
   async function load(o) {
     const full = o.tier === "full";
+    if (o.trial) document.body.classList.add("trial");
     $("report").innerHTML = '<div class="hero" id="hero"><div><div class="muted small">PoEF ' + esc(o.tier_name) + "</div><div class=\"name\">" + tok(o.address) + '</div><p class="muted small" style="margin-top:6px">Reading the token from the chain…</p></div><div></div></div>' +
       SECTIONS.filter(([id]) => id !== "summary").map(([id, title]) => '<section class="part" id="s-' + id + '"><header><h2>' + esc(title) + "</h2></header>" + (FULL_ONLY[id] && !full ? '<div class="locked">In the full investigation.</div>' : '<div class="loading">Reading…</div>') + "</section>").join("");
     let core;
@@ -164,7 +174,8 @@
     $("hero").innerHTML = "<div><div class=\"muted small\">PoEF " + esc(o.tier_name) + " · rule set " + esc(c.rule_set) + '</div><div class="name">' + name + '</div><div class="mono muted" style="margin-top:4px">' + esc(o.address) + "</div>" +
       '<p class="small muted" style="margin:8px 0 0">Read ' + date(c.read_at && c.read_at.time ? c.read_at.time : o.paid && o.paid.at) + (c.read_at && c.read_at.slot ? " · slot " + num(c.read_at.slot) : "") + (o.paid ? " · paid in " + txl(o.paid.signature) : "") + "</p>" +
       (s ? '<p style="margin:10px 0 0"><span class="tag gold">' + esc(s.band) + "</span></p>" + (s.deductions.length ? '<div style="margin-top:10px">' + s.deductions.map((d) => '<div class="row"><span class="tag fail">' + d.points + "</span><div>" + esc(d.why) + "</div></div>").join("") + "</div>" : '<p class="small muted" style="margin-top:8px">No rule took points off.</p>') : "") +
-      '<div class="actions noprint"><button class="btn sm" type="button" onclick="window.print()">Save as PDF</button><button class="btn ghost sm" type="button" id="share">Copy report link</button></div></div>' + ring;
+      (o.trial ? '<p class="small muted noprint" style="margin-top:12px">Free report: shown on this site only, until ' + date(o.expires_at) + '. The $25 full investigation adds a PDF and a link kept for 90 days.</p>'
+        : '<div class="actions noprint"><button class="btn sm" type="button" onclick="window.print()">Save as PDF</button><button class="btn ghost sm" type="button" id="share">Copy report link</button></div>') + "</div>" + ring;
     const sh = $("share"); if (sh) sh.addEventListener("click", () => navigator.clipboard.writeText(o.report_url).then(() => { sh.textContent = "Link copied"; }));
   }
   function contract(c) {
