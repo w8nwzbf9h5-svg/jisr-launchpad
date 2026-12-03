@@ -26,6 +26,8 @@
     return { status: r.status, body: j || {} };
   }
   const params = new URLSearchParams(location.search);
+  // the owner's preview: the key is read from the page address's #fragment, which is never sent to a server
+  const PREVIEW = (location.hash.match(/preview=([^&]+)/) || [])[1] || "";
 
   // ---------- step 1: token and tier ----------
   $("form").addEventListener("submit", async (e) => {
@@ -122,7 +124,8 @@
   function sec(id) { return $("s-" + id); }
   async function part(o, p) {
     for (let i = 0; i < 3; i++) {
-      const r = await api("/report?address=" + encodeURIComponent(o.address) + "&order=" + encodeURIComponent(o.order) + "&part=" + p);
+      const r = PREVIEW ? await api("/report?address=" + encodeURIComponent(o.address) + "&part=" + p, { headers: { "x-poef-preview": PREVIEW } })
+        : await api("/report?address=" + encodeURIComponent(o.address) + "&order=" + encodeURIComponent(o.order) + "&part=" + p);
       if (r.status === 200) return r.body;
       if (r.status !== 503 && r.status !== 429) throw new Error(r.body.detail || "HTTP " + r.status);
       await new Promise((ok) => setTimeout(ok, 3000 + i * 3000));
@@ -230,6 +233,7 @@
 
   // ---------- start ----------
   const id = params.get("order"), ca = params.get("address");
+  if (PREVIEW && ca) { $("start").style.display = "none"; load({ order: "preview", tier: "full", tier_name: "Full investigation (owner preview)", address: ca, report_url: location.href.split("#")[0] }); return; }
   if (ca) { $("ca").value = ca; $("form").requestSubmit(); }
   if (id) {
     $("start").style.display = "none";
