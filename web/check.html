@@ -92,6 +92,7 @@ p{margin:0 0 14px;max-width:62ch}.lede{color:#B4BCCD;font-size:19px;margin-top:1
       <li>Number of holders, and what the ten largest wallets hold</li>
       <li>What the creator (dev) holds now, and bought at launch</li>
       <li>Bundlers, snipers and insiders: how much they took, and how much they still hold</li>
+      <li>On Ethereum, Base, BNB Chain and Arbitrum: a simulated buy and sale, to catch honeypots and hidden taxes</li>
     </ul>
     <div class="limit">Solana tokens get the holder numbers; other chains get the contract check.</div>
   </article>
@@ -108,6 +109,8 @@ p{margin:0 0 14px;max-width:62ch}.lede{color:#B4BCCD;font-size:19px;margin-top:1
       <li>The creator's wallet: the tokens it launched, how many graduated, how many were still traded a day later, and what it launched after this one</li>
       <li>Trading: wallets that sell and buy back, bots trading one size, how much of the volume is neither, average and median trade</li>
       <li>Pumps: when each one happened, how much money came in, whether the wallets that bought still hold, and whether they are long-term holders or hot money that comes in and goes out</li>
+      <li>Who is making money: profit and loss of the largest holders and pump buyers, their average buy price, and smart money</li>
+      <li>Liquidity added and withdrawn from the main pool, and by whom</li>
       <li>Price history: the high, the drawdown, and revival pumps on dead coins</li>
       <li>A score out of 100 with every point explained</li>
     </ul>
@@ -246,7 +249,9 @@ p{margin:0 0 14px;max-width:62ch}.lede{color:#B4BCCD;font-size:19px;margin-top:1
     out.innerHTML = '<p class="hint">Reading the token on the chain…</p>';
     fetch("/poef-api/v1/check?chain=" + encodeURIComponent(c) + "&address=" + encodeURIComponent(a)).then(function (r) { return r.json(); }).then(function (d) {
       if (d.error) { out.innerHTML = '<p class="hint">' + esc(d.detail || "The check did not run. Try again in a minute.") + "</p>"; return; }
-      var rows = d.findings.map(function (x) { return '<div class="row"><span class="tag ' + esc(x.severity === "info" ? "lock" : x.severity) + '">' + esc(LABEL[x.severity] || x.severity) + "</span><div><b>" + esc(x.title) + "</b><small>" + esc(x.detail) + "</small></div></div>"; }).join("");
+      var shown = d.findings.slice();
+      if (d.sell_test && !shown.some(function (x) { return x.id === "trading.sell"; })) { shown.unshift({ id: "trading.sell", severity: d.sell_test.severity, title: "Sell test: " + d.sell_test.title, detail: d.sell_test.detail }); d.more = Math.max(0, (d.more || 0) - 1); }
+      var rows = shown.map(function (x) { return '<div class="row"><span class="tag ' + esc(x.severity === "info" ? "lock" : x.severity) + '">' + esc(LABEL[x.severity] || x.severity) + "</span><div><b>" + esc(x.title) + "</b><small>" + esc(x.detail) + "</small></div></div>"; }).join("");
       var read = d.read_at && (d.read_at.slot ? "slot " + Number(d.read_at.slot).toLocaleString("en-US") : d.read_at.block ? "block " + Number(d.read_at.block).toLocaleString("en-US") : "");
       out.innerHTML = '<div class="card" style="margin-top:14px;max-width:720px"><div class="head"><h3>Free check</h3><span class="tag ' + esc(d.result) + '">' + esc(LABEL[d.result]) + "</span></div>" +
         '<div class="mono">' + esc(c) + " · " + esc(d.address) + (read ? " · read at " + esc(read) : "") + " · rule set " + esc(d.rule_set) + "</div>" + rows +

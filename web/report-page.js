@@ -41,7 +41,7 @@
     const d = r.body, tag = d.result === "fail" ? "fail" : d.result === "caution" ? "warn" : "pass";
     out.innerHTML = '<div class="panel"><div class="row"><span class="tag ' + tag + '">' + esc(d.result) + "</span><div><b>Free check: " + esc(d.checks_run) + " contract checks, " + esc(d.flags) + " raised a flag</b><small>" + esc((d.token && d.token.program) || "") + " · supply " + num(d.token && d.token.supply) + '</small></div></div>' +
       '<div id="free"><p class="loading">Reading holders, the dev, bundlers, snipers and insiders…</p></div>' +
-      '<div class="tier full" style="margin-top:16px"><h3>Full investigation</h3><div class="price">$25</div><ul><li>Before you buy: what it costs to get out ($1K, $10K, $50K), the links it publishes, other tokens with the same ticker, what the first 70 buyers did</li><li>Every contract check with its evidence</li><li>The 100 largest holders, and every bundle, sniper and insider wallet</li><li>Market data and price history</li><li>The creator\'s wallet: tokens it launched, how many graduated, how many still traded after a day</li><li>Pumps: when they happened, how much money came in, whether the buyers still hold, and whether they are long-term holders or hot money</li><li>Trading: wallets that sell and buy back, bots, real volume share, average and median trade</li><li>Wallets: holders funded from one source, fresh wallets</li><li>A score out of 100, every point explained</li></ul><div id="trialbox"></div><button class="btn" data-tier="full">Buy the full investigation · $25</button></div>' +
+      '<div class="tier full" style="margin-top:16px"><h3>Full investigation</h3><div class="price">$25</div><ul><li>Before you buy: what it costs to get out ($1K, $10K, $50K), the links it publishes, other tokens with the same ticker, what the first 70 buyers did</li><li>Every contract check with its evidence</li><li>The 100 largest holders, and every bundle, sniper and insider wallet</li><li>Market data and price history</li><li>The creator\'s wallet: tokens it launched, how many graduated, how many still traded after a day</li><li>Pumps: when they happened, how much money came in, whether the buyers still hold, and whether they are long-term holders or hot money</li><li>Who is making money: profit and loss of the largest holders and pump buyers, their average buy price, smart money</li><li>Liquidity added and withdrawn, and by whom</li><li>Trading: wallets that sell and buy back, bots, real volume share, average and median trade</li><li>Wallets: holders funded from one source, fresh wallets</li><li>A score out of 100, every point explained</li></ul><div id="trialbox"></div><button class="btn" data-tier="full">Buy the full investigation · $25</button></div>' +
       "</div>";
     freeSummary(ca); trialOffer(ca);
     out.querySelectorAll("button[data-tier]").forEach((b) => b.addEventListener("click", () => order(ca, b.dataset.tier, b)));
@@ -137,8 +137,8 @@
   }
 
   // ---------- step 3: the report ----------
-  const SECTIONS = [["summary", "Score"], ["before", "Before you buy"], ["contract", "Contract"], ["market", "Market and price history"], ["holders", "The 100 largest holders"], ["launch", "The launch"], ["creator", "The creator's past tokens"], ["pumps", "Pumps: when, how much money, and who"], ["trading", "Trading patterns"], ["wallets", "Linked and fresh wallets"]];
-  const FULL_ONLY = { creator: 1, trading: 1, wallets: 1, pumps: 1 };
+  const SECTIONS = [["summary", "Score"], ["before", "Before you buy"], ["contract", "Contract"], ["market", "Market and price history"], ["holders", "The 100 largest holders"], ["launch", "The launch"], ["creator", "The creator's past tokens"], ["pumps", "Pumps: when, how much money, and who"], ["pnl", "Who is making money: profit and loss, smart money"], ["liquidity", "Liquidity added and withdrawn"], ["trading", "Trading patterns"], ["wallets", "Linked and fresh wallets"]];
+  const FULL_ONLY = { creator: 1, trading: 1, wallets: 1, pumps: 1, pnl: 1, liquidity: 1 };
   function sec(id) { return $("s-" + id); }
   async function part(o, p) {
     for (let i = 0; i < 3; i++) {
@@ -162,6 +162,7 @@
     const fill = (id, fn) => part(o, id).then(fn).catch((e) => { sec(id).querySelector(".loading").outerHTML = '<p class="err">' + esc(e.message) + "</p>"; });
     // one part after another: the data provider allows a few requests a second
     await fill("creator", (d) => creator(d.creator, core)); await fill("pumps", async (d) => { let who = null; try { who = (await part(o, "pumpers")).pumpers; } catch (e) { /* shown without profiles */ } pumpsView(d.pumps, who); });
+    await fill("pnl", (d) => pnlView(d.pnl)); await fill("liquidity", (d) => liquidityView(d.liquidity));
     await fill("trading", (d) => trading(d.trading)); await fill("wallets", (d) => wallets(d.wallets));
     try { const s = await part(o, "score"); hero(o, core, s.score); } catch (e) { /* the parts are shown */ }
   }
@@ -280,6 +281,25 @@
         '<p class="small muted" style="margin-top:8px">Read from: ' + esc(m.source) + ". " + esc(m.note) + "</p>";
     }
     body("pumps", h);
+  }
+  function pnlView(p) {
+    if (!p || !p.available) { body("pnl", unavailable(p)); return; }
+    const sm = new Set(p.smart_money || []);
+    const money = (n) => (n == null ? "–" : (n >= 0 ? "+" : "−") + usd(Math.abs(n)));
+    body("pnl", '<div class="stats">' + stat(p.in_profit + " / " + p.in_loss, "wallets in profit / in loss on this token") + stat(num((p.smart_money || []).length), "smart money: made over $1,000 here, bought at a third of today's price or less") +
+      (p.holders_avg_buy_price ? stat(usd(p.holders_avg_buy_price), "average buy price of the largest holders (today " + usd(p.price_now) + ")") : "") + stat(num(p.by_transfer), "large holders that got their coins by transfer, not by buying") + "</div>" +
+      '<div class="scroll" style="margin-top:12px"><table><thead><tr><th>Wallet</th><th>Why followed</th><th class="r">Paid</th><th class="r">Sold for</th><th class="r">Holds now</th><th class="r">Profit or loss</th><th class="r">Return</th><th>First trade</th></tr></thead><tbody>' +
+      p.rows.map((r) => "<tr><td>" + acct(r.wallet) + (sm.has(r.wallet) ? ' <span class="tag pass">smart money</span>' : "") + "</td><td>" + esc(r.why) + '</td><td class="r">' + (r.cost_usd ? usd(r.cost_usd) : r.received ? "by transfer" : "–") + '</td><td class="r">' + (r.proceeds_usd ? usd(r.proceeds_usd) : "–") + '</td><td class="r">' + (r.value_now_usd ? usd(r.value_now_usd) : r.note ? "nothing" : "–") +
+        '</td><td class="r">' + money(r.pnl_usd) + '</td><td class="r">' + (r.roi_pct == null ? "–" : (r.roi_pct >= 0 ? "+" : "") + num(r.roi_pct) + "%") + "</td><td>" + (r.first ? date(r.first) : "–") + "</td></tr>").join("") + "</tbody></table></div>" +
+      '<p class="small muted" style="margin-top:8px">' + esc(p.rule.charAt(0).toUpperCase() + p.rule.slice(1)) + ". Large holders sitting on big profits can sell into new buyers; the average buy price shows how far the price can fall before they are in loss.</p>");
+  }
+  function liquidityView(l) {
+    if (!l || !l.available) { body("liquidity", unavailable(l)); return; }
+    if (!l.events) { body("liquidity", '<p class="muted">No liquidity added or withdrawn was found in the main pool ' + acct(l.pool) + ". Pools created when a pump.fun coin graduates hold their liquidity from the start.</p>"); return; }
+    body("liquidity", '<div class="stats">' + stat(num(l.added) + " · " + usd(l.added_usd), "times liquidity was added, and its value") + stat(num(l.removed) + " · " + usd(l.removed_usd), "times it was withdrawn, and its value") + stat(num(l.by_creator), "moves by the creator's wallet") + "</div>" +
+      '<div class="scroll" style="margin-top:12px;max-height:300px"><table><thead><tr><th>When</th><th></th><th>By</th><th class="r">Value</th><th>Transaction</th></tr></thead><tbody>' +
+      l.list.map((e) => "<tr><td>" + date(e.at) + "</td><td>" + (e.kind === "removed" ? '<span class="tag fail">withdrawn</span>' : '<span class="tag pass">added</span>') + "</td><td>" + acct(e.by) + (e.by_creator ? ' <span class="tag warn">creator</span>' : "") + '</td><td class="r">' + usd(e.value_usd) + "</td><td>" + txl(e.signature) + "</td></tr>").join("") + "</tbody></table></div>" +
+      '<p class="small muted" style="margin-top:8px">' + esc(l.note) + "</p>");
   }
   function trading(t) {
     if (!t || !t.available) { body("trading", unavailable(t)); return; }
