@@ -80,40 +80,29 @@ p{margin:0 0 14px;max-width:62ch}.lede{color:#B4BCCD;font-size:19px;margin-top:1
 </form>
 <div id="tryOut" aria-live="polite"></div>
 
-<h2>Three ways to use it</h2>
-<p>Anyone can run the free check. The full report is for traders and researchers who want the evidence. The certificate is for teams who want their launch reviewed before anyone buys.</p>
+<h2>Free check, full investigation, certificate</h2>
+<p>Anyone can run the free check. The full investigation is for anyone who wants the evidence. The certificate is for teams who want their launch reviewed before anyone buys.</p>
 <div class="tiers">
   <article class="tier">
     <h3>Free check</h3>
     <div class="who">For anyone, before a buy</div>
     <div class="price">Free</div>
     <ul>
-      <li>An overall result: pass, caution or fail</li>
-      <li>The three most serious findings, in plain words</li>
-      <li>How many other checks ran, and how many raised a flag</li>
+      <li>The contract: pass, caution or fail, with the three most serious findings</li>
+      <li>Number of holders, and what the ten largest wallets hold</li>
+      <li>What the creator (dev) holds now, and bought at launch</li>
+      <li>Bundlers, snipers and insiders: how much they took, and how much they still hold</li>
     </ul>
-    <div class="limit">Findings beyond the top three, the evidence and the wallet analysis are in the full report.</div>
-  </article>
-  <article class="tier">
-    <h3>Standard report</h3>
-    <div class="who">For traders, before a buy</div>
-    <div class="price">$5 per token</div>
-    <ul>
-      <li>Every contract check, each with its evidence: the account or the transaction</li>
-      <li>The 100 largest holders, with pools, bonding curves and the creator marked</li>
-      <li>The launch: the bundle in the creation block and the snipers after it, and what they still hold</li>
-      <li>Market: price, liquidity, volume, pools and price history</li>
-      <li>A PDF and a link you can share, stamped with when it was read</li>
-    </ul>
-    <a class="btn ghost" href="report.html" style="margin:4px 0 6px;text-align:center">Get a standard report</a>
-    <div class="limit">Solana tokens for now. A report describes the token when it was read. Contracts and holders can change after it.</div>
+    <div class="limit">Solana tokens get the holder numbers; other chains get the contract check.</div>
   </article>
   <article class="tier">
     <h3>Full investigation</h3>
-    <div class="who">For funds, researchers and large buyers</div>
+    <div class="who">For traders, funds and researchers</div>
     <div class="price">$25 per token</div>
     <ul>
-      <li>Everything in the standard report</li>
+      <li>Every contract check with its evidence</li>
+      <li>The 100 largest holders, with pools, bonding curves and the creator marked, and every bundle, sniper and insider wallet</li>
+      <li>Market: price, liquidity, volume, pools and price history</li>
       <li>Largest holders funded from one source, and fresh wallets</li>
       <li>The creator's wallet: the tokens it launched, how many graduated, how many were still traded a day later, and what it launched after this one</li>
       <li>Trading: wallets that sell and buy back, bots trading one size, how much of the volume is neither, average and median trade</li>
@@ -258,10 +247,31 @@ p{margin:0 0 14px;max-width:62ch}.lede{color:#B4BCCD;font-size:19px;margin-top:1
       out.innerHTML = '<div class="card" style="margin-top:14px;max-width:720px"><div class="head"><h3>Free check</h3><span class="tag ' + esc(d.result) + '">' + esc(LABEL[d.result]) + "</span></div>" +
         '<div class="mono">' + esc(c) + " · " + esc(d.address) + (read ? " · read at " + esc(read) : "") + " · rule set " + esc(d.rule_set) + "</div>" + rows +
         (d.more ? '<div class="row locked"><span class="tag lock">+ ' + d.more + "</span><div><b>" + d.more + " more check" + (d.more > 1 ? "s" : "") + " ran, " + Math.max(0, d.flags - d.findings.filter(function (x) { return x.severity === "fail" || x.severity === "caution"; }).length) + " more raised a flag</b><small>Details are in the paid report.</small></div></div>" : "") +
-        (c === "solana" ? '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px"><a class="btn" href="report.html?address=' + encodeURIComponent(d.address) + '">Full investigation · $25</a><a class="btn ghost" href="report.html?address=' + encodeURIComponent(d.address) + '">Standard report · $5</a></div>' : "") +
+        (c === "solana" ? '<div id="freeOut"><p class="hint" style="margin-top:12px">Reading holders, the dev, bundlers, snipers and insiders…</p></div>' : "") +
+        (c === "solana" ? '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px"><a class="btn" href="report.html?address=' + encodeURIComponent(d.address) + '">Full investigation · $25</a></div>' : "") +
         '<p class="hint" style="margin-top:10px">' + esc(d.notice) + "</p></div>";
+      if (c === "solana") freeSummary(d.address);
     }).catch(function () { out.innerHTML = '<p class="hint">The check did not run. Try again in a minute.</p>'; });
   });
+  function freeSummary(addr) {
+    var box = function () { return document.getElementById("freeOut"); };
+    var p = function (n) { return n == null ? "–" : Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 }) + "%"; };
+    var tagOf = function (v, warn, fail) { return v == null ? "lock" : v >= fail ? "fail" : v >= warn ? "warn" : "pass"; };
+    var row = function (t, title, small) { return '<div class="row"><span class="tag ' + t + '">' + (t === "pass" ? "Low" : t === "warn" ? "Watch" : t === "fail" ? "High" : "–") + "</span><div><b>" + title + "</b><small>" + small + "</small></div></div>"; };
+    fetch("/poef-api/v1/report?part=free&address=" + encodeURIComponent(addr)).then(function (r) { return r.json(); }).then(function (d) {
+      var f = d.free; if (!box()) return;
+      if (!f) { box().innerHTML = '<p class="hint">Holder numbers could not be read just now.</p>'; return; }
+      var h = "";
+      h += row("lock", Number(f.holders || 0).toLocaleString("en-US") + " holders", "Wallets holding any amount now.");
+      h += row(tagOf(f.top10_pct, 25, 40), "Top 10 wallets hold " + p(f.top10_pct), "Pools and bonding curves are left out; they hold " + p(f.pools_pct) + ".");
+      if (f.dev) h += row(tagOf(f.dev.holds_pct, 3, 10), "The dev holds " + p(f.dev.holds_pct), "Creator wallet " + esc(f.dev.wallet.slice(0, 4) + "…" + f.dev.wallet.slice(-4)) + ", which bought " + p(f.dev.bought_at_launch_pct) + " at launch.");
+      if (f.bundlers) h += row(tagOf(f.bundlers.hold_pct, 3, 10), "Bundlers hold " + p(f.bundlers.hold_pct), f.bundlers.wallets + " wallets bought in the launch block and took " + p(f.bundlers.took_pct) + ".");
+      if (f.snipers) h += row(tagOf(f.snipers.hold_pct, 3, 10), "Snipers hold " + p(f.snipers.hold_pct), f.snipers.wallets + " wallets bought in the next three blocks and took " + p(f.snipers.took_pct) + ".");
+      if (f.insiders) h += row(tagOf(f.insiders.hold_pct, 3, 10), "Insiders hold " + p(f.insiders.hold_pct), f.insiders.wallets + " wallets got the token straight from the dev's wallet, " + p(f.insiders.received_pct) + " in all.");
+      if (!f.dev) h += '<p class="hint">The launch could not be read: ' + esc(f.why || "") + "</p>";
+      box().innerHTML = '<h3 style="margin-top:16px">Holders</h3>' + h;
+    }).catch(function () { if (box()) box().innerHTML = '<p class="hint">Holder numbers could not be read just now.</p>'; });
+  }
 })();
 </script>
 </body>

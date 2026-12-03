@@ -39,13 +39,21 @@
     if (r.status !== 200) { out.innerHTML = '<p class="err">' + esc(r.body.detail || "This token could not be read just now.") + "</p>"; return; }
     const d = r.body, tag = d.result === "fail" ? "fail" : d.result === "caution" ? "warn" : "pass";
     out.innerHTML = '<div class="panel"><div class="row"><span class="tag ' + tag + '">' + esc(d.result) + "</span><div><b>Free check: " + esc(d.checks_run) + " contract checks, " + esc(d.flags) + " raised a flag</b><small>" + esc((d.token && d.token.program) || "") + " · supply " + num(d.token && d.token.supply) + '</small></div></div>' +
-      '<div class="tiers">' +
-      '<div class="tier"><h3>Standard report</h3><div class="price">$5</div><ul><li>Every contract check with its evidence</li><li>The 100 largest holders, with pools and the creator marked</li><li>The launch: the creator, the bundle in the creation block, snipers, and what they still hold</li><li>Market: price, liquidity, volume, pools, price history</li></ul><button class="btn ghost" data-tier="standard">Buy the standard report · $5</button></div>' +
-      '<div class="tier full"><h3>Full investigation</h3><div class="price">$25</div><ul><li>Everything in the standard report</li><li>The creator\'s wallet: tokens it launched, how many graduated, how many still traded after a day</li><li>Trading: wallets that sell and buy back, bots trading one size, real volume share, average and median trade</li><li>Wallets: holders funded from one source, fresh wallets</li><li>A score out of 100, every point explained</li></ul><button class="btn" data-tier="full">Buy the full investigation · $25</button></div>' +
-      "</div></div>";
+      '<div id="free"><p class="loading">Reading holders, the dev, bundlers, snipers and insiders…</p></div>' +
+      '<div class="tier full" style="margin-top:16px"><h3>Full investigation</h3><div class="price">$25</div><ul><li>Every contract check with its evidence</li><li>The 100 largest holders, and every bundle, sniper and insider wallet</li><li>Market data and price history</li><li>The creator\'s wallet: tokens it launched, how many graduated, how many still traded after a day</li><li>Trading: wallets that sell and buy back, bots, real volume share, average and median trade</li><li>Wallets: holders funded from one source, fresh wallets</li><li>A score out of 100, every point explained</li></ul><button class="btn" data-tier="full">Buy the full investigation · $25</button></div>' +
+      "</div>";
+    freeSummary(ca);
     out.querySelectorAll("button[data-tier]").forEach((b) => b.addEventListener("click", () => order(ca, b.dataset.tier, b)));
   });
 
+  async function freeSummary(ca) {
+    const box = $("free"), r = await api("/report?part=free&address=" + encodeURIComponent(ca));
+    if (r.status !== 200 || !r.body.free) { box.innerHTML = '<p class="muted small">Holder numbers could not be read just now.</p>'; return; }
+    const f = r.body.free, t = r.body.token || {};
+    box.innerHTML = '<h3 style="margin:16px 0 8px">Free summary' + (t.symbol ? " · " + esc(t.symbol) : "") + '</h3><div class="stats">' + stat(num(f.holders), "holders") + stat(pct(f.top10_pct), "top 10 wallets (pools left out)") +
+      (f.dev ? stat(pct(f.dev.holds_pct), "the dev holds") : "") + (f.bundlers ? stat(pct(f.bundlers.hold_pct), "bundlers hold (" + f.bundlers.wallets + " wallets, took " + pct(f.bundlers.took_pct) + ")") : "") +
+      (f.snipers ? stat(pct(f.snipers.hold_pct), "snipers hold (" + f.snipers.wallets + " wallets, took " + pct(f.snipers.took_pct) + ")") : "") + (f.insiders ? stat(pct(f.insiders.hold_pct), "insiders hold (" + f.insiders.wallets + " wallets from the dev)") : "") + "</div>";
+  }
   async function order(address, tier, btn) {
     btn.disabled = true;
     const r = await api("/orders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ address, tier }) });
@@ -191,7 +199,7 @@
   function walletList(list) {
     if (!list || !list.length) return "";
     return '<div class="scroll" style="max-height:260px;margin-top:8px"><table><thead><tr><th>Wallet</th><th class="r">Received</th><th class="r">Holds now</th><th>Transaction</th></tr></thead><tbody>' +
-      list.map((x) => "<tr><td>" + acct(x.wallet) + '</td><td class="r">' + num(x.received) + '</td><td class="r">' + num(x.holds_now) + "</td><td>" + txl(x.signature) + "</td></tr>").join("") + "</tbody></table></div>";
+      list.map((x) => "<tr><td>" + acct(x.wallet) + '</td><td class="r">' + num(x.received) + '</td><td class="r">' + num(x.holds_now) + "</td><td>" + (x.signature ? txl(x.signature) : "transfer") + "</td></tr>").join("") + "</tbody></table></div>";
   }
   function launch(c) {
     const l = c.launch || {};
@@ -199,7 +207,8 @@
     body("launch", '<dl class="kv"><dt>Created</dt><dd>' + date(l.created_at) + " · slot " + num(l.created_slot) + " · " + txl(l.creation_tx) + "</dd><dt>Creator</dt><dd>" + acct(l.creator) + (l.creator_first_buy ? " · bought " + num(l.creator_first_buy.received) + " at launch" : "") + "</dd></dl>" +
       '<div class="stats">' + stat(num(l.bundle.wallets), "wallets in the creation block (bundle)") + stat(pct(l.bundle.took_pct), "taken by the bundle") + stat(pct(l.bundle.still_hold_pct), "the bundle still holds") +
       stat(num(l.snipers.wallets), "snipers in the next 3 blocks") + stat(pct(l.snipers.took_pct), "taken by snipers") + stat(pct(l.snipers.still_hold_pct), "snipers still hold") + "</div>" +
-      (l.bundle.list.length ? '<h3 style="margin-top:16px">Bundle wallets</h3>' + walletList(l.bundle.list) : "") + (l.snipers.list.length ? '<h3 style="margin-top:16px">Snipers</h3>' + walletList(l.snipers.list) : ""));
+      (l.insiders ? '<div class="stats" style="margin-top:10px">' + stat(num(l.insiders.wallets), "insiders: wallets that got the token straight from the creator") + stat(pct(l.insiders.received_pct), "given to insiders") + stat(pct(l.insiders.still_hold_pct), "insiders still hold") + "</div>" : "") +
+      (l.bundle.list.length ? '<h3 style="margin-top:16px">Bundle wallets</h3>' + walletList(l.bundle.list) : "") + (l.insiders && l.insiders.list.length ? '<h3 style="margin-top:16px">Insiders</h3>' + walletList(l.insiders.list.map((x) => Object.assign({ signature: "" }, x))) : "") + (l.snipers.list.length ? '<h3 style="margin-top:16px">Snipers</h3>' + walletList(l.snipers.list) : ""));
   }
   function creator(cr, core) {
     if (!cr || !cr.available) { body("creator", unavailable(cr)); return; }
