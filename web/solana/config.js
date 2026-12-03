@@ -44,10 +44,10 @@
     },
     // the newest build: deployment 11 plus R-20 (a wallet can sell or send a coin only 10 slots, about 4 seconds,
     // after its last buy) and the 1.25% fee of pump.fun (0.30% creator, 0.50% launchpad, 0.45% reserve).
-    // Deployment 14 (it replaces 13, which charged 5%).
+    // Deployment 15 (2026-12-03): the admin may set the fee, never above 2% in total, and run promotions; no pause, no caps.
     devnet5: {
       name: "Solana devnet · newest build", rpcUrl: "https://api.devnet.solana.com", readCache: true, explorer: "https://explorer.solana.com", clusterParam: "?cluster=devnet",
-      programId: "6bvnGVQJxHsXz1HE3hW97mxXAKk2bL5R7zyWXrjbsmDi", hookProgramId: "HSvBLaHJGeuRuuDhgo56KEfF8UiBqdphB5CvtpcNCYGD", test: true, feeBps: 125, protection: true, curveVersion: 3, stamps: true,
+      programId: "9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww", hookProgramId: "u4uM2RMgoFsGXW1mUUwxjf1Lkr3poxwKF2cMGNtGqTQ", test: true, feeBps: 125, protection: true, curveVersion: 3, stamps: true, settableFees: true,
       metadataBase: "https://landingpad.fun/meta",
       feeHelperSeed: "064291e20f163c014a27b8e346d730d9d73d4d8c55365839b7b563c6f602c19f"
     },

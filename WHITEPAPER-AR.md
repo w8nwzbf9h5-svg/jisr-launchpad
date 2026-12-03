@@ -189,7 +189,7 @@ PoEF هو البروتوكول البحثي من Landing Pad لأسواق يمك
 النشر التجريبي على Sepolia:
 
 - مصنع المنصة: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x457E3C01DDD350600015CA1c8481631dFDffe4Ac` (الأحدث، مع قاعدة البلوك الواحد)
-- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3), `6bvnGVQJxHsXz1HE3hW97mxXAKk2bL5R7zyWXrjbsmDi` (الأحدث: Token-2022 مع الاحتفاظ 10 slots)
+- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3), `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww` (الأحدث: Token-2022 مع الاحتفاظ 10 slots)
 - الموقع: https://landingpad.fun/
 - الكود: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 
