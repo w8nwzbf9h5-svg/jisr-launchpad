@@ -268,8 +268,10 @@ p{margin:0 0 14px;max-width:62ch}.lede{color:#B4BCCD;font-size:19px;margin-top:1
       var f = d.free; if (!box()) return;
       if (!f) { box().innerHTML = '<p class="hint">Holder numbers could not be read just now.</p>'; return; }
       var h = "";
-      h += row("lock", Number(f.holders || 0).toLocaleString("en-US") + " holders", "Wallets holding any amount now.");
-      h += row(tagOf(f.top10_pct, 25, 40), "Top 10 wallets hold " + p(f.top10_pct), "Pools and bonding curves are left out; they hold " + p(f.pools_pct) + ".");
+      if (f.holders) {
+        h += row("lock", Number(f.holders).toLocaleString("en-US") + " holders", "Wallets holding any amount now.");
+        h += row(tagOf(f.top10_pct, 25, 40), "Top 10 wallets hold " + p(f.top10_pct), "Pools and bonding curves are left out; they hold " + p(f.pools_pct) + ".");
+      } else h += '<p class="hint">The holder list could not be read just now. Check again in a minute.</p>';
       if (f.dev) h += row(tagOf(f.dev.holds_pct, 3, 10), "The dev holds " + p(f.dev.holds_pct), "Creator wallet " + esc(f.dev.wallet.slice(0, 4) + "…" + f.dev.wallet.slice(-4)) + ", which bought " + p(f.dev.bought_at_launch_pct) + " at launch.");
       if (f.bundlers) h += row(tagOf(f.bundlers.hold_pct, 3, 10), "Bundlers hold " + p(f.bundlers.hold_pct), f.bundlers.wallets + " wallets bought in the launch block and took " + p(f.bundlers.took_pct) + ".");
       if (f.snipers) h += row(tagOf(f.snipers.hold_pct, 3, 10), "Snipers hold " + p(f.snipers.hold_pct), f.snipers.wallets + " wallets bought in the next three blocks and took " + p(f.snipers.took_pct) + ".");

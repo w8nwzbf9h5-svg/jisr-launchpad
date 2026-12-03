@@ -50,7 +50,7 @@
     const box = $("free"), r = await api("/report?part=free&address=" + encodeURIComponent(ca));
     if (r.status !== 200 || !r.body.free) { box.innerHTML = '<p class="muted small">Holder numbers could not be read just now.</p>'; return; }
     const f = r.body.free, t = r.body.token || {};
-    box.innerHTML = '<h3 style="margin:16px 0 8px">Free summary' + (t.symbol ? " · " + esc(t.symbol) : "") + '</h3><div class="stats">' + stat(num(f.holders), "holders") + stat(pct(f.top10_pct), "top 10 wallets (pools left out)") +
+    box.innerHTML = '<h3 style="margin:16px 0 8px">Free summary' + (t.symbol ? " · " + esc(t.symbol) : "") + '</h3><div class="stats">' + (f.holders ? stat(num(f.holders), "holders") + stat(pct(f.top10_pct), "top 10 wallets (pools left out)") : stat("–", "holders could not be read just now; try again in a minute")) +
       (f.dev ? stat(pct(f.dev.holds_pct), "the dev holds") : "") + (f.bundlers ? stat(pct(f.bundlers.hold_pct), "bundlers hold (" + f.bundlers.wallets + " wallets, took " + pct(f.bundlers.took_pct) + ")") : "") +
       (f.snipers ? stat(pct(f.snipers.hold_pct), "snipers hold (" + f.snipers.wallets + " wallets, took " + pct(f.snipers.took_pct) + ")") : "") + (f.insiders ? stat(pct(f.insiders.hold_pct), "insiders hold (" + f.insiders.wallets + " wallets from the dev)") : "") + "</div>";
   }
