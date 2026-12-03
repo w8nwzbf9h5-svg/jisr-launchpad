@@ -85,6 +85,7 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 .chart{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}
 .chart svg{width:100%;height:180px;display:block}
 .loading{color:var(--muted);padding:12px 0}
+.sample{margin:28px 0 0;max-width:720px}.sample img{width:100%;height:auto;max-height:520px;object-fit:cover;object-position:top;border:1px solid rgba(212,175,55,.45);border-radius:14px;display:block}.sample figcaption{color:var(--muted);font-size:14px;margin-top:8px}
 .coin{display:inline-flex;align-items:center;gap:10px}.coin img,.coin .noimg{width:28px;height:28px;border-radius:50%;object-fit:cover;background:var(--raised);flex:none;display:inline-block}
 .err{color:var(--fail)}
 .locked{color:var(--muted);border:1px dashed var(--line);border-radius:12px;padding:14px 16px}
@@ -118,6 +119,10 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
     <button class="btn" type="submit">Continue</button>
   </form>
   <div id="pick" aria-live="polite"></div>
+  <figure class="sample">
+    <a href="report-sample.jpg" target="_blank" rel="noopener"><img src="report-sample-top.jpg" width="1020" height="1100" alt="The top of a sample full report: Quantum Inu (QI), score 59 out of 100, with every deduction explained" loading="lazy"></a>
+    <figcaption>A real full report: Quantum Inu (QI), read on December 3, 2026. <a href="report-sample.jpg" target="_blank" rel="noopener">See the whole report</a>.</figcaption>
+  </figure>
 </div>
 
 <div id="paybox" aria-live="polite"></div>
@@ -127,6 +132,6 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 </main>
 <script src="vendor/qrcode.js?v=18ae399f"></script>
 <script src="vendor/solana-web3.iife.min.js?v=ecfdbe55" defer></script>
-<script src="report-page.js?v=a9e6a032"></script>
+<script src="report-page.js?v=db82d423"></script>
 </body>
 </html>
