@@ -54,6 +54,24 @@
    "sha256": "0x152fa9ab824e1b5d30e4118b88333f93d50a06b454b7182c6ac14f141d383cdd",
    "stored_at": "2026-12-01T16:41:40.525Z",
    "anchored_at": "2026-12-02T17:26:41.533Z"
+  },
+  {
+   "id": "solana-poef-1-0",
+   "market": "solana-poef-1",
+   "batch": 0,
+   "state": "TESTNET",
+   "sha256": "0xb98274c0076350dfc8c79f9e722b37a6f4c79607a745002c2ba220dee72f2728",
+   "stored_at": "2026-12-02T19:38:03.652Z",
+   "anchored_at": "2026-12-03T19:58:49.538Z"
+  },
+  {
+   "id": "solana-poef-1-1",
+   "market": "solana-poef-1",
+   "batch": 1,
+   "state": "TESTNET",
+   "sha256": "0xd754e882dc8b45c66d2e7cf7fcd7a3270f5aaa6e6298713a7ace45c2bf33a1d9",
+   "stored_at": "2026-12-02T19:38:02.469Z",
+   "anchored_at": "2026-12-03T19:58:49.538Z"
   }
  ]
 }
