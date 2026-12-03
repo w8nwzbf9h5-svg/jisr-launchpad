@@ -2,7 +2,9 @@
 (function () {
   "use strict";
   const { ethers } = window;
-  const CFG = window.JISR_CONFIG, ART = window.JISR_ARTIFACTS, W = window.JISR_WALLET;
+  const CFG = window.JISR_CONFIG, W = window.JISR_WALLET;
+  // Real networks get release 1 (the reviewed code, contracts-release1.js); test networks get the newest build.
+  const ART = () => Object.assign({}, window.JISR_ARTIFACTS, !net().test && S.chainId !== "31337" && window.JISR_ARTIFACTS_RELEASE1 ? window.JISR_ARTIFACTS_RELEASE1 : {});
   const ERC20 = ["function symbol() view returns (string)", "function decimals() view returns (uint8)"];
   const ROUTER = ["function WETH() view returns (address)", "function getAmountsOut(uint256 amountIn, address[] path) view returns (uint256[])"];
   const $ = (id) => document.getElementById(id);
@@ -90,7 +92,7 @@
   /* `onAddress` is told the new contract's address as soon as it is known (before the network confirms), so a
      caller can remember it and not pay for the same contract twice if this page stops waiting too early. */
   async function deployContract(name, args, label, onAddress) {
-    const data = (await new ethers.ContractFactory(ART[name].abi, ART[name].bytecode).getDeployTransaction(...args)).data;
+    const data = (await new ethers.ContractFactory(ART()[name].abi, ART()[name].bytecode).getDeployTransaction(...args)).data;
     let addr = null, hash;
     status(label + ": وقّع من المحفظة…");
     if (await W.hasCode(S.chainId, W.PROXY)) {
@@ -168,7 +170,7 @@
       if (!ethers.isAddress(factory) || !ethers.isAddress(messenger)) throw new Error("اكتب عنوان المصنع وعنوان عقد Circle بصيغة صحيحة.");
       if (!(await W.hasCode(S.chainId, factory))) throw new Error("لا يوجد عقد على عنوان المصنع في هذه الشبكة.");
       if (!(await W.hasCode(S.chainId, messenger))) throw new Error("لا يوجد عقد على عنوان Circle في هذه الشبكة.");
-      const stable = await new ethers.Contract(factory, ART.LaunchpadFactory.abi, S.provider).stable();
+      const stable = await new ethers.Contract(factory, ART().LaunchpadFactory.abi, S.provider).stable();
       if (n.usdc && stable.toLowerCase() !== n.usdc.toLowerCase()) throw new Error("عملة احتياط هذا المصنع ليست USDC الأصلية على هذه الشبكة، وجسر Circle ينقل USDC فقط. انشر مصنعاً احتياطه USDC أولاً.");
       const seller = await deployContract("BridgeSeller", [factory, messenger], "عقد البيع عبر الشبكات");
       S.bridgeOut = { factory: ethers.getAddress(factory), seller: seller.target };
@@ -265,7 +267,7 @@
     S.factory = null; $("aInfo").innerHTML = "";
     await guarded("جاري قراءة المصنع…", async () => {
       if (!isAddr(val("aFactory"))) throw new Error("عنوان المصنع غير صحيح.");
-      const f = new ethers.Contract(val("aFactory"), ART.LaunchpadFactory.abi, S.provider);
+      const f = new ethers.Contract(val("aFactory"), ART().LaunchpadFactory.abi, S.provider);
       let d;
       try { d = await Promise.all([f.stable(), f.router(), f.platformWallet(), f.owner(), f.coinCount()]); } catch (_) { throw new Error("هذا العنوان ليس مصنعاً على هذه الشبكة."); }
       const fee = await f.currentFees().catch(() => null);
@@ -279,7 +281,7 @@
   async function setWallet() {
     await guarded("تغيير محفظة المنصة…", async () => {
       if (!isAddr(val("aNewWallet"))) throw new Error("عنوان المحفظة الجديدة غير صحيح.");
-      const f = new ethers.Contract(S.factory, ART.LaunchpadFactory.abi, S.signer);
+      const f = new ethers.Contract(S.factory, ART().LaunchpadFactory.abi, S.signer);
       status("وقّع من المحفظة…");
       await (await f.setPlatformWallet(val("aNewWallet"))).wait();
       status("تم تغيير محفظة المنصة.", "good");
@@ -299,7 +301,7 @@
   $("aSetWallet").addEventListener("click", setWallet);
   async function ownerCall(label, fn) {
     await guarded(label, async () => {
-      const f = new ethers.Contract(S.factory, ART.LaunchpadFactory.abi, S.signer);
+      const f = new ethers.Contract(S.factory, ART().LaunchpadFactory.abi, S.signer);
       status("وقّع من المحفظة…");
       await (await fn(f)).wait();
       status("تم.", "good");

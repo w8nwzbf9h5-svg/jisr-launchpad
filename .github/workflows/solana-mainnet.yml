@@ -4,7 +4,10 @@
 # Actions tab and type the confirmation sentence. It changes nothing in the repository.
 #
 # Before the first run, add these under Settings > Secrets and variables > Actions:
-#   SOLANA_MAINNET_DEPLOYER   the private key of a NEW wallet made only for this deployment, holding
+#   SOLANA_MAINNET_DEPLOYER   optional. Without it the run makes a one-time wallet, shows its address in the run's
+#                             summary, waits up to 40 minutes for about 5.2 SOL, and at the end sends whatever is left
+#                             in it to the admin wallet. With it:
+#                             the private key of a NEW wallet made only for this deployment, holding
 #                             about 5.2 SOL. Either 64 numbers in square brackets, or the word Phantom
 #                             shows under "Export private key". Do not use a wallet that holds anything else.
 #   SOLANA_MAINNET_RPC        optional: the address of your own Solana RPC provider. Without it the
@@ -92,8 +95,18 @@ jobs:
           SOLANA_KEY: ${{ secrets.SOLANA_MAINNET_DEPLOYER }}
         run: |
           npm install --no-save --no-package-lock --no-audit --no-fund @solana/web3.js@1
-          if [ -z "$SOLANA_KEY" ]; then echo "::error::The secret SOLANA_MAINNET_DEPLOYER is not set. See the top of this workflow file."; exit 1; fi
-          echo "DEPLOYER=$(node scripts/solana-key-file.js /tmp/deployer.json)" >> "$GITHUB_ENV"
+          if [ -n "$SOLANA_KEY" ]; then
+            echo "DEPLOYER=$(node scripts/solana-key-file.js /tmp/deployer.json)" >> "$GITHUB_ENV"
+          else
+            # No secret: a one-time wallet made here, which lives only inside this run. Whatever SOL is left in it
+            # at the end, success or not, is sent to the admin wallet by the last step.
+            solana-keygen new --no-bip39-passphrase --silent --force -o /tmp/deployer.json
+            echo "DEPLOYER=$(solana address -k /tmp/deployer.json)" >> "$GITHUB_ENV"
+            echo "ONE_TIME_DEPLOYER=1" >> "$GITHUB_ENV"
+            echo "::notice title=Send SOL here::One-time deployer wallet $(solana address -k /tmp/deployer.json). Send about 5.2 SOL; the run waits up to 40 minutes."
+            echo "### Send about 5.2 SOL to the one-time deployer wallet: \`$(solana address -k /tmp/deployer.json)\`" >> "$GITHUB_STEP_SUMMARY"
+            echo "The run waits up to 40 minutes for it. What is left at the end goes back to the admin wallet." >> "$GITHUB_STEP_SUMMARY"
+          fi
           cd solana
           mkdir -p target/deploy
           solana-keygen new --no-bip39-passphrase --silent --force -o target/deploy/jisr-keypair.json
@@ -114,6 +127,14 @@ jobs:
           need=$(node -e 'const web3=require("@solana/web3.js"),fs=require("fs");new web3.Connection(process.env.RPC_URL).getMinimumBalanceForRentExemption(fs.statSync(process.argv[1]).size+45).then((r)=>console.log(2*r+50000000))' solana/target/deploy/jisr.so)
           need=$((need + $(node -e 'const web3=require("@solana/web3.js"),fs=require("fs");new web3.Connection(process.env.RPC_URL).getMinimumBalanceForRentExemption(fs.statSync(process.argv[1]).size+45).then((r)=>console.log(2*r))' solana/target/deploy/jisr_hook.so)))
           bal=$(solana balance "$DEPLOYER" -u "$RPC_URL" --lamports | awk '{print $1}')
+          if [ -n "${ONE_TIME_DEPLOYER:-}" ]; then
+            echo "Waiting for $need lamports at the one-time deployer wallet $DEPLOYER (up to 40 minutes)."
+            for i in $(seq 1 240); do
+              [ "${bal:-0}" -ge "$need" ] && break
+              sleep 10
+              bal=$(solana balance "$DEPLOYER" -u "$RPC_URL" --lamports 2>/dev/null | awk '{print $1}')
+            done
+          fi
           echo "Deployer $DEPLOYER holds ${bal:-0} lamports; the deployment needs $need."
           if [ "${bal:-0}" -lt "$need" ]; then
             echo "::error::The deployer wallet $DEPLOYER holds ${bal:-0} lamports and needs $need. Send it the difference in SOL and run this again. Nothing was deployed."
@@ -146,6 +167,15 @@ jobs:
         with:
           name: jisr-mainnet-deployment
           path: /tmp/out
+      - name: Return what is left in the one-time deployer wallet to the admin wallet
+        if: always() && env.ONE_TIME_DEPLOYER == '1'
+        run: |
+          solana program close --buffers -k /tmp/deployer.json -u "$RPC_URL" || true
+          bal=$(solana balance "$DEPLOYER" -u "$RPC_URL" --lamports | awk '{print $1}')
+          echo "The one-time deployer holds ${bal:-0} lamports."
+          if [ "${bal:-0}" -gt 10000 ]; then
+            solana transfer "$ADMIN_WALLET" ALL --allow-unfunded-recipient -k /tmp/deployer.json -u "$RPC_URL" --fee-payer /tmp/deployer.json
+          fi
       - name: Remove the keys
         if: always()
         run: rm -f /tmp/deployer.json solana/target/deploy/jisr-keypair.json solana/target/deploy/jisr_hook-keypair.json

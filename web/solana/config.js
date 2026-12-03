@@ -53,7 +53,8 @@
     },
     mainnet: {
       name: "Solana", rpcUrl: "https://api.mainnet-beta.solana.com", explorer: "https://explorer.solana.com", clusterParam: "",
-      programId: "", test: false, feeBps: 125, stableName: "USDC",
+      // Release 1, deployed by .github/workflows/solana-mainnet.yml: fill in programId and hookProgramId from that run.
+      programId: "", hookProgramId: "", test: false, feeBps: 125, stableName: "USDC", protection: true, curveVersion: 3, stamps: true, settableFees: true,
       // Where wallets fetch a coin's picture: the address of the metadata service (metadata-service/README.md),
       // or of the files published with this site. It must be an address that will never move.
       // Set it BEFORE coins are launched: the link is written into each coin once and can never be changed.
