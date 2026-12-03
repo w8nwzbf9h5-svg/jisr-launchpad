@@ -85,6 +85,14 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 .chart{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}
 .chart svg{width:100%;height:180px;display:block}
 .loading{color:var(--muted);padding:12px 0}
+.chart .cl{fill:#8D96A8;font:500 13px Inter,sans-serif}.chart .cv{fill:#ECEFF5;font:600 13px Inter,sans-serif}.chart .dn{fill:#F1D77A;font:700 22px "Space Grotesk",sans-serif}
+.chart svg{width:100%;height:auto}.chart .mark{cursor:pointer}.chart .mark:hover rect,.chart .mark:hover circle{opacity:.8;stroke:#fff;stroke-width:1}
+.stack{display:flex;height:26px;border-radius:8px;overflow:hidden;background:#1a2030}.stack .seg{height:100%;cursor:pointer;min-width:2px}.stack .seg:hover{filter:brightness(1.25)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px;color:#B4BCCD}.legend span{display:inline-flex;align-items:center;gap:6px;cursor:default}.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}.legend b{color:#ECEFF5}
+.legend.col{flex-direction:column;justify-content:center}.chart.donut{display:flex;flex-wrap:wrap;align-items:center;gap:22px}.chart.donut svg{width:190px;height:190px;flex:none}
+.tipbox{position:fixed;z-index:100;pointer-events:none;background:#0B0E14;border:1px solid rgba(212,175,55,.6);color:#ECEFF5;font:500 13px Inter,sans-serif;padding:7px 10px;border-radius:8px;max-width:320px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.verdict{display:flex;gap:20px;align-items:center;border:2px solid;border-radius:16px;padding:18px 20px;background:var(--surface);margin-bottom:16px}.verdict .vscore{font:700 44px/1 "Space Grotesk",sans-serif;text-align:center}.verdict .vscore small{display:block;font:600 12px Inter;color:var(--muted)}.verdict p{margin:6px 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media (max-width:700px){.two{grid-template-columns:1fr}}.vl{margin:8px 0;padding-left:18px}.vl li{margin:0 0 6px}.vl.bad li::marker{color:#FF6B6B}.vl.good li::marker{color:#00E1B3}
 .sample{margin:28px 0 0;max-width:720px}.sample img{width:100%;height:auto;max-height:520px;object-fit:cover;object-position:top;border:1px solid rgba(212,175,55,.45);border-radius:14px;display:block}.sample figcaption{color:var(--muted);font-size:14px;margin-top:8px}
 .coin{display:inline-flex;align-items:center;gap:10px}.coin img,.coin .noimg{width:28px;height:28px;border-radius:50%;object-fit:cover;background:var(--raised);flex:none;display:inline-block}
 .err{color:var(--fail)}
@@ -132,6 +140,6 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 </main>
 <script src="vendor/qrcode.js?v=18ae399f"></script>
 <script src="vendor/solana-web3.iife.min.js?v=ecfdbe55" defer></script>
-<script src="report-page.js?v=e1ff585b"></script>
+<script src="report-page.js?v=4e3cbfa9"></script>
 </body>
 </html>
