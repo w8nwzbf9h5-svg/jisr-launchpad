@@ -861,3 +861,13 @@ body[data-page=home] .open>.machine{display:none}
 .h-check select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 10px;min-height:46px;font:inherit}
 .h-check input{flex:1 1 300px;min-width:0;min-height:46px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 14px;font:500 14px var(--mono,monospace)}
 .h-check .btn{min-height:46px;padding:0 20px}
+
+/* the free token check: in the menu and in the welcome window */
+nav a.nav-check{color:#F1D77A;border:1px solid rgba(212,175,55,.55);border-radius:999px;padding:4px 12px;white-space:nowrap}
+nav a.nav-check:hover{background:rgba(212,175,55,.12)}
+.w-check{margin:14px 0 6px;padding:14px;border:1px solid rgba(212,175,55,.5);border-radius:14px;background:rgba(212,175,55,.06)}
+.w-check label{display:block;margin:0 0 8px}.w-check label b{display:block;color:#F1D77A;font-size:16px}.w-check label span{color:var(--muted);font-size:13px}
+.w-check-row{display:flex;flex-wrap:wrap;gap:8px}
+.w-check select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 8px;min-height:42px;font:inherit}
+.w-check input{flex:1 1 220px;min-width:0;min-height:42px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px;font:500 14px var(--mono,monospace)}
+.w-check .btn{min-height:42px}

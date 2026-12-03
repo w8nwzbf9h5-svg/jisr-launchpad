@@ -112,14 +112,14 @@ function waitFor(child, text, ms) {
       page.on("pageerror", onErr);
       await page.goto(WEB + "/", { waitUntil: "domcontentloaded" });
       await page.waitForFunction(() => window.JISR_HOME && document.querySelector("#bOut").textContent.length > 0);
-      // a new visitor is welcomed once, and invited to test and to give feedback
+      // every visit opens the welcome window: an invitation to test, to give feedback and to check any token for free
       await page.waitForFunction(() => document.querySelector("#welcome").open);
       const invites = await page.$$eval("#welcome a", (as) => as.map((x) => x.getAttribute("href")));
+      assert.equal(await page.$eval("#welcome form.w-check", (f) => f.getAttribute("action")), "check.html", "the welcome window has the free token check");
       assert(invites.includes("solana.html") && invites.includes("app.html") && invites.includes("#contact") && invites.includes("#airdrop"),
         "the welcome window offers both launchpads, the way to give feedback and the tester airdrop: " + invites.join(" "));
       await page.keyboard.press("Escape");
       assert.equal(await page.$eval("#welcome", (d) => d.open), false, "the welcome window closes");
-      await page.waitForFunction(() => localStorage.getItem("jisr.welcomed.v3") === "1", { timeout: 5000 });   // and is not shown to the same visitor again
       await page.click("#wOpen");
       assert.equal(await page.$eval("#welcome", (d) => d.open), true, "it opens again from the test notice");
       await page.keyboard.press("Escape");

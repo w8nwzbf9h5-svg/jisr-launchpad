@@ -18,7 +18,7 @@
 /* Addresses of the launchpad that used to live here (#board, #coin-0x…, #launch) now belong to app.html. */
 if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html" + location.hash);
 </script>
-<script src="i18n.js?v=68e6e9e9"></script>
+<script src="i18n.js?v=e83a42f8"></script>
 <script src="runway.js?v=4e161fe8" defer></script>
 <script src="robot.js?v=39372c41" defer></script>
 <script src="ticker.js?v=c2519743" defer></script>
@@ -28,7 +28,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=867d74d8">
-<link rel="stylesheet" href="home.css?v=f07d1ace">
+<link rel="stylesheet" href="home.css?v=509b8526">
 <link rel="canonical" href="https://landingpad.fun/">
 <meta property="og:url" content="https://landingpad.fun/">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "Landing Pad", "url": "https://landingpad.fun/", "logo": "https://landingpad.fun/press/landing-pad-icon-512.png", "sameAs": ["https://x.com/landingpadfun", "https://t.me/landingpadfun", "https://www.youtube.com/@landingpadfun", "https://www.tiktok.com/@landingpadfun", "https://github.com/w8nwzbf9h5-svg/jisr-launchpad"]}, {"@context": "https://schema.org", "@type": "WebSite", "name": "Landing Pad", "url": "https://landingpad.fun/", "description": "Landing Pad sells each coin at one fixed price and keeps the money in a reserve nobody can withdraw. Operate the model yourself and read the proof live from the chain. Public test on Solana devnet and Ethereum Sepolia."}]</script>
@@ -42,6 +42,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
     <a class="poef-tag" href="https://poef.io/" target="_blank" rel="noopener" translate="no" aria-label="PoEF integration in development. About PoEF™" title="PoEF integration in development"><svg aria-hidden="true" width="17" height="22" viewBox="0 0 150 200" fill="none" stroke="currentColor"><path stroke-width="10" d="M75 5 145 33V110C145 150 105 180 75 195 45 180 5 150 5 110V33Z"/><path stroke-width="8" d="M75 40V145M35 65H115M50 145H100M35 65 20 105H50ZM115 65 100 105H130Z"/></svg><span>PoEF™ integration in development</span></a>
     <nav aria-label="Main">
       <a href="./" data-home>Home</a>
+      <a href="check.html" class="nav-check" title="Check the fairness of any token for free">Check a token free</a>
       <div class="mg"><button type="button" class="mg-b" aria-expanded="false" aria-haspopup="true">Launch and trade</button><div class="mg-m">
         <a href="solana.html">Open on Solana devnet</a>
         <a href="app.html">Open on Ethereum Sepolia</a>
@@ -789,6 +790,14 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
   <p class="w-tag">Public test, open now</p>
   <h2 id="wTitle">Launch a coin and try to break its floor.</h2>
   <p class="w-say">Landing Pad is being tested in public before any real money goes near it. The coins and the dollars here are free test tokens. Use it hard, then tell us what went wrong.</p>
+  <form class="w-check" action="check.html" method="get" aria-labelledby="wCheckT">
+    <label id="wCheckT" for="wCheckCa"><b>Check the fairness of any token for free</b><span>Holders, top 10, the dev, bundlers, snipers and insiders, read from the chain.</span></label>
+    <div class="w-check-row">
+      <select name="chain" aria-label="Chain"><option value="solana">Solana</option><option value="ethereum">Ethereum</option><option value="base">Base</option><option value="bnb">BNB Chain</option><option value="arbitrum">Arbitrum</option></select>
+      <input id="wCheckCa" name="ca" placeholder="Paste a token address" autocomplete="off" spellcheck="false" required>
+      <button class="btn primary" type="submit">Check token</button>
+    </div>
+  </form>
   <div class="w-poef">
     <svg aria-hidden="true" width="34" height="46" viewBox="0 0 150 200" fill="none" stroke="currentColor"><path stroke-width="9" d="M75 5 145 33V110C145 150 105 180 75 195 45 180 5 150 5 110V33Z"/><path stroke-width="7" d="M75 40V145M35 65H115M50 145H100M35 65 20 105H50ZM115 65 100 105H130Z"/></svg>
     <div><b translate="no">PoEF™ · Proof of Economic Fairness</b><span>Our research protocol that checks a market against the rules it published. It is our vision for the launchpad's future base, and it is not part of the launchpad yet.</span> <a href="poef.html">About PoEF™</a></div>
@@ -828,7 +837,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <script>
 /* Load the scripts in order. */
 (function () {
-  var files = ["deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=0352570d", "solana/config.js?v=d67e5190", "solana/risk.js?v=90d36345", "solana/fairness.js?v=05b48264", "trust.js?v=8a518713", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "feedback.js?v=525c4016", "home.js?v=eabc4644"];
+  var files = ["deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=0352570d", "solana/config.js?v=d67e5190", "solana/risk.js?v=90d36345", "solana/fairness.js?v=05b48264", "trust.js?v=8a518713", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "feedback.js?v=525c4016", "home.js?v=e6d6907e"];
   function next(i) {
     if (i >= files.length) return;
     var s = document.createElement("script");

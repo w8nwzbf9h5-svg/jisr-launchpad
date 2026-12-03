@@ -534,7 +534,7 @@
       io.observe(box);
     } else runChecks();
   }
-  /* The welcome window. A new visitor sees it once, shortly after the page appears; "How to help test" opens it
+  /* The welcome window. Every visitor sees it each time the home page loads, shortly after it appears; "How to help test" opens it
      again. Whether it has been seen is kept in this browser only, and the page works the same if that fails. */
   function welcome() {
     const box = $("#welcome"), again = $("#wOpen");
@@ -552,7 +552,8 @@
     if (toAir) toAir.addEventListener("click", () => box.close());
     const toContact = $("#wContact");
     if (toContact) toContact.addEventListener("click", () => box.close());
-    if (!seen() && !/^#(board|launch|how|coin-)/.test(location.hash)) setTimeout(open, 700);
+    // shown on every visit and every reload of the home page (the owner's choice); a link to a section skips it
+    if (!/^#(board|launch|how|coin-)/.test(location.hash)) setTimeout(open, 700);
   }
   /* ---------- live figures ----------
      The road to mainnet (tester feedback, the market cap of the project's coin) and the scoreboard at the

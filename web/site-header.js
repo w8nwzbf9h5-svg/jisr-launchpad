@@ -9,6 +9,7 @@
   // the same five entries as the home page: Home, then four groups
   const groups = [
     ["Home", ""],
+    ["Check a token free", "check.html"],
     ["Launch and trade", [["solana.html", "Open on Solana devnet"], ["app.html", "Open on Ethereum Sepolia"], ["sandbox.html", "No-wallet test"], ["#try", "Try it"], ["markets.html", "Charts"]]],
     ["How it works", [["#stress", "Stress test"], ["#proof", "Live checks"], ["#tested", "How it was tested"], ["videos.html", "Videos"], ["learn/", "Learn"]]],
     ["PoEF", [["poef.html", "Overview"], ["poef.html#manifesto", "Manifesto"], ["poef.html#engines", "Engines"], ["poef.html#sim", "Simulation"], ["poef.html#testnet", "Testnet"], ["poef.html#fairness", "Fairness"], ["poef.html#lab", "Quant Lab"], ["poef.html#build", "Developers"], ["check.html", "Token check"]]],
@@ -108,4 +109,10 @@ body.lp-drawer-open{overflow:hidden}
   if (window.matchMedia && matchMedia("(hover:hover)").matches) btn.addEventListener("mouseenter", () => { if (drawer.hidden) set(true); });
   shade.addEventListener("click", () => set(false));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !drawer.hidden) { set(false); btn.focus(); } });
+})();
+
+(function () { // the free token check stands out in the menu
+  const st = document.createElement("style");
+  st.textContent = '.lp-nav a[href$="check.html"]{color:#F1D77A;border:1px solid rgba(212,175,55,.55);border-radius:999px;padding:4px 12px;white-space:nowrap}';
+  document.head.appendChild(st);
 })();
