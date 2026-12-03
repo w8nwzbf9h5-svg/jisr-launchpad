@@ -12,6 +12,29 @@
 | Commit reviewed | `7ffb852` plus the fuzzing tests added in this round |
 | Code in scope | about 1,300 lines (comments, blank lines and tests not counted) |
 
+## Round 3 (3 December 2026): the fair lane, test build
+
+Scope: `contracts/periphery/BatchLane.sol` (with the `Coin` and `LaunchpadFactory` changes it needs) and
+`solana/programs/jisr/src/lane.rs` with the lane maths in `jisr-math`. Not deployed on any real network;
+release 1 on real networks does not contain it.
+
+| Check | Result |
+|---|---|
+| Slither on `BatchLane` | Reentrancy and unused-return warnings only; every entry point is `nonReentrant`, the market is checked against the factory before any call, and the market and coin are the factory's own contracts |
+| Stateful fuzzing, EVM (`test/batch-lane-fuzz.test.js`, 40 runs) | After every step the lane holds exactly what it owes, the market keeps its money rules, no money is created or lost |
+| Fuzzing, Solana maths (20,000 random batches) | Every filled order meets its limit; the lane never pays out more than it takes in; floor coverage kept |
+| Solana program tests (in-process) and client test on a real local node | Matching, net buy, net sell, equal sides, limits, refunds, full batches, creator refused, claims once only |
+| `cargo clippy` | Style warnings only |
+| Manual review (Anchor checklist, OWASP SC Top 10) | Every lane account is pinned by seeds or address; owners sign and must match the order; batch accounts are zero-copy (the client test on a real node found a stack overflow with the first version, now fixed) |
+
+Findings, all Low or Info, accepted for the test build:
+- **L-7** A bot can trade on the market just before a settlement. Bounded by each order's limit; studied in
+  `docs/FAIR-LANE.md` (no profit below a 5% tolerance; the page uses 2%).
+- **L-8** Coins from a batch count against the 2.5% wallet limit when taken; a buyer near the limit must
+  sell first or (EVM) take them in parts to several wallets.
+- **I-7** The first order of a Solana batch pays the batch's rent (about 0.018 SOL), not returned.
+- **I-8** A batch holds 25 orders per side; a larger order pushes out the smallest, which is refunded in full.
+
 ## 1. Scope
 
 | Part | File |
