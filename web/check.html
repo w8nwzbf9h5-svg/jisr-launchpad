@@ -382,6 +382,7 @@ p{margin:0 0 14px;max-width:62ch}.lede{color:#B4BCCD;font-size:19px;margin-top:1
         if (res.code === 400 || res.code === 429) { send.disabled = false; out.innerHTML = '<p class="hint">' + esc(res.j.detail || "The application was not accepted. Check the fields and try again.") + "</p>"; return; }
         if (res.code !== 201) throw new Error("service");
         return mail(b, res.j.application).then(function (sent) {
+          send.disabled = false;
           out.innerHTML = '<div class="card"><div class="head"><h3>Application ' + esc(res.j.application) + ' received</h3><span class="tag pass">Received</span></div>' + reading(res.j.precheck) +
             "<p>" + esc(res.j.next) + "</p>" + (sent ? "" : '<p class="hint">Our inbox did not confirm the copy of this application. Please also write to <a href="mailto:' + MAIL + '">' + MAIL + "</a> with the application number.</p>") + "</div>";
         });
