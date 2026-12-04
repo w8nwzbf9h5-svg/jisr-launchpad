@@ -90,7 +90,7 @@ body.demo .demo-flag{display:block}
   .pcover{display:grid!important;break-before:auto}
   section.part>.content{flex:1}
   .pfoot{margin-top:auto}
-  .hero{margin:0!important;border-radius:0;min-height:120mm}
+  .hero{margin:0!important;border-radius:0;min-height:120mm;background:#101827!important;border-color:#243047!important}
   .scroll{max-height:none!important;overflow:visible!important}
   .scroll thead th{position:static!important}
   thead{display:table-header-group}
