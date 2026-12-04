@@ -1,0 +1,293 @@
+{
+ "pages": 47,
+ "mapped": 47,
+ "reference_only": [
+  11,
+  33,
+  34
+ ],
+ "coverage": [
+  {
+   "page": 1,
+   "title": "Cover and intelligence ecosystem",
+   "section": "pcover",
+   "status": "implemented"
+  },
+  {
+   "page": 2,
+   "title": "Institutional design system",
+   "section": "evidence",
+   "status": "implemented"
+  },
+  {
+   "page": 3,
+   "title": "Intelligence architecture",
+   "section": "evidence",
+   "status": "implemented"
+  },
+  {
+   "page": 4,
+   "title": "Command center",
+   "section": "command",
+   "status": "implemented"
+  },
+  {
+   "page": 5,
+   "title": "Token digital DNA",
+   "section": "dna",
+   "status": "implemented"
+  },
+  {
+   "page": 6,
+   "title": "Contract security & rug risk",
+   "section": "rug",
+   "status": "implemented"
+  },
+  {
+   "page": 7,
+   "title": "Wallet forensics & ownership",
+   "section": "forensics",
+   "status": "implemented"
+  },
+  {
+   "page": 8,
+   "title": "Developer, smart money & insiders",
+   "section": "cohorts",
+   "status": "implemented"
+  },
+  {
+   "page": 9,
+   "title": "Liquidity & executable exit",
+   "section": "exit",
+   "status": "implemented"
+  },
+  {
+   "page": 10,
+   "title": "Manipulation & organic volume",
+   "section": "manipulation",
+   "status": "implemented"
+  },
+  {
+   "page": 11,
+   "title": "Community, narrative & influencers",
+   "section": "community",
+   "status": "reference only"
+  },
+  {
+   "page": 12,
+   "title": "Quantitative risk & expected value",
+   "section": "quant",
+   "status": "implemented"
+  },
+  {
+   "page": 13,
+   "title": "Monte Carlo laboratory",
+   "section": "mc",
+   "status": "implemented"
+  },
+  {
+   "page": 14,
+   "title": "Survival & market regime",
+   "section": "survival",
+   "status": "implemented"
+  },
+  {
+   "page": 15,
+   "title": "POEF fairness center",
+   "section": "fairness",
+   "status": "implemented"
+  },
+  {
+   "page": 16,
+   "title": "Comparison & scoring",
+   "section": "compare",
+   "status": "implemented"
+  },
+  {
+   "page": 17,
+   "title": "Stress testing & portfolio risk",
+   "section": "stress",
+   "status": "implemented"
+  },
+  {
+   "page": 18,
+   "title": "Sentinel & data confidence",
+   "section": "sentinel",
+   "status": "implemented"
+  },
+  {
+   "page": 19,
+   "title": "Report & implementation map",
+   "section": "evidence",
+   "status": "implemented"
+  },
+  {
+   "page": 20,
+   "title": "Complete command center",
+   "section": "command",
+   "status": "implemented"
+  },
+  {
+   "page": 21,
+   "title": "Price timeframe selector",
+   "section": "price",
+   "status": "implemented"
+  },
+  {
+   "page": 22,
+   "title": "Security matrix",
+   "section": "rug",
+   "status": "implemented"
+  },
+  {
+   "page": 23,
+   "title": "Wallet cluster explorer",
+   "section": "forensics",
+   "status": "implemented"
+  },
+  {
+   "page": 24,
+   "title": "Exit liquidity simulator",
+   "section": "exit",
+   "status": "implemented"
+  },
+  {
+   "page": 25,
+   "title": "Probability and expected value",
+   "section": "quant",
+   "status": "implemented"
+  },
+  {
+   "page": 26,
+   "title": "Monte Carlo 7 days",
+   "section": "mc",
+   "status": "implemented"
+  },
+  {
+   "page": 27,
+   "title": "Monte Carlo 30 days",
+   "section": "mc",
+   "status": "implemented"
+  },
+  {
+   "page": 28,
+   "title": "Monte Carlo 90 days",
+   "section": "mc",
+   "status": "implemented"
+  },
+  {
+   "page": 29,
+   "title": "Survival probability",
+   "section": "survival",
+   "status": "implemented"
+  },
+  {
+   "page": 30,
+   "title": "Fairness intelligence",
+   "section": "fairness",
+   "status": "implemented"
+  },
+  {
+   "page": 31,
+   "title": "Comparison terminal",
+   "section": "compare",
+   "status": "implemented"
+  },
+  {
+   "page": 32,
+   "title": "Universal scoring model",
+   "section": "mcis",
+   "status": "implemented"
+  },
+  {
+   "page": 33,
+   "title": "Social intelligence",
+   "section": "community",
+   "status": "reference only"
+  },
+  {
+   "page": 34,
+   "title": "Social and behavioral indicators",
+   "section": "community",
+   "status": "reference only"
+  },
+  {
+   "page": 35,
+   "title": "Manipulation detection matrix",
+   "section": "manipulation",
+   "status": "implemented"
+  },
+  {
+   "page": 36,
+   "title": "Organic trading volume simulator",
+   "section": "manipulation",
+   "status": "implemented"
+  },
+  {
+   "page": 37,
+   "title": "Market lifecycle",
+   "section": "regime",
+   "status": "implemented"
+  },
+  {
+   "page": 38,
+   "title": "Stress testing laboratory",
+   "section": "stress",
+   "status": "implemented"
+  },
+  {
+   "page": 39,
+   "title": "Position sizing laboratory",
+   "section": "stress",
+   "status": "implemented"
+  },
+  {
+   "page": 40,
+   "title": "Sentinel event feed",
+   "section": "sentinel",
+   "status": "implemented"
+  },
+  {
+   "page": 41,
+   "title": "Data integrity monitor",
+   "section": "sentinel",
+   "status": "implemented"
+  },
+  {
+   "page": 42,
+   "title": "Final report / Beginner",
+   "section": "modes",
+   "status": "implemented"
+  },
+  {
+   "page": 43,
+   "title": "Final report / Professional",
+   "section": "modes",
+   "status": "implemented"
+  },
+  {
+   "page": 44,
+   "title": "Final report / Quantitative",
+   "section": "modes",
+   "status": "implemented"
+  },
+  {
+   "page": 45,
+   "title": "Outcome probability explorer",
+   "section": "outcomes",
+   "status": "implemented"
+  },
+  {
+   "page": 46,
+   "title": "Implementation tracker 1",
+   "section": "tracker",
+   "status": "implemented"
+  },
+  {
+   "page": 47,
+   "title": "Implementation tracker 2",
+   "section": "tracker",
+   "status": "implemented"
+  }
+ ]
+}

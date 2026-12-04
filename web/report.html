@@ -21,7 +21,7 @@
 :root{color-scheme:dark;--bg:#080D16;--surface:#101827;--raised:#172233;--line:#243047;--ink:#EAF0F8;--muted:#9AA8BB;--gold:#D4B46E;--gold2:#E9D19A;--pass:#35C69A;--warn:#E4AD55;--fail:#E05260;--sci:#4D9DE0;--pred:#A78BFA}
 *{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:400 16px/1.6 "Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-main{max-width:1060px;margin:0 auto;padding:22px 20px 80px}
+main{max-width:1240px;margin:0 auto;padding:22px 20px 80px}
 a{color:var(--gold)}a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
 .back{display:inline-block;margin:0 0 22px;font-weight:600;text-decoration:none}
 h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em;margin:0}
@@ -99,50 +99,12 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 .err{color:var(--fail)}
 .locked{color:var(--muted);border:1px dashed var(--line);border-radius:12px;padding:14px 16px}
 .note{margin-top:40px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--muted);font-size:13px}
-/* MCIR 1.0 additions: plain answers, Lorenz curve, print cover */
-.plain{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:700px){.plain{grid-template-columns:1fr}}
-.plain>div{background:var(--raised);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:10px;padding:12px 14px}.plain b{display:block;font-size:14px}.plain p{margin:4px 0 0;color:var(--muted);font-size:14px}
-.lorenz svg{max-width:420px;width:100%;height:auto}
-.pcover{display:none}
-@media print{
-  .pcover{display:flex!important;flex-direction:column;justify-content:center;min-height:250mm;break-after:page;page-break-after:always;padding:0 8mm;border-left:6px solid #D4B46E}
-  .pcover .pc-brand{font:700 13px Inter,sans-serif;letter-spacing:.06em;color:#8a6d2b}
-  .pcover h1{font:700 40px/1.1 "Space Grotesk",sans-serif;margin:14px 0 6px;color:#0b1220}.pcover h1 span{color:#6b778a;font-size:24px}
-  .pcover table{margin-top:18px;max-width:120mm}.pcover td{padding:6px 10px 6px 0;border-bottom:1px solid #ddd}.pcover td:first-child{color:#6b778a;width:35mm}
-  .pcover .pc-note{margin-top:26px;color:#6b778a;font-size:12px}
-  .plain>div{background:#fff!important;border-color:#ccc!important}
-}
 @media print{
   body.trial main{display:none!important}
-  body.trial::after{content:"The free PoEF report is shown on landingpad.fun only. The $10 full investigation can be saved as a PDF.";display:block;padding:40px;font:600 16px Inter,sans-serif;color:#000}
-}
-@media print{
-  @page{size:A4;margin:12mm}
-  body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:12px}
-  .noprint,.site-header,header.site,nav,.lp-top,.tipbox,#start,#paybox,.back,.sample{display:none!important}
-  /* a light print theme: white paper, dark ink, gold accents */
-  :root{color-scheme:light;--bg:#FFFFFF;--surface:#F8F6F0;--raised:#FFFFFF;--line:#DDD6C2;--ink:#15171D;--muted:#5D6472;--gold:#A8841E;--gold2:#8A6A0E}
-  html,body{background:#fff!important;color:#15171D}
-  main{max-width:none;padding:0}
-  a{color:#7A5E10;text-decoration:none}
-  .scroll{max-height:none!important;overflow:visible!important;border:0}
-  .scroll thead th{position:static!important;background:none}
-  thead{display:table-header-group}
-  section.part{break-inside:auto;margin-top:18px}
-  section.part>header{break-after:avoid;border-bottom-color:#C9B98A}
-  #s-verdict{break-before:page}
-  .hero{background:#FBF8EF!important;border-color:#C9B98A}
-  .hero,.stat,.chart,tr,.row,.verdict,.legend{break-inside:avoid}
-  .chart .cl{fill:#5D6472}.chart .cv{fill:#15171D}.chart .dn{fill:#8A6A0E}
-  .chart svg line,.chart svg rect[fill="#2B3344"]{opacity:.35}
-  .stack{background:#E9E4D6}
-  .seal svg circle:first-child{stroke:#E9E4D6}
-  .verdict{background:#FBF8EF}
-  .tag.pass{background:rgba(0,150,110,.12);color:#00775A}.tag.warn{color:#9A6A00}.tag.fail{color:#C0392B}
-  td,th{border-color:#E6E0CF}
-  #report::after{content:"PoEF report · landingpad.fun · Read from the chain at the time shown. Not financial advice.";display:block;margin-top:24px;font-size:11px;color:#5D6472}
+  body.trial::after{content:"The free PoEF report is shown on landingpad.fun only. The $10 full investigation can be saved as a PDF.";display:block;padding:40px;font:600 16px Inter,sans-serif;color:#EAF0F8}
 }
 </style>
+<link rel="stylesheet" href="report-atlas.css?v=1698ecc9">
 </head>
 <body>
 <script src="site-header.js?v=0a648fac"></script>
@@ -171,7 +133,8 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 </main>
 <script src="vendor/qrcode.js?v=18ae399f"></script>
 <script src="vendor/solana-web3.iife.min.js?v=ecfdbe55" defer></script>
+<script src="report-atlas.js?v=be689004"></script>
 <script src="report-intel.js?v=bed77e8d"></script>
-<script src="report-page.js?v=a95dcc17"></script>
+<script src="report-page.js?v=38d22734"></script>
 </body>
 </html>
