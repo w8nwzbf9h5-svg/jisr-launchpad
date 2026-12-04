@@ -24,5 +24,22 @@ Files added for the entry and the orbit: `entry.js`, `entry.css`, `entry-art.js`
 (artwork as data, used only when the page is opened from disk), `three.min.js` (three.js r160, MIT).
 The other files in this folder are the research preview as handed over.
 
-Not done yet: real-coin readings from `/poef-api/v1/check`, a share image for the receipt,
-a plain list for weak phones. Not tested on real phones; sound not checked by ear.
+Real coins
+- Paste a token address in "Launch your coin" (Solana, or an 0x address with a chain choice).
+  The page calls the site's own free check, `/poef-api/v1/check`, and each finding lights one world
+  by the first part of its id: supply -> Genesis, trading -> Market, liquidity/reserve -> Reserve,
+  control/launch -> Forensics, holders -> Fairness, history -> Time, anything else -> Proof.
+- Worlds with no finding stay dark (dashed, grey). Nothing is shown as a pass without a result.
+- The header switches from "[s] SIMULATION" to "LIVE CHECK" while a real coin is shown.
+- A report link (`v2.html#/scan/base/0x...`) runs the same check for whoever opens it.
+- The check is reachable only where `/poef-api` is served (the live domain). Elsewhere the page
+  says so and offers the full check page.
+
+Receipt image and weak devices
+- "Save image" draws the simulation receipt as a 1200x630 PNG in the browser.
+- Devices that report 2 GB of memory or 2 processor cores or fewer, and browsers without WebGL,
+  get a plain list of the 12 worlds instead of the 3D orbit. Add `?lite` or `?full` to the
+  address to force either view.
+
+Not verified: the real-coin path was tested against a stand-in reply shaped the way `check.html`
+reads it, not against the live service. Not tested on real phones; sound not checked by ear.
