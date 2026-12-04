@@ -892,3 +892,4 @@ nav a.nav-check:hover{background:rgba(212,175,55,.12)}
 .w-offer-left{font-size:13px;color:#E4AD55;font-weight:600}
 @media (max-width:1100px){.welcome .w-cols{grid-template-columns:1fr 1fr}.welcome .w-c3{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px}}
 @media (max-width:700px){.welcome .w-cols{grid-template-columns:1fr}.welcome .w-c3{display:block}.welcome{width:min(560px,calc(100vw - 24px))}}
+.welcome .w-c3{margin-top:36px}
