@@ -21,7 +21,8 @@
   const date = (s) => (s ? new Date(s).toISOString().replace("T", " ").slice(0, 16) + " UTC" : "–");
   const stat = (v, label) => '<div class="stat"><b>' + v + "</b><span>" + esc(label) + "</span></div>";
   // ---------- charts: small SVG charts; hovering or tapping a mark shows its value ----------
-  const C = { gold: "#D4AF37", green: "#00E1B3", red: "#FF6B6B", amber: "#F2B84B", blue: "#6EA8FE", gray: "#4A5568", violet: "#B794F6" };
+  // PoEF identity colours (visual identity guide): gold = brand, green = positive, red = critical, amber = warning, blue = scientific, violet = predictive
+  const C = { gold: "#D4B46E", green: "#35C69A", red: "#E05260", amber: "#E4AD55", blue: "#4D9DE0", gray: "#4A5568", violet: "#A78BFA" };
   const tip = (t) => ' data-tip="' + esc(t) + '"';
   function hbars(items, opt) { // items: [{label, value, color, tip}]
     opt = opt || {}; const max = Math.max(1e-9, ...items.map((x) => Math.abs(x.value))), row = 30, W = 900, lab = opt.labelWidth || 210, H = items.length * row + 8;
@@ -203,8 +204,8 @@
   }
 
   // ---------- step 3: the report ----------
-  const SECTIONS = [["summary", "Score"], ["before", "Before you buy"], ["contract", "Contract"], ["market", "Market and price history"], ["holders", "The 100 largest holders"], ["launch", "The launch"], ["creator", "The creator's past tokens"], ["pumps", "Pumps: when, how much money, and who"], ["pnl", "Who is making money: profit and loss, smart money"], ["liquidity", "Liquidity added and withdrawn"], ["trading", "Trading patterns"], ["wallets", "Linked and fresh wallets"], ["verdict", "Summary: what this report means"]];
-  const FULL_ONLY = { creator: 1, trading: 1, wallets: 1, pumps: 1, pnl: 1, liquidity: 1, verdict: 1 };
+  const SECTIONS = [["summary", "Score"], ["plain", "In plain words"], ["mcis", "Scorecard and hard risk gates"], ["dna", "Token digital DNA"], ["before", "Before you buy"], ["exit", "Executable exit: what a sale would really return"], ["contract", "Contract"], ["market", "Market and price history"], ["quant", "Quantitative risk"], ["holders", "The 100 largest holders"], ["fairness", "PoEF fairness index"], ["launch", "The launch"], ["creator", "The creator's past tokens"], ["pumps", "Pumps: when, how much money, and who"], ["pnl", "Who is making money: profit and loss, smart money"], ["liquidity", "Liquidity added and withdrawn"], ["trading", "Trading patterns"], ["wallets", "Linked and fresh wallets"], ["regime", "Market regime"], ["notpub", "Probabilities, simulations and survival: not published"], ["evidence", "Evidence, data quality and methodology"], ["verdict", "Summary: what this report means"]];
+  const FULL_ONLY = { plain: 1, mcis: 1, regime: 1, evidence: 1, creator: 1, trading: 1, wallets: 1, pumps: 1, pnl: 1, liquidity: 1, verdict: 1 };
   function sec(id) { return $("s-" + id); }
   async function part(o, p) {
     for (let i = 0; i < 3; i++) {
@@ -224,6 +225,7 @@
     let core;
     try { core = await part(o, "core"); } catch (e) { $("hero").querySelector("p").innerHTML = '<span class="err">' + esc(e.message) + "</span>"; return; }
     hero(o, core, null); before(core); contract(core); market(core); holders(core); launch(core);
+    cover(o, core); const I = window.POEF_INTEL; if (I) { try { dna(core); exitView(core); quantView(core, I); fairnessView(core, I); notPublished(); } catch (e) { console.error(e); } }
     if (!full) return;
     const R = { core };
     const fill = (id, fn) => part(o, id).then((d) => { R[id] = d; return fn(d); }).catch((e) => { sec(id).querySelector(".loading").outerHTML = '<p class="err">' + esc(e.message) + "</p>"; });
@@ -231,7 +233,8 @@
     await fill("creator", (d) => creator(d.creator, core)); await fill("pumps", async (d) => { let who = null; try { who = (await part(o, "pumpers")).pumpers; } catch (e) { /* shown without profiles */ } pumpsView(d.pumps, who); });
     await fill("pnl", (d) => pnlView(d.pnl)); await fill("liquidity", (d) => liquidityView(d.liquidity));
     await fill("trading", (d) => trading(d.trading)); await fill("wallets", (d) => wallets(d.wallets));
-    try { const s = await part(o, "score"); hero(o, core, s.score); verdict(R, s.score); } catch (e) { verdict(R, null); }
+    let rule = null; try { const s = await part(o, "score"); rule = s.score; hero(o, core, s.score); verdict(R, s.score); } catch (e) { verdict(R, null); }
+    if (I) { try { const sc = I.scorecard(R), g = I.gates(R); mcisView(sc, g, rule); plainView(R, sc, g); regimeView(sc.regime); evidenceView(o, R, sc, g, rule); } catch (e) { console.error(e); } }
   }
   function body(id, html) { const s = sec(id); s.querySelectorAll(".loading,.err,.content").forEach((x) => x.remove()); s.insertAdjacentHTML("beforeend", '<div class="content">' + html + "</div>"); }
   function unavailable(x) { return '<p class="muted">Not available: ' + esc((x && x.why) || "no data") + ".</p>"; }
@@ -436,6 +439,124 @@
       (w.clusters.list.length ? '<table style="margin-top:8px"><thead><tr><th>Funder</th><th>Wallets it funded</th><th class="r">They hold</th></tr></thead><tbody>' + w.clusters.list.map((c) => "<tr><td>" + acct(c.funder) + (c.by_creator ? ' <span class="tag warn">creator</span>' : "") + "</td><td>" + c.wallets.map(acct).join(" ") + '</td><td class="r">' + pct(c.hold_pct) + "</td></tr>").join("") + "</tbody></table>" : '<p class="muted">No two of these wallets share a funder.</p>') +
       '<div class="scroll" style="margin-top:12px;max-height:300px"><table><thead><tr><th>Wallet</th><th class="r">Share</th><th>First seen</th><th>First funded by</th></tr></thead><tbody>' +
       w.rows.map((r) => "<tr><td>" + acct(r.wallet) + '</td><td class="r">' + pct(r.pct) + "</td><td>" + (r.read ? date(r.first_seen) : "not read") + "</td><td>" + (r.funder ? acct(r.funder) + (r.exchange ? " " + esc(r.exchange) : "") : "–") + "</td></tr>").join("") + "</tbody></table></div>");
+  }
+
+  // ---------- PoEF intelligence layer (MCIR 1.0): additions built on the parts above; see report-intel.js ----------
+  const GATE_TAG = { CLEAR: "pass", CAUTION: "warn", CRITICAL: "fail", BLOCKED: "fail", UNKNOWN: "gold" };
+  const STATE_TAG = { Verified: "pass", Observed: "gold", Estimated: "warn", Inferred: "warn", Research: "gold", "Not measured": "fail" };
+  const stateTag = (s) => '<span class="tag ' + (STATE_TAG[s] || "gold") + '">' + esc(s) + "</span>";
+  function cover(o, c) {
+    const t = c.token || {}, old = document.getElementById("pcover"); if (old) old.remove();
+    $("report").insertAdjacentHTML("afterbegin", '<div class="pcover" id="pcover"><div class="pc-brand">PoEF · Proof of Economic Fairness</div><h1>' + esc(t.name || short(c.address)) + (t.symbol ? " <span>" + esc(t.symbol) + "</span>" : "") + '</h1><p class="mono">' + esc(c.address) + "</p><table><tbody><tr><td>Report</td><td>" + esc(o.tier_name || "Full investigation") + "</td></tr><tr><td>Chain</td><td>" + esc(c.chain || "solana") + "</td></tr><tr><td>Read at</td><td>" + esc(c.read_at && c.read_at.slot ? "slot " + num(c.read_at.slot) : "") + " · " + date(new Date().toISOString()) + "</td></tr><tr><td>Version</td><td>" + esc(window.POEF_INTEL ? window.POEF_INTEL.VERSION.report + " · " + window.POEF_INTEL.VERSION.scoring : "MCIR 1.0") + '</td></tr></tbody></table><p class="pc-note">A reading of on-chain risk and evidence. Not financial advice, not a price prediction, not a guarantee of safety.</p></div>');
+  }
+  function dna(c) {
+    const t = c.token || {}, l = c.launch || {}, d = c.diligence || {}, m = c.market || {}, h = c.holders || {};
+    const rows = [
+      ["Name / symbol", esc((t.name || "–") + (t.symbol ? " · " + t.symbol : "")), "Verified", "token metadata"],
+      ["Contract address", tok(c.address), "Verified", "chain"],
+      ["Token program", esc(t.program || "–"), "Verified", "chain"],
+      ["Total supply", num(t.supply), "Verified", "chain"],
+      ["Launch venue", esc((l.creation_block && l.creation_block[0] && l.creation_block[0].source) || "–"), l.creation_tx ? "Verified" : "Observed", "creation transaction"],
+      ["Created", l.created_at ? date(l.created_at) + (d.age_days != null ? " (" + num(d.age_days) + " days)" : "") : "–", l.created_at ? "Verified" : "Observed", "creation transaction"],
+      ["Creator", l.creator ? acct(l.creator) : "–", l.creator ? "Verified" : "Observed", "creation transaction"],
+      ["Graduated from the curve", d.graduated == null ? "–" : d.graduated ? "Yes" : "No", "Observed", "pools found"],
+      ["Holders", num(h.holders) + (h.complete === false ? " (partial count)" : ""), h.complete === false ? "Estimated" : "Verified", "token accounts"],
+      ["Pools / main pool", num(m.pools) + (c.main_pool ? " · " + acct(c.main_pool) : ""), "Observed", "market data"],
+      ["Price / market value", usd(m.price_usd) + " · " + usd(m.market_cap), "Observed", "market data"],
+      ["Published links", d.links ? num(d.links.count) + " of 3" + (d.links.x_kind ? " (X: " + esc(d.links.x_kind) + ")" : "") : "–", "Observed", "token metadata"],
+      ["Community, narrative, influencers", "not measured", "Not measured", "no licensed social data source yet"],
+    ];
+    body("dna", '<p class="small muted">Every fact carries its evidence state. Verified: read from the chain. Observed: read from a data provider. Estimated: computed with a stated method. Inferred: a pattern, not proof. Not measured: left out, never filled in.</p><div class="scroll"><table><thead><tr><th>Field</th><th>Value</th><th>State</th><th>Source</th></tr></thead><tbody>' +
+      rows.map((r) => "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + stateTag(r[2]) + '</td><td class="small muted">' + esc(r[3]) + "</td></tr>").join("") + "</tbody></table></div>");
+  }
+  function exitView(c) {
+    const ee = c.diligence && c.diligence.executable_exit, ex = c.diligence && c.diligence.exit;
+    if (!ee || !ee.quotes || !ee.quotes.length) { body("exit", ex ? '<p class="muted">Routing quotes were not read for this report; the estimate from the deepest pool is in "Before you buy" (' + esc(ex.rule) + ").</p>" : unavailable(null)); return; }
+    const q = ee.quotes;
+    const chart = hbars(q.map((x) => ({ label: "Sell " + usd(x.position_usd), value: x.route ? x.loss_pct : 100, text: x.route ? pct(x.loss_pct) + " lost" : "no route", tip: "Sell " + usd(x.position_usd) + ": " + (x.route ? "receive " + usd(x.net_usd) + ", " + pct(x.loss_pct) + " lost" : "no route"), color: !x.route || x.loss_pct >= 10 ? C.red : x.loss_pct >= 3 ? C.amber : C.green })), { title: "Executable exit", caption: "Share of a position lost when it is sold into USDC along the route a router would take today.", labelWidth: 150 });
+    body("exit", chart + '<div class="scroll"><table><thead><tr><th class="r">Position</th><th class="r">You would receive</th><th class="r">Lost</th><th class="r">Exit efficiency</th><th class="r">Price impact</th><th>Route</th></tr></thead><tbody>' +
+      q.map((x) => '<tr><td class="r">' + usd(x.position_usd) + '</td><td class="r">' + (x.route ? usd(x.net_usd) : "–") + '</td><td class="r">' + (x.route ? pct(x.loss_pct) : "–") + '</td><td class="r">' + (x.route ? pct(Math.round((100 - x.loss_pct) * 10) / 10) : "–") + '</td><td class="r">' + (x.route ? pct(x.price_impact_pct) : "–") + "</td><td>" + (x.route ? num(x.hops) + " hop(s)" + (x.venues ? ": " + esc(x.venues.join(", ")) : "") : '<span class="tag fail">no route</span>') + "</td></tr>").join("") + "</tbody></table></div>" +
+      '<p class="small muted" style="margin-top:8px">' + esc(ee.source) + (ee.read_at ? ", read " + date(ee.read_at) : "") + ". " + esc(ee.note || "A quote is what a router offers at that moment; it is not a guarantee, and it changes with every trade.") + "</p>");
+  }
+  function quantView(c, I) {
+    const d = c.market && c.market.history && c.market.history.daily, q = I.quant(d);
+    if (!q) { body("quant", '<p class="muted">Not enough daily prices to measure risk (at least 3 days are needed).</p>'); return; }
+    const p100 = (x) => (x == null ? "–" : pct(Math.round(x * 1000) / 10)), r2 = (x) => (x == null ? "–" : num(x, 2));
+    body("quant", hbars([{ label: "Typical daily move", value: q.sd * 100, text: p100(q.sd), color: C.blue }, { label: "Bad day, 1 in 20 (VaR 95)", value: q.var95 * 100, text: p100(q.var95) + " loss", color: C.amber }, { label: "Average of those bad days (ES 95)", value: q.es95 * 100, text: p100(q.es95) + " loss", color: C.red }, { label: "Worst day", value: q.worst_day * 100, text: p100(q.worst_day) + " loss", color: C.red }, { label: "Largest fall from a peak", value: q.mdd * 100, text: p100(q.mdd), color: C.red }], { title: "Quantitative risk", caption: "From " + q.days + " daily closing prices. Historical measures describe the past; they do not predict the next move.", labelWidth: 260 }) +
+      '<div class="stats">' + stat(p100(q.sd), "daily volatility (standard deviation of log returns)") + stat(p100(q.ann_vol), "annualised volatility (×√365)") + stat(p100(q.downside), "downside deviation") + stat(p100(q.mdd), "maximum drawdown") + stat(p100(q.var95), "historical VaR 95, one day") + stat(p100(q.es95), "expected shortfall 95, one day") + stat(r2(q.sharpe), "Sharpe ratio, daily, risk-free 0") + stat(r2(q.sortino), "Sortino ratio, daily") + stat(num(q.n), "returns in the sample") + "</div>" +
+      '<p class="small muted" style="margin-top:8px">' + (q.reliable ? "Sample of " + q.n + " daily returns: enough to describe, too few for confident statistics." : "Sample of only " + q.n + " daily returns: below the 30 needed, so read these as rough.") + " Meme coins have fat tails: losses larger than these figures happen more often than a normal distribution suggests.</p>");
+  }
+  function lorenz(pts, gini) {
+    const W = 320, H = 220, P = 30, X = (x) => P + x * (W - 2 * P), Y = (y) => H - P - y * (H - 2 * P);
+    const path = pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
+    return '<div class="chart lorenz"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Lorenz curve"><rect x="' + P + '" y="' + P + '" width="' + (W - 2 * P) + '" height="' + (H - 2 * P) + '" fill="none" stroke="#243047"/><line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(1) + '" y2="' + Y(1) + '" stroke="#4A5568" stroke-dasharray="4 4"/><path d="' + path + ' L' + X(1) + " " + Y(0) + ' Z" fill="rgba(212,180,110,.14)"/><path d="' + path + '" fill="none" stroke="' + C.gold + '" stroke-width="2"/>' +
+      pts.filter((_, i) => i % Math.max(1, Math.floor(pts.length / 20)) === 0).map((p) => '<circle class="mark" cx="' + X(p[0]).toFixed(1) + '" cy="' + Y(p[1]).toFixed(1) + '" r="5" fill="transparent"' + tip(Math.round(p[0] * 100) + "% of these wallets hold " + Math.round(p[1] * 100) + "% of their tokens") + "/>").join("") +
+      '<text x="' + X(0.5) + '" y="' + (H - 8) + '" text-anchor="middle" class="cl" style="font-size:11px">wallets, smallest to largest</text><text x="' + (X(0.02)) + '" y="' + (P - 8) + '" class="cl" style="font-size:11px">share of their tokens</text></svg><div class="small muted">Lorenz curve of the largest wallets (pools left out). The dashed line is perfect equality; Gini ' + num(gini, 2) + ".</div></div>";
+  }
+  function fairnessView(c, I) {
+    const k = I.concentration(c.holders && c.holders.rows), h = c.holders || {}, l = c.launch || {};
+    if (!k) { body("fairness", '<p class="muted">Too few wallets were read to measure concentration.</p>'); return; }
+    // PFI components, each 0–100 (higher = fairer); equal weights while the index is in research
+    const comp = [["Spread of holdings (1 − HHI × 10)", clamp100(100 - k.hhi * 1000)], ["Equality among the largest wallets (1 − Gini)", clamp100(100 - k.gini * 100)], ["Ten largest wallets hold little (top 10)", h.people_top10_pct == null ? null : clamp100(100 - h.people_top10_pct * 2)],
+      ["Launch not captured (bundles and snipers now)", l.bundle ? clamp100(100 - 4 * ((l.bundle.still_hold_pct || 0) + ((l.snipers && l.snipers.still_hold_pct) || 0))) : null], ["Creator does not hold a large share", l.creator_holds_pct == null ? null : clamp100(100 - l.creator_holds_pct * 5)]];
+    const got = comp.filter((x) => x[1] != null), pfi = got.length ? Math.round(got.reduce((a, x) => a + x[1], 0) / got.length) : null;
+    body("fairness", '<div class="two"><div>' + lorenz(k.lorenz, k.gini) + "</div><div>" + '<div class="stats">' + stat(pfi == null ? "–" : pfi + " / 100", "PoEF fairness index (PFI), research") + stat(num(k.hhi, 4), "HHI of the largest wallets (1 = one owner)") + stat(num(k.gini, 2), "Gini (0 = equal, 1 = one owner)") + stat(num(k.eligible), "wallets measured") + stat(pct(k.share_of_supply), "of the supply they hold") + "</div></div></div>" +
+      hbars(comp.map((x) => ({ label: x[0], value: x[1] == null ? 0 : x[1], text: x[1] == null ? "not measured" : x[1] + " / 100", color: x[1] == null ? C.gray : x[1] >= 70 ? C.green : x[1] >= 40 ? C.amber : C.red })), { title: "PFI components", caption: "Each PFI component, 0–100 (higher is fairer).", labelWidth: 420 }) +
+      '<p class="small muted" style="margin-top:8px">' + esc(I.VERSION.fairness) + ": the mean of the components that could be measured; a component that could not be read is left out, never counted as neutral. HHI and Gini are over the largest wallets the report read, not every holder.</p>");
+  }
+  const clamp100 = (x) => Math.max(0, Math.min(100, Math.round(x)));
+  function mcisView(sc, g, rule) {
+    const col = (v) => (v == null ? C.gray : v >= 70 ? C.green : v >= 40 ? C.amber : C.red), crit = g.overall === "CRITICAL";
+    body("mcis", '<div class="stats">' + stat(sc.mcis == null ? "–" : sc.mcis + " / 100", "MCIS composite (provisional weights)") + stat(sc.data_confidence + " / 100", "data confidence") + stat('<span class="tag ' + GATE_TAG[g.overall] + '">' + g.overall + "</span>", "hard risk gates, overall") + (rule != null ? stat(rule.score + " / 100", "rule score (the score at the top)") : "") + "</div>" +
+      (crit ? '<p class="err" style="margin-top:10px">A critical gate failed. Under the PoEF rules a critical gate overrides any score: read the gate below before anything else.</p>' : "") +
+      hbars(sc.rows.map((r) => ({ label: r.label + " (" + r.weight + "%)", value: r.value == null ? 0 : r.value, text: r.value == null ? "not measured, left out" : r.value + " / 100", color: col(r.value) })), { title: "MCIS components", caption: "Each component scored 0–100 from the data in this report. Components that were not measured are left out of the composite, not counted as neutral; " + sc.measured_weight + "% of the weight was measured.", labelWidth: 330 }) +
+      '<h3 style="margin-top:16px">Hard risk gates</h3><div class="scroll"><table><thead><tr><th>Gate</th><th>State</th><th>Evidence</th></tr></thead><tbody>' + g.list.map((x) => "<tr><td>" + esc(x.label) + '</td><td><span class="tag ' + GATE_TAG[x.state] + '">' + x.state + "</span></td><td>" + esc(x.evidence) + "</td></tr>").join("") + "</tbody></table></div>" +
+      '<p class="small muted" style="margin-top:8px">Gates are evidence checks: CLEAR, CAUTION, CRITICAL, or UNKNOWN when the evidence could not be read. A high score never clears a critical gate. The weights are engineering defaults, not validated predictions, and will change only after backtesting.</p>');
+  }
+  function plainView(R, sc, g) {
+    const c = R.core || {}, d = c.diligence || {}, ee = d.executable_exit, q10 = ee && ee.quotes && ee.quotes.find((x) => x.position_usd === 10000), h = c.holders || {}, pn = R.pnl && R.pnl.pnl, t = R.trading && R.trading.trading, cr = R.creator && R.creator.creator;
+    const qa = [
+      ["Can the contract be used against holders?", g.list.slice(0, 5).some((x) => x.state === "CRITICAL") ? "Yes: at least one control is still active. See the gates." : g.list.slice(0, 5).every((x) => x.state === "CLEAR") ? "No: no new tokens can be made, no one can freeze holders, and there is no transfer fee, pause or permanent delegate." : "Partly unknown: some controls could not be read."],
+      ["Can I sell, and what would it cost?", q10 && q10.route ? "A $10,000 sale would return about " + usd(q10.net_usd) + " today (" + pct(q10.loss_pct) + " lost)." : d.exit ? "A $10,000 sale would move the price about " + pct(d.exit.sell_10k_impact_pct) + " on the deepest pool." : "Not measured."],
+      ["Do a few wallets hold most of it?", h.people_top10_pct == null ? "Not measured." : "The ten largest wallets hold " + pct(h.people_top10_pct) + " of the supply" + (sc.conc ? "; Gini among the largest is " + num(sc.conc.gini, 2) : "") + "."],
+      ["Has the creator launched before, and how did it go?", cr && cr.available ? num(cr.coins_total || (cr.coins || []).length) + " tokens from this wallet; " + pct(cr.graduated_pct) + " left the curve." : "Not measured."],
+      ["Is the volume real?", t && t.available && t.real_volume_pct != null ? pct(t.real_volume_pct) + " of the recent volume shows none of the manipulation patterns checked." : "Not measured."],
+      ["Who is in profit right now?", pn && pn.available ? pn.in_profit + " of the wallets followed are in profit, " + pn.in_loss + " in loss." : "Not measured."],
+      ["How violent is the price?", sc.quant ? "A typical day moves about " + pct(Math.round(sc.quant.sd * 1000) / 10) + "; it once fell " + pct(Math.round(sc.quant.mdd * 1000) / 10) + " from a peak." : "Not measured."],
+      ["What phase is the market in?", sc.regime.label + ": " + sc.regime.why + "."],
+    ];
+    body("plain", '<div class="plain">' + qa.map((x) => "<div><b>" + esc(x[0]) + "</b><p>" + esc(x[1]) + "</p></div>").join("") + '</div><p class="small muted" style="margin-top:8px">Short answers from the sections below. Each one links back to evidence you can open; none of them is a buy or sell signal.</p>');
+  }
+  function regimeView(r) {
+    body("regime", '<div class="stats">' + stat(esc(r.label), "market regime, rule-based") + "</div><p>" + esc(r.why.charAt(0).toUpperCase() + r.why.slice(1)) + '.</p><p class="small muted">Labels: Expansion, Euphoria, Distribution, Decline, Collapse, Range, Unknown. They come from fixed rules over prices and pumps (rule set 0.1), not from a trained model, and describe the recent past, not the future.</p>');
+  }
+  function notPublished() {
+    const rows = [["Probability of a rug pull, of a collapse, or of a price target", "No model is validated yet on a held-out set of tokens with known outcomes."], ["Expected value of a trade", "Needs validated probabilities; publishing it without them would be a guess presented as a number."], ["Monte Carlo price paths", "Simulated paths look precise but only repeat the assumptions fed into them."], ["Token survival curves (Kaplan–Meier, Cox)", "Need a labelled history of tokens and their outcomes that PoEF is still building."], ["Community, narrative and influencer quality", "No licensed source of social data is connected; these are left out of the score, not guessed."]];
+    body("notpub", '<p>PoEF publishes a number only when the method behind it has been checked. These are being researched and are deliberately left out:</p><div class="scroll"><table><thead><tr><th>Not published</th><th>Why</th></tr></thead><tbody>' + rows.map((r) => "<tr><td>" + esc(r[0]) + "</td><td>" + esc(r[1]) + "</td></tr>").join("") + "</tbody></table></div>");
+  }
+  function evidenceView(o, R, sc, g, rule) {
+    const I = window.POEF_INTEL, parts = ["core", "creator", "trading", "wallets", "pumps", "pumpers", "pnl", "liquidity"];
+    const src = [["Solana chain (RPC, token accounts, parsed transactions)", "Helius", "Verified"], ["Prices, pools, daily history, trades, holder counts", "CoinGecko on-chain", "Observed"], ["Sale routes and quotes", "Jupiter", "Observed"], ["Wallet links, bundles, snipers, wash trading", "PoEF rules over the chain data", "Inferred"], ["Scores, gates, PFI, regime", "PoEF methods below", "Estimated"]];
+    const can = !o.trial;
+    body("evidence", '<h3>Sources</h3><div class="scroll"><table><thead><tr><th>Data</th><th>Source</th><th>State</th></tr></thead><tbody>' + src.map((r) => "<tr><td>" + esc(r[0]) + "</td><td>" + esc(r[1]) + "</td><td>" + stateTag(r[2]) + "</td></tr>").join("") + "</tbody></table></div>" +
+      '<h3 style="margin-top:16px">Data quality</h3><div class="stats">' + stat(sc.data_confidence + " / 100", "data confidence") + stat(parts.filter((p) => R[p]).length + " of " + parts.length, "report parts read") + stat(sc.measured_weight + "%", "of the score weight measured") + stat(g.list.filter((x) => x.state === "UNKNOWN").length, "gates that could not be read") + "</div>" +
+      '<h3 style="margin-top:16px">Methods</h3><ul class="vl"><li>MCIS: weighted mean of ten components (weights ' + I.WEIGHTS.map((w) => w[2]).join("/") + "), unmeasured components excluded and the weights renormalised. Weights are provisional.</li><li>Hard gates: evidence checks; a critical gate overrides any score.</li><li>Quantitative risk: daily log returns of closing prices; volatility, downside deviation, maximum drawdown, historical VaR and expected shortfall at 95%, Sharpe and Sortino with a zero risk-free rate.</li><li>Concentration: Herfindahl–Hirschman index and Gini over the largest wallets, pools left out; Lorenz curve.</li><li>Executable exit: router quotes for selling each position into USDC, 1% slippage limit.</li><li>Rule score: the PoEF rule set " + esc((R.core && R.core.rule_set) || "") + (rule && rule.deductions ? ", " + rule.deductions.length + " deductions applied" : "") + ".</li></ul>" +
+      '<h3 style="margin-top:16px">Limitations</h3><ul class="vl"><li>The chain is read at one moment; holdings, liquidity and prices change with every trade.</li><li>Wallet links and manipulation patterns are inferences: a shared funder can be an exchange or a payment service.</li><li>Only the largest wallets are followed for profit, funding and concentration.</li><li>Historical risk measures describe the past and do not predict the price.</li></ul>' +
+      '<p class="small muted">Versions: ' + esc(I.VERSION.report + " · " + I.VERSION.scoring + " · " + I.VERSION.fairness + " · " + I.VERSION.rules) + ". Report read " + date(new Date().toISOString()) + ".</p>" +
+      (can ? '<div class="actions noprint" style="margin-top:12px"><button class="btn ghost" id="exjson" type="button">Download the data (JSON)</button><button class="btn ghost" id="excsv" type="button">Download the tables (CSV)</button></div>' : '<p class="small muted noprint">Data downloads come with a paid report.</p>'));
+    if (!can) return;
+    const save = (name, text, type) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
+    const base = "PoEF-" + ((R.core.token && R.core.token.symbol) || short(R.core.address)).replace(/[^\w-]/g, "") + "-MCIR";
+    $("exjson").onclick = () => save(base + ".json", JSON.stringify({ version: I.VERSION, address: R.core.address, generated_at: new Date().toISOString(), scorecard: { mcis: sc.mcis, data_confidence: sc.data_confidence, components: sc.rows, regime: sc.regime, quant: sc.quant, concentration: sc.conc && { hhi: sc.conc.hhi, gini: sc.conc.gini, eligible: sc.conc.eligible } }, gates: g, rule_score: rule, parts: R }, null, 2), "application/json");
+    $("excsv").onclick = () => {
+      const q = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"', L = [["section", "key", "value", "detail"].join(",")];
+      sc.rows.forEach((r) => L.push(["mcis", r.key, r.value == null ? "not measured" : r.value, "weight " + r.weight].map(q).join(",")));
+      g.list.forEach((x) => L.push(["gate", x.label, x.state, x.evidence].map(q).join(",")));
+      ((R.core.holders && R.core.holders.rows) || []).forEach((r) => L.push(["holder", r.owner, r.pct, r.kind].map(q).join(",")));
+      ((R.core.diligence && R.core.diligence.executable_exit && R.core.diligence.executable_exit.quotes) || []).forEach((x) => L.push(["exit", x.position_usd, x.net_usd, x.route ? x.loss_pct + "% lost" : "no route"].map(q).join(",")));
+      ((R.pnl && R.pnl.pnl && R.pnl.pnl.rows) || []).forEach((r) => L.push(["pnl", r.wallet, r.pnl_usd, r.why].map(q).join(",")));
+      save(base + ".csv", L.join("\n"), "text/csv");
+    };
   }
 
   // ---------- start ----------

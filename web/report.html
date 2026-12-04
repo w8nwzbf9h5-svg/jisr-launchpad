@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#07090D;--surface:#10141C;--raised:#161B26;--line:#232A38;--ink:#ECEFF5;--muted:#8D96A8;--gold:#D4AF37;--gold2:#F1D77A;--pass:#00E1B3;--warn:#F2B84B;--fail:#FF6B6B}
+:root{color-scheme:dark;--bg:#080D16;--surface:#101827;--raised:#172233;--line:#243047;--ink:#EAF0F8;--muted:#9AA8BB;--gold:#D4B46E;--gold2:#E9D19A;--pass:#35C69A;--warn:#E4AD55;--fail:#E05260;--sci:#4D9DE0;--pred:#A78BFA}
 *{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:400 16px/1.6 "Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 main{max-width:1060px;margin:0 auto;padding:22px 20px 80px}
@@ -93,12 +93,25 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 .legend.col{flex-direction:column;justify-content:center}.chart.donut{display:flex;flex-wrap:wrap;align-items:center;gap:22px}.chart.donut svg{width:190px;height:190px;flex:none}
 .tipbox{position:fixed;z-index:100;pointer-events:none;background:#0B0E14;border:1px solid rgba(212,175,55,.6);color:#ECEFF5;font:500 13px Inter,sans-serif;padding:7px 10px;border-radius:8px;max-width:320px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
 .verdict{display:flex;gap:20px;align-items:center;border:2px solid;border-radius:16px;padding:18px 20px;background:var(--surface);margin-bottom:16px}.verdict .vscore{font:700 44px/1 "Space Grotesk",sans-serif;text-align:center}.verdict .vscore small{display:block;font:600 12px Inter;color:var(--muted)}.verdict p{margin:6px 0 0}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media (max-width:700px){.two{grid-template-columns:1fr}}.vl{margin:8px 0;padding-left:18px}.vl li{margin:0 0 6px}.vl.bad li::marker{color:#FF6B6B}.vl.good li::marker{color:#00E1B3}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media (max-width:700px){.two{grid-template-columns:1fr}}.vl{margin:8px 0;padding-left:18px}.vl li{margin:0 0 6px}.vl.bad li::marker{color:var(--fail)}.vl.good li::marker{color:var(--pass)}
 .sample{margin:28px 0 0;max-width:720px}.sample img{width:100%;height:auto;max-height:520px;object-fit:cover;object-position:top;border:1px solid rgba(212,175,55,.45);border-radius:14px;display:block}.sample figcaption{color:var(--muted);font-size:14px;margin-top:8px}
 .coin{display:inline-flex;align-items:center;gap:10px}.coin img,.coin .noimg{width:28px;height:28px;border-radius:50%;object-fit:cover;background:var(--raised);flex:none;display:inline-block}
 .err{color:var(--fail)}
 .locked{color:var(--muted);border:1px dashed var(--line);border-radius:12px;padding:14px 16px}
 .note{margin-top:40px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--muted);font-size:13px}
+/* MCIR 1.0 additions: plain answers, Lorenz curve, print cover */
+.plain{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:700px){.plain{grid-template-columns:1fr}}
+.plain>div{background:var(--raised);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:10px;padding:12px 14px}.plain b{display:block;font-size:14px}.plain p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.lorenz svg{max-width:420px;width:100%;height:auto}
+.pcover{display:none}
+@media print{
+  .pcover{display:flex!important;flex-direction:column;justify-content:center;min-height:250mm;break-after:page;page-break-after:always;padding:0 8mm;border-left:6px solid #D4B46E}
+  .pcover .pc-brand{font:700 13px Inter,sans-serif;letter-spacing:.06em;color:#8a6d2b}
+  .pcover h1{font:700 40px/1.1 "Space Grotesk",sans-serif;margin:14px 0 6px;color:#0b1220}.pcover h1 span{color:#6b778a;font-size:24px}
+  .pcover table{margin-top:18px;max-width:120mm}.pcover td{padding:6px 10px 6px 0;border-bottom:1px solid #ddd}.pcover td:first-child{color:#6b778a;width:35mm}
+  .pcover .pc-note{margin-top:26px;color:#6b778a;font-size:12px}
+  .plain>div{background:#fff!important;border-color:#ccc!important}
+}
 @media print{
   body.trial main{display:none!important}
   body.trial::after{content:"The free PoEF report is shown on landingpad.fun only. The $10 full investigation can be saved as a PDF.";display:block;padding:40px;font:600 16px Inter,sans-serif;color:#000}
@@ -158,6 +171,7 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 </main>
 <script src="vendor/qrcode.js?v=18ae399f"></script>
 <script src="vendor/solana-web3.iife.min.js?v=ecfdbe55" defer></script>
-<script src="report-page.js?v=7e265328"></script>
+<script src="report-intel.js?v=0"></script>
+<script src="report-page.js?v=a95dcc17"></script>
 </body>
 </html>
