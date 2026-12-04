@@ -61,8 +61,35 @@
   function showPromo() { api("/orders/promo").then((r) => { if (r.status !== 200 || !r.body.active) return; const p = r.body;
     document.querySelectorAll("button.unl").forEach((b) => { b.innerHTML = "Unlimited 30-day pass · <s>$" + p.list_usd.toLocaleString("en-US") + "</s> $" + p.price_usd.toLocaleString("en-US"); b.classList.add("hot"); });
     document.querySelectorAll(".promo-note").forEach((n) => { n.hidden = false; n.innerHTML = "<b>Launch offer:</b> " + p.off_pct + "% off unlimited reports for the first " + p.cap + " passes. " + p.left + " left."; }); }); }
+  // ---------- sign in with a Solana wallet: one signed message, no transaction, no fee ----------
+  const SESS_KEY = "poef.session";
+  const getSess = () => { try { const s = JSON.parse(localStorage.getItem(SESS_KEY) || "null"); return s && Date.parse(s.expires_at) > Date.now() ? s : null; } catch (e) { return null; } };
+  const setSess = (s) => { try { if (s) localStorage.setItem(SESS_KEY, JSON.stringify(s)); else localStorage.removeItem(SESS_KEY); } catch (e) { /* this tab only */ } };
+  const provider = () => (window.phantom && window.phantom.solana) || window.solflare || (window.backpack && window.backpack.solana) || window.solana || null;
+  async function connectWallet() {
+    const p = provider();
+    if (!p) { if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) { location.href = "https://phantom.app/ul/browse/" + encodeURIComponent(location.href) + "?ref=" + encodeURIComponent(location.origin); return null; }
+      throw new Error("No Solana wallet was found in this browser. Install Phantom, Solflare or Backpack, then try again."); }
+    const res = await p.connect(); const wallet = ((res && res.publicKey) || p.publicKey).toString();
+    const n = await api("/auth/nonce?wallet=" + encodeURIComponent(wallet)); if (n.status !== 200) throw new Error(n.body.detail || "The sign-in could not start.");
+    const signed = await p.signMessage(new TextEncoder().encode(n.body.message), "utf8"); const sig = signed.signature || signed;
+    const v = await api("/auth/verify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ wallet, message: n.body.message, signature: btoa(String.fromCharCode(...new Uint8Array(sig))) }) });
+    if (v.status !== 200) throw new Error(v.body.detail || "The signature was not accepted.");
+    setSess({ token: v.body.session, wallet: v.body.wallet, expires_at: v.body.expires_at }); drawWalletBar(); return v.body;
+  }
+  async function signOut() { const s = getSess(); if (s) await api("/auth/logout", { method: "POST" }).catch(() => {}); setSess(null); drawWalletBar(); }
+  function drawWalletBar() {
+    const bar = $("wbar"); if (!bar) return; const s = getSess();
+    bar.innerHTML = s ? '<span class="wdot"></span><span>Signed in as <b class="mono">' + esc(short(s.wallet)) + '</b></span><button type="button" class="btn ghost sm" id="wOut">Sign out</button>'
+      : '<span class="muted small">Your wallet is your account: the free daily report and your passes belong to it. Signing costs nothing.</span><button type="button" class="btn sm" id="wIn">Connect wallet</button>';
+    const i = $("wIn"), o = $("wOut");
+    if (i) i.addEventListener("click", async () => { i.disabled = true; try { await connectWallet(); const ca = $("ca") && $("ca").value.trim(); if (ca && $("trialbox")) trialOffer(ca); } catch (e) { bar.insertAdjacentHTML("beforeend", '<p class="err small" style="flex-basis:100%">' + esc(e.message || "The wallet did not sign.") + "</p>"); } i.disabled = false; });
+    if (o) o.addEventListener("click", signOut);
+  }
   async function api(path, init) {
+    init = Object.assign({}, init || {}); const s = getSess(); if (s) init.headers = Object.assign({}, init.headers || {}, { "x-poef-session": s.token });
     const r = await fetch(API + path, init); let j = null; try { j = await r.json(); } catch (e) { /* none */ }
+    if (r.status === 401 && j && j.error === "sign_in" && s) setSess(null); // the session ended (signed in on a third device, or expired)
     return { status: r.status, body: j || {} };
   }
   const params = new URLSearchParams(location.search);
@@ -97,14 +124,17 @@
       (f.dev ? stat(pct(f.dev.holds_pct), "the dev holds") : "") + (f.bundlers ? stat(pct(f.bundlers.hold_pct), "bundlers hold (" + f.bundlers.wallets + " wallets, took " + pct(f.bundlers.took_pct) + ")") : "") +
       (f.snipers ? stat(pct(f.snipers.hold_pct), "snipers hold (" + f.snipers.wallets + " wallets, took " + pct(f.snipers.took_pct) + ")") : "") + (f.insiders ? stat(pct(f.insiders.hold_pct), "insiders hold (" + f.insiders.wallets + " wallets from the dev)") : "") + "</div>";
   }
-  // the first full report each day is free for each visitor, on the site only
+  // the first full report each day is free for each signed-in wallet (and connection), on the site only
   async function trialOffer(ca) {
     const box = $("trialbox"), r = await api("/orders/trial");
     if (r.status !== 200) return;
-    if (r.body.available) {
-      box.innerHTML = '<p style="margin:4px 0 10px"><b class="ok">Your first full report today is free.</b> <span class="muted small">One a day for each visitor, shown on this site only.</span></p><button class="btn" data-trial="1" style="margin-bottom:8px">Open my free full report</button>';
+    if (r.body.available && !getSess()) {
+      box.innerHTML = '<p style="margin:4px 0 10px"><b class="ok">Your first full report today is free.</b> <span class="muted small">One a day for each wallet, shown on this site only. Connect a wallet at least ' + ((r.body.rule && r.body.rule.min_age_days) || 7) + " days old with " + ((r.body.rule && r.body.rule.min_transactions) || 10) + '+ transactions; signing costs nothing.</span></p><button class="btn" style="margin-bottom:8px">Connect wallet for my free report</button>';
+      box.querySelector("button").addEventListener("click", async (e) => { e.target.disabled = true; try { await connectWallet(); trialOffer(ca); } catch (err) { box.insertAdjacentHTML("beforeend", '<p class="err small">' + esc(err.message || "The wallet did not sign.") + "</p>"); e.target.disabled = false; } });
+    } else if (r.body.available) {
+      box.innerHTML = '<p style="margin:4px 0 10px"><b class="ok">Your first full report today is free.</b> <span class="muted small">One a day for each wallet, shown on this site only.</span></p><button class="btn" data-trial="1" style="margin-bottom:8px">Open my free full report</button>';
       box.querySelector("button").addEventListener("click", (e) => order(ca, "trial", e.target));
-    } else box.innerHTML = '<p class="muted small" style="margin:4px 0 10px">You have used today\'s free full report. The next one is free from ' + date(r.body.next_at) + ". To see the rest of the information now, the full report costs $10.</p>";
+    } else box.innerHTML = '<p class="muted small" style="margin:4px 0 10px">Today\'s free full report for this wallet or this connection is used. The next one is free from ' + date(r.body.next_at) + ". To see the rest of the information now, the full report costs $10.</p>";
   }
   // passes: the key is kept in this browser after payment, and each use opens one report
   const PASS_KEY = "poef.pass";
@@ -119,6 +149,7 @@
     $("passbox").querySelector("button").addEventListener("click", (e) => usePass(ca, k, e.target));
   }
   async function usePass(ca, key, btn) {
+    if (!getSess()) { try { await connectWallet(); } catch (e) { $("pick").insertAdjacentHTML("beforeend", '<p class="err">A pass is used with the wallet that bought it. ' + esc(e.message || "") + "</p>"); return; } }
     if (btn) btn.disabled = true;
     const r = await api("/orders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ tier: "use_pass", pass: key, address: ca }) });
     if (btn) btn.disabled = false;
@@ -130,7 +161,7 @@
     if (tier === "pass" || tier === "unlimited") { try { sessionStorage.setItem("poef.passFor", address); } catch (e) { /* none */ } }
     const r = await api("/orders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ address, tier }) });
     btn.disabled = false;
-    if (r.status !== 201) { $("pick").insertAdjacentHTML("beforeend", '<p class="err">' + esc(r.body.error === "trial_used" ? "You have used today's free full report. To see the rest of the information now, the full report costs $10." : (r.body.detail || "The order could not be created just now. Try again in a minute.")) + "</p>"); return; }
+    if (r.status !== 201) { $("pick").insertAdjacentHTML("beforeend", '<p class="err">' + esc(r.body.error === "trial_used" ? "You have used today's free full report. To see the rest of the information now, the full report costs $10." : r.body.error === "sign_in" ? "Connect a wallet first: the free report is one a day for each wallet." : (r.body.detail || "The order could not be created just now. Try again in a minute.")) + "</p>"); return; }
     history.replaceState(null, "", "report.html?order=" + encodeURIComponent(r.body.order));
     showOrder(r.body);
   }
@@ -1026,6 +1057,7 @@
   }
 
   // ---------- start ----------
+  drawWalletBar();
   const id = params.get("order"), ca = params.get("address");
   if (PREVIEW && ca) { $("start").style.display = "none"; load({ order: "preview", tier: "full", tier_name: "Full investigation (owner preview)", address: ca, report_url: location.href.split("#")[0] }); return; }
   if (ca) { $("ca").value = ca; $("form").requestSubmit(); }
