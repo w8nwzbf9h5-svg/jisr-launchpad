@@ -560,6 +560,12 @@
       if (!p) return; if (!p.active) { if (offer) offer.hidden = true; return; }
       left.textContent = p.left + " of " + p.cap + " discounted passes left";
     }).catch(() => {});
+    // the certificate's launch offer: once its 100 are used, the card shows the list price
+    const cPrice = $("#wCertPrice"), cLeft = $("#wCertLeft");
+    if (cPrice) fetch("/poef-api/v1/cert").then((r) => (r.ok ? r.json() : null)).then((d) => {
+      const o = d && d.launch_offer; if (!o || o.active) return;
+      const s = cPrice.querySelector("s"), b = cPrice.querySelector("strong"); if (s) s.remove(); if (b) b.textContent = "$" + o.list_usd; if (cLeft) cLeft.hidden = true;
+    }).catch(() => {});
   }
   /* ---------- live figures ----------
      The road to mainnet (tester feedback, the market cap of the project's coin) and the scoreboard at the

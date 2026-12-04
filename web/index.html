@@ -18,7 +18,7 @@
 /* Addresses of the launchpad that used to live here (#board, #coin-0x…, #launch) now belong to app.html. */
 if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html" + location.hash);
 </script>
-<script src="i18n.js?v=5970a282"></script>
+<script src="i18n.js?v=f7f97eeb"></script>
 <script src="runway.js?v=4e161fe8" defer></script>
 <script src="robot.js?v=39372c41" defer></script>
 <script src="ticker.js?v=c2519743" defer></script>
@@ -28,7 +28,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=867d74d8">
-<link rel="stylesheet" href="home.css?v=bbd5109a">
+<link rel="stylesheet" href="home.css?v=dab93114">
 <link rel="canonical" href="https://landingpad.fun/">
 <meta property="og:url" content="https://landingpad.fun/">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "Landing Pad", "url": "https://landingpad.fun/", "logo": "https://landingpad.fun/press/landing-pad-icon-512.png", "sameAs": ["https://x.com/landingpadfun", "https://t.me/landingpadfun", "https://www.youtube.com/@landingpadfun", "https://www.tiktok.com/@landingpadfun", "https://github.com/w8nwzbf9h5-svg/jisr-launchpad"]}, {"@context": "https://schema.org", "@type": "WebSite", "name": "Landing Pad", "url": "https://landingpad.fun/", "description": "Landing Pad sells each coin at one fixed price and keeps the money in a reserve nobody can withdraw. Operate the model yourself and read the proof live from the chain. Public test on Solana devnet and Ethereum Sepolia."}]</script>
@@ -136,7 +136,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
           <input id="hCheckCa" name="ca" placeholder="Paste a token address" autocomplete="off" spellcheck="false" required>
           <button class="btn primary" type="submit">Check token</button>
         </div>
-        <p class="h-cert"><b>Launching a token?</b> <a href="check.html#certificate">Get your PoEF certificate</a> <span>A review of your contract, then a certificate and a badge buyers can check. $499 per review.</span></p>
+        <p class="h-cert"><b>Launching a token?</b> <a href="check.html#certificate">Get your PoEF certificate</a> <span>A review of your contract, then a certificate and a badge buyers can check. Launch offer: $374 instead of $499 for the first 100 certificates.</span></p>
       </form>
             <div class="h-stats" aria-label="Live numbers">
         <a class="h-stat" href="markets.html"><span class="t-name">Coins launched</span><b data-mirror="rCoins">–</b></a>
@@ -847,8 +847,8 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
   <a class="w-offer w-cert" href="check.html#certificate" id="wCert">
     <span class="w-offer-tag">For developers · PoEF certificate</span>
     <b>PoEF fairness certificate</b>
-    <span class="w-offer-price"><strong>$499</strong> per review</span>
-    <span class="w-offer-left">Contract review, certificate and badge</span>
+    <span class="w-offer-price" id="wCertPrice"><s>$499</s> <strong>$374</strong> per review</span>
+    <span class="w-offer-left" id="wCertLeft">Launch offer: 25% off for the first 100 certificates</span>
   </a>
   </div>
   </div>
@@ -859,7 +859,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <script>
 /* Load the scripts in order. */
 (function () {
-  var files = ["deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=0352570d", "solana/config.js?v=d67e5190", "solana/risk.js?v=90d36345", "solana/fairness.js?v=05b48264", "trust.js?v=8a518713", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "feedback.js?v=525c4016", "home.js?v=f2da8db6"];
+  var files = ["deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=0352570d", "solana/config.js?v=d67e5190", "solana/risk.js?v=90d36345", "solana/fairness.js?v=05b48264", "trust.js?v=8a518713", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "feedback.js?v=525c4016", "home.js?v=e8846547"];
   function next(i) {
     if (i >= files.length) return;
     var s = document.createElement("script");
