@@ -871,3 +871,24 @@ nav a.nav-check:hover{background:rgba(212,175,55,.12)}
 .w-check select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 8px;min-height:42px;font:inherit}
 .w-check input{flex:1 1 220px;min-width:0;min-height:42px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px;font:500 14px var(--mono,monospace)}
 .w-check .btn{min-height:42px}
+/* the welcome window, wide: everything visible at once on a laptop or desktop screen, no scrolling */
+.welcome{width:min(1220px,calc(100vw - 24px))}
+.welcome .w-cols{display:grid;grid-template-columns:1.15fr 1fr .95fr;gap:22px;align-items:start}
+.welcome .w-cols>div{min-width:0}
+.welcome h2{font-size:25px}
+.welcome .w-say{font-size:14.5px;margin-bottom:12px}
+.welcome .w-steps{font-size:14px;gap:6px;margin-bottom:14px}
+.welcome .w-go{margin-bottom:12px}.welcome .w-go .btn{flex:1 1 150px;padding:11px 12px}
+.welcome .w-fb{font-size:13.5px;padding:10px 12px}
+.welcome .w-check{margin:0 0 12px}
+.welcome .w-poef{margin:12px 0 0;padding:12px 14px;font-size:13px}
+.welcome .w-c3 .w-lpad{margin-top:0}
+.welcome .w-later{margin-top:10px}
+.w-offer{display:grid;gap:4px;padding:14px 16px;border-radius:14px;text-decoration:none;color:#EAF0F8;background:linear-gradient(135deg,#172233 0%,#101827 60%,#2a2109 100%);border:1px solid #D4B46E;box-shadow:0 0 0 3px rgba(212,180,110,.12)}
+.w-offer:hover{box-shadow:0 0 0 3px rgba(212,180,110,.35)}
+.w-offer-tag{font:700 11.5px var(--mono);letter-spacing:.04em;color:#D4B46E;text-transform:none}
+.w-offer>b{font-size:18px;font-weight:800;line-height:1.25}
+.w-offer-price{font-size:15px;color:#9AA8BB}.w-offer-price s{color:#9AA8BB}.w-offer-price strong{font-size:22px;color:#35C69A;font-weight:800;margin:0 4px}
+.w-offer-left{font-size:13px;color:#E4AD55;font-weight:600}
+@media (max-width:1100px){.welcome .w-cols{grid-template-columns:1fr 1fr}.welcome .w-c3{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px}}
+@media (max-width:700px){.welcome .w-cols{grid-template-columns:1fr}.welcome .w-c3{display:block}.welcome{width:min(560px,calc(100vw - 24px))}}

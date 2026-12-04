@@ -57,6 +57,10 @@
   document.addEventListener("scroll", () => { tipBox.hidden = true; }, { passive: true });
   const isMint = (s) => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(s);
   const onPhone = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  // the launch offer on the unlimited pass: 25% off for the first 100 passes, read from the order service
+  function showPromo() { api("/orders/promo").then((r) => { if (r.status !== 200 || !r.body.active) return; const p = r.body;
+    document.querySelectorAll("button.unl").forEach((b) => { b.innerHTML = "Unlimited 30-day pass · <s>$" + p.list_usd.toLocaleString("en-US") + "</s> $" + p.price_usd.toLocaleString("en-US"); b.classList.add("hot"); });
+    document.querySelectorAll(".promo-note").forEach((n) => { n.hidden = false; n.innerHTML = "<b>Launch offer:</b> " + p.off_pct + "% off unlimited reports for the first " + p.cap + " passes. " + p.left + " left."; }); }); }
   async function api(path, init) {
     const r = await fetch(API + path, init); let j = null; try { j = await r.json(); } catch (e) { /* none */ }
     return { status: r.status, body: j || {} };
@@ -77,10 +81,10 @@
     out.innerHTML = '<div class="panel"><div class="row"><span class="tag ' + tag + '">' + esc(d.result) + "</span><div><b>Free check: " + esc(d.checks_run) + " contract checks, " + esc(d.flags) + " raised a flag</b><small>" + esc((d.token && d.token.program) || "") + " · supply " + num(d.token && d.token.supply) + '</small></div></div>' +
       '<div id="free"><p class="loading">Reading holders, the dev, bundlers, snipers and insiders…</p></div>' +
       '<div class="tier full" style="margin-top:16px"><h3>Full investigation</h3><div class="price">$10</div><ul><li>Before you buy: what it costs to get out ($1K, $10K, $50K), the links it publishes, other tokens with the same ticker, what the first 70 buyers did</li><li>Every contract check with its evidence</li><li>The 100 largest holders, and every bundle, sniper and insider wallet</li><li>Market data and price history</li><li>The creator\'s wallet: tokens it launched, how many graduated, how many still traded after a day</li><li>Pumps: when they happened, how much money came in, whether the buyers still hold, and whether they are long-term holders or hot money</li><li>Who is making money: profit and loss of the largest holders and pump buyers, their average buy price, smart money</li><li>Liquidity added and withdrawn, and by whom</li><li>Trading: wallets that sell and buy back, bots, real volume share, average and median trade</li><li>Wallets: holders funded from one source, fresh wallets</li><li>A score out of 100, every point explained</li></ul><div id="trialbox"></div><div id="passbox"></div><button class="btn" data-tier="full">Buy the full investigation · $10</button>' +
-      '<div class="passes"><b>Checking many tokens?</b><div class="actions"><button class="btn ghost sm" data-tier="pass">30-day pass · $100 for 100 reports</button><button class="btn ghost sm" data-tier="unlimited">Unlimited 30-day pass · $1,000</button></div>' +
+      '<div class="passes"><b>Checking many tokens?</b><div class="actions"><button class="btn ghost sm" data-tier="pass">30-day pass · $100 for 100 reports</button><button class="btn ghost sm unl" data-tier="unlimited">Unlimited 30-day pass · $1,000</button></div><div class="promo-note" hidden></div>' +
       '<form class="passuse" id="passuse"><input id="passkey" placeholder="Have a pass? Paste its key" autocomplete="off" spellcheck="false"><button class="btn ghost sm" type="submit">Use my pass</button></form></div></div>' +
       "</div>";
-    freeSummary(ca); trialOffer(ca); passOffer(ca);
+    freeSummary(ca); trialOffer(ca); passOffer(ca); showPromo();
     $("passuse").addEventListener("submit", (e) => { e.preventDefault(); const k = $("passkey").value.trim(); if (k) usePass(ca, k, e.submitter || e.target.querySelector("button")); });
     out.querySelectorAll("button[data-tier]").forEach((b) => b.addEventListener("click", () => order(ca, b.dataset.tier, b)));
   });

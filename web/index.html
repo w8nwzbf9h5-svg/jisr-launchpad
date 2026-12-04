@@ -18,7 +18,7 @@
 /* Addresses of the launchpad that used to live here (#board, #coin-0x…, #launch) now belong to app.html. */
 if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html" + location.hash);
 </script>
-<script src="i18n.js?v=e83a42f8"></script>
+<script src="i18n.js?v=16118f0c"></script>
 <script src="runway.js?v=4e161fe8" defer></script>
 <script src="robot.js?v=39372c41" defer></script>
 <script src="ticker.js?v=c2519743" defer></script>
@@ -28,7 +28,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=867d74d8">
-<link rel="stylesheet" href="home.css?v=509b8526">
+<link rel="stylesheet" href="home.css?v=af1359d8">
 <link rel="canonical" href="https://landingpad.fun/">
 <meta property="og:url" content="https://landingpad.fun/">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "Landing Pad", "url": "https://landingpad.fun/", "logo": "https://landingpad.fun/press/landing-pad-icon-512.png", "sameAs": ["https://x.com/landingpadfun", "https://t.me/landingpadfun", "https://www.youtube.com/@landingpadfun", "https://www.tiktok.com/@landingpadfun", "https://github.com/w8nwzbf9h5-svg/jisr-launchpad"]}, {"@context": "https://schema.org", "@type": "WebSite", "name": "Landing Pad", "url": "https://landingpad.fun/", "description": "Landing Pad sells each coin at one fixed price and keeps the money in a reserve nobody can withdraw. Operate the model yourself and read the proof live from the chain. Public test on Solana devnet and Ethereum Sepolia."}]</script>
@@ -787,9 +787,26 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
   <form method="dialog"><button class="w-x" aria-label="Close">
     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
   </button></form>
+  <div class="w-cols">
+  <div class="w-c1">
   <p class="w-tag">Public test, open now</p>
   <h2 id="wTitle">Launch a coin and try to break its floor.</h2>
   <p class="w-say">Landing Pad is being tested in public before any real money goes near it. The coins and the dollars here are free test tokens. Use it hard, then tell us what went wrong.</p>
+  <ol class="w-steps">
+    <li><b>Get free test money.</b> One button inside the launchpad gives you test dollars.</li>
+    <li><b>Launch a coin, or buy one.</b> Every coin starts at the same fixed price.</li>
+    <li><b>Sell it back.</b> Check that the floor paid what the page promised.</li>
+  </ol>
+  <div class="w-go">
+    <a class="btn primary" href="solana.html">Test on Solana</a>
+    <a class="btn" href="app.html">Test on Ethereum Sepolia</a>
+  </div>
+  <div class="w-fb">
+    <b>Then give feedback.</b> A bug, a confusing step, a number that looks wrong: all of it helps.
+    <span><a href="#contact" id="wContact">Send us a message</a>, right here on the site.</span>
+  </div>
+  </div>
+  <div class="w-c2">
   <form class="w-check" action="check.html" method="get" aria-labelledby="wCheckT">
     <label id="wCheckT" for="wCheckCa"><b>Check the fairness of any token for free</b><span>Holders, top 10, the dev, bundlers, snipers and insiders, read from the chain.</span></label>
     <div class="w-check-row">
@@ -798,11 +815,18 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
       <button class="btn primary" type="submit">Check token</button>
     </div>
   </form>
+  <a class="w-offer" href="report.html#tiers" id="wOffer">
+    <span class="w-offer-tag">Launch offer · first 100 passes</span>
+    <b>Unlimited PoEF reports, 25% off</b>
+    <span class="w-offer-price"><s>$1,000</s> <strong>$750</strong> for 30 days</span>
+    <span class="w-offer-left" id="wOfferLeft">Limited to the first 100 passes</span>
+  </a>
   <div class="w-poef">
     <svg aria-hidden="true" width="34" height="46" viewBox="0 0 150 200" fill="none" stroke="currentColor"><path stroke-width="9" d="M75 5 145 33V110C145 150 105 180 75 195 45 180 5 150 5 110V33Z"/><path stroke-width="7" d="M75 40V145M35 65H115M50 145H100M35 65 20 105H50ZM115 65 100 105H130Z"/></svg>
     <div><b translate="no">PoEF™ · Proof of Economic Fairness</b><span>Our research protocol that checks a market against the rules it published. It is our vision for the launchpad's future base, and it is not part of the launchpad yet.</span> <a href="poef.html">About PoEF™</a></div>
   </div>
-  <a class="w-air" href="#airdrop" id="wAir"><b>Tester airdrop</b> <span>500,000 LPAD for each of the first 75 testers</span></a>
+  </div>
+  <div class="w-c3">
   <div class="w-lpad">
     <img src="icon-180.png" width="46" height="46" alt="">
     <div class="w-lpad-say"><b>LPAD is live on pump.fun</b><span><span>Market cap</span> <b class="num is-words" id="wCap">reading…</b></span></div>
@@ -817,18 +841,8 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
       <a class="s-gh" href="https://github.com/w8nwzbf9h5-svg/jisr-launchpad" target="_blank" rel="noopener" aria-label="Landing Pad on GitHub"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>GitHub</span></a>
     </div>
   </div>
-  <ol class="w-steps">
-    <li><b>Get free test money.</b> One button inside the launchpad gives you test dollars.</li>
-    <li><b>Launch a coin, or buy one.</b> Every coin starts at the same fixed price.</li>
-    <li><b>Sell it back.</b> Check that the floor paid what the page promised.</li>
-  </ol>
-  <div class="w-go">
-    <a class="btn primary" href="solana.html">Test on Solana</a>
-    <a class="btn" href="app.html">Test on Ethereum Sepolia</a>
+  <a class="w-air" href="#airdrop" id="wAir"><b>Tester airdrop</b> <span>500,000 LPAD for each of the first 75 testers</span></a>
   </div>
-  <div class="w-fb">
-    <b>Then give feedback.</b> A bug, a confusing step, a number that looks wrong: all of it helps.
-    <span><a href="#contact" id="wContact">Send us a message</a>, right here on the site.</span>
   </div>
   <form method="dialog"><button class="linkbtn w-later">Look around first</button></form>
 </dialog>
@@ -837,7 +851,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <script>
 /* Load the scripts in order. */
 (function () {
-  var files = ["deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=0352570d", "solana/config.js?v=d67e5190", "solana/risk.js?v=90d36345", "solana/fairness.js?v=05b48264", "trust.js?v=8a518713", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "feedback.js?v=525c4016", "home.js?v=223c12f6"];
+  var files = ["deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=0352570d", "solana/config.js?v=d67e5190", "solana/risk.js?v=90d36345", "solana/fairness.js?v=05b48264", "trust.js?v=8a518713", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "feedback.js?v=525c4016", "home.js?v=346d2f82"];
   function next(i) {
     if (i >= files.length) return;
     var s = document.createElement("script");

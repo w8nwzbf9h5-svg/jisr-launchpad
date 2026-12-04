@@ -554,6 +554,12 @@
     if (toContact) toContact.addEventListener("click", () => box.close());
     // shown on every visit and every reload of the home page (the owner's choice); a link to a section skips it
     if (!/^#(board|launch|how|coin-)/.test(location.hash)) setTimeout(open, 700);
+    // the launch offer: how many of the first 100 discounted unlimited passes are left, read from the order service
+    const left = $("#wOfferLeft"), offer = $("#wOffer");
+    if (left) fetch("/poef-api/v1/orders/promo").then((r) => (r.ok ? r.json() : null)).then((p) => {
+      if (!p) return; if (!p.active) { if (offer) offer.hidden = true; return; }
+      left.textContent = p.left + " of " + p.cap + " discounted passes left";
+    }).catch(() => {});
   }
   /* ---------- live figures ----------
      The road to mainnet (tester feedback, the market cap of the project's coin) and the scoreboard at the
