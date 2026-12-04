@@ -102,7 +102,7 @@
 #lpe .e-wtools .e-btn{min-height:44px;padding:0 16px;font-size:14px}
 #lpe .e-site{display:none}
 #lpe.int .e-site{display:inline-flex}
-#lpe .e-labels{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .6s ease}
+#lpe .e-labels{display:none!important;position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .6s ease}
 #lpe.orbit .e-labels{opacity:1}
 #lpe.nogl .e-labels{opacity:1;inset:auto;left:50%;top:210px;transform:translateX(-50%);width:min(680px,calc(100% - 24px));max-height:34vh;overflow-y:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 #lpe.nogl .e-lab{position:static;transform:none!important;opacity:1!important}
@@ -130,7 +130,33 @@
 #lpe-wimg{display:none;position:absolute;left:50%;top:22%;transform:translateX(-50%);width:min(60vw,280px);aspect-ratio:1/1;object-fit:cover;border:1px solid var(--line2);border-radius:50%}
 
 @media (max-width:700px){#lpe .e-tabs{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:4px}#lpe .e-tab{flex:0 0 auto;scroll-snap-align:start}}
-#lpe .e-wlead{min-width:0}
+#lpe .e-wlead{min-width:0;text-align:center;margin:0 auto}
+#lpe .e-wtop{justify-content:center}
+#lpe .e-wtools{position:absolute;right:20px;top:104px}
+#lpe .e-wheel{position:absolute;left:50%;transform:translateX(-50%);z-index:1;pointer-events:none;opacity:0;transition:opacity .8s ease}
+#lpe.orbit .e-wheel,#lpe.nogl .e-wheel{opacity:1}
+#lpe .e-wheel svg{width:100%;height:100%;display:block;overflow:visible}
+#lpe .e-seg{cursor:pointer;pointer-events:auto;fill:rgba(16,36,80,.66);stroke:#4C7DFF;stroke-width:1.5;transition:fill .2s ease,stroke .2s ease;outline:none}
+#lpe .e-seg:hover,#lpe .e-seg:focus-visible{fill:rgba(44,84,170,.74)}
+#lpe .e-seg.e-sel{fill:rgba(245,165,36,.28);stroke:#F5A524;stroke-width:2.6}
+#lpe .e-sn{fill:#F5A524;font:500 15px 'Space Grotesk',sans-serif;pointer-events:none}
+#lpe .e-sl{fill:#F2F5F7;font:500 16px 'Space Grotesk',sans-serif;pointer-events:none}
+#lpe .e-hub{cursor:pointer;pointer-events:auto;fill:rgba(5,7,10,.5);stroke:#F5A524;stroke-width:2}
+#lpe .e-hub:hover{fill:rgba(245,165,36,.2)}
+#lpe .e-ringa,#lpe .e-ringb{fill:none;pointer-events:none}
+#lpe .e-ringa{stroke:#F5A524;stroke-width:1.4;stroke-dasharray:6 14;opacity:.75;animation:spin 26s linear infinite}
+#lpe .e-ringb{stroke:#7FB2FF;stroke-width:1.2;stroke-dasharray:3 9;opacity:.8;animation:spin 14s linear infinite reverse}
+@keyframes spin{to{stroke-dashoffset:-400}}
+@media (min-width:1180px){#lpe .e-panel{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:16px;row-gap:8px;width:min(1200px,calc(100% - 48px))}#lpe .e-panel>.e-ask,#lpe .e-panel>.e-coin,#lpe .e-panel>.e-pnav,#lpe .e-panel>.e-fine{grid-column:1/-1}#lpe .e-panel .e-svc,#lpe .e-panel .e-tabs{justify-content:flex-start}#lpe .e-wname{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}#lpe .e-wname .e-t{font-size:26px}#lpe .e-wname .e-vbtn{margin:0}#lpe .e-panel.e-coinmode .e-coin{display:flex}}
+#lpe .e-icard{position:absolute;width:300px;z-index:2;pointer-events:auto;display:none;flex-direction:column;gap:8px;padding:18px;background:rgba(8,14,24,.8);border:1px solid var(--line2);border-radius:10px}
+#lpe .e-icard h3{margin:0;font:500 30px/1.1 'Space Grotesk',sans-serif;color:var(--text);text-transform:none}
+#lpe .e-icard p{font-size:14px;line-height:1.5;color:var(--soft)}
+#lpe .e-icard .e-cgold{color:var(--floor);font-weight:600;font-size:15px}
+#lpe .e-btn.e-gold{align-self:flex-start;min-height:44px;margin-top:4px;padding:0 18px;font-size:14px;background:var(--floor);border-color:var(--floor);color:#05070A}
+#lpe .e-btn.e-gold:hover{color:#05070A}
+#lpe .e-navp{border:1px solid var(--floor);border-radius:999px;color:var(--text)}
+#lpe .e-navs{color:var(--mut);text-decoration:none;display:inline-flex;align-items:center}
+@media (min-width:1180px){#lpe .e-icard{display:flex}#lpe .e-cardl{left:24px}#lpe .e-cardr{right:24px}#lpe .e-wsub{display:none}}
 #lpe .e-rowl{font-size:11px;letter-spacing:.14em;color:var(--mut)}
 #lpe .e-navh{color:var(--floor)}
 #lpe .e-vbtn{display:none;margin:6px auto 0;min-height:36px;padding:0 14px;border:1px solid var(--floor);border-radius:999px;background:rgba(245,165,36,.12);color:var(--text);font-size:13px;cursor:pointer}
@@ -154,15 +180,16 @@
 #lpe .e-vbar{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--soft)}
 #lpe .e-vbar .e-btn{min-height:44px;padding:0 14px;font-size:14px}
 @media (max-width:520px){#lpe .e-welg{grid-template-columns:1fr}#lpe .e-welb{min-height:54px}#lpe .e-welc{padding:14px;gap:10px}}
-#lpe .e-mainnav{position:absolute;top:8px;left:calc(50% - 64px);transform:translateX(-50%);display:flex;gap:2px;pointer-events:auto;z-index:3}
+#lpe .e-mainnav{position:absolute;top:52px;left:0;right:0;display:flex;justify-content:safe center;gap:2px;overflow-x:auto;padding:0 8px;scrollbar-width:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(5,7,10,.7);pointer-events:auto;z-index:3}
+#lpe .e-wtop{padding-top:104px}
 #lpe .e-navb{min-height:40px;padding:0 9px;border:0;border-bottom:1px solid transparent;border-radius:0;background:none;color:var(--soft);font-size:14px;font-weight:500;white-space:nowrap;cursor:pointer}
 #lpe .e-navb:hover{color:var(--text);border-bottom-color:var(--floor)}
-@media (max-width:1300px){#lpe .e-mainnav{top:52px;left:0;right:0;transform:none;overflow-x:auto;padding:0 8px;scrollbar-width:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(5,7,10,.7)}#lpe .e-wtop{padding-top:104px}}
+
 #lpe .e-wsub{margin-top:8px;max-width:44ch;font-size:15px;line-height:1.45;color:var(--soft);text-shadow:0 1px 12px rgba(5,7,10,.95)}
 #lpe .e-svc{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 #lpe .e-svc .e-btn{min-height:44px;padding:0 14px;font-size:14px;white-space:nowrap;flex:0 0 auto}
 #lpe .e-wtop h2{font-size:clamp(20px,2.6vw,34px)}
-#lpe .e-wlead .e-voice{max-width:38ch}
+#lpe .e-wlead .e-voice{max-width:none}
 #lpe .e-svc .e-mono{margin-left:6px;opacity:.75}
 #lpe .e-panel{z-index:2}
 #lpe .e-wlead.e-alive .e-wsub{display:none}
@@ -190,7 +217,7 @@
 #lpe .e-crec p{flex:1 1 280px;font-size:14px;line-height:1.45;color:var(--soft)}
 #lpe .e-crec p b{color:var(--text);font-weight:600}
 #lpe .e-crec div{display:flex;gap:8px;flex-wrap:wrap}
-@media (max-width:700px){#lpe .e-wsub{font-size:13px;margin-top:6px}#lpe .e-voice{margin-top:6px;font-size:11px}#lpe .e-svc{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;margin:0 -14px;padding:0 14px;scrollbar-width:none}#lpe .e-wtop{padding:100px 16px 0}#lpe .e-nlong{display:none}#lpe .e-fine{font-size:12px;line-height:1.45}#lpe .e-wname .e-n{display:none}#lpe .e-panel{gap:8px;padding:10px 14px}#lpe .e-catk label{flex:1 1 100%}#lpe.nogl .e-labels{top:184px}#lpe.nogl .e-lab{min-height:30px;font-size:10.5px;padding:0 8px}#lpe .e-wtools{display:none}#lpe .e-panel.e-coinmode .e-svc{display:none}#lpe .e-coin.e-st2 .e-mode{display:none}#lpe .e-crec p{flex:1 1 100%;font-size:13px}#lpe .e-wname .e-r{font-size:13px}}
+@media (max-width:700px){#lpe .e-wsub{font-size:13px;margin-top:6px}#lpe .e-voice{margin-top:6px;font-size:11px}#lpe .e-svc{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;margin:0 -14px;padding:0 14px;scrollbar-width:none}#lpe .e-wtop{padding:100px 16px 0}#lpe .e-nlong{display:none}#lpe .e-fine{font-size:12px;line-height:1.45}#lpe .e-wname .e-n{display:none}#lpe .e-panel{gap:8px;padding:10px 14px}#lpe .e-catk label{flex:1 1 100%}#lpe.nogl .e-labels{top:184px}#lpe.nogl .e-lab{min-height:30px;font-size:10.5px;padding:0 8px}#lpe .e-wtools{display:none}#lpe .e-sn{font-size:22px}#lpe .e-sl{font-size:22px}#lpe .e-panel.e-coinmode .e-svc{display:none}#lpe .e-coin.e-st2 .e-mode{display:none}#lpe .e-crec p{flex:1 1 100%;font-size:13px}#lpe .e-wname .e-r{font-size:13px}}
 @media (max-width:520px){#lpe .e-askl{display:none}#lpe .e-wtop{padding:100px 16px 0}#lpe .e-lab{font-size:11px;padding:0 10px}#lpe .e-wtools .e-btn{padding:0 12px}}
 </style>
 <div id="lpe" class="boot">
@@ -250,9 +277,12 @@
 
 
 <section class="e-wui" id="lpe-wui" aria-label="Landing Pad hub">
-  <nav class="e-mainnav" id="lpe-mainnav" aria-label="Main menu"><button class="e-navb e-navh" type="button" id="lpe-help">How to use</button><button class="e-navb" type="button" data-go="check">Check a coin</button><button class="e-navb" type="button" data-go="certificate">Certificate</button><button class="e-navb" type="button" id="lpe-navPlans">Plans and prices</button><button class="e-navb" type="button" data-go="launch">Launch</button><button class="e-navb" type="button" data-go="trade">Trade</button><button class="e-navb" type="button" id="lpe-navOld">Current site</button></nav>
-  <div class="e-wtop"><div class="e-wlead" id="lpe-wlead"><h2>The Future of Markets.<br>Verifiable by Design.</h2><p class="e-wsub">One fixed price for everyone, and a reserve nobody can withdraw.</p><p class="e-voice e-mono" id="lpe-voice" aria-live="polite">&nbsp;</p></div>
+  <nav class="e-mainnav" id="lpe-mainnav" aria-label="Main menu"><button class="e-navb" type="button" data-go="home">Home</button><button class="e-navb e-navp" type="button" data-go="check">Check a coin</button><button class="e-navb" type="button" data-go="certificate">Certificate</button><button class="e-navb" type="button" data-go="launch">Launch and trade</button><button class="e-navb" type="button" data-go="how">How it works</button><button class="e-navb" type="button" data-go="poef">PoEF</button><button class="e-navb" type="button" data-go="lpad">LPAD coin</button><button class="e-navb" type="button" data-go="vote">Vote</button><button class="e-navb" type="button" data-go="governance">Governance</button><button class="e-navb" type="button" data-go="calendar">Calendar</button><button class="e-navb" type="button" data-go="contact">Contact</button><button class="e-navb" type="button" data-go="whitepaper">Whitepaper</button><button class="e-navb e-navh" type="button" id="lpe-help">How to use</button><a class="e-navb e-navs" href="https://t.me/landingpadfun" target="_blank" rel="noopener">Telegram</a><a class="e-navb e-navs" href="https://x.com/landingpadfun" target="_blank" rel="noopener">X</a><a class="e-navb e-navs" href="https://www.youtube.com/@landingpadfun" target="_blank" rel="noopener">YouTube</a><a class="e-navb e-navs" href="https://www.tiktok.com/@landingpadfun" target="_blank" rel="noopener">TikTok</a></nav>
+  <div class="e-wtop"><div class="e-wlead" id="lpe-wlead"><h2>The Future of Markets. Verifiable by Design.</h2><p class="e-wsub">One fixed price for everyone, and a reserve nobody can withdraw.</p><p class="e-voice e-mono" id="lpe-voice" aria-live="polite">&nbsp;</p></div>
     <div class="e-wtools" id="lpe-wtools"><button class="e-btn e-pri e-site" id="lpe-wsite" type="button">Open the site</button><button class="e-btn e-site" id="lpe-wlist" type="button">List view</button><button class="e-btn" id="lpe-back" type="button">Back</button></div></div>
+  <aside class="e-icard e-cardl" id="lpe-cardL"><p class="e-rowl e-mono">THE PLATFORM</p><h3>Landing Pad</h3><p class="e-cgold">A new token economy. Built on transparent reserves.</p><p>One fixed price for everyone, and a reserve nobody can withdraw. Any holder can sell back to it at the floor price.</p><button class="e-btn e-gold" type="button" data-go="how">How it works</button></aside>
+  <aside class="e-icard e-cardr" id="lpe-cardR"><p class="e-rowl e-mono">THE TECHNOLOGY</p><h3>PoEF</h3><p class="e-cgold">Proof of Economic Fairness</p><p>A research protocol that checks a market against the rules it published and records every result, so anyone can read it.</p><button class="e-btn e-gold" type="button" data-go="poef">Read PoEF</button></aside>
+  <div class="e-wheel" id="lpe-wheel"><svg id="lpe-wsvg" viewBox="0 0 640 400" role="group" aria-label="The eight tools"></svg></div>
   <div class="e-labels" id="lpe-labels"></div>
   <img id="lpe-wimg" alt="">
   <div class="e-panel" id="lpe-panel">
@@ -577,7 +607,7 @@ function build3D() {
     const ring = new THREE.Mesh(ringGeo, nofog(new THREE.MeshBasicMaterial({ color: 0x5b6b7a }))), halo = glow(AMBER, 3.8, 0); halo.material.fog = false; halo.position.z = -0.06;
     g.add(halo, disc, ring); WG.add(g);
     const beam = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 1)]), nofog(new THREE.LineBasicMaterial({ color: 0x6f86b8, transparent: true, opacity: 0.16 }))); beam.frustumCulled = false; WG.add(beam);
-    const node = { g, disc, ring, halo, beam, mat, s: 0.001, depth: 0, loaded: false }; nodes.push(node); node.pk = glow(0xF5A524, 0.5, 0); node.pk.material.fog = false; WG.add(node.pk);
+    const node = { g, disc, ring, halo, beam, mat, s: 0.001, depth: 0, loaded: false }; nodes.push(node); g.traverse((o) => o.layers.set(1)); node.pk = glow(0xF5A524, 0.5, 0); node.pk.material.fog = false; WG.add(node.pk);
     loader.load(artOf(i), (tex) => { tex.colorSpace = THREE.SRGBColorSpace; mat.map = tex; mat.color.set(0xffffff); mat.needsUpdate = true; node.loaded = true; });
   });
 
@@ -661,7 +691,7 @@ function build3D() {
     if (mode === "worlds") arriveT = Math.min(1, arriveT + rdt / 1.5);
     if (!wDrag) wRot += ((-wIndex * STEPA) - wRot) * Math.min(1, dt * 5);
     selPulse *= Math.pow(0.05, dt);
-    const sel = ((wIndex % NW) + NW) % NW, showW = mode === "fly" || mode === "worlds"; WG.visible = showW;
+    const sel = ((wIndex % NW) + NW) % NW, showW = mode === "fly" || mode === "worlds"; WG.visible = false;
     if (showW) {
       core.scale.setScalar(1 + 0.05 * Math.sin(t * 2.2) + selPulse); coreA.rotation.y += dt * 0.5; coreA.rotation.x += dt * 0.21; coreB.rotation.y -= dt * 0.27; coreB.rotation.z += dt * 0.11; coreHalo.rotation.y += dt * 0.18;
       coreGlow.material.opacity = 0.5 + 0.15 * Math.sin(t * 2.2) + selPulse;
@@ -708,7 +738,7 @@ function build3D() {
 }
 
 /* ---------- the flow ---------- */
-let curWorld = 0, typeTimer = 0, direct = false, coin = null;
+let curWorld = 0, typeTimer = 0, direct = false, coin = null; const segs = [];
 function say(text) { const el = $("voice"); clearInterval(typeTimer); if (still) { el.textContent = text; return; } let i = 0; el.textContent = ""; typeTimer = setInterval(() => { i += 2; el.textContent = text.slice(0, i); if (i >= text.length) clearInterval(typeTimer); }, 22); }
 const SYN = { home: "home start", atlas: "atlas map worlds", launch: "launch create new coin token mint", configure: "config configure supply ticker name settings", how: "explain works guide", engines: "engine engines protocol",
   markets: "market markets chart charts price prices", trade: "trade trading buy sell swap", twin: "overview token summary", check: "check scan scanner verify safe", compare: "compare versus vs", regime: "regime trend bull bear",
@@ -734,7 +764,7 @@ function onWorld(i, silent) { curWorld = i; const w = WD[i]; if (hit && hit.wi !
   const tabs = $("tabs"); tabs.textContent = "";
   w.pages.forEach((pg, j) => { const a = document.createElement(integrated ? "a" : "button"); a.className = cls("tab"); a.textContent = pg; if (integrated) a.href = "#/" + w.ids[j]; else a.type = "button";
     a.addEventListener("click", (e) => { e.preventDefault(); openTab(i, j); }); tabs.append(a); });
-  Array.from($("labels").children).forEach((el, k) => el.classList.toggle(cls("sel"), k === i));
+  Array.from($("labels").children).forEach((el, k) => el.classList.toggle(cls("sel"), k === i)); segs.forEach((p, k) => p.classList.toggle(cls("sel"), k === i));
   if (hit) { const el = tabs.children[hit.j]; if (el) { el.classList.add(cls("hit")); try { tabs.scrollLeft = Math.max(0, el.offsetLeft - 24); } catch (e) { /* not a scroller */ } }
     say("> " + w.name.toUpperCase() + " / " + w.pages[hit.j].toUpperCase() + ". ENTER AGAIN TO OPEN."); sound.tick(); }
   else if (!silent) { say("> " + w.tag.toUpperCase()); sound.tick(); }
@@ -804,9 +834,26 @@ const openId = (id) => { for (let wi = 0; wi < WD.length; wi++) { const j = WD[w
 $("svcCheck").addEventListener("click", () => openId("check"));
 $("svcTest").addEventListener("click", () => openId("launch"));
 $("svcFloor").addEventListener("click", () => openId("how"));
-Array.from($("mainnav").querySelectorAll("[data-go]")).forEach((b) => b.addEventListener("click", () => openId(b.getAttribute("data-go"))));
-$("navPlans").addEventListener("click", () => openId("plans"));
-if (window.LPE_LINKS) $("navOld").addEventListener("click", () => { location.href = LINK.home; }); else $("navOld").style.display = "none";
+Object.assign(LINK, { governance: "governance.html", calendar: "index.html#econT" });
+Array.from($("wui").querySelectorAll("[data-go]")).forEach((b) => b.addEventListener("click", () => { const k = b.getAttribute("data-go"); if (WD.some((w) => w.ids.indexOf(k) >= 0)) openId(k); else if (window.LPE_LINKS && LINK[k]) { sound.quiet(); location.href = LINK[k]; } else say("> ON THE SITE THIS OPENS: " + b.textContent.toUpperCase() + "."); }));
+/* ---------- the wheel: eight wedges on an ellipse ---------- */
+{ const NS = "http://www.w3.org/2000/svg", svg = $("wsvg"), N = WD.length, CX = 320, CY = 200, RO = [300, 186], RI = [118, 73], GAP = 0.03;
+  const pt = (r, a) => (CX + r[0] * Math.cos(a)).toFixed(1) + " " + (CY + r[1] * Math.sin(a)).toFixed(1), el = (n, at) => { const e = document.createElementNS(NS, n); Object.keys(at).forEach((k) => e.setAttribute(k, at[k])); return e; };
+  WD.forEach((w, i) => { const mid = (-112.5 + i * 360 / N) * Math.PI / 180, a0 = mid - Math.PI / N + GAP, a1 = mid + Math.PI / N - GAP, go = () => goWorld(i);
+    const p = el("path", { d: "M " + pt(RO, a0) + " A " + RO[0] + " " + RO[1] + " 0 0 1 " + pt(RO, a1) + " L " + pt(RI, a1) + " A " + RI[0] + " " + RI[1] + " 0 0 0 " + pt(RI, a0) + " Z", class: cls("seg"), tabindex: "0", role: "button", "aria-label": w.name + ": " + w.tag });
+    p.addEventListener("click", go); p.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    const lx = CX + (RO[0] + RI[0]) / 2 * Math.cos(mid), ly = CY + (RO[1] + RI[1]) / 2 * Math.sin(mid);
+    const im = el("image", { href: artOf(i), x: lx - 17, y: ly - 46, width: 34, height: 34, style: "clip-path:circle(50%);pointer-events:none" });
+    const n = el("text", { x: lx, y: ly + 5, "text-anchor": "middle", class: cls("sn") }); n.textContent = (i < 9 ? "0" : "") + (i + 1);
+    const l = el("text", { x: lx, y: ly + 30, "text-anchor": "middle", class: cls("sl") }); l.textContent = w.name;
+    svg.append(p, im, n, l); segs.push(p); });
+  svg.append(el("ellipse", { cx: CX, cy: CY, rx: 312, ry: 194, class: cls("ringa") }), el("ellipse", { cx: CX, cy: CY, rx: 100, ry: 62, class: cls("ringb") }));
+  const hub = el("ellipse", { cx: CX, cy: CY, rx: 58, ry: 38, class: cls("hub"), tabindex: "0", role: "button", "aria-label": "Play the 90-second explainer" }), tri = el("path", { d: "M " + (CX - 10) + " " + (CY - 15) + " L " + (CX + 17) + " " + CY + " L " + (CX - 10) + " " + (CY + 15) + " Z", fill: "#F5A524", style: "pointer-events:none" });
+  const pl = () => play("explainer-90s", "How it works, in 90 seconds"); hub.addEventListener("click", pl); hub.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pl(); } }); svg.append(hub, tri); }
+function fitWheel() { const pn = $("panel").getBoundingClientRect(), ld = $("wlead").getBoundingClientRect(); if (!pn.height || !ld.height) return; const W0 = root.clientWidth || window.innerWidth, top = ld.bottom + 8, h = Math.max(120, pn.top - top - 8), wide = W0 >= 1180;
+  const w = Math.max(200, Math.min(W0 - (wide ? 700 : 16), h * 1.6, 780)), hh = w / 1.6, wh = $("wheel"); wh.style.width = w + "px"; wh.style.height = hh + "px"; wh.style.top = (top + (h - hh) / 2) + "px";
+  [$("cardL"), $("cardR")].forEach((c) => { c.style.top = Math.max(top, top + (h - c.offsetHeight) / 2) + "px"; }); }
+setInterval(fitWheel, 400); window.addEventListener("resize", fitWheel); fitWheel();
 /* ---------- welcome card and the site's own videos ---------- */
 const wel = (o) => $("wel").classList.toggle(cls("open"), o);
 let welSeen = false; try { welSeen = localStorage.getItem("lpe-wel") === "1"; } catch (e) { /* storage is optional */ }
