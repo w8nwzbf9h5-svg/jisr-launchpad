@@ -897,3 +897,5 @@ nav a.nav-check:hover{background:rgba(212,175,55,.12)}
 .h-cert{margin:12px 0 0;font-size:14.5px;line-height:1.5;color:var(--muted)}
 .h-cert b{color:var(--ink)}.h-cert a{color:#F1D77A;font-weight:700}.h-cert span{display:inline}
 .welcome .w-cert{margin-top:12px}.w-cert .w-offer-price strong{color:#35C69A}
+/* short screens (about 720px high): the welcome window keeps everything in view in every language */
+@media (max-height:760px) and (min-width:1101px){.welcome .w-poef{display:none}.welcome .w-social{display:none}.welcome .w-c3{margin-top:28px}}
