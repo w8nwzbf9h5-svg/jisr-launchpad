@@ -49,5 +49,13 @@ Plain menu
   because on this branch the live home page is still `index.html`.
 - The artwork inside each portal pans and zooms slowly. It is still artwork, not video.
 
+Ease of use
+- A welcome card opens the first time a visitor reaches the orbit, and again from "How to use" in the
+  top menu: four choices (Check a coin, Try to break a coin, Launch a coin, Look around), three lines on
+  how the page works, the tour, and the 90-second explainer video.
+- Each world has a plain description ("The floor and the money behind it") in place of the abstract one.
+- Rows on the control panel are labelled: QUICK ACTIONS, PAGES IN THIS WORLD.
+- Eight worlds have a "Watch" button that plays one of the site's own videos from `web/videos/`.
+
 Not verified: the real-coin path was tested against a stand-in reply shaped the way `check.html`
 reads it, not against the live service. Not tested on real phones; sound not checked by ear.
