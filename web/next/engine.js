@@ -1,0 +1,11 @@
+'use strict';
+window.Econ=(()=>{
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));const sum=a=>a.reduce((s,x)=>s+x,0);const mean=a=>sum(a)/a.length;const quant=(a,p)=>{let s=[...a].sort((x,y)=>x-y);return s[Math.floor((s.length-1)*p)]};
+function rng(seed){let x=seed>>>0;return()=>{x=(Math.imul(1664525,x)+1013904223)>>>0;return (x+.5)/4294967296}}
+function amm(pool,trade,fee){let r=pool/2,e=trade*(1-fee/100),out=r*e/(r+e);return {out,loss:100*(1-out/trade),after:r-out}}
+function monte({capital=1000,days=30,vol=8,drift=0,hazard=1,seed=42,n=240}={}){let r=rng(seed),paths=[];for(let i=0;i<n;i++){let x=capital,a=[x];for(let t=0;t<days;t++){let u=r(),z=Math.sqrt(-2*Math.log(r()))*Math.cos(2*Math.PI*r());if(x>0){if(u<hazard/100)x=0;else{x*=Math.exp(drift/100-.5*(vol/100)**2+vol/100*z)}}a.push(x)}paths.push(a)}let end=paths.map(a=>a.at(-1)),q=[.05,.25,.5,.75,.95].map(p=>Array.from({length:days+1},(_,i)=>quant(paths.map(a=>a[i]),p)));return{paths,end,q,median:quant(end,.5),loss:100*end.filter(x=>x<capital).length/n,es:mean([...end].sort((a,b)=>a-b).slice(0,Math.max(1,Math.ceil(n*.05)))),survival:100*end.filter(x=>x>0).length/n}}
+function gini(a){let x=[...a].sort((a,b)=>a-b),n=x.length;return sum(x)===0?0:sum(x.map((v,i)=>(2*(i+1)-n-1)*v))/(n*sum(x))}
+function fairness(concentration,edge){let owned=[concentration,(100-concentration)*.35,(100-concentration)*.65], raw=[owned[0]*edge,owned[1]*1.15,owned[2]],profit=raw.map(x=>100*x/sum(raw));return{owned,profit,divergence:.5*sum(owned.map((x,i)=>Math.abs(x-profit[i]))),hhi:sum(owned.map(x=>(x/100)**2))}}
+function historical(seed=42){let r=rng(seed),v=100,series=[{day:0,price:v,liquidity:340000,volume:0}];for(let i=1;i<=90;i++){v*=Math.exp((r()-.45)*.13);if(i===65)v*=.43;series.push({day:i,price:v,liquidity:Math.max(10000,340000+i*1200+(r()-.5)*60000-(i>=65?230000:0)),volume:10000+r()*40000})}return series}
+function optimize(seed,budget,risk){let r=rng(seed),rows=[];for(let i=0;i<96;i++){let reserve=.15+r()*.7,fee=.001+r()*.029;let cover=reserve/(.2+risk/100*.55),cost=fee*100+reserve*2,score=clamp(cover,0,2)*100-cost*budget/100;rows.push({id:i+1,reserve,fee,cover,cost,score})}rows.sort((a,b)=>b.score-a.score);return rows}
+return{clamp,sum,mean,quant,rng,amm,monte,gini,fairness,historical,optimize};})();
