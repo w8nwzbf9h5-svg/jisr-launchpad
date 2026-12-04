@@ -41,5 +41,13 @@ Receipt image and weak devices
   get a plain list of the 12 worlds instead of the 3D orbit. Add `?lite` or `?full` to the
   address to force either view.
 
+Plain menu
+- A plain menu sits above the orbit at all times: Check a token, Certificate, Plans and prices
+  (opens `check.html`, where the three plans are), Launch, How it works, Current site
+  (the live home page, where the welcome window is).
+- `app.js` in this folder points to `index.html` where the hand-over pointed to `original-home.html`,
+  because on this branch the live home page is still `index.html`.
+- The artwork inside each portal pans and zooms slowly. It is still artwork, not video.
+
 Not verified: the real-coin path was tested against a stand-in reply shaped the way `check.html`
 reads it, not against the live service. Not tested on real phones; sound not checked by ear.
