@@ -175,11 +175,11 @@ Di pasar uji Sepolia, batch 8 lolos tujuh mesin; Accountability tidak berlaku, k
 
 | Bagian | Keadaan |
 |---|---|
-| Kontrak EVM | Sudah dibangun dan diuji (75 pengujian kontrak) |
+| Kontrak EVM | Sudah dibangun dan diuji (95 pengujian kontrak) |
 | Aplikasi web dan halaman pemasangan | Sudah dibangun dan diuji (26 pengujian di peramban), sudah daring |
 | Pemasangan uji | Daring di jaringan uji Sepolia, dengan uang uji yang tidak bernilai |
 | Audit keamanan independen | Belum dilakukan |
-| Pemasangan di jaringan sungguhan | Belum dilakukan. Menyusul setelah audit |
+| Pemasangan di jaringan sungguhan | Belum dilakukan. Segera, setelah tinjauan keamanan internal |
 | Solana | Program dan halamannya sudah dibangun dan diuji bersama. Daring di Solana devnet, jaringan uji dengan uang uji, dan dipasang sedemikian rupa sehingga tidak bisa diubah lagi. Belum ada di jaringan sungguhan |
 | Menjual di satu jaringan dan menerima di jaringan lain (jembatan) | Sudah dibangun dan diuji dengan pengganti kontrak Circle. Belum dijalankan di jembatan Circle yang sesungguhnya |
 | Aturan melawan serangan sandwich | Aktif di jaringan uji: aturan blok yang sama di Sepolia, masa simpan 10 slot di Solana devnet |

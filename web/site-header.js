@@ -10,6 +10,7 @@
   const groups = [
     ["Home", ""],
     ["Check a token free", "check.html"],
+    ["Certificate", "check.html#certificate"],
     ["Launch and trade", [["solana.html", "Open on Solana devnet"], ["app.html", "Open on Ethereum Sepolia"], ["sandbox.html", "No-wallet test"], ["#try", "Try it"], ["markets.html", "Charts"]]],
     ["How it works", [["#stress", "Stress test"], ["#proof", "Live checks"], ["#tested", "How it was tested"], ["videos.html", "Videos"], ["learn/", "Learn"]]],
     ["PoEF", [["poef.html", "Overview"], ["poef.html#manifesto", "Manifesto"], ["poef.html#engines", "Engines"], ["poef.html#sim", "Simulation"], ["poef.html#testnet", "Testnet"], ["poef.html#fairness", "Fairness"], ["poef.html#lab", "Quant Lab"], ["poef.html#build", "Developers"], ["check.html", "Token check"]]],

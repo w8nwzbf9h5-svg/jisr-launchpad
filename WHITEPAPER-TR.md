@@ -175,11 +175,11 @@ Sepolia test piyasasında 8 numaralı toplu işlem yedi motordan geçti; Account
 
 | Bölüm | Durum |
 |---|---|
-| EVM sözleşmeleri | Yazıldı ve test edildi (75 sözleşme testi) |
+| EVM sözleşmeleri | Yazıldı ve test edildi (95 sözleşme testi) |
 | Web uygulaması ve kurulum sayfası | Yazıldı ve test edildi (26 tarayıcı testi), yayında |
 | Test kurulumu | Sepolia test ağında yayında, değeri olmayan test parasıyla |
 | Bağımsız güvenlik denetimi | Yapılmadı |
-| Gerçek ağlarda kurulum | Yapılmadı. Denetimden sonra gelir |
+| Gerçek ağlarda kurulum | Yapılmadı. Yakında, iç güvenlik incelemesinden sonra |
 | Solana | Program ve sayfa yazıldı ve birlikte test edildi. Test parasıyla çalışan bir test ağı olan Solana devnet üzerinde yayında ve bir daha değiştirilemeyecek şekilde kuruldu. Gerçek ağda değil |
 | Bir ağda satıp başka bir ağda almak (köprü) | Yazıldı ve Circle sözleşmelerinin yerine geçen test sözleşmeleriyle test edildi. Henüz Circle'ın canlı köprüsünde çalıştırılmadı |
 | Sandviç işlemlerine karşı kurallar | Test ağlarında çalışıyor: Sepolia'da aynı blok kuralı, Solana devnet'te 10 slot bekleme |

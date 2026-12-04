@@ -43,7 +43,7 @@ h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;letter-spacing:-.025em
 <a class="back" href="./"><img src="favicon.svg" width="24" height="24" alt="" style="vertical-align:-6px;margin-right:8px">Back to Landing Pad</a>
 <h1>Governance: your money, your choice</h1>
 <p class="lede">How changes to Landing Pad will be decided, so that every person has an equal say and no vote can harm anyone who did not agree to it.</p>
-<p class="rule" style="border-left-color:var(--now)"><b>Planned for the real launch on mainnet. Not active during the public test.</b>During the test, the only vote is the <a href="./#vote">current rule vote</a> on four proposals. Everything on this page starts after mainnet.</p>
+<p class="rule" style="border-left-color:var(--now)"><b>Planned for the real launch on mainnet. Not active during the public test.</b>During the test, the only vote is the <a href="./#vote">current rule vote</a> on three questions. Everything on this page starts after mainnet.</p>
 
 <div class="rule"><b>One rule above all others: no change is ever forced on anyone's money.</b>
 Every update ships as a new version of the contracts. Coins that already exist keep their rules forever, including their reserve and their floor. Anyone who prefers the new version can move to it. Anyone who doesn't, stays. A holder with $10 and a holder with $10 million have exactly the same right: each decides alone what happens to their own money.</div>
@@ -51,9 +51,9 @@ Every update ships as a new version of the contracts. Coins that already exist k
 <h2>What no vote can ever change</h2>
 <ul>
 <li><strong>The floor and the reserve of any coin.</strong> No vote can touch them, lower them or move them.</li>
-<li><strong>The launchpad's share is fixed at 2%.</strong> No vote can raise or lower it. Votes can only change how the rest of the fee is split between the coin's creator and the coin's own reserve.</li>
-<li><strong>The reserve's share can never fall below 2%.</strong> That share is what lifts the floor for every holder, so a vote can raise it but never cut it below today's level.</li>
-<li><strong>A hard cap on fees.</strong> The total fee on a trade can never be set above 3%: the fixed 0.50% for the launchpad plus at most 2.5% for the creator and the reserve together. Today it is 1.25%, the same as pump.fun.</li>
+<li><strong>The launchpad's share is fixed at 0.50%.</strong> No vote can raise or lower it. Votes can only change how the rest of the fee is split between the coin's creator and the coin's own reserve.</li>
+<li><strong>The reserve's share can never fall below 0.45%.</strong> That share is what lifts the floor for every holder, so a vote can raise it but never cut it below today's level.</li>
+<li><strong>A hard cap on fees.</strong> The total fee on a trade can never be set above 2%: the fixed 0.50% for the launchpad plus at most 1.5% for the creator and the reserve together. The cap is written into the contracts. Today the fee is 1.25%, the same as pump.fun.</li>
 <li><strong>No treasury to vote away.</strong> There is no pool of shared money that a vote could send somewhere, which removes the main reason to attack a governance system.</li>
 <li><strong>No special powers for the team.</strong> The team votes with its own coins like anyone else.</li>
 </ul>
@@ -62,14 +62,14 @@ Every update ships as a new version of the contracts. Coins that already exist k
 <p>A brake on mass selling is one of the proposals in the <a href="./#vote">current community vote</a>. If holders approve it, these limits apply to it, and no later vote can break them:</p>
 <ul>
 <li><strong>It only touches the part of a sale above the floor.</strong> Selling back at the floor price always pays the normal fee, with no brake, ever.</li>
-<li><strong>All of the extra goes to the coin's reserve.</strong> The launchpad keeps its fixed 2% and the creator keeps their normal share; neither earns anything from the brake. Every cent of it lifts the floor for the holders who stay.</li>
+<li><strong>None of the extra goes to the launchpad or the creator.</strong> The launchpad keeps its fixed 0.50% and the creator keeps their normal share; neither earns anything from the brake. The extra lifts the floor for the holders who stay, and part of it is paid to holders who chose protection.</li>
 <li><strong>It has a hard ceiling.</strong> The fee on selling above the floor can rise from the normal level to at most 25%, and only while the price is falling from its recent high. It eases back as the market calms.</li>
-<li><strong>Votes can tune it, within those limits.</strong> The two houses can change how fast the brake climbs, or switch it off, but they cannot lift the 25% ceiling, apply it at the floor, or send any of it anywhere but the reserve.</li>
+<li><strong>Votes can tune it, within those limits.</strong> The two houses can change how fast the brake climbs, or switch it off, but they cannot lift the 25% ceiling, apply it at the floor, or send any of it to the launchpad or the creator.</li>
 </ul>
-<p>Because none of the brake goes to the launchpad or the creator, it sits outside the 7% cap on normal fees. You can try it with your own numbers in the <a href="simulator.html">simulator</a>.</p>
+<p>Because none of the brake goes to the launchpad or the creator, it sits outside the 2% cap on normal fees. You can try it with your own numbers in the <a href="simulator.html">simulator</a>.</p>
 
 <h2>Shared decisions need two houses to agree</h2>
-<p>Some decisions affect everyone going forward, such as the creator and reserve shares of the fee on new launches (today 1% and 2%), or adding a network. These need a two-thirds majority in both houses. Neither house can overrule the other.</p>
+<p>Some decisions affect everyone going forward, such as the creator and reserve shares of the fee on new launches (today 0.30% and 0.45%), or adding a network. These need a two-thirds majority in both houses. Neither house can overrule the other.</p>
 <div class="houses">
 <div><h3>Coin house</h3><p>One LPAD = one vote. It represents the people who carry the financial risk. One-coin-one-vote is the only weighting that splitting coins across many wallets cannot game.</p></div>
 <div><h3>People house</h3><p>One verified person = one vote, whatever they hold. It protects small holders from being outvoted by large ones. Voters prove they are one unique human through a privacy-preserving check that does not reveal who they are.</p></div>
@@ -91,7 +91,7 @@ Every update ships as a new version of the contracts. Coins that already exist k
 
 <h2>When it starts</h2>
 <table>
-<tr><td>Public test (now)</td><td>Only the current rule vote on four proposals. No governance system, no LPAD utility.</td></tr>
+<tr><td>Public test (now)</td><td>Only the current rule vote on three questions. No governance system, no LPAD utility.</td></tr>
 <tr><td>Mainnet launch</td><td>The two-house system and the LPAD utility below go live together. Turnout and thresholds are set before launch and published here.</td></tr>
 <tr><td>Always</td><td>The floor and reserves stay outside any vote.</td></tr>
 </table>
@@ -104,7 +104,7 @@ Every update ships as a new version of the contracts. Coins that already exist k
 <li><strong>Rewards for testers and bug finders.</strong> Useful feedback and confirmed bugs are rewarded in LPAD from the launchpad's own holdings.</li>
 <li><strong>A deposit to propose.</strong> Anyone submitting a proposal deposits LPAD. It is returned if the proposal reaches minimum turnout and burned if it is spam.</li>
 </ul>
-<p>None of this touches the launchpad's fixed 2% share, and none of it promises holders any income. LPAD remains a meme coin with no floor.</p>
+<p>None of this touches the launchpad's fixed 0.50% share, and none of it promises holders any income. LPAD remains a meme coin with no floor.</p>
 
 <h2>Why this design</h2>
 <p>We studied what went wrong elsewhere before writing this:</p>

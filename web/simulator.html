@@ -157,7 +157,7 @@ h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;letter-spacing:-.025em
 <script>
 /* The model behind the simulator. One coin priced in dollars, after its sale has sold out.
    Money is conserved: every dollar paid in is in a reserve, paid to a seller, or paid out as the 0.80% creator and launchpad fee. */
-const P = 0.0001, C = 200e6, SALE = 800e6, R0 = 81684.21;
+const P = 0.0001, C = 200e6, SALE = 800e6, R0 = 80364.56;
 const prem = (s) => P * s * s / (C - s);                        // premium held when s curve coins are out
 const spot = (F, s) => F + P * (Math.pow(C / (C - s), 2) - 1);  // price of the next coin
 function simulate(o) {

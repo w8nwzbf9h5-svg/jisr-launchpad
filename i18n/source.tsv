@@ -6,6 +6,8 @@ mlh3jc	Main
 n0mxf2	Home
 hgzb8o	Check the fairness of any token for free
 2aeaex	Check a token free
+1tqr9t3	A PoEF certificate for teams launching a token
+l17574	Certificate
 fposkd	Launch and trade
 h950dk	Open on Solana devnet
 1ebp8h6	Open on Ethereum Sepolia
@@ -29,7 +31,7 @@ cl30w4	Verify
 ydykze	Developers
 1c7vye9	LPAD coin
 1lmyixt	The model
-161dh4l	Two plans
+4v8h3j	Three plans
 gqtxov	The road to mainnet
 1f7n2kc	How a coin lives
 18tzba0	What exists today
@@ -65,6 +67,9 @@ szk0oh	Solana
 1spcs2f	Arbitrum
 jyrx1m	Paste a token address
 e1k8mq	Check token
+fvjox5	Launching a token?
+323i5b	Get your PoEF certificate
+1kmfykn	A review of your contract, then a certificate and a badge buyers can check. $499 per review.
 1vzlxe9	Live numbers
 qnww2x	Coins launched
 2c4dqk	Visits to the site
@@ -75,7 +80,7 @@ asgae1	Tester feedback
 1y4u334	<1/>Testnet only, test money
 1jfvule	<1/>Internal security review: done
 xf6nxp	<1/>Independent audit: not yet
-14gq6mc	<1/>Mainnet: not open
+1ov3pn4	<1/>Mainnet: soon
 1umbsyn	There is no cheap early round and the creator receives no coins. A wallet may hold 2.5% of a coin at most. If the creator buys, their wallet stops at 5%, sells nothing for 30 days, then unlocks 3% of what it bought each day, all of it by day 64. The whole method is in the <1>white paper</1>, in ten languages.
 14519d3	Don't trust it. Check it.
 10n4q32	Four checks your browser works out right now from the public test networks. No figure on this panel is typed in by us.
@@ -155,7 +160,7 @@ uwpu3o	You sell everything at once. Selling a large position moves the price dow
 1y1trwb	Tester airdrop
 46s5m3	500,000 LPAD for each of the first 75 testers
 1ddtdog	LPAD is live on pump.fun
-sl9t9e	The project's meme coin. Mainnet opens only after an independent audit, which follows the first of two marks: a $1M market cap or 100 pieces of feedback.
+zw40ms	The project's meme coin. Mainnet will be deployed soon, after we finish our internal security review.
 k24tvd	Market cap
 1azh5gn	reading…
 1labv8g	Chart on DEX Screener
@@ -163,8 +168,8 @@ vvw9eh	DEXTools <1>DEX paid</1>
 2gue93	Enter the airdrop
 qj7264	Copy address
 1a0xmgp	A meme coin with no floor and no claim on the launchpad. Check the address before you buy.
-1id02qn	The launchpad opens with real money only after an independent audit of the contracts. The audit follows the first of two marks: 100 pieces of feedback from testers, or the project's meme coin LPAD at a $1M market cap.
-1967qew	Reaching a mark does not make the contracts safe. Real money is switched on only after an independent security audit and a reviewed deployment, whichever mark comes first.
+19qofca	Mainnet will be deployed soon, after we finish our internal security review. Solana comes first, then Base.
+1io1ndb	The review is internal: it is done with AI and the open tools security audit firms use, and its report is public. The contracts have not been audited by an outside firm. Until the deployment, everything here runs on test networks with test money.
 1pu1p7q	counting…
 pifw0v	Counted by hand from the messages testers send us, so the number can be a day behind. <1>Send your feedback</1>
 9kptdi	Read from DEX Screener, and read again every half minute while this page is open.
@@ -233,7 +238,7 @@ rduqei	Price and floor price over the simulated trades
 1k8omp3	Trades, in the order they happened. After the vertical line, every holder sells everything.
 1fs9giw	A simulation in your browser, with a new random sequence each time. It uses the same pricing and rounding as the contracts; the contracts' own test suites run the same experiment on a real chain.
 2gux2o	Read the chain yourself
-11c9sn0	Your browser is asking the networks these questions as you read. The answers come from the chain, not from us: this site has no server and stores nothing.
+p6xy17	Your browser is asking the networks these questions as you read. The answers come from the chain, not from us.
 vom2sx	Live from the test networks
 z3vbly	Run again
 tgwvo0	The checks start when this box comes into view.
@@ -244,7 +249,7 @@ fhbsli	Launch
 dnspni	Sale
 1im47yt	800 million coins at one fixed price. The value of every coin sold goes into the reserve.
 cdile9	Graduation
-isudbh	The sale sells out. The reserve holds about $81,684 for those 800 million coins.
+naq1cm	The sale sells out. The reserve holds about $80,365 for those 800 million coins.
 10txmiv	After graduation
 1ahh36a	The last 200 million sell above the floor, and fees from trading keep raising the floor.
 btutcn	A plain account, including what is not done.
@@ -253,7 +258,7 @@ btutcn	A plain account, including what is not done.
 1o3quut	Solana program
 1w0q5lb	Deployed with its upgrade authority removed, so nobody can change it. The check above reads that from the network.
 8wk9df	Ethereum contracts
-1dnrzl0	47 automated contract tests and 26 browser test steps. Markets have no owner, no pause and no withdrawal.
+yq6xmd	95 automated contract tests and 26 browser test steps. Markets have no owner, no pause and no withdrawal.
 ej8700	Fees
 r5wekb	1.25% of each trade, the same as pump.fun: 0.30% to the coin's creator, 0.50% to the launchpad, 0.45% into the coin's own reserve. Paid out automatically as the coin trades.
 jf0dkt	Security review
@@ -261,9 +266,9 @@ jf0dkt	Security review
 135p1au	Independent audit
 1m7wk5e	Not done yet.
 jfevx	Real money
-k36olt	Not yet. Nothing is deployed on a real network.
+6u9oc2	Not yet. Mainnet will be deployed soon, after we finish our internal security review. Nothing is on a real network today.
 w0dybb	Try it with test money
-15d9io7	Launching, buying and selling all work today. Nothing here costs or earns real money.
+1t7c907	Launching, buying and selling all work today. Nothing on the launchpad costs or earns real money.
 1swb595	Needs the Phantom wallet.
 r9gn7e	Open the page in Phantom's browser and connect.
 1rqa5qd	Press “Get SOL for fees”, then “Get 10,000 test dollars”.
@@ -339,7 +344,7 @@ h9s7tv	See every coin and its chart
 byulnj	<1>0</1> today
 1fhwoc2	Once per browser per day (UTC), since 25 November 2026.
 1uzwklf	of 100
-gb49rn	100 pieces of feedback lead to the audit, then mainnet.
+11xzmas	Every piece of feedback goes into the next version.
 1duq2xv	Send yours
 j1v5xy	of $1M
 118qs7l	Read from DEX Screener.
@@ -351,8 +356,8 @@ odtods	Ethereum-compatible networks
 1e61bhs	A Rust program (Anchor). Coins are Token-2022 tokens, and a second small program checks every transfer between wallets.
 1pythnv	One set of maths
 1f4nyax	A Rust library prices every trade for the Solana program and for the simulator. The contracts follow the same formulas and rounding.
-kwkrl5	No server
-jgfo39	This site reads the chains from your browser. It stores nothing and holds no keys.
+75ro8x	Read from the chain
+1uc1vnu	The launchpad pages read the chains from your browser and hold no keys. The PoEF service, which runs the token reports, keeps orders and wallet sign-ins.
 9p44hn	PoEF
 1734cby	The research protocol behind it: trades settled in batches, so their order inside a batch cannot change the result, and a separate checker that replays them.
 19nbm4j	Rules written down first
@@ -362,7 +367,7 @@ gtq3ez	Pass marks fixed before testing
 1t96z9v	Every threshold was saved before the runs. A threshold changed later is labelled as changed, and the first result stays on record.
 1bfaoyl	Recorded
 1wtzt4h	Code tests
-q0731i	58 tests on the Ethereum contracts, 17 on the Solana program and its maths, and 24 steps that drive the program, the page and the real deployment script on a local network.
+ii3ryd	95 tests on the Ethereum contracts, 17 on the Solana program and its maths, and 24 steps that drive the program, the page and the real deployment script on a local network.
 f25oxx	All pass
 vhtc9n	Large simulation
 3qwde6	More than 60 simulated markets: up to 100,000 wallets, millions of trades, insiders, whales, panics, and a 99.99% price fall.
@@ -389,7 +394,7 @@ by5p6w	150 wallets sent 4,678 transactions on Solana devnet. The market was chec
 1c6ing	A launch bundle of 12 wallets from one source was flagged by the first-100-wallets report. A rounding attack lost money. A sandwich attack pays only against very large buys high on the curve: an open item.
 1mdd5lf	1 open item
 1qbpr14	Not done yet
-g04n07	An independent audit, the real network, and time with real users. Until then this is a test product.
+ligtlr	An audit by an outside firm, the mainnet deployment, and time with real users. Mainnet comes soon, after our internal security review.
 n6hn1l	Open
 5ctgdg	How PoEF was imagined
 1hm17rg	44 concept designs made while planning PoEF and Landing Pad, redrawn in English and put in order. Each one is marked against what exists today: 7 built (on test networks), 25 partly built, 12 concept only. The scores, badges and figures inside the designs are illustrations, not results.
@@ -408,7 +413,7 @@ fvg314	Who wins and who loses in different markets
 1idawpd	PoEF: prove the fairness of the market
 ds2arj	<1>Concept only</1> PoEF: prove the fairness of the market<2>A tagline variant.</2>
 xdbm5g	PoEF.io: the genesis of a new economic standard
-94rb1	<1>Concept only</1> PoEF.io: the genesis of a new economic standard<2>PoEF.io has not been launched.</2>
+b7iz86	<1>Concept only</1> PoEF.io: the genesis of a new economic standard<2>poef.io opens the PoEF site; the tagline is a proposal.</2>
 w9i2s6	Landing Pad, powered by PoEF
 1u8usiq	<1>Partly built</1> Landing Pad, powered by PoEF<2>Landing Pad links to PoEF today; the slogan is a proposal.</2>
 1qm272e	How a fair market works
@@ -493,13 +498,13 @@ hyz21m	Economic calendar
 1xwq8lm	This week's scheduled economic releases, with the forecast, the previous figure and the actual figure once it is out. The calendar and the market prices in the bar above are provided by TradingView, not by Landing Pad.
 j2r06s	Loading the calendar…
 9pk2ja	© 2026 Landing Pad. All rights reserved. This site and the PoEF study (its text, method descriptions, figures, data and results) are proprietary, protected works. No licence is granted. Copying, republishing, reusing or building on any part of them without prior written permission is prohibited, and whoever does so bears legal responsibility.
-159ux8z	This is a public test and not an offer of any kind. A floor limits how far a price can fall inside the launchpad; it does not make a coin a good purchase. <1>White paper</1>. Follow <2>@landingpadfun on X</2>. <3>Contact us</3>.
+1y23726	The launchpad is a public test and not an offer of any kind. A floor limits how far a price can fall inside the launchpad; it does not make a coin a good purchase. <1>White paper</1>. Follow <2>@landingpadfun on X</2>. <3>Contact us</3>.
 1q43jjs	Verification technology by <1>PoEF</1>, in development. On Ethereum Sepolia each coin page shows its reserve as read by the PoEF service: a reading of the contract on a test network, not a certification.
 1ksibi	New here? Read the <1>guides</1>, watch the <2>videos</2> or get the <3>press kit</3>.
 jue0h7	Guide
 150qz7v	Hi, I'm your guide. Every coin here is backed by a reserve that holders can always sell back to, at the floor.
 1yl3zf	Drag the chart. Every number is worked out by the same arithmetic the contracts run.
-16g3g7f	Real money is switched on only after an independent audit. Until then, everything is test money.
+1jgndmx	Mainnet will be deployed soon, after we finish our internal security review. Until then, everything is test money.
 17v7xmn	The reserve is checked after every simulated trade. Passing is not proof that there are no bugs.
 ca8uwz	These checks are read live from Solana and Ethereum, not from our server.
 h72qcb	Smaller
@@ -520,6 +525,10 @@ txa49l	<1>Sell it back.</1> Check that the floor paid what the page promised.
 1pldyed	Limited to the first 100 passes
 1cj9reg	Our research protocol that checks a market against the rules it published. It is our vision for the launchpad's future base, and it is not part of the launchpad yet.
 1dinc8a	See the progress
+lkqrb3	For developers · PoEF certificate
+d15irj	PoEF fairness certificate
+1x1v0g1	<1>$499</1> per review
+1qfgd4u	Contract review, certificate and badge
 186hb75	Look around first
 ptpecv	{n}M of 1,000M
 1pkeev9	0.45% of every trade stays in the reserve, and the floor is raised to match.
@@ -615,7 +624,6 @@ m7ypch	{n} got no answer; press Run again in a moment.
 jmg2ym	{n} more piece opens the launchpad.
 1q9l570	{n} more pieces open the launchpad.
 1rxu0e9	The mark is reached.
-1ti18gw	{n} (at $1M: the audit, then mainnet)
 1mrck9n	Up {n}% in a day.
 um18gs	Down {n}% in a day.
 hgu0fz	Under 0.1% of the way to $1M.

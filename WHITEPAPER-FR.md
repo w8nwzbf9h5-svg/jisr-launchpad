@@ -175,11 +175,11 @@ Sur le marché de test Sepolia, le lot 8 a passé sept moteurs ; Accountability 
 
 | Partie | État |
 |---|---|
-| Contrats EVM | Construits et testés (75 tests de contrats) |
+| Contrats EVM | Construits et testés (95 tests de contrats) |
 | Application web et page de déploiement | Construites et testées (26 tests dans le navigateur), en ligne |
 | Déploiement de test | En ligne sur le réseau de test Sepolia, avec de l'argent de test sans valeur |
 | Audit de sécurité indépendant | Non réalisé |
-| Déploiement sur des réseaux réels | Non réalisé. Il vient après l'audit |
+| Déploiement sur des réseaux réels | Non réalisé. Bientôt, après la revue de sécurité interne |
 | Solana | Programme et page construits et testés ensemble. En ligne sur Solana devnet, un réseau de test avec de l'argent de test, et déployé de façon à ne jamais pouvoir être modifié. Pas sur le réseau réel |
 | Vendre sur un réseau et recevoir sur un autre (pont) | Construit et testé avec des substituts des contrats de Circle. Pas encore exécuté sur le pont réel de Circle |
 | Règles contre les attaques sandwich | Actives sur les réseaux de test : règle du même bloc sur Sepolia, attente de 10 slots sur Solana devnet |

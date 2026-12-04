@@ -62,7 +62,7 @@ The [no-wallet simulator](https://landingpad.fun/sandbox.html) runs plans 2 and 
 
 | | |
 |---|---|
-| Ethereum-family contracts | Built. 58 contract tests and 26 browser test steps. |
+| Ethereum-family contracts | Built. 95 contract tests and 26 browser test steps. |
 | Solana program | Built. Tested on every change against a local node and the real Metaplex program. |
 | Selling to another network | Built with Circle's CCTP. Tested against stand-ins, not yet on Circle's live test bridge. |
 | Independent security audit | **Not done.** |

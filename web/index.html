@@ -18,7 +18,7 @@
 /* Addresses of the launchpad that used to live here (#board, #coin-0x…, #launch) now belong to app.html. */
 if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html" + location.hash);
 </script>
-<script src="i18n.js?v=16118f0c"></script>
+<script src="i18n.js?v=5970a282"></script>
 <script src="runway.js?v=4e161fe8" defer></script>
 <script src="robot.js?v=39372c41" defer></script>
 <script src="ticker.js?v=c2519743" defer></script>
@@ -28,7 +28,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=867d74d8">
-<link rel="stylesheet" href="home.css?v=24f5e2c0">
+<link rel="stylesheet" href="home.css?v=bbd5109a">
 <link rel="canonical" href="https://landingpad.fun/">
 <meta property="og:url" content="https://landingpad.fun/">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "Landing Pad", "url": "https://landingpad.fun/", "logo": "https://landingpad.fun/press/landing-pad-icon-512.png", "sameAs": ["https://x.com/landingpadfun", "https://t.me/landingpadfun", "https://www.youtube.com/@landingpadfun", "https://www.tiktok.com/@landingpadfun", "https://github.com/w8nwzbf9h5-svg/jisr-launchpad"]}, {"@context": "https://schema.org", "@type": "WebSite", "name": "Landing Pad", "url": "https://landingpad.fun/", "description": "Landing Pad sells each coin at one fixed price and keeps the money in a reserve nobody can withdraw. Operate the model yourself and read the proof live from the chain. Public test on Solana devnet and Ethereum Sepolia."}]</script>
@@ -43,6 +43,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
     <nav aria-label="Main">
       <a href="./" data-home>Home</a>
       <a href="check.html" class="nav-check" title="Check the fairness of any token for free">Check a token free</a>
+      <a href="check.html#certificate" class="nav-cert" title="A PoEF certificate for teams launching a token">Certificate</a>
       <div class="mg"><button type="button" class="mg-b" aria-expanded="false" aria-haspopup="true">Launch and trade</button><div class="mg-m">
         <a href="solana.html">Open on Solana devnet</a>
         <a href="app.html">Open on Ethereum Sepolia</a>
@@ -71,7 +72,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
       <div class="mg"><button type="button" class="mg-b" aria-expanded="false" aria-haspopup="true">LPAD coin</button><div class="mg-m">
         <a href="#promo">LPAD coin</a>
         <a href="#machine">The model</a>
-        <a href="#plans">Two plans</a>
+        <a href="#plans">Three plans</a>
         <a href="#road">The road to mainnet</a>
         <a href="#lifecycle">How a coin lives</a>
         <a href="#today">What exists today</a>
@@ -135,6 +136,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
           <input id="hCheckCa" name="ca" placeholder="Paste a token address" autocomplete="off" spellcheck="false" required>
           <button class="btn primary" type="submit">Check token</button>
         </div>
+        <p class="h-cert"><b>Launching a token?</b> <a href="check.html#certificate">Get your PoEF certificate</a> <span>A review of your contract, then a certificate and a badge buyers can check. $499 per review.</span></p>
       </form>
             <div class="h-stats" aria-label="Live numbers">
         <a class="h-stat" href="markets.html"><span class="t-name">Coins launched</span><b data-mirror="rCoins">–</b></a>
@@ -144,7 +146,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
       </div>
       <button type="button" class="sound-btn" id="runwaySound" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="mute" d="M16 9l5 6M21 9l-5 6"/></svg><span>Runway sound</span></button>
       <p class="h-note">Research build. Test network only, nothing audited, no promise of profit. PoEF™ is our vision: in the future it will be the base structure of the launchpad.</p>
-      <div class="truth"><span class="chip ok"><i></i>Testnet only, test money</span><a class="chip ok" href="https://github.com/w8nwzbf9h5-svg/jisr-launchpad/blob/main/SECURITY-REVIEW.md" target="_blank" rel="noopener"><i></i>Internal security review: done</a><span class="chip wait"><i></i>Independent audit: not yet</span><span class="chip wait"><i></i>Mainnet: not open</span></div>
+      <div class="truth"><span class="chip ok"><i></i>Testnet only, test money</span><a class="chip ok" href="https://github.com/w8nwzbf9h5-svg/jisr-launchpad/blob/main/SECURITY-REVIEW.md" target="_blank" rel="noopener"><i></i>Internal security review: done</a><span class="chip wait"><i></i>Independent audit: not yet</span><span class="chip wait"><i></i>Mainnet: soon</span></div>
       <p class="fine">There is no cheap early round and the creator receives no coins. A wallet may hold 2.5% of a coin at most. If the creator buys, their wallet stops at 5%, sells nothing for 30 days, then unlocks 3% of what it bought each day, all of it by day 64. The whole method is in the <a href="whitepaper.html">white paper</a>, in ten languages.</p>
     </div>
 
@@ -288,7 +290,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
     <img class="p-coin" src="icon-180.png" width="60" height="60" alt="">
     <div class="p-say">
       <h2 id="pTitle">LPAD is live on pump.fun</h2>
-      <p>The project's meme coin. Mainnet opens only after an independent audit, which follows the first of two marks: a $1M market cap or 100 pieces of feedback.</p>
+      <p>The project's meme coin. Mainnet will be deployed soon, after we finish our internal security review.</p>
     </div>
     <div class="p-cap">
       <span>Market cap</span><b class="num is-words" id="pCap">reading…</b>
@@ -313,8 +315,8 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 
   <section class="sec" id="road">
     <h2>The road to mainnet</h2>
-    <p class="say">The launchpad opens with real money only after an independent audit of the contracts. The audit follows the first of two marks: 100 pieces of feedback from testers, or the project's meme coin LPAD at a $1M market cap.</p>
-    <p class="say">Reaching a mark does not make the contracts safe. Real money is switched on only after an independent security audit and a reviewed deployment, whichever mark comes first.</p>
+    <p class="say">Mainnet will be deployed soon, after we finish our internal security review. Solana comes first, then Base.</p>
+    <p class="say">The review is internal: it is done with AI and the open tools security audit firms use, and its report is public. The contracts have not been audited by an outside firm. Until the deployment, everything here runs on test networks with test money.</p>
     <div class="road">
       <div class="r-card">
         <div class="r-top"><span>Tester feedback</span><b class="num" id="rFb">counting…</b></div>
@@ -442,7 +444,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 
   <section class="sec" id="proof">
     <h2>Read the chain yourself</h2>
-    <p class="say">Your browser is asking the networks these questions as you read. The answers come from the chain, not from us: this site has no server and stores nothing.</p>
+    <p class="say">Your browser is asking the networks these questions as you read. The answers come from the chain, not from us.</p>
     <div class="console">
       <div class="bar"><span>Live from the test networks</span><button id="cRun">Run again</button></div>
       <ol id="cList"><li class="head">The checks start when this box comes into view.</li></ol>
@@ -456,7 +458,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
     <ol class="steps">
       <li><b>Launch</b><span>The creator pays the network fee and receives no coins. All one billion go to the coin's own market.</span></li>
       <li><b>Sale</b><span>800 million coins at one fixed price. The value of every coin sold goes into the reserve.</span></li>
-      <li><b>Graduation</b><span>The sale sells out. The reserve holds about $81,684 for those 800 million coins.</span></li>
+      <li><b>Graduation</b><span>The sale sells out. The reserve holds about $80,365 for those 800 million coins.</span></li>
       <li><b>After graduation</b><span>The last 200 million sell above the floor, and fees from trading keep raising the floor.</span></li>
     </ol>
   </section>
@@ -467,17 +469,17 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
     <dl class="facts">
       <div><dt>Networks</dt><dd>Solana devnet and Ethereum Sepolia. Both are test networks.</dd></div>
       <div><dt>Solana program</dt><dd>Deployed with its upgrade authority removed, so nobody can change it. The check above reads that from the network.</dd></div>
-      <div><dt>Ethereum contracts</dt><dd>47 automated contract tests and 26 browser test steps. Markets have no owner, no pause and no withdrawal.</dd></div>
+      <div><dt>Ethereum contracts</dt><dd>95 automated contract tests and 26 browser test steps. Markets have no owner, no pause and no withdrawal.</dd></div>
       <div><dt>Fees</dt><dd>1.25% of each trade, the same as pump.fun: 0.30% to the coin's creator, 0.50% to the launchpad, 0.45% into the coin's own reserve. Paid out automatically as the coin trades.</dd></div>
       <div><dt>Security review</dt><dd>No outside audit yet. An internal review by AI, using the methods and free tools of security audit firms (Slither, stateful fuzzing, cargo-audit, OWASP and Solana checklists), last done on 3 December 2026: no critical, high or medium issue open. <a href="https://github.com/w8nwzbf9h5-svg/jisr-launchpad/blob/main/SECURITY-REVIEW.md" target="_blank" rel="noopener">Read the report</a>.</dd></div>
       <div><dt>Independent audit</dt><dd class="no">Not done yet.</dd></div>
-      <div><dt>Real money</dt><dd class="no">Not yet. Nothing is deployed on a real network.</dd></div>
+      <div><dt>Real money</dt><dd class="no">Not yet. Mainnet will be deployed soon, after we finish our internal security review. Nothing is on a real network today.</dd></div>
     </dl>
   </section>
 
   <section class="sec" id="try">
     <h2>Try it with test money</h2>
-    <p class="say">Launching, buying and selling all work today. Nothing here costs or earns real money.</p>
+    <p class="say">Launching, buying and selling all work today. Nothing on the launchpad costs or earns real money.</p>
     <div class="two">
       <div class="door">
         <h3 translate="no">Solana devnet</h3>
@@ -641,7 +643,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
         <span class="t-name">Tester feedback</span>
         <span class="t-fig"><b class="num is-words" id="nFb">counting…</b><i id="nFbOf">of 100</i></span>
         <span class="t-bar" aria-hidden="true"><i id="nFbBar"></i></span>
-        <span class="t-note" id="nFbNote">100 pieces of feedback lead to the audit, then mainnet.</span>
+        <span class="t-note" id="nFbNote">Every piece of feedback goes into the next version.</span>
         <span class="t-go">Send yours</span>
       </a>
       <a class="tile" href="#lpad" id="tCap">
@@ -661,13 +663,13 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
       <div><b>Ethereum-compatible networks</b><span>Contracts in Solidity on OpenZeppelin 5.1: the coin, its market, and the factory that launches coins.</span></div>
       <div><b>Solana</b><span>A Rust program (Anchor). Coins are Token-2022 tokens, and a second small program checks every transfer between wallets.</span></div>
       <div><b>One set of maths</b><span>A Rust library prices every trade for the Solana program and for the simulator. The contracts follow the same formulas and rounding.</span></div>
-      <div><b>No server</b><span>This site reads the chains from your browser. It stores nothing and holds no keys.</span></div>
+      <div><b>Read from the chain</b><span>The launchpad pages read the chains from your browser and hold no keys. The PoEF service, which runs the token reports, keeps orders and wallet sign-ins.</span></div>
       <div><b>PoEF</b><span>The research protocol behind it: trades settled in batches, so their order inside a batch cannot change the result, and a separate checker that replays them.</span></div>
     </div>
     <ol class="ts-list">
       <li><b>Rules written down first</b><span>Eleven rules the market must never break, such as: the reserve can always buy back every coin at the floor price, and the floor price never falls.</span><em>11 rules</em></li>
       <li><b>Pass marks fixed before testing</b><span>Every threshold was saved before the runs. A threshold changed later is labelled as changed, and the first result stays on record.</span><em>Recorded</em></li>
-      <li><b>Code tests</b><span>58 tests on the Ethereum contracts, 17 on the Solana program and its maths, and 24 steps that drive the program, the page and the real deployment script on a local network.</span><em>All pass</em></li>
+      <li><b>Code tests</b><span>95 tests on the Ethereum contracts, 17 on the Solana program and its maths, and 24 steps that drive the program, the page and the real deployment script on a local network.</span><em>All pass</em></li>
       <li><b>Large simulation</b><span>More than 60 simulated markets: up to 100,000 wallets, millions of trades, insiders, whales, panics, and a 99.99% price fall.</span><em>0 rules broken</em></li>
       <li><b>Random trades on the real contracts</b><span>11 runs of 8,000 random operations on the actual contracts, about 2,500 of them on the curve each time, with every rule checked after every operation.</span><em>0 rules broken</em></li>
       <li><b>Two versions compared</b><span>Every contract trade was repeated in the Rust maths. They differ by at most 8 millionths of a dollar per trade. The first target, 5, was missed; the cause was found and is on record.</span><em>Within 8 units</em></li>
@@ -677,7 +679,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
       <li><b>Very large numbers</b><span>A trade that would push a reserve past what the Solana program can count is now refused cleanly instead of failing halfway.</span><em>Fixed</em></li>
       <li><b>Public test network, many wallets</b><span>150 wallets sent 4,678 transactions on Solana devnet. The market was checked from the chain 32 times; at the end everyone sold everything.</span><em>0 rules broken</em></li>
       <li><b>Attack bots</b><span>A launch bundle of 12 wallets from one source was flagged by the first-100-wallets report. A rounding attack lost money. A sandwich attack pays only against very large buys high on the curve: an open item.</span><em>1 open item</em></li>
-      <li><b>Not done yet</b><span>An independent audit, the real network, and time with real users. Until then this is a test product.</span><em>Open</em></li>
+      <li><b>Not done yet</b><span>An audit by an outside firm, the mainnet deployment, and time with real users. Mainnet comes soon, after our internal security review.</span><em>Open</em></li>
     </ol>
     <h3 class="ts-h" id="concepts">How PoEF was imagined</h3>
     <p class="say">44 concept designs made while planning PoEF and Landing Pad, redrawn in English and put in order. Each one is marked against what exists today: 7 built (on test networks), 25 partly built, 12 concept only. The scores, badges and figures inside the designs are illustrations, not results.</p>
@@ -692,7 +694,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
     <div class="ts-gal">
         <figure><a href="img/concept/p05.webp" target="_blank" rel="noopener"><img src="img/concept/p05.webp" alt="The proposed PoEF identity" loading="lazy" decoding="async"></a><figcaption><span class="st st-partly">Partly built</span> The proposed PoEF identity<small>The PoEF name and mark are used on the PoEF page; the tagline is a proposal.</small></figcaption></figure>
         <figure><a href="img/concept/p06.webp" target="_blank" rel="noopener"><img src="img/concept/p06.webp" alt="PoEF: prove the fairness of the market" loading="lazy" decoding="async"></a><figcaption><span class="st st-concept">Concept only</span> PoEF: prove the fairness of the market<small>A tagline variant.</small></figcaption></figure>
-        <figure><a href="img/concept/p07.webp" target="_blank" rel="noopener"><img src="img/concept/p07.webp" alt="PoEF.io: the genesis of a new economic standard" loading="lazy" decoding="async"></a><figcaption><span class="st st-concept">Concept only</span> PoEF.io: the genesis of a new economic standard<small>PoEF.io has not been launched.</small></figcaption></figure>
+        <figure><a href="img/concept/p07.webp" target="_blank" rel="noopener"><img src="img/concept/p07.webp" alt="PoEF.io: the genesis of a new economic standard" loading="lazy" decoding="async"></a><figcaption><span class="st st-concept">Concept only</span> PoEF.io: the genesis of a new economic standard<small>poef.io opens the PoEF site; the tagline is a proposal.</small></figcaption></figure>
         <figure><a href="img/concept/p08.webp" target="_blank" rel="noopener"><img src="img/concept/p08.webp" alt="Landing Pad, powered by PoEF" loading="lazy" decoding="async"></a><figcaption><span class="st st-partly">Partly built</span> Landing Pad, powered by PoEF<small>Landing Pad links to PoEF today; the slogan is a proposal.</small></figcaption></figure>
     </div>
     <h4 class="ts-sec">How a fair market works</h4>
@@ -759,7 +761,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 
   <footer class="end">
     <p>© 2026 Landing Pad. All rights reserved. This site and the PoEF study (its text, method descriptions, figures, data and results) are proprietary, protected works. No licence is granted. Copying, republishing, reusing or building on any part of them without prior written permission is prohibited, and whoever does so bears legal responsibility.</p>
-    <p>This is a public test and not an offer of any kind. A floor limits how far a price can fall inside the launchpad; it does not make a coin a good purchase. <a href="whitepaper.html">White paper</a>. Follow <a href="https://x.com/landingpadfun" rel="noopener">@landingpadfun on X</a>. <a href="#contact">Contact us</a>.</p>
+    <p>The launchpad is a public test and not an offer of any kind. A floor limits how far a price can fall inside the launchpad; it does not make a coin a good purchase. <a href="whitepaper.html">White paper</a>. Follow <a href="https://x.com/landingpadfun" rel="noopener">@landingpadfun on X</a>. <a href="#contact">Contact us</a>.</p>
     <p>Verification technology by <a href="poef.html">PoEF</a>, in development. On Ethereum Sepolia each coin page shows its reserve as read by the PoEF service: a reading of the contract on a test network, not a certification.</p>
     <p>New here? Read the <a href="learn/">guides</a>, watch the <a href="videos.html">videos</a> or get the <a href="press.html">press kit</a>.</p>
     <div class="social f-social" translate="no">
@@ -776,7 +778,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
   <div class="bot-say" aria-live="polite">
     <p data-for="hero">Hi, I'm your guide. Every coin here is backed by a reserve that holders can always sell back to, at the floor.</p>
     <p data-for="model" hidden>Drag the chart. Every number is worked out by the same arithmetic the contracts run.</p>
-    <p data-for="road" hidden>Real money is switched on only after an independent audit. Until then, everything is test money.</p>
+    <p data-for="road" hidden>Mainnet will be deployed soon, after we finish our internal security review. Until then, everything is test money.</p>
     <p data-for="stress" hidden>The reserve is checked after every simulated trade. Passing is not proof that there are no bugs.</p>
     <p data-for="proof" hidden>These checks are read live from Solana and Ethereum, not from our server.</p>
     <div class="bot-ctl"><button type="button" class="bot-min">Smaller</button><button type="button" class="bot-x">Close</button></div>
@@ -842,6 +844,12 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
     </div>
   </div>
   <a class="w-air" href="#airdrop" id="wAir"><b>Tester airdrop</b> <span>500,000 LPAD for each of the first 75 testers</span></a>
+  <a class="w-offer w-cert" href="check.html#certificate" id="wCert">
+    <span class="w-offer-tag">For developers · PoEF certificate</span>
+    <b>PoEF fairness certificate</b>
+    <span class="w-offer-price"><strong>$499</strong> per review</span>
+    <span class="w-offer-left">Contract review, certificate and badge</span>
+  </a>
   </div>
   </div>
   <form method="dialog"><button class="linkbtn w-later">Look around first</button></form>
@@ -851,7 +859,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <script>
 /* Load the scripts in order. */
 (function () {
-  var files = ["deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=0352570d", "solana/config.js?v=d67e5190", "solana/risk.js?v=90d36345", "solana/fairness.js?v=05b48264", "trust.js?v=8a518713", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "feedback.js?v=525c4016", "home.js?v=346d2f82"];
+  var files = ["deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=0352570d", "solana/config.js?v=d67e5190", "solana/risk.js?v=90d36345", "solana/fairness.js?v=05b48264", "trust.js?v=8a518713", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "feedback.js?v=525c4016", "home.js?v=f2da8db6"];
   function next(i) {
     if (i >= files.length) return;
     var s = document.createElement("script");

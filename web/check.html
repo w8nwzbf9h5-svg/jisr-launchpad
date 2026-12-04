@@ -61,14 +61,25 @@ p{margin:0 0 14px;max-width:62ch}.lede{color:#B4BCCD;font-size:19px;margin-top:1
 .badges figure{margin:0;color:var(--muted);font-size:13px}
 .rules{margin-top:18px;padding-left:20px}.rules li{margin:0 0 10px;max-width:70ch}
 .note{margin-top:44px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--muted);font-size:14px}
+.steps{margin:14px 0 0;padding-left:22px;max-width:72ch}.steps li{margin:0 0 8px}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px 32px;margin-top:18px}@media (max-width:760px){.cols2{grid-template-columns:1fr}}
+.cols2 h3{margin-bottom:8px}.cols2 ul{margin:0;padding-left:18px;color:#C9D0DD}.cols2 li{margin:0 0 6px}
+.apply{margin-top:26px;background:linear-gradient(180deg,rgba(212,175,55,.07),rgba(212,175,55,0) 40%),var(--surface);border:1px solid rgba(212,175,55,.55);border-radius:14px;padding:22px;max-width:820px}
+.apply .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-top:14px}@media (max-width:640px){.apply .grid{grid-template-columns:1fr}}
+.apply label{display:block;font-size:14px;font-weight:600}.apply label span{font-weight:400;color:var(--muted)}
+.apply input,.apply select,.apply textarea{width:100%;margin-top:6px;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:12px 14px;font:400 15px "Inter",sans-serif}
+.apply textarea{min-height:84px;resize:vertical}.apply .wide{grid-column:1/-1}
+.apply .price{font-family:"Space Grotesk",system-ui,sans-serif;font-size:26px;font-weight:700}
+.apply .acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+#certOut{margin-top:14px}#certificate{scroll-margin-top:130px}
 </style>
 </head>
 <body>
-<script src="site-header.js?v=0a648fac"></script>
+<script src="site-header.js?v=6ffba27b"></script>
 <main>
 <a class="back" href="./"><img src="favicon.svg" width="24" height="24" alt="" style="vertical-align:-6px;margin-right:8px">Back to Landing Pad</a>
 
-<span class="status">The free check and paid Solana reports are live (rule set 0.1). Certificates are coming.</span>
+<span class="status">The free check and paid Solana reports are live (rule set 0.1). Certificate applications are open.</span>
 <h1>What can this token's contract do to you?</h1>
 <p class="lede">PoEF Check reads a token's contracts on any chain and tells you, in plain words, what they let anyone do to holders: mint more, freeze wallets, raise the sell fee, block sells, or pull the liquidity. It checks the code and the chain, not the chart.</p>
 
@@ -129,6 +140,7 @@ p{margin:0 0 14px;max-width:62ch}.lede{color:#B4BCCD;font-size:19px;margin-top:1
       <li>If it passes, you receive a certificate and a badge, each tied to the exact contract</li>
       <li>We recheck it on a schedule. If the contract or its permissions change, the certificate is revoked in public</li>
     </ul>
+    <a class="btn" href="#certificate" style="margin:10px 0 14px;text-align:center">Get your certificate</a>
     <div class="limit">For a standard token contract, with rechecks every three months for a year; $199 a year after that. Custom contracts are quoted from $1,500. You pay for the review, not for the result: a token can fail, and a failed review is not refunded.</div>
   </article>
 </div>
@@ -226,6 +238,53 @@ p{margin:0 0 14px;max-width:62ch}.lede{color:#B4BCCD;font-size:19px;margin-top:1
   </figure>
 </div>
 
+<h2 id="certificate">Get your PoEF certificate</h2>
+<p>A certificate tells buyers that a named contract was read against a published rule set and met every rule on it, on the date shown. It is tied to one contract on one chain, and it ends in public if that contract or its powers change.</p>
+<div class="cols2">
+  <section><h3>What a certificate requires</h3><ul>
+    <li>A fixed supply: nobody can create more tokens</li>
+    <li>No freeze, blacklist or pause power over holders</li>
+    <li>No fee or tax that can be raised after launch</li>
+    <li>Sells are never blocked: a test buy and sale works</li>
+    <li>Liquidity locked or burned for at least 12 months, or a reserve that covers what it owes</li>
+    <li>The creator's wallet capped and locked as published</li>
+    <li>Published source that matches the deployed code</li>
+  </ul></section>
+  <section><h3>What we read it with</h3><ul>
+    <li><b>PoEF Check, rule set 0.1.</b> Accounts and code read from the chain's own nodes, with the evidence for each finding</li>
+    <li><b>On Solana:</b> the mint and freeze authority, Token-2022 extensions (transfer fee, permanent delegate, transfer hook, pause, close) and the metadata update authority</li>
+    <li><b>On Ethereum, Base, BNB Chain and Arbitrum:</b> owner, admin and proxy slots, owner-only functions found in the bytecode, and a simulated buy and sale through the chain's main router</li>
+    <li><b>The PoEF report engine:</b> the 100 largest holders, wallets funded from one source, bundles, snipers and insiders, the creator's wallet and its past tokens, liquidity added and withdrawn</li>
+    <li><b>For Solidity source:</b> Slither static analysis and a line-by-line read against the SWC and OWASP smart contract lists</li>
+    <li><b>For Solana programs:</b> cargo-audit, Clippy and the Neodyme checklist</li>
+  </ul></section>
+</div>
+<h3 style="margin-top:28px">How a review runs</h3>
+<ol class="steps">
+  <li><b>Apply below</b> with the token address, or a link to the code if it is not deployed yet.</li>
+  <li><b>First reading, within minutes.</b> PoEF Check reads the token and shows what would block a certificate today.</li>
+  <li><b>Scope and payment.</b> We confirm the scope by message. The review is paid in USDC on Solana before it starts.</li>
+  <li><b>The full review.</b> The contract and its powers, a test sale, the holders and the launch, and the source read line by line.</li>
+  <li><b>Findings with evidence.</b> Each one names a function, an account or a transaction. A failed point can be fixed and read again once.</li>
+  <li><b>Certificate, badge and public record,</b> each tied to the exact contract and the rule set version.</li>
+  <li><b>Recheck every three months.</b> If the contract, an admin key or the liquidity lock changes, the certificate is revoked in public.</li>
+</ol>
+<form class="apply" id="certForm" novalidate>
+  <div class="price">$499 per review</div>
+  <p class="hint" style="margin:4px 0 0">A standard token contract, with rechecks every three months for a year; $199 a year after that. Custom contracts are quoted from $1,500. You pay for the review, not for the result.</p>
+  <div class="grid">
+    <label>Project or token name<input id="cfProject" maxlength="80" autocomplete="organization" required></label>
+    <label>Chain<select id="cfChain"><option value="solana">Solana</option><option value="ethereum">Ethereum</option><option value="base">Base</option><option value="bnb">BNB Chain</option><option value="arbitrum">Arbitrum</option></select></label>
+    <label class="wide">Token address <span>(leave empty if it is not deployed yet)</span><input id="cfAddress" maxlength="64" autocomplete="off" spellcheck="false" style="font-family:'IBM Plex Mono',monospace"></label>
+    <label class="wide">Link to the code <span>(needed if there is no address yet)</span><input id="cfSource" maxlength="200" inputmode="url" placeholder="https://" autocomplete="off" spellcheck="false"></label>
+    <label>Email, or X or Telegram handle<input id="cfContact" maxlength="120" placeholder="you@project.com or @handle" autocomplete="email" required></label>
+    <label>Planned launch date <span>(optional)</span><input id="cfLaunch" maxlength="60" autocomplete="off"></label>
+    <label class="wide">Anything we should know <span>(optional)</span><textarea id="cfNote" maxlength="1000"></textarea></label>
+  </div>
+  <div class="acts"><button class="btn" type="submit" id="cfSend">Apply for a certificate</button><span class="hint">Applying is free. Nothing is charged until we confirm the scope.</span></div>
+  <div id="certOut" aria-live="polite"></div>
+</form>
+
 <h2>Rules we hold ourselves to</h2>
 <ol class="rules">
   <li><b>You pay for the review, not for the result.</b> The price is the same whether a token passes or fails, so we gain nothing by passing it.</li>
@@ -236,7 +295,7 @@ p{margin:0 0 14px;max-width:62ch}.lede{color:#B4BCCD;font-size:19px;margin-top:1
   <li><b>Our own tokens are reviewed by someone else.</b> We do not certify LPAD or coins launched on Landing Pad ourselves.</li>
 </ol>
 
-<div class="note">The free check and the paid reports for Solana tokens run today, on rule set 0.1. Certificates are not on sale yet. The sample above is for a made-up token. Reports are paid in USDC on Solana to Landing Pad's wallet, and open when the payment is confirmed on the chain. Tell us what you would check first through the <a href="./#contact">contact form</a>.</div>
+<div class="note">The free check and the paid reports for Solana tokens run today, on rule set 0.1. Certificate applications are open: reviews are done by hand after payment, and no certificate has been issued yet. The sample above is for a made-up token. Reports are paid in USDC on Solana to Landing Pad's wallet, and open when the payment is confirmed on the chain. Tell us what you would check first through the <a href="./#contact">contact form</a>.</div>
 </main>
 <script>
 (function () {
@@ -290,6 +349,51 @@ p{margin:0 0 14px;max-width:62ch}.lede{color:#B4BCCD;font-size:19px;margin-top:1
       box().innerHTML = '<h3 style="margin-top:16px">Holders</h3>' + h + '<p style="margin-top:12px"><b>Want the full report?</b> To see the rest of the information (the 100 largest holders, every bundle, sniper and insider wallet, the creator\'s past tokens, trading patterns, linked wallets and a score out of 100), the full report costs $10. Your first full report each day is free, shown on this site.</p>';
     }).catch(function () { if (box()) box().innerHTML = '<p class="hint">Holder numbers could not be read just now.</p>'; });
   }
+})();
+
+(function () {
+  var f = document.getElementById("certForm"); if (!f) return;
+  var out = document.getElementById("certOut"), send = document.getElementById("cfSend");
+  var esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var val = function (id) { return document.getElementById(id).value.trim(); };
+  var MAIL = "feedback@landingpad.fun", KEY = "9e4c401d3b1cec653d92aea500df0128";
+  var q = new URLSearchParams(location.search); if (q.get("ca") && location.hash === "#certificate") { document.getElementById("cfAddress").value = q.get("ca"); if (q.get("chain")) document.getElementById("cfChain").value = q.get("chain"); }
+  function mail(b, id) {
+    return fetch("https://formsubmit.co/ajax/" + KEY, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ _subject: "PoEF certificate application" + (id ? " " + id : "") + ": " + b.project, _template: "table", _captcha: "false", topic: "PoEF certificate application", application: id || "(not saved by the service)", project: b.project, chain: b.chain, token_address: b.address || "(not deployed yet)", code_link: b.source || "(none)", contact: b.contact, planned_launch: b.launch || "(not given)", message: b.note || "(none)", page: location.href }) })
+      .then(function (r) { return r.json().then(function (j) { return r.ok && String(j.success) === "true"; }); }).catch(function () { return false; });
+  }
+  function reading(p) {
+    if (!p) return "<p>The token is not deployed yet, so there is no automatic reading. We start from the code you linked.</p>";
+    if (p.result === "unread") return "<p>The first reading did not run just now (" + esc(p.detail || "the token could not be read") + "). We will read it when we answer.</p>";
+    var row = function (x, cls, label) { return '<div class="row"><span class="tag ' + cls + '">' + label + "</span><div><b>" + esc(x.title) + "</b><small>" + esc(x.detail) + "</small></div></div>"; };
+    var b = (p.blocking || []).map(function (x) { return row(x, "fail", "Blocks"); }).join(""), c = (p.to_review || []).map(function (x) { return row(x, "warn", "Review"); }).join("");
+    return "<p><b>First reading, rule set 0.1:</b> " + p.checks_run + " checks ran. " + ((p.blocking || []).length ? (p.blocking || []).length + " finding" + ((p.blocking || []).length > 1 ? "s" : "") + " would block a certificate today." : "Nothing in this reading blocks a certificate.") + ((p.to_review || []).length ? " " + (p.to_review || []).length + " more go into the review." : "") + "</p>" + b + c + '<p class="hint" style="margin-top:10px">' + esc(p.note || "") + "</p>";
+  }
+  f.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var b = { project: val("cfProject"), chain: val("cfChain"), address: val("cfAddress"), source: val("cfSource"), contact: val("cfContact"), launch: val("cfLaunch"), note: val("cfNote") };
+    if (b.project.length < 2) { out.innerHTML = '<p class="hint">Enter the project or token name.</p>'; return; }
+    if (!b.address && !b.source) { out.innerHTML = '<p class="hint">Enter the token address, or a link to the code if it is not deployed yet.</p>'; return; }
+    if (!b.contact) { out.innerHTML = '<p class="hint">Enter an email address, or an X or Telegram handle starting with @, so we can answer.</p>'; return; }
+    send.disabled = true; out.innerHTML = '<p class="hint">Sending the application and reading the token…</p>';
+    fetch("/poef-api/v1/cert/apply", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) })
+      .then(function (r) { return r.json().then(function (j) { return { code: r.status, j: j }; }); })
+      .then(function (res) {
+        if (res.code === 400 || res.code === 429) { send.disabled = false; out.innerHTML = '<p class="hint">' + esc(res.j.detail || "The application was not accepted. Check the fields and try again.") + "</p>"; return; }
+        if (res.code !== 201) throw new Error("service");
+        return mail(b, res.j.application).then(function (sent) {
+          out.innerHTML = '<div class="card"><div class="head"><h3>Application ' + esc(res.j.application) + ' received</h3><span class="tag pass">Received</span></div>' + reading(res.j.precheck) +
+            "<p>" + esc(res.j.next) + "</p>" + (sent ? "" : '<p class="hint">Our inbox did not confirm the copy of this application. Please also write to <a href="mailto:' + MAIL + '">' + MAIL + "</a> with the application number.</p>") + "</div>";
+        });
+      })
+      .catch(function () {
+        mail(b, null).then(function (sent) {
+          send.disabled = false;
+          out.innerHTML = sent ? '<div class="card"><h3>Application sent</h3><p>It reached our inbox. We answer at ' + esc(b.contact) + " with the scope and the payment details. The automatic first reading did not run just now.</p></div>"
+            : '<p class="hint">We could not send it from here. Please email it to <a href="mailto:' + MAIL + '">' + MAIL + "</a>.</p>";
+        });
+      });
+  });
 })();
 </script>
 </body>
