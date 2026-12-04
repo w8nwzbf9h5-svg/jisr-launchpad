@@ -75,9 +75,12 @@
     const d = r.body, tag = d.result === "fail" ? "fail" : d.result === "caution" ? "warn" : "pass";
     out.innerHTML = '<div class="panel"><div class="row"><span class="tag ' + tag + '">' + esc(d.result) + "</span><div><b>Free check: " + esc(d.checks_run) + " contract checks, " + esc(d.flags) + " raised a flag</b><small>" + esc((d.token && d.token.program) || "") + " · supply " + num(d.token && d.token.supply) + '</small></div></div>' +
       '<div id="free"><p class="loading">Reading holders, the dev, bundlers, snipers and insiders…</p></div>' +
-      '<div class="tier full" style="margin-top:16px"><h3>Full investigation</h3><div class="price">$25</div><ul><li>Before you buy: what it costs to get out ($1K, $10K, $50K), the links it publishes, other tokens with the same ticker, what the first 70 buyers did</li><li>Every contract check with its evidence</li><li>The 100 largest holders, and every bundle, sniper and insider wallet</li><li>Market data and price history</li><li>The creator\'s wallet: tokens it launched, how many graduated, how many still traded after a day</li><li>Pumps: when they happened, how much money came in, whether the buyers still hold, and whether they are long-term holders or hot money</li><li>Who is making money: profit and loss of the largest holders and pump buyers, their average buy price, smart money</li><li>Liquidity added and withdrawn, and by whom</li><li>Trading: wallets that sell and buy back, bots, real volume share, average and median trade</li><li>Wallets: holders funded from one source, fresh wallets</li><li>A score out of 100, every point explained</li></ul><div id="trialbox"></div><button class="btn" data-tier="full">Buy the full investigation · $25</button></div>' +
+      '<div class="tier full" style="margin-top:16px"><h3>Full investigation</h3><div class="price">$10</div><ul><li>Before you buy: what it costs to get out ($1K, $10K, $50K), the links it publishes, other tokens with the same ticker, what the first 70 buyers did</li><li>Every contract check with its evidence</li><li>The 100 largest holders, and every bundle, sniper and insider wallet</li><li>Market data and price history</li><li>The creator\'s wallet: tokens it launched, how many graduated, how many still traded after a day</li><li>Pumps: when they happened, how much money came in, whether the buyers still hold, and whether they are long-term holders or hot money</li><li>Who is making money: profit and loss of the largest holders and pump buyers, their average buy price, smart money</li><li>Liquidity added and withdrawn, and by whom</li><li>Trading: wallets that sell and buy back, bots, real volume share, average and median trade</li><li>Wallets: holders funded from one source, fresh wallets</li><li>A score out of 100, every point explained</li></ul><div id="trialbox"></div><div id="passbox"></div><button class="btn" data-tier="full">Buy the full investigation · $10</button>' +
+      '<div class="passes"><b>Checking many tokens?</b><div class="actions"><button class="btn ghost sm" data-tier="pass">30-day pass · $100 for 100 reports</button><button class="btn ghost sm" data-tier="unlimited">Unlimited 30-day pass · $1,000</button></div>' +
+      '<form class="passuse" id="passuse"><input id="passkey" placeholder="Have a pass? Paste its key" autocomplete="off" spellcheck="false"><button class="btn ghost sm" type="submit">Use my pass</button></form></div></div>' +
       "</div>";
-    freeSummary(ca); trialOffer(ca);
+    freeSummary(ca); trialOffer(ca); passOffer(ca);
+    $("passuse").addEventListener("submit", (e) => { e.preventDefault(); const k = $("passkey").value.trim(); if (k) usePass(ca, k, e.submitter || e.target.querySelector("button")); });
     out.querySelectorAll("button[data-tier]").forEach((b) => b.addEventListener("click", () => order(ca, b.dataset.tier, b)));
   });
 
@@ -96,13 +99,33 @@
     if (r.body.available) {
       box.innerHTML = '<p style="margin:4px 0 10px"><b class="ok">Your first full report today is free.</b> <span class="muted small">One a day for each visitor, shown on this site only.</span></p><button class="btn" data-trial="1" style="margin-bottom:8px">Open my free full report</button>';
       box.querySelector("button").addEventListener("click", (e) => order(ca, "trial", e.target));
-    } else box.innerHTML = '<p class="muted small" style="margin:4px 0 10px">You have used today\'s free full report. The next one is free from ' + date(r.body.next_at) + ". To see the rest of the information now, the full report costs $25.</p>";
+    } else box.innerHTML = '<p class="muted small" style="margin:4px 0 10px">You have used today\'s free full report. The next one is free from ' + date(r.body.next_at) + ". To see the rest of the information now, the full report costs $10.</p>";
+  }
+  // passes: the key is kept in this browser after payment, and each use opens one report
+  const PASS_KEY = "poef.pass";
+  const savedPass = () => { try { return localStorage.getItem(PASS_KEY) || ""; } catch (e) { return ""; } };
+  const keepPass = (k) => { try { localStorage.setItem(PASS_KEY, k); } catch (e) { /* shown to copy instead */ } };
+  async function passOffer(ca) {
+    const k = savedPass(); if (!k) return;
+    const r = await api("/orders/" + encodeURIComponent(k)); if (r.status !== 200 || !r.body.pass || r.body.status !== "paid") return;
+    const p = r.body.pass, left = p.reports == null ? "unlimited" : (p.reports - p.used) + " of " + p.reports + " left";
+    if (Date.now() > Date.parse(p.expires_at) || (p.reports != null && p.used >= p.reports)) return;
+    $("passbox").innerHTML = '<p style="margin:4px 0 10px"><b class="ok">Your pass is active</b> <span class="muted small">' + esc(left) + ", until " + date(p.expires_at) + '</span></p><button class="btn" style="margin-bottom:8px" type="button">Open the full report with my pass</button>';
+    $("passbox").querySelector("button").addEventListener("click", (e) => usePass(ca, k, e.target));
+  }
+  async function usePass(ca, key, btn) {
+    if (btn) btn.disabled = true;
+    const r = await api("/orders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ tier: "use_pass", pass: key, address: ca }) });
+    if (btn) btn.disabled = false;
+    if (r.status !== 201) { $("pick").insertAdjacentHTML("beforeend", '<p class="err">' + esc(r.body.detail || "The pass could not be used just now.") + "</p>"); return; }
+    keepPass(key); history.replaceState(null, "", "report.html?order=" + encodeURIComponent(r.body.order)); showOrder(r.body);
   }
   async function order(address, tier, btn) {
     btn.disabled = true;
+    if (tier === "pass" || tier === "unlimited") { try { sessionStorage.setItem("poef.passFor", address); } catch (e) { /* none */ } }
     const r = await api("/orders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ address, tier }) });
     btn.disabled = false;
-    if (r.status !== 201) { $("pick").insertAdjacentHTML("beforeend", '<p class="err">' + esc(r.body.error === "trial_used" ? "You have used today's free full report. To see the rest of the information now, the full report costs $25." : (r.body.detail || "The order could not be created just now. Try again in a minute.")) + "</p>"); return; }
+    if (r.status !== 201) { $("pick").insertAdjacentHTML("beforeend", '<p class="err">' + esc(r.body.error === "trial_used" ? "You have used today's free full report. To see the rest of the information now, the full report costs $10." : (r.body.detail || "The order could not be created just now. Try again in a minute.")) + "</p>"); return; }
     history.replaceState(null, "", "report.html?order=" + encodeURIComponent(r.body.order));
     showOrder(r.body);
   }
@@ -114,12 +137,21 @@
     const q = qrcode(0, "M"); q.addData(text); q.make();
     return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
   }
+  function passReady(o) {
+    keepPass(o.pass.key); let ca = ""; try { ca = sessionStorage.getItem("poef.passFor") || ""; } catch (e) { /* none */ }
+    $("paybox").innerHTML = '<div class="panel"><h2>Your ' + esc(o.tier_name) + " is active</h2>" +
+      '<p>It opens ' + (o.pass.reports == null ? "as many full reports as you need" : o.pass.reports + " full reports") + " until " + date(o.pass.expires_at) + ". This browser remembers it. Keep the key to use it on another device:</p>" +
+      '<p class="mono" style="font-size:15px">' + esc(o.pass.key) + copyBtn(o.pass.key) + '</p><p class="small muted">Anyone with this key can use your pass. Used so far: ' + o.pass.used + ".</p>" +
+      '<div class="actions">' + (ca ? '<button class="btn" id="passgo" type="button">Open the full report for ' + esc(short(ca)) + "</button>" : "") + '<a class="btn ghost" href="report.html">Check another token</a></div></div>';
+    if (ca) $("passgo").addEventListener("click", (e) => usePass(ca, o.pass.key, e.target));
+  }
   function copyBtn(v) { return '<button class="copy noprint" type="button" data-copy="' + esc(v) + '">Copy</button>'; }
   function showOrder(o) {
     $("start").style.display = "none";
+    if (o.pass && o.status === "paid") return passReady(o);
     if (o.status === "paid") { $("paybox").innerHTML = ""; return load(o); }
     $("paybox").innerHTML = '<div class="panel"><h2>Pay ' + esc(o.pay.amount) + " USDC</h2>" +
-      '<p class="muted">' + esc(o.tier_name) + " for " + tok(o.address) + ". The last digits of the amount identify your payment; send the exact amount.</p>" +
+      '<p class="muted">' + esc(o.tier_name) + (o.address ? " for " + tok(o.address) : "") + ". The last digits of the amount identify your payment; send the exact amount.</p>" +
       '<div class="pay"><div class="qr" aria-label="Solana Pay QR code">' + qrSvg(o.pay.url) + "</div><div>" +
       '<dl class="kv"><dt>Amount</dt><dd><b>' + esc(o.pay.amount) + " USDC</b>" + copyBtn(o.pay.amount) + "</dd><dt>Network</dt><dd>Solana</dd><dt>To</dt><dd class=\"mono\">" + esc(o.pay.recipient) + copyBtn(o.pay.recipient) + "</dd><dt>Token</dt><dd>USDC <span class=\"mono muted\">" + esc(short(o.pay.token_mint)) + "</span></dd></dl>" +
       '<p class="small muted">Scan the code with Phantom, Solflare or any Solana Pay wallet. On a phone, open your wallet app with the button. On a computer with Phantom, pay from the browser.</p>' +
@@ -132,7 +164,7 @@
     polling = setInterval(async () => {
       n++;
       const r = await api("/orders/" + encodeURIComponent(o.order) + (n % 4 === 0 ? "?scan=1" : ""));
-      if (r.status === 200 && r.body.status === "paid") { clearInterval(polling); $("waitline").innerHTML = '<span class="ok">Payment confirmed on the chain: ' + txl(r.body.paid.signature) + "</span>"; setTimeout(() => { $("paybox").innerHTML = ""; load(r.body); }, 900); }
+      if (r.status === 200 && r.body.status === "paid") { clearInterval(polling); $("waitline").innerHTML = '<span class="ok">Payment confirmed on the chain: ' + txl(r.body.paid.signature) + "</span>"; setTimeout(() => { $("paybox").innerHTML = ""; if (r.body.pass) passReady(r.body); else load(r.body); }, 900); }
       else if (r.status === 200 && Date.now() > Date.parse(r.body.pay.look_until)) { clearInterval(polling); $("waitline").innerHTML = '<span class="err">No payment arrived within 24 hours. Start a new order; if you did pay, write to us with this link.</span>'; }
     }, 4000);
   }
@@ -212,7 +244,7 @@
     $("hero").innerHTML = "<div><div class=\"muted small\">PoEF " + esc(o.tier_name) + " · rule set " + esc(c.rule_set) + '</div><div class="name">' + name + '</div><div class="mono muted" style="margin-top:4px">' + esc(o.address) + "</div>" +
       '<p class="small muted" style="margin:8px 0 0">Read ' + date(c.read_at && c.read_at.time ? c.read_at.time : (o.paid && o.paid.at) || o.created_at) + (c.read_at && c.read_at.slot ? " · slot " + num(c.read_at.slot) : "") + (o.paid ? " · paid in " + txl(o.paid.signature) : "") + "</p>" +
       (s ? '<p style="margin:10px 0 0"><span class="tag gold">' + esc(s.band) + "</span></p>" + (s.deductions.length ? '<div style="margin-top:10px">' + s.deductions.map((d) => '<div class="row"><span class="tag fail">' + d.points + "</span><div>" + esc(d.why) + "</div></div>").join("") + "</div>" : '<p class="small muted" style="margin-top:8px">No rule took points off.</p>') : "") +
-      (o.trial ? '<p class="small muted noprint" style="margin-top:12px">Free report: shown on this site only, until ' + date(o.expires_at) + '. The $25 full investigation adds a PDF and a link kept for 90 days.</p>'
+      (o.trial ? '<p class="small muted noprint" style="margin-top:12px">Free report: shown on this site only, until ' + date(o.expires_at) + '. The $10 full investigation adds a PDF and a link kept for 90 days.</p>'
         : '<div class="actions noprint"><button class="btn sm" type="button" onclick="window.print()">Save as PDF</button><button class="btn ghost sm" type="button" id="share">Copy report link</button></div>') + "</div>" + ring;
     const sh = $("share"); if (sh) sh.addEventListener("click", () => navigator.clipboard.writeText(o.report_url).then(() => { sh.textContent = "Link copied"; }));
   }

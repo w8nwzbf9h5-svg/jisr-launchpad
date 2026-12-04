@@ -99,7 +99,8 @@ p{margin:0 0 14px;max-width:62ch}.lede{color:#B4BCCD;font-size:19px;margin-top:1
   <article class="tier">
     <h3>Full investigation</h3>
     <div class="who">For traders, funds and researchers</div>
-    <div class="price">$25 per token</div>
+    <div class="price">$10 per token</div>
+    <div class="who" style="margin-top:2px">or $100 a month for 100 reports, or $1,000 a month unlimited</div>
     <ul>
       <li>Before you buy: what it costs to get out with $1K, $10K or $50K, the links it publishes, other tokens with the same ticker, what the first 70 buyers did, and whether the creator sold</li>
       <li>Every contract check with its evidence</li>
@@ -286,7 +287,7 @@ p{margin:0 0 14px;max-width:62ch}.lede{color:#B4BCCD;font-size:19px;margin-top:1
       if (f.snipers) h += row(tagOf(f.snipers.hold_pct, 3, 10), "Snipers hold " + p(f.snipers.hold_pct), f.snipers.wallets + " wallets bought in the next three blocks and took " + p(f.snipers.took_pct) + ".");
       if (f.insiders) h += row(tagOf(f.insiders.hold_pct, 3, 10), "Insiders hold " + p(f.insiders.hold_pct), f.insiders.wallets + " wallets got the token straight from the dev's wallet, " + p(f.insiders.received_pct) + " in all.");
       if (!f.dev) h += '<p class="hint">The launch could not be read: ' + esc(f.why || "") + "</p>";
-      box().innerHTML = '<h3 style="margin-top:16px">Holders</h3>' + h + '<p style="margin-top:12px"><b>Want the full report?</b> To see the rest of the information (the 100 largest holders, every bundle, sniper and insider wallet, the creator\'s past tokens, trading patterns, linked wallets and a score out of 100), the full report costs $25. Your first full report each day is free, shown on this site.</p>';
+      box().innerHTML = '<h3 style="margin-top:16px">Holders</h3>' + h + '<p style="margin-top:12px"><b>Want the full report?</b> To see the rest of the information (the 100 largest holders, every bundle, sniper and insider wallet, the creator\'s past tokens, trading patterns, linked wallets and a score out of 100), the full report costs $10. Your first full report each day is free, shown on this site.</p>';
     }).catch(function () { if (box()) box().innerHTML = '<p class="hint">Holder numbers could not be read just now.</p>'; });
   }
 })();
