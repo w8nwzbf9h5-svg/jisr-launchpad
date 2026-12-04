@@ -105,11 +105,28 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 @media print{
   @page{size:A4;margin:12mm}
   body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:12px}
-  .noprint,.site-header,header.site,nav{display:none!important}
+  .noprint,.site-header,header.site,nav,.lp-top,.tipbox,#start,#paybox,.back,.sample{display:none!important}
+  /* a light print theme: white paper, dark ink, gold accents */
+  :root{--bg:#FFFFFF;--surface:#F8F6F0;--raised:#FFFFFF;--line:#DDD6C2;--ink:#15171D;--muted:#5D6472;--gold:#A8841E;--gold2:#8A6A0E}
+  html,body{background:#fff!important;color:#15171D}
   main{max-width:none;padding:0}
-  .scroll{max-height:none;overflow:visible}
-  section.part{break-inside:auto;margin-top:22px}
-  .hero,.stat,.chart,tr{break-inside:avoid}
+  a{color:#7A5E10;text-decoration:none}
+  .scroll{max-height:none!important;overflow:visible!important;border:0}
+  .scroll thead th{position:static!important;background:none}
+  thead{display:table-header-group}
+  section.part{break-inside:auto;margin-top:18px}
+  section.part>header{break-after:avoid;border-bottom-color:#C9B98A}
+  #s-verdict{break-before:page}
+  .hero{background:#FBF8EF!important;border-color:#C9B98A}
+  .hero,.stat,.chart,tr,.row,.verdict,.legend{break-inside:avoid}
+  .chart .cl{fill:#5D6472}.chart .cv{fill:#15171D}.chart .dn{fill:#8A6A0E}
+  .chart svg line,.chart svg rect[fill="#2B3344"]{opacity:.35}
+  .stack{background:#E9E4D6}
+  .seal svg circle:first-child{stroke:#E9E4D6}
+  .verdict{background:#FBF8EF}
+  .tag.pass{background:rgba(0,150,110,.12);color:#00775A}.tag.warn{color:#9A6A00}.tag.fail{color:#C0392B}
+  td,th{border-color:#E6E0CF}
+  #report::after{content:"PoEF report · landingpad.fun · Read from the chain at the time shown. Not financial advice.";display:block;margin-top:24px;font-size:11px;color:#5D6472}
 }
 </style>
 </head>
