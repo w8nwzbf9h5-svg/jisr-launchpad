@@ -78,13 +78,22 @@ O piso cobre apenas o preço de piso. Quem paga um prêmio acima do piso pode pe
 
 Nenhuma carteira pode ter mais de 2.5% da oferta de uma moeda. Isso vale para todas as carteiras, inclusive a do criador. O limite restringe quanto um endereço pode vender de uma vez. Não impede que uma pessoa use várias carteiras: uma blockchain não sabe que dois endereços pertencem à mesma pessoa.
 
-### 2.7 Nas redes de teste: três planos
+### 2.7 Duas opções
 
-O plano 1 é a moeda descrita acima. Duas mudanças funcionam apenas nas redes de teste (Sepolia e Solana devnet), com dinheiro de teste sem valor, para que qualquer pessoa possa experimentá-las e votar. Nenhuma funciona numa rede real.
+Cada moeda escolhe uma de duas opções no lançamento. O gráfico é o mesmo para as duas. Na horizontal: dinheiro pago. Na vertical: o valor de mercado resultante.
 
-**Plano 2: proteção opcional.** Antes de uma compra acima da venda, o comprador pode reservar em seu nome 0%, 30%, 50% ou 70% do valor. Essa parte não compra moedas nem mexe no preço. Na venda, ela volta sem taxa, na proporção das moedas vendidas, e uma carteira que vendeu tudo pode reaver o restante. Uma compra protegida não tem limite por carteira; as demais compras mantêm o limite de 2,5%. A proteção reduz a perda de quem vende por último. Não a elimina.
+**Opção 1: Curva clássica.** Do jeito do pump.fun: uma curva desde a primeira moeda e sem piso. No fim a moeda vai para um pool aberto.
 
-**Plano 3: uma curva em duas fases.** Na primeira fase, os primeiros 100 milhões de moedas da curva sobem depressa, até um valor de mercado perto de 100 milhões de dólares. Na segunda, os últimos 100 milhões são negociados como um pool de produto constante que começa com cerca de 10 milhões de dólares de profundidade, por isso o preço anda devagar, até cerca de 112 mil milhões de dólares quando 197 milhões de moedas da curva estão vendidas.
+- Sem piso: o preço pode cair a zero.
+- Começa perto de $4K e termina perto de $60K, após cerca de $13K pagos.
+- Ainda não foi construído. Os números finais são definidos quando o contrato for escrito.
+
+**Opção 2: Landing Pad.** Um preço para todos até $100K, com um piso pago antecipadamente. Depois, 200 milhões de moedas em uma curva que pode chegar a cerca de $100B.
+
+- O piso: qualquer detentor pode vender de volta ao preço do piso, a qualquer momento.
+- A proteção é escolha sua: reserve 0%, 30%, 50% ou 70% de uma compra acima do piso.
+- Reinjetar: coloque o dinheiro protegido de volta na moeda depois, com a taxa normal. Em construção.
+- O que é pago acima do piso pode ser perdido.
 
 | Valor de mercado | Moedas da curva vendidas | Dinheiro pago, aprox. |
 |---|---|---|
@@ -92,8 +101,6 @@ O plano 1 é a moeda descrita acima. Duas mudanças funcionam apenas nas redes d
 | 1 mil milhões $ | 168 milhões | 22 milhões $ |
 | 10 mil milhões $ | 190 milhões | 90 milhões $ |
 | 100 mil milhões $ | 196,8 milhões | 307 milhões $ |
-
-Na segunda fase, mover o preço 1% exige cerca de 50 000 $ de compras a 100 milhões e cerca de 160 000 $ a mil milhões, e as vendas fazem-no descer com a mesma suavidade. Abaixo de 100 milhões a curva sobe mais depressa do que no plano 1. Em todos os planos, quem paga acima do piso e vende depois dos outros pode perder o que pagou acima do piso; o piso cobre apenas o preço do piso.
 
 ## 3. Quem controla o quê
 

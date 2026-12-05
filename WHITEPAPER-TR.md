@@ -78,13 +78,22 @@ Taban yalnızca taban fiyatı karşılar. Tabanın üstünde prim ödeyen bir al
 
 Hiçbir cüzdan bir coinin arzının %2.5'inden fazlasını tutamaz. Bu, oluşturanın cüzdanı dahil bütün cüzdanlar için geçerlidir. Sınır, tek bir adresin bir seferde satabileceği miktarı kısıtlar. Bir kişinin birden çok cüzdan kullanmasını engelleyemez: bir blokzincir iki adresin aynı kişiye ait olduğunu bilemez.
 
-### 2.7 Test ağlarında: üç plan
+### 2.7 İki seçenek
 
-Plan 1, yukarıda anlatılan coindir. İki değişiklik yalnızca test ağlarında (Sepolia ve Solana devnet), değeri olmayan test parasıyla çalışır; herkes deneyip oy verebilsin diye. Hiçbiri gerçek bir ağda çalışmaz.
+Her coin çıkarılırken iki seçenekten birini seçer. Grafik ikisi için aynıdır. Yatay: ödenen para. Dikey: oluşan piyasa değeri.
 
-**Plan 2: isteğe bağlı koruma.** Satış bittikten sonraki bir alımdan önce alıcı, tutarın %0, %30, %50 veya %70'ini kendi adına ayırabilir. Bu kısım coin almaz ve fiyatı oynatmaz. Satışta, satılan coin oranında ücretsiz geri döner; her şeyini satmış bir cüzdan kalanını geri alabilir. Korumalı alımda cüzdan sınırı yoktur; diğer alımlarda %2,5 sınırı sürer. Koruma, en son satanın kaybını azaltır. Ortadan kaldırmaz.
+**Seçenek 1: Klasik eğri.** pump.fun usulü: ilk coinden itibaren tek eğri ve taban yok. Sonunda coin açık bir havuza geçer.
 
-**Plan 3: iki aşamalı eğri.** Birinci aşamada eğrinin ilk 100 milyon coini hızla yükselir, yaklaşık 100 milyon dolarlık piyasa değerine kadar. İkinci aşamada son 100 milyon coin, başlangıç derinliği yaklaşık 10 milyon dolar olan sabit çarpımlı bir havuz gibi işlem görür; böylece fiyat yavaş hareket eder ve eğriden 197 milyon coin satıldığında yaklaşık 112 milyar dolara ulaşır.
+- Taban yok: fiyat sıfıra düşebilir.
+- Yaklaşık $4K'da başlar ve yaklaşık $13K ödendikten sonra $60K civarında biter.
+- Henüz yapılmadı. Nihai rakamları sözleşme yazılırken belirlenir.
+
+**Seçenek 2: Landing Pad.** $100K'ya kadar herkese tek fiyat, peşin ödenmiş bir tabanla. Sonra yaklaşık $100B'ye ulaşabilen bir eğride 200 milyon coin.
+
+- Taban: her sahip istediği zaman taban fiyatından geri satabilir.
+- Koruma sizin seçiminiz: tabanın üstündeki bir alımın %0, %30, %50 veya %70'ini ayırın.
+- Yeniden yatırma: korunan parayı sonradan normal ücretle coine geri koyun. Yapım aşamasında.
+- Tabanın üstünde ödenen para kaybedilebilir.
 
 | Piyasa değeri | Satılan eğri coini | Yatırılan para, yaklaşık |
 |---|---|---|
@@ -92,8 +101,6 @@ Plan 1, yukarıda anlatılan coindir. İki değişiklik yalnızca test ağların
 | 1 milyar $ | 168 milyon | 22 milyon $ |
 | 10 milyar $ | 190 milyon | 90 milyon $ |
 | 100 milyar $ | 196,8 milyon | 307 milyon $ |
-
-İkinci aşamada fiyatı %1 oynatmak 100 milyon dolarda yaklaşık 50.000 $, 1 milyar dolarda yaklaşık 160.000 $ alım gerektirir; satışlar da fiyatı aynı yavaşlıkla düşürür. 100 milyon doların altında eğri, plan 1'dekinden daha hızlı yükselir. Her planda, tabanın üstünde ödeyip başkalarından sonra satan alıcı, tabanın üstünde ödediğini kaybedebilir; taban yalnızca taban fiyatını karşılar.
 
 ## 3. Kim neyi kontrol eder
 

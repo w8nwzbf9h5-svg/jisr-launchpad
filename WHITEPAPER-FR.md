@@ -78,13 +78,22 @@ Le plancher ne couvre que le prix plancher. Un acheteur qui paie une prime au-de
 
 Aucun portefeuille ne peut détenir plus de 2.5 % de l'offre d'un jeton. Cela s'applique à tous les portefeuilles, celui du créateur compris. La limite restreint ce qu'une adresse peut vendre d'un coup. Elle ne peut pas empêcher une personne d'utiliser plusieurs portefeuilles : une blockchain ne sait pas que deux adresses appartiennent à la même personne.
 
-### 2.7 Sur les réseaux de test : trois plans
+### 2.7 Deux options
 
-Le plan 1 est la monnaie décrite ci-dessus. Deux changements fonctionnent uniquement sur les réseaux de test (Sepolia et Solana devnet), avec de l'argent de test sans valeur, pour que chacun puisse les essayer et voter. Aucun ne fonctionne sur un réseau réel.
+Chaque jeton choisit l'une des deux options au lancement. Le graphique est le même pour les deux. En abscisse : l'argent versé. En ordonnée : la valeur de marché obtenue.
 
-**Plan 2 : protection facultative.** Avant un achat au-delà de la vente, l'acheteur peut mettre de côté à son nom 0 %, 30 %, 50 % ou 70 % de la somme. Cette part n'achète aucune monnaie et ne fait pas bouger le prix. À la vente, elle revient sans frais, au prorata des monnaies vendues, et un portefeuille qui a tout vendu peut reprendre le reste. Un achat protégé n'a pas de limite par portefeuille ; les autres achats gardent la limite de 2,5 %. La protection réduit la perte de celui qui vend en dernier. Elle ne la supprime pas.
+**Option 1: Courbe classique.** À la manière de pump.fun : une seule courbe dès le premier jeton, sans plancher. À la fin, le jeton passe dans un pool ouvert.
 
-**Plan 3 : une courbe en deux phases.** Dans la première phase, les 100 premiers millions de monnaies de la courbe montent vite, jusqu'à une valeur de marché proche de 100 millions de dollars. Dans la seconde, les 100 derniers millions s'échangent comme un pool à produit constant d'une profondeur de départ d'environ 10 millions de dollars : le prix bouge lentement, jusqu'à environ 112 milliards de dollars quand 197 millions de monnaies de la courbe sont vendues.
+- Pas de plancher : le prix peut tomber à zéro.
+- Démarre vers $4K et finit vers $60K, après environ $13K versés.
+- Pas encore construit. Ses chiffres définitifs seront fixés à l'écriture du contrat.
+
+**Option 2: Landing Pad.** Un seul prix pour tous jusqu'à $100K, avec un plancher payé d'avance. Puis 200 millions de jetons sur une courbe qui peut atteindre environ $100B.
+
+- Le plancher : tout détenteur peut revendre au prix plancher, à tout moment.
+- La protection est votre choix : mettez de côté 0 %, 30 %, 50 % ou 70 % d'un achat au-dessus du plancher.
+- Réinjecter : remettez plus tard l'argent protégé dans le jeton, avec les frais habituels. En cours de construction.
+- Ce qui est payé au-dessus du plancher peut être perdu.
 
 | Valeur de marché | Monnaies de la courbe vendues | Argent versé, environ |
 |---|---|---|
@@ -92,8 +101,6 @@ Le plan 1 est la monnaie décrite ci-dessus. Deux changements fonctionnent uniqu
 | 1 milliard $ | 168 millions | 22 millions $ |
 | 10 milliards $ | 190 millions | 90 millions $ |
 | 100 milliards $ | 196,8 millions | 307 millions $ |
-
-Dans la seconde phase, faire bouger le prix de 1 % demande environ 50 000 $ d'achats à 100 millions et environ 160 000 $ à 1 milliard, et les ventes le font baisser tout aussi graduellement. Sous 100 millions, la courbe monte plus vite que dans le plan 1. Dans tous les plans, un acheteur qui paie au-dessus du plancher et vend après les autres peut perdre ce qu'il a payé au-dessus du plancher ; le plancher ne couvre que le prix plancher.
 
 ## 3. Qui contrôle quoi
 

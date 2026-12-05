@@ -78,13 +78,22 @@ El mínimo cubre solo el precio mínimo. Quien paga una prima por encima del mí
 
 Ninguna billetera puede tener más del 2.5% del suministro de una moneda. Se aplica a todas las billeteras, incluida la del creador. Limita cuánto puede vender de golpe una dirección. No puede impedir que una persona use varias billeteras: una blockchain no sabe que dos direcciones pertenecen a la misma persona.
 
-### 2.7 En las redes de prueba: tres planes
+### 2.7 Dos opciones
 
-El plan 1 es la moneda descrita arriba. Dos cambios funcionan solo en las redes de prueba (Sepolia y Solana devnet), con dinero de prueba sin valor, para que cualquiera los pruebe y vote sobre ellos. Ninguno funciona en una red real.
+Cada moneda elige una de dos opciones al lanzarse. El gráfico es el mismo para ambas. Horizontal: dinero pagado. Vertical: el valor de mercado que da.
 
-**Plan 2: protección opcional.** Antes de una compra por encima de la venta, el comprador puede apartar a su nombre el 0%, 30%, 50% o 70% del dinero. Esa parte no compra monedas ni mueve el precio. Cuando vende, se le devuelve sin comisión, en proporción a las monedas vendidas, y una cartera que lo ha vendido todo puede recuperar lo que quede. Una compra protegida no tiene límite por cartera; las demás compras mantienen el límite del 2,5%. La protección reduce la pérdida de quien vende último. No la elimina.
+**Opción 1: Curva clásica.** Al estilo pump.fun: una sola curva desde la primera moneda y sin suelo. Al final la moneda pasa a un pool abierto.
 
-**Plan 3: una curva en dos fases.** En la primera fase, los primeros 100 millones de monedas de la curva suben rápido, hasta un valor de mercado cercano a 100 millones de dólares. En la segunda fase, los últimos 100 millones se negocian como un fondo de producto constante que empieza con unos 10 millones de dólares de profundidad, así que el precio se mueve despacio, hasta unos 112.000 millones de dólares cuando se han vendido 197 millones de monedas de la curva.
+- Sin suelo: el precio puede caer a cero.
+- Empieza cerca de $4K y termina cerca de $60K, tras unos $13K pagados.
+- Aún no está construido. Sus cifras finales se fijan al escribir el contrato.
+
+**Opción 2: Landing Pad.** Un precio para todos hasta $100K, con un suelo pagado por adelantado. Después, 200 millones de monedas en una curva que puede llegar a unos $100B.
+
+- El suelo: cualquier titular puede vender al precio del suelo en cualquier momento.
+- La protección es tu elección: aparta el 0%, 30%, 50% o 70% de una compra por encima del suelo.
+- Reinyectar: vuelve a poner el dinero protegido en la moneda más tarde, con la comisión normal. En construcción.
+- Lo que se paga por encima del suelo se puede perder.
 
 | Valor de mercado | Monedas de la curva vendidas | Dinero pagado, aprox. |
 |---|---|---|
@@ -92,8 +101,6 @@ El plan 1 es la moneda descrita arriba. Dos cambios funcionan solo en las redes 
 | 1.000 millones $ | 168 millones | 22 millones $ |
 | 10.000 millones $ | 190 millones | 90 millones $ |
 | 100.000 millones $ | 196,8 millones | 307 millones $ |
-
-En la segunda fase, mover el precio un 1% requiere unos 50.000 $ de compras a 100 millones y unos 160.000 $ a 1.000 millones, y las ventas lo bajan con la misma suavidad. Por debajo de 100 millones la curva sube más rápido que en el plan 1. En todos los planes, quien paga por encima del suelo y vende después que otros puede perder lo pagado por encima del suelo; el suelo cubre solo el precio del suelo.
 
 ## 3. Quién controla qué
 

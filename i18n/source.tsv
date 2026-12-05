@@ -221,7 +221,6 @@ qertfw	Trades, 24h
 t9d9b9	Network
 1oy2zwu	Supply
 edewnu	LPAD is a meme coin. It trades on pump.fun's curve, so it does not have the floor that coins launched on Landing Pad get, and it carries no claim on the launchpad or its fees. Other coins can copy the name: check the address above before you buy.
-u62pj6	Our launchpad, and what is up for vote
 ox6jse	The core below is what we are building Landing Pad on. The proposals under it are open for your vote.
 1ok7v6m	The final decisions for the launch
 1nhwh98	The rules on this site are the final decisions taken for launching Landing Pad. They replace earlier proposals and drafts in our posts. They change only through a real community vote by real holders of the LPAD coin, with no fewer than 1,000 holders. If such a vote passes, the proposal is changed to follow its result.
@@ -542,7 +541,6 @@ j2r06s	Loading the calendar…
 1ksibi	New here? Read the <1>guides</1>, watch the <2>videos</2> or get the <3>press kit</3>.
 jue0h7	Guide
 150qz7v	Hi, I'm your guide. Every coin here is backed by a reserve that holders can always sell back to, at the floor.
-1yl3zf	Drag the chart. Every number is worked out by the same arithmetic the contracts run.
 1jgndmx	Mainnet will be deployed soon, after we finish our internal security review. Until then, everything is test money.
 17v7xmn	The reserve is checked after every simulated trade. Passing is not proof that there are no bugs.
 ca8uwz	These checks are read live from Solana and Ethereum, not from our server.
