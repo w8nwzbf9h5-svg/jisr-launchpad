@@ -123,10 +123,10 @@ function waitFor(child, text, ms) {
       await page.click("#wOpen");
       assert.equal(await page.$eval("#welcome", (d) => d.open), true, "it opens again from the test notice");
       await page.keyboard.press("Escape");
-      // the road to mainnet names the project's coin by its address and both marks
+      // the road to mainnet names the project's coin by its address and says what mainnet waits for
       const roadText = await text("#road");
-      assert(roadText.includes("GaWqCRMjHVZD6JNG9yDt9c9eLN1nZnQRJmR4w2zEpump") && roadText.includes("100 pieces of feedback") && roadText.includes("$1M market cap") && roadText.includes("does not have the floor"),
-        "the road to mainnet shows the coin's address, the two marks and the warning");
+      assert(roadText.includes("GaWqCRMjHVZD6JNG9yDt9c9eLN1nZnQRJmR4w2zEpump") && roadText.includes("internal security review"),
+        "the road to mainnet shows the coin's address and says mainnet follows the internal security review");
       assert.equal(await page.$eval("#road a.btn.primary", (a) => a.href), "https://pump.fun/coin/GaWqCRMjHVZD6JNG9yDt9c9eLN1nZnQRJmR4w2zEpump");
       assert((await text("#lpad")).includes("Market cap") && (await text("#lpad")).includes("Volume, 24h"), "the coin's figures have their place on the page");
       // the contact form sends a message to the project's inbox through the form service, and says so when it cannot
