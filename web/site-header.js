@@ -8,6 +8,7 @@
   const here = location.href.split("#")[0];
   // the same five entries as the home page: Home, then four groups
   const groups = [
+    ["Home", ""],
     ["Check a token free", "check.html"],
     ["Certificate", "check.html#certificate"],
     ["Launch and trade", [["solana.html", "Open on Solana devnet"], ["app.html", "Open on Ethereum Sepolia"], ["sandbox.html", "No-wallet test"], ["#try", "Try it"], ["markets.html", "Charts"]]],

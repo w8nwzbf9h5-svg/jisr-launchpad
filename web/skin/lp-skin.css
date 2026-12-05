@@ -26,3 +26,22 @@ body{background:radial-gradient(1200px 600px at 78% -10%,rgba(40,90,200,.30),tra
 /* inner pages */
 main table thead th,main table tr:first-child>th{background:rgba(16,32,60,.85);color:#FFD98A}
 main h2{scroll-margin-top:96px}
+/* welcome window in the new look */
+.welcome{background:linear-gradient(180deg,rgba(16,32,60,.98),rgba(6,13,26,.99))!important;border:1px solid #1F3A6B!important;border-top:2px solid #F5B93B!important;border-radius:22px!important;box-shadow:0 30px 90px rgba(0,0,0,.7),0 0 90px rgba(76,125,255,.25)!important;color:#EEF3FA!important}
+.welcome::backdrop{background:rgba(3,7,15,.8)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.welcome .w-tag{color:#F5B93B!important}
+.welcome h2{font-family:"Space Grotesk",system-ui,sans-serif!important;color:#EEF3FA!important}
+.welcome .w-check,.welcome .w-poef,.welcome .w-cert,.welcome .w-coin,.welcome .w-air,.welcome .w-fb{background-color:rgba(8,17,33,.78)!important;border:1px solid #1F3A6B!important;border-radius:16px!important}
+.welcome .w-poef,.welcome .w-cert,.welcome .w-check{border-color:rgba(245,185,59,.5)!important}
+.welcome .w-check,.welcome .w-poef,.welcome .w-cert,.welcome .w-coin{background-repeat:no-repeat!important;background-size:62px auto!important;background-position:right 10px top 10px!important;padding-inline-end:80px!important}
+[dir=rtl] .welcome .w-check,[dir=rtl] .welcome .w-poef,[dir=rtl] .welcome .w-cert,[dir=rtl] .welcome .w-coin{background-position:left 10px top 10px!important}
+.welcome .w-check{background-image:url("art/s/scanner.webp")!important}
+.welcome .w-poef{background-image:url("art/s/protocol-core.webp")!important}
+.welcome .w-cert{background-image:url("art/s/certificate.webp")!important;background-size:74px auto!important}
+.welcome .w-coin{background-image:url("art/s/lpad-coin.webp")!important}
+.welcome .btn.primary,.welcome .w-go .btn:first-child{background:linear-gradient(180deg,#FFD071,#F5B93B)!important;border-color:#F5B93B!important;color:#07101F!important}
+.welcome .btn:not(.primary){background:#10203C!important;border-color:#1F3A6B!important;color:#EEF3FA!important}
+.welcome input,.welcome select{background:#07101F!important;border:1px solid #1F3A6B!important;color:#EEF3FA!important}
+.welcome .w-later,.welcome a{color:#FFD98A}
+.welcome .w-x{color:#C9D4E5!important}
+@media (max-width:700px){.welcome .w-check,.welcome .w-poef,.welcome .w-cert,.welcome .w-coin{background-size:46px auto!important;padding-inline-end:62px!important}}
