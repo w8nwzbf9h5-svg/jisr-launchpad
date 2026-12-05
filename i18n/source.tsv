@@ -3,6 +3,7 @@
 7q5wa	Menu
 1tnywiu	Landing Pad, home
 mlh3jc	Main
+n0mxf2	Home
 hgzb8o	Check the fairness of any token for free
 2aeaex	Check a token free
 1tqr9t3	A PoEF certificate for teams launching a token
@@ -30,7 +31,7 @@ cl30w4	Verify
 ydykze	Developers
 1c7vye9	LPAD coin
 1lmyixt	The model
-4v8h3j	Three plans
+1183s33	Two options
 gqtxov	The road to mainnet
 1f7n2kc	How a coin lives
 18tzba0	What exists today
@@ -143,6 +144,20 @@ zt3enj	The eight engines, as they stand today
 112d79v	Built
 131y10l	No coin carries a verified mark. Every certificate is a demo or a test-network record, and independent verification comes before a certificate means more than that.
 1488djk	Open the engines page
+1e6fmbx	Two ways to launch a coin
+ajtsqk	Every coin picks one of two options at launch. The chart is the same for both. Across: money paid in. Up: the market value it gives.
+ncxm7r	Option 1
+z2w3rc	Classic curve
+1e3gary	The pump.fun way: one curve from the first coin and no floor. At the end the coin moves to an open pool.
+oxhjdk	No floor: the price can fall to zero.
+r1wa22	Starts near $4K and ends near $60K, after about $13K paid in.
+5k6qrk	Not built yet. Its final numbers are set when the contract is written.
+nmx7wq	Option 2
+yzu78v	One price for everyone up to $100K, with a floor paid for in advance. Then 200 million coins on a curve that can reach about $100B.
+ryqei0	The floor: any holder can sell back at the floor price, at any time.
+1cwj3aa	Protection is your choice: set aside 0%, 30%, 50% or 70% of a buy above the floor.
+e9yflh	Re-inject: put protected money back into the coin later, with the normal fee. Being built.
+erlm5c	What is paid above the floor can be lost.
 13lecv0	The model, running
 1no0do1	Drag across the chart. Every number below is worked out by the same arithmetic the contracts run.
 1xt5umv	Sale: one price for everyone
@@ -159,6 +174,7 @@ mzrfpc	Floor price
 1frh2q6	Buy at this point with
 1h5fdvz	Amount in dollars
 1sxm3z3	A model of one coin priced in dollars, with every coin bought in order and none sold back. Real coins move both ways; the reserve rule is the same.
+1bblwmz	See the two options
 bvyv70	Three plans, side by side
 1rzv7qw	Plan 1 is Landing Pad as it runs today. Plan 2 adds protection: part of each buy above the $100K threshold is kept in your name and comes back when you sell. Plan 3 adds a curve in two phases: fast to about $100M, then slow, up to about $100B. The core we are building combines them: plan 3's curve with plan 2's optional protection, which earns a share of the panic-selling brake (see <1>Vote</1>).
 1ws18to	You put in
