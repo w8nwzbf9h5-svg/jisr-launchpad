@@ -9,7 +9,7 @@
 
   const E18 = 10n ** 18n, SCALE = 10n ** 36n, BPS = 10000n;
   const TOTAL = 1_000_000_000n * E18, SALE = 800_000_000n * E18, CURVE = 200_000_000n * E18, CURVE_MAX = 190_000_000n * E18;
-  const MAX_WALLET = 25_000_000n * E18;
+  const MAX_WALLET = 25_000_000n * E18, CREATOR_MAX = 50_000_000n * E18;
   // Each market's own fee, read from the contract (1.25% on new markets, 5% on older ones); these are the fallback
   const FEE0 = 500n, CREATOR0 = 100n, PLATFORM0 = 200n;
   const FEE_CACHE = {};
@@ -159,9 +159,9 @@
     return Object.assign(q, { kept, total, creatorFee, platformFee, communityFee: total - base - kept - creatorFee - platformFee });
   }
   /* Most coins a budget buys, fees included, without passing the wallet limit. */
-  function coinsForBudget(m, budget, room, bps) {
-    // a buy that sets money aside (plan 2) is outside the 2.5% wallet limit
-    if (bps && S.cfg.noCap) { const all = (SALE - m.floorOut) + (curveMax() - m.curveOut), c = coinsUpTo(m, budget, all, bps); if (c > 0n && quoteBuyProtected(m, c, bps).kept > 0n) return c; }
+  function coinsForBudget(m, budget, room, bps, cap) {
+    // a buy that sets money aside (plan 2) is outside the 2.5% wallet limit; the creator's 5% (cap) still holds
+    if (bps && S.cfg.noCap) { let all = (SALE - m.floorOut) + (curveMax() - m.curveOut); if (cap !== undefined && cap !== null && cap < all) all = cap; const c = coinsUpTo(m, budget, all, bps); if (c > 0n && quoteBuyProtected(m, c, bps).kept > 0n) return c; }
     return coinsUpTo(m, budget, room, bps);
   }
   function coinsUpTo(m, budget, room, bps) {
@@ -461,6 +461,8 @@
     Object.assign(m, { creator: more[0], floorReserve: more[1], premiumReserve: more[2], creatorFees: more[3], platformFees: more[4], liability: more[5], held: more[6] });
     m.kept = S.cfg.protection && S.account ? await mk.protectedOf(S.account).catch(() => 0n) : 0n;
     m.uncapped = S.cfg.protection && S.account ? await mk.uncappedOf(S.account).catch(() => 0n) : 0n;
+    // coins launched since the creator rules: the creator's wallet holds 5% of supply at most, protected buys included
+    m.creatorMax = await new ethers.Contract(coinAddr, ["function CREATOR_MAX() view returns (uint256)"], S.ro).CREATOR_MAX().catch(() => null);
     return m;
   }
   /* The factory, among those this page lists, that launched a coin. Null if none did. */
@@ -681,12 +683,16 @@
       const amt = parseAmt(S.buyAmt, S.payWith === "stable" ? S.stable.dec : 18);
       if (amt === null) return { html: '<div class="warn">That amount is not a number.</div>' };
       if (amt === 0n) return { html: '<div class="hint">Enter an amount to see what you get.</div>' };
-      const room = MAX_WALLET + (m.uncapped || 0n) - (m.held || 0n), protecting = S.cfg.noCap && S.payWith === "stable" && S.protect > 0;
+      const mine = !!(S.account && m.creator && m.creatorMax && S.account.toLowerCase() === m.creator.toLowerCase());
+      const cRoom = mine ? CREATOR_MAX - (m.held || 0n) : null;
+      if (mine && cRoom <= 0n) return { html: '<div class="warn">You created this coin, and your wallet already holds 5% of its supply, the most the creator\'s wallet can hold. Another wallet can buy more.</div>' };
+      let room = MAX_WALLET + (m.uncapped || 0n) - (m.held || 0n); if (mine && cRoom < room) room = cRoom;
+      const protecting = S.cfg.noCap && S.payWith === "stable" && S.protect > 0;
       if (room <= 0n && !protecting) return { html: '<div class="warn">You already hold 2.5% of this coin, the most one wallet can hold without protection. A protected buy has no wallet limit.</div>' };
       let budget = amt;
       if (S.payWith === "native") budget = (await S.router.getAmountsOut(slipDown(amt), path(S.weth, S.stable.addr)))[1];
       const bps = S.cfg.protection && S.payWith === "stable" ? S.protect : 0;
-      const coins = coinsForBudget(m, budget, room, bps);
+      const coins = coinsForBudget(m, budget, room, bps, cRoom);
       const q = coins > 0n ? (bps ? quoteBuyProtected(m, coins, bps) : quoteBuy(m, coins)) : null;
       if (!q) return { html: '<div class="warn">That is too small to buy any coins.</div>' };
       const trimmed = q.total < budget - budget / 200n;
@@ -701,6 +707,7 @@
         (S.payWith === "native" ? '<div class="sub">Your ' + esc(S.cfg.native) + " is swapped to " + esc(S.stable.symbol) + " on the way in. Anything unused comes straight back.</div>" : "") +
         (q.fromCurve > 0n ? '<div class="flag">' + fTok(q.fromCurve) + " of these coins are priced above the floor. Selling right away would return " + fUsd(back ? back.net : 0n) + ".</div>" : "") +
         (!m.graduated && m.floorOut + q.fromFloor === SALE ? '<div class="flag"><b>This buy sells out the sale.</b> The coin graduates.</div>' : "") +
+        (mine ? '<div class="sub">You created this coin. The creator\'s wallet holds 5% of its supply at most, with or without protection; larger buys need another wallet.</div>' : "") +
         (trimmed ? '<div class="flag"><b>Trimmed.</b> The wallet limit of 2.5%, or the coins left, caps this buy at ' + fUsd(q.total) + ". The rest stays in your wallet.</div>" : "");
       if (S.bal && amt > (S.payWith === "stable" ? S.bal.stable : S.bal.native)) return { html: html + '<div class="warn">Your balance is lower than this amount.</div>' };
       if (S.cfg.lane && S.mode === "batch") {
@@ -1000,6 +1007,9 @@
       if (S.payWith === "stable") {
         const maxIn = slipUp(p.q.total);
         await ensureAllowance(S.stable.addr, S.m.marketAddr, maxIn);
+        // ask the network first: a wallet often hides why a trade would fail
+        try { const ro = new ethers.Contract(S.m.marketAddr, MARKET_ABI, S.ro); await (p.bps ? ro.buyProtected.staticCall(p.coins, p.bps, maxIn, deadline(), { from: S.account }) : ro.buy.staticCall(p.coins, maxIn, deadline(), { from: S.account })); }
+        catch (e) { const n = (e.revert && e.revert.name) || findErrorName(e); if (n && ERRORS[n]) { toast(ERRORS[n], 9000); return; } }
         toast("Confirm the buy in your wallet…", 60000);
         tx = p.bps ? await mk.buyProtected(p.coins, p.bps, maxIn, deadline()) : await mk.buy(p.coins, maxIn, deadline());
       } else {
