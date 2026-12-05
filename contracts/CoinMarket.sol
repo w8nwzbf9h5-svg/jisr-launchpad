@@ -157,6 +157,7 @@ contract CoinMarket is Initializable, ReentrancyGuard {
     event PlatformFeesSwept(address indexed platformWallet, uint256 amount);
     event Reinforced(uint256 amount);
     event Protected(address indexed buyer, uint256 amount);
+    event Reinjected(address indexed buyer, uint256 coins, uint256 protectedSpent);
     event ProtectionReturned(address indexed holder, address indexed to, uint256 amount);
 
     error ZeroAmount();
@@ -169,6 +170,7 @@ contract CoinMarket is Initializable, ReentrancyGuard {
     error OnlyRouter();
     error NativeNotSupported();
     error BadProtection();
+    error NotEnoughProtected();
     error OnlyCoin();
     error CreatorLocked();
 
@@ -215,6 +217,37 @@ contract CoinMarket is Initializable, ReentrancyGuard {
         if (received < total) revert ShortPayment();
 
         _applyBuy(q, received - total);
+        coin.safeTransfer(msg.sender, coinsOut);
+        if (msg.sender == creator) creatorBought += coinsOut;
+        emit Bought(msg.sender, coinsOut, total, false);
+        _payFees();
+    }
+
+    /// @notice Re-inject: buy exactly `coinsOut` coins with money this wallet set aside earlier. It is a
+    ///         normal buy at the current price, with the normal fee, paid from the wallet's set-aside
+    ///         balance instead of a transfer. The coins bought this way are ordinary coins: they count
+    ///         toward the wallet limit and carry no protection. What is left set aside stays in the
+    ///         wallet's name and still comes back, with no fee, when the wallet sells.
+    /// @param maxProtectedIn the most of the set-aside balance the buyer agrees to spend, fees included
+    function reinject(uint256 coinsOut, uint256 maxProtectedIn, uint256 deadline)
+        external
+        nonReentrant
+        returns (uint256 total)
+    {
+        if (block.timestamp > deadline) revert Expired();
+        BuyQuote memory q = _quoteBuy(coinsOut);
+        total = q.total;
+        if (total > maxProtectedIn) revert Slippage();
+        uint256 kept = protectedOf[msg.sender];
+        if (total > kept) revert NotEnoughProtected();
+
+        // the money is already held here in the wallet's name: it moves from the set-aside total to
+        // the reserves and the fees, so what the contract holds still equals what it owes
+        protectedOf[msg.sender] = kept - total;
+        protectedTotal -= total;
+        emit Reinjected(msg.sender, coinsOut, total);
+
+        _applyBuy(q, 0);
         coin.safeTransfer(msg.sender, coinsOut);
         if (msg.sender == creator) creatorBought += coinsOut;
         emit Bought(msg.sender, coinsOut, total, false);
