@@ -66,7 +66,8 @@ body{font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahom
     <h2>2. تجربة على شبكة تجريبية</h2>
     <p>ينشر عملة احتياط تجريبية، ومحوّل عملات تجريبي، والمصنع. كل شيء بلا قيمة مالية ومخصص للتجربة فقط. يحتاج 3 توقيعات.</p>
     <div class="row2">
-      <button class="btn primary" id="aTestKit" disabled>انشر العدّة التجريبية (دولار تجريبي)</button>
+      <button class="btn primary" id="aFullKit" disabled>انشر العدّة الكاملة للخيارين (7 توقيعات)</button>
+      <button class="btn" id="aTestKit" disabled>انشر العدّة التجريبية (دولار تجريبي)</button>
       <button class="btn" id="aTestKitStock" disabled>انشر عدّة تجريبية مسعّرة بسهم تجريبي</button>
     </div>
     <p class="muted" style="margin-top:8px">هذان الزران يعملان على الشبكات التجريبية فقط.</p>
@@ -152,7 +153,7 @@ body{font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahom
 <script>
 /* Load the scripts in order. deployments.js is always fetched fresh, so a newly linked contract shows at once. */
 (function () {
-  var files = ["vendor/ethers.umd.min.js?v=53295051", "deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "wallet.js?v=d813d5f2", "contracts.js?v=00865cb4", "contracts-release1.js?v=649cceaa", "admin.js?v=275ab629"];
+  var files = ["vendor/ethers.umd.min.js?v=53295051", "deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "wallet.js?v=d813d5f2", "contracts.js?v=84b20c96", "contracts-release1.js?v=649cceaa", "admin.js?v=2afe3bf3"];
   (function next(i) {
     if (i >= files.length) return;
     var s = document.createElement("script");

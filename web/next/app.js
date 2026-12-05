@@ -47,6 +47,21 @@
     "event Bought(address indexed buyer, uint256 stablePaid, uint256 coinsOut)", "event Sold(address indexed seller, uint256 coinsIn, uint256 stableOut)",
     "error Expired()", "error Slippage()", "error ZeroAmount()"
   ];
+  /* Factories that list pair assets (deployments.js gives them a "pairs" list) and their markets' fee book. */
+  const PAIR_ABI = [
+    "function pairs(address) view returns (uint256 start, bool listed, bool open)", "function coinCountOf(address) view returns (uint256)", "function coinsOfPair(address, uint256) view returns (address)",
+    "function createCoinWith(string name, string symbol, string metadataURI, address pair, (address[] wallets, uint16[] shares, uint16 holdersShare) plan) returns (address coin, address market)",
+    "event CoinCreated(address indexed creator, address indexed coin, address indexed market, string name, string symbol, string metadataURI)",
+    "error BadName()", "error BadPair()", "error BadFeePlan()"
+  ];
+  const FEEBOOK_ABI = [
+    "function feeSlotCount() view returns (uint256)", "function feeSlots(uint256) view returns (address wallet, uint16 share, uint256 owed, uint256 paid)", "function holdersShare() view returns (uint16)",
+    "function rewardsEarned() view returns (uint256)", "function rewardsClaimed() view returns (uint256)", "function rewardsOf(address) view returns (uint256)", "function rewardPaid(address) view returns (uint256)",
+    "function claimRewards() returns (uint256)", "function moveFeeRight(uint256 slot, address to)", "function giveFeeShare(uint256 slot, address to, uint16 share)",
+    "function claimCreatorFees() returns (uint256)", "function payFees() returns (uint256)",
+    "event FeeRightMoved(uint256 indexed slot, address indexed from, address indexed to)", "event FeeShareGiven(uint256 indexed slot, address indexed to, uint256 share)",
+    "error BadFeePlan()", "error NotFeeOwner()", "error PayoutFailed()"
+  ];
   const CLASSIC_VCOINS = 73_000_000n * 10n ** 18n, CLASSIC_GRAD = Math.sqrt(1073 / 73) - 1; // real money at graduation = virtual reserve x this
   const MARKET_ABI = [
     "function creator() view returns (address)",
@@ -123,7 +138,11 @@
     BadName: "The name needs 2 to 32 characters and the ticker 2 to 10.",
     NotOutstanding: "Those coins cannot be sold here.",
     RefundFailed: "Your wallet refused the refund of unused funds.",
-    NativeNotSupported: "This network has no swap route, so pay and receive in the reserve currency."
+    NativeNotSupported: "This network has no swap route, so pay and receive in the reserve currency.",
+    BadPair: "This asset is not open for new launches.",
+    BadFeePlan: "The fee shares must add up to 100%, with each wallet named once and at most five wallets.",
+    NotFeeOwner: "Only the wallet that holds this fee share can change it.",
+    PayoutFailed: "The token refused the payment to that wallet. It stays recorded as owed."
   };
 
   /* ---------- pricing, mirrored from CoinMarket.sol so quotes need one read ---------- */
@@ -332,8 +351,11 @@
     const out = [];
     for (const id of Object.keys(CFG.chains)) {
       const c = CFG.chains[id];
-      [c.factory].concat(c.extraFactories || []).filter(f => ethers.isAddress(f || "")).forEach((f, i) => out.push({ key: id + ":" + i, id, factory: f, listed: i === 0 }));
-      if (ethers.isAddress(c.classic || "")) out.push({ key: id + ":c", id, factory: c.classic, classic: true, listed: true });
+      [c.factory].concat(c.extraFactories || []).filter(f => ethers.isAddress(f || "")).forEach((f, i) => out.push({ key: id + ":" + i, id, factory: f, listed: i === 0, pairApi: i === 0 && Array.isArray(c.pairs) }));
+      if (ethers.isAddress(c.classic || "")) out.push({ key: id + ":c", id, factory: c.classic, classic: true, listed: true, pairApi: Array.isArray(c.classicPairs) });
+      // further pair assets of the two options: the first asset of each list is the one above
+      (Array.isArray(c.pairs) ? c.pairs : []).slice(1).filter(t => ethers.isAddress(t || "")).forEach((t, j) => out.push({ key: id + ":0:" + (j + 1), id, factory: c.factory, pair: t, listed: true, pairApi: true }));
+      if (ethers.isAddress(c.classic || "")) (Array.isArray(c.classicPairs) ? c.classicPairs : []).slice(1).filter(t => ethers.isAddress(t || "")).forEach((t, j) => out.push({ key: id + ":c:" + (j + 1), id, factory: c.classic, classic: true, pair: t, listed: true, pairApi: true }));
     }
     return out;
   }
@@ -368,7 +390,7 @@
   }
   async function setChain(key) {
     const mk = markets().find(x => x.key === key) || markets()[0];
-    S.marketKey = mk.key; S.chainId = mk.id; S.cfg = Object.assign({}, CFG.chains[mk.id], { factory: mk.factory, classic: !!mk.classic }, mk.classic ? { protection: false, noCap: false, plan3: false } : featOf(mk.id, mk.factory));
+    S.marketKey = mk.key; S.chainId = mk.id; S.cfg = Object.assign({}, CFG.chains[mk.id], { factory: mk.factory, classic: !!mk.classic, pair: mk.pair || null, pairApi: !!mk.pairApi }, mk.classic ? { protection: false, noCap: false, plan3: false } : featOf(mk.id, mk.factory));
     // the cross-network sale helper deployed for this factory, if any
     const brs = CFG.chains[mk.id].bridges || {}, brKey = Object.keys(brs).find(k => k.toLowerCase() === mk.factory.toLowerCase());
     S.cfg.bridge = brKey && ethers.isAddress(brs[brKey] || "") ? brs[brKey] : null;
@@ -382,8 +404,15 @@
     if (S.cfg.classic) { await setClassic(); return; }
     S.factory = new ethers.Contract(S.cfg.factory, FACTORY_ABI, S.ro);
     const cfg = S.cfg;
-    const [stableAddr, routerAddr, weth, cap, feat] = await Promise.all([S.factory.stable(), S.factory.router(), S.factory.wrappedNative(), S.factory.saleMarketCap(), features(mk.id, mk.factory, S.ro)]);
+    S.pairs = cfg.pairApi ? new ethers.Contract(cfg.factory, PAIR_ABI, S.ro) : null;
+    let [stableAddr, routerAddr, weth, cap, feat] = await Promise.all([S.factory.stable(), S.factory.router(), S.factory.wrappedNative(), S.factory.saleMarketCap(), features(mk.id, mk.factory, S.ro)]);
     Object.assign(cfg, feat);
+    if (cfg.pair && cfg.pair.toLowerCase() !== stableAddr.toLowerCase()) {
+      // a further pair asset: its own sale value, no swap route for the network's currency and no batch lane
+      stableAddr = cfg.pair; routerAddr = ethers.ZeroAddress; weth = ethers.ZeroAddress; cfg.lane = null;
+      cap = (await S.pairs.pairs(cfg.pair)).start;
+    }
+    cfg.pairToken = stableAddr; paintFeePlan();
     const st = new ethers.Contract(stableAddr, ERC20_ABI, S.ro);
     const [symbol, dec] = await Promise.all([st.symbol(), st.decimals()]);
     S.stable = { addr: stableAddr, symbol, dec: Number(dec), c: st, isUsd: /usd|dai/i.test(symbol) };
@@ -414,6 +443,7 @@
       b.setAttribute("aria-pressed", on ? "true" : "false"); b.classList.toggle("on", on); b.disabled = !there;
       const n = b.querySelector(".lopt-na"); if (n) n.hidden = there;
     });
+    paintFeePlan();
     document.querySelectorAll("[data-hero]").forEach(h => { h.hidden = (h.dataset.hero === "classic") !== classic; });
     if (!box) return;
     if (padTerms === null) padTerms = box.innerHTML;
@@ -429,13 +459,16 @@
   }
   async function setClassic() {
     S.factory = new ethers.Contract(S.cfg.factory, CLASSIC_FACTORY_ABI, S.ro);
-    const [stableAddr, virt] = await Promise.all([S.factory.stable(), S.factory.virtualStable()]);
+    S.pairs = S.cfg.pairApi ? new ethers.Contract(S.cfg.factory, PAIR_ABI, S.ro) : null;
+    let [stableAddr, virt] = await Promise.all([S.factory.stable(), S.factory.virtualStable()]);
+    if (S.cfg.pair && S.cfg.pair.toLowerCase() !== stableAddr.toLowerCase()) { stableAddr = S.cfg.pair; virt = (await S.pairs.pairs(S.cfg.pair)).start; }
+    S.cfg.pairToken = stableAddr; paintFeePlan();
     const st = new ethers.Contract(stableAddr, ERC20_ABI, S.ro);
     const [symbol, dec] = await Promise.all([st.symbol(), st.decimals()]);
     S.stable = { addr: stableAddr, symbol, dec: Number(dec), c: st, isUsd: /usd|dai/i.test(symbol) };
     S.hasNative = false; S.router = null; S.weth = null; S.payWith = "stable"; S.recvIn = "stable"; S.mode = "instant"; S.protect = 0;
     S.cfg.virtualStable = virt;
-    const v = usdNum(virt), start = v / 1.073, end = v / 0.073, paid = v * CLASSIC_GRAD, money = n => "$" + (n >= 1000 ? (n / 1000).toFixed(1) + "K" : n.toFixed(0));
+    const v = usdNum(virt), start = v / 1.073, end = v / 0.073, paid = v * CLASSIC_GRAD, money = n => (S.stable.isUsd ? "$" : "") + (n >= 1000 ? (n / 1000).toFixed(1) + "K" : n >= 10 ? n.toFixed(0) : n.toFixed(2)) + (S.stable.isUsd ? "" : " " + symbol);
     $("#cSpecStart").textContent = "About " + money(start);
     $("#cSpecPay").textContent = symbol; $("#cSpecNet").textContent = "On " + S.cfg.name;
     const a = $("#tcStart"), b = $("#tcEnd"); if (a) a.textContent = "about " + money(start); if (b) b.textContent = "about " + money(end) + ", after about " + money(paid) + " paid in";
@@ -447,7 +480,7 @@
     await refresh();
   }
   // a network offers two options: Landing Pad (floor, curve, protection) and the classic curve
-  const optionName = key => String(key).endsWith(":c") ? "Classic curve" : "Landing Pad";
+  const optionName = key => String(key).split(":")[1] === "c" ? "Classic curve" : "Landing Pad";
   function setLabel(key, text) {
     const id = key.split(":")[0], name = (CFG.chains[id] || {}).name || "";
     const cur = text.startsWith(name + " · ") ? text.slice(name.length + 3) : "";
@@ -462,7 +495,7 @@
       if (!c.rpcUrl || mk.key === S.marketKey) continue;
       try {
         const ro = new ethers.JsonRpcProvider(c.rpcUrl, Number(mk.id), { staticNetwork: true });
-        const [st] = await Promise.all([new ethers.Contract(mk.factory, FACTORY_ABI, ro).stable(), features(mk.id, mk.factory, ro)]);
+        const [st] = await Promise.all([mk.pair || new ethers.Contract(mk.factory, FACTORY_ABI, ro).stable(), mk.classic ? null : features(mk.id, mk.factory, ro)]);
         setLabel(mk.key, c.name + " · " + await new ethers.Contract(st, ERC20_ABI, ro).symbol());
       } catch (_) { /* leave the plain name */ }
     }
@@ -550,6 +583,63 @@
     return m;
   }
   /* The factory, among those this page lists, that launched a coin. Null if none did. */
+  async function readFeeBook(m) {
+    try {
+      const fb = new ethers.Contract(m.marketAddr, FEEBOOK_ABI, S.ro);
+      const n = Number(await fb.feeSlotCount());
+      const [slots, holders, earned, claimed, mine, minePaid] = await Promise.all([
+        Promise.all(Array.from({ length: n }, (_, i) => fb.feeSlots(i))), fb.holdersShare(), fb.rewardsEarned(), fb.rewardsClaimed(),
+        S.account ? fb.rewardsOf(S.account) : 0n, S.account ? fb.rewardPaid(S.account) : 0n]);
+      let moves = [];
+      try {
+        const latest = await S.ro.getBlockNumber(), from = Math.max(0, latest - CFG.tradeLookbackBlocks);
+        const [mv, gv] = await Promise.all([fb.queryFilter(fb.filters.FeeRightMoved(), from, latest), fb.queryFilter(fb.filters.FeeShareGiven(), from, latest)]);
+        moves = mv.map(e => ({ blk: e.blockNumber, i: e.index, text: "Fee right of wallet " + (Number(e.args[0]) + 1) + " moved from " + short(e.args[1]) + " to " + short(e.args[2]) }))
+          .concat(gv.map(e => ({ blk: e.blockNumber, i: e.index, text: "Wallet " + (Number(e.args[0]) + 1) + " gave " + pctOf(e.args[2]) + "% of the creator's part to " + (e.args[1] === ethers.ZeroAddress ? "holders" : short(e.args[1])) })));
+        moves.sort((x, y) => y.blk - x.blk || y.i - x.i);
+      } catch (_) { /* the history is optional */ }
+      return { market: m.marketAddr, slots: slots.map(x => ({ wallet: x.wallet, share: x.share, owed: x.owed, paid: x.paid })), holders, earned, claimed, mine, minePaid, moves };
+    } catch (_) { return null; } // a market from before the fee book
+  }
+  function feeBookHtml(m) {
+    const f = S.feeBook; if (!f || f.market !== m.marketAddr) return "";
+    const me = S.account ? S.account.toLowerCase() : "", sym = esc(S.stable.symbol), cPart = pctOf(feeOf(m).creator);
+    const owedAny = f.slots.some(x => x.owed > 0n);
+    let h = '<div class="card" id="feeBook"><span class="label">Creator fees and holder rewards</span>' +
+      '<p class="note">The creator\'s part of the fee is ' + cPart + "% of every trade, paid in " + sym + ". This is who receives it, what each was paid, and what still waits.</p><div class=\"wallbox\">";
+    f.slots.forEach((x, i) => {
+      const mineSlot = me && x.wallet.toLowerCase() === me;
+      h += '<div class="kv"><span>Wallet ' + (i + 1) + ' <span class="addr">' + short(x.wallet) + "</span>" + (mineSlot ? " (you)" : "") + (m.creator && x.wallet.toLowerCase() === m.creator.toLowerCase() ? " · creator" : "") + " · " + pctOf(x.share) + '%</span><b class="num">paid ' + fUsd(x.paid) + (x.owed > 0n ? " · waiting " + fUsd(x.owed) : " · nothing waiting") + "</b></div>";
+      if (mineSlot && x.share > 0) h += '<div class="chips" style="margin:2px 0 8px"><button class="chip sm" data-act="feeMove" data-v="' + i + '">Hand this fee right to another wallet</button><button class="chip sm" data-act="feeGive" data-v="' + i + '">Give part of it away</button></div>';
+    });
+    h += '<div class="kv"><span>Holders · ' + pctOf(f.holders) + '%</span><b class="num">earned ' + fUsd(f.earned) + " · claimed " + fUsd(f.claimed) + "</b></div></div>" +
+      (owedAny ? '<div class="chips" style="margin-top:8px"><button class="chip sm" data-act="feePay">Pay what is waiting</button></div>' : "") +
+      (S.account ? '<div class="kv" style="margin-top:8px"><span>Your holder rewards</span><b class="num">' + fUsd(f.mine) + " to claim · " + fUsd(f.minePaid) + " claimed</b></div>" +
+        '<div class="chips" style="margin-top:6px"><button class="chip sm" data-act="feeClaim"' + (f.mine === 0n ? " disabled" : "") + ">Claim " + fUsd(f.mine) + "</button></div>" : "") +
+      (f.moves.length ? '<div class="sub" style="margin-top:8px">' + f.moves.slice(0, 6).map(x => esc(x.text)).join("<br>") + "</div>" : "") +
+      '<p class="note">Holder rewards go to the coins held in wallets at the moment each fee comes in, and are claimed in ' + sym + ". No trading, no rewards.</p></div>";
+    return h;
+  }
+  async function feeTx(label, fn, done) {
+    await run(label, async () => { const fb = new ethers.Contract(S.m.marketAddr, FEEBOOK_ABI, S.signer); const tx = await fn(fb); await tx.wait(); toast(done, 7000); });
+  }
+  function feeAct(a, v) {
+    const m = S.m; if (!m) return;
+    if (a === "feeClaim") return feeTx("Claim rewards", fb => fb.claimRewards(), "Your holder rewards are in your wallet.");
+    if (a === "feePay") return feeTx("Pay fees", fb => m.classic ? fb.payFees() : fb.claimCreatorFees(), "The waiting fees were paid to their wallets.");
+    if (a === "feeMove") {
+      const to = (window.prompt("Wallet that takes over this fee right, with anything still waiting. This cannot be undone by you.") || "").trim();
+      if (!to) return; if (!ethers.isAddress(to)) { toast("That is not a wallet address."); return; }
+      return feeTx("Hand over the fee right", fb => fb.moveFeeRight(Number(v), to), "The fee right now belongs to " + short(to) + ".");
+    }
+    if (a === "feeGive") {
+      const pct = Number((window.prompt("How much of the creator's part to give away, in percent of the whole creator's part (for example 25). It cannot be taken back.") || "").replace(",", "."));
+      if (!(pct > 0 && pct <= 100)) return;
+      const to = (window.prompt("Give it to which wallet? Leave empty to give it to the coin's holders.") || "").trim();
+      if (to && !ethers.isAddress(to)) { toast("That is not a wallet address."); return; }
+      return feeTx("Give a fee share", fb => fb.giveFeeShare(Number(v), to || ethers.ZeroAddress, Math.round(pct * 100)), "Given: " + pct + "% of the creator's part to " + (to ? short(to) : "holders") + ".");
+    }
+  }
   async function findCoinMarket(coinAddr) {
     for (const mk of markets()) {
       const c = CFG.chains[mk.id];
@@ -562,10 +652,11 @@
     return null;
   }
   async function loadBoard() {
-    const n = Number(await S.factory.coinCount());
+    const byPair = S.pairs && S.cfg.pairToken;
+    const n = Number(byPair ? await S.pairs.coinCountOf(S.cfg.pairToken) : await S.factory.coinCount());
     const from = Math.max(0, n - CFG.boardSize), idx = [];
     for (let i = n - 1; i >= from; i--) idx.push(i);
-    const addrs = await Promise.all(idx.map(i => S.factory.coins(i)));
+    const addrs = await Promise.all(idx.map(i => byPair ? S.pairs.coinsOfPair(S.cfg.pairToken, i) : S.factory.coins(i)));
     S.board = await Promise.all(addrs.map(a => readMarket(a, false)));
   }
   async function loadWallet() {
@@ -601,7 +692,15 @@
       if (S.view === "coin" && S.cur) {
         // a coin link can point at a coin launched through another factory than the chosen one: find it and switch
         const here = await S.factory.marketOf(S.cur);
-        if (here !== ethers.ZeroAddress) { S.missing = null; S.m = await readMarket(S.cur, true); S.trades = await loadTrades(S.m); }
+        if (here !== ethers.ZeroAddress && S.pairs && S.cfg.pairToken) {
+          const tok = (await new ethers.Contract(here, ["function stable() view returns (address)"], S.ro).stable()).toLowerCase();
+          if (tok !== S.cfg.pairToken.toLowerCase()) {
+            const first = (await S.factory.stable()).toLowerCase(), fac = S.cfg.factory.toLowerCase();
+            const mk2 = markets().find(x => x.id === S.chainId && x.factory.toLowerCase() === fac && (x.pair ? x.pair.toLowerCase() === tok : first === tok));
+            if (mk2 && mk2.key !== S.marketKey) { S.loading -= 1; if (!S.loading) delete document.body.dataset.loading; $("#netSel").value = mk2.key; await setChain(mk2.key); return; }
+          }
+        }
+        if (here !== ethers.ZeroAddress) { S.missing = null; S.m = await readMarket(S.cur, true); S.trades = await loadTrades(S.m); S.feeBook = await readFeeBook(S.m); }
         else if (S.missing !== S.cur) {
           const key = await findCoinMarket(S.cur);
           if (key) { $("#netSel").value = key; await setChain(key); }
@@ -716,6 +815,7 @@
           (S.stable.isUsd ? "" : '<div class="flag">Priced in ' + esc(S.stable.symbol) + ", not in dollars. The floor is a number of " + esc(S.stable.symbol) + ", so its dollar value moves with it.</div>") +
           '<p class="note">The contract that holds this reserve has no owner and no withdrawal function. <span class="addr">' + esc(m.marketAddr) + "</span></p></div></div>" +
         '<div class="card" id="poefCard"><span class="label">Independent check, PoEF</span>' + poefHtml(m) + "</div>" +
+        feeBookHtml(m) +
         '<div class="card"><span class="label">Fees waiting</span>' +
           '<div class="kv"><span>Creator, ' + pctOf(feeOf(m).creator) + '%</span><b class="num">' + fUsd(m.creatorFees) + "</b></div>" +
           '<div class="kv"><span>Launchpad, ' + pctOf(feeOf(m).platform) + '%</span><b class="num">' + fUsd(m.platformFees) + "</b></div>" +
@@ -750,6 +850,7 @@
           '<div class="kv"><span>Trading fee</span><b class="num">' + pctOf(f.fee) + "%: creator " + pctOf(f.creator) + " · launchpad " + pctOf(f.platform) + " · stays in the pool " + pctOf(f.fee - f.creator - f.platform) + "</b></div></div>" +
           '<div class="flag">No floor. Nothing backs the price: if holders sell, it can fall to nearly zero. This is option 1, the classic curve.</div>' +
           '<p class="note">The contract has no owner and no withdrawal function: it pays sellers by formula, and the fee shares to the creator and the launchpad. <span class="addr">' + esc(m.marketAddr) + "</span></p></div>" +
+        feeBookHtml(m) +
         '<div class="card"><span class="label">Latest trades</span><div class="trades">' +
           ((S.trades || []).length ? S.trades.map(t => '<div class="tr"><span class="pill ' + t.side + '">' + t.side + "</span><span>" + (t.side === "buy" ? "paid " : "to ") + esc(S.stable.symbol) +
             '<br><span class="who">' + short(t.who) + "</span></span><span class=\"amt\">" + fUsd(t.usd) + "<small>" + fTok(t.coins) + "</small></span></div>").join("") : '<p class="note">No recent trades.</p>') +
@@ -1271,6 +1372,30 @@
       toast("Sold " + fTok(p.coins) + " " + S.m.symbol + " for " + (S.recvIn === "native" ? fNative(p.nativeOut) : fStable(p.q.net)) + ".");
     });
   }
+  /* The plan for the creator's part of the fee, from the launch form: holders, up to three other wallets, and
+     the creator takes the rest. Shares are hundredths of a percent and add up to 10,000. */
+  function feePlan() {
+    const num = id => { const e = $(id); const v = e ? Number(String(e.value).replace(",", ".")) : 0; return Number.isFinite(v) ? Math.round(v * 100) : NaN; };
+    const holders = num("#fpHolders"), wallets = [], shares = [];
+    if (!(holders >= 0 && holders <= 10000)) return { error: "The holders' share must be between 0 and 100%." };
+    let given = holders;
+    for (const i of [1, 2, 3]) {
+      const w = ($("#fpW" + i) ? $("#fpW" + i).value : "").trim(), sh = num("#fpS" + i);
+      if (!w && !sh) continue;
+      if (!ethers.isAddress(w)) return { error: "Wallet " + i + " in the fee plan is not a wallet address." };
+      if (!(sh > 0 && sh <= 10000)) return { error: "Give wallet " + i + " a share above 0%, or clear it." };
+      if (wallets.some(x => x.toLowerCase() === w.toLowerCase()) || (S.account && w.toLowerCase() === S.account.toLowerCase())) return { error: "Each wallet can appear once in the fee plan. Your own share is what is left." };
+      wallets.push(ethers.getAddress(w)); shares.push(sh); given += sh;
+    }
+    if (given > 10000) return { error: "The fee shares add up to more than 100%." };
+    if (given < 10000 && S.account) { wallets.unshift(S.account); shares.unshift(10000 - given); }
+    return { wallets, shares, holders, mine: 10000 - given };
+  }
+  function paintFeePlan() {
+    const box = $("#fpBox"); if (!box) return;
+    box.hidden = !S.pairs;
+    const p = feePlan(), out = $("#fpMine"); if (out) out.textContent = p.error ? p.error : "You keep " + (p.mine / 100) + "% of the creator's part. Holders get " + (p.holders / 100) + "%.";
+  }
   async function doLaunch() {
     const name = $("#lName").value.trim(), symbol = $("#lTicker").value.trim().toUpperCase(), err = $("#lErr");
     if (name.length < 2 || name.length > 32) { err.textContent = "Give the coin a name of 2 to 32 characters."; return; }
@@ -1288,10 +1413,12 @@
       meta[key] = href;
     }
     const uri = Object.keys(meta).length ? JSON.stringify(meta) : "";
+    const plan = feePlan();
+    if (plan.error) { err.textContent = plan.error; return; }
     err.textContent = "";
     await run("Launch", async () => {
-      const f = new ethers.Contract(S.cfg.factory, FACTORY_ABI, S.signer);
-      const tx = await f.createCoin(name, symbol, uri);
+      const f = new ethers.Contract(S.cfg.factory, S.pairs ? PAIR_ABI : FACTORY_ABI, S.signer);
+      const tx = S.pairs ? await f.createCoinWith(name, symbol, uri, S.cfg.pairToken, [plan.wallets, plan.shares, plan.holders]) : await f.createCoin(name, symbol, uri);
       toast("Launching… waiting for the network.", 60000);
       const rc = await tx.wait();
       let coin = null;
@@ -1346,6 +1473,7 @@
     else if (a === "pct") { if (S.m && S.m.held > 0n) { S.sellAmt = ethers.formatUnits(S.m.held * BigInt(v) / 100n, 18); renderTrade(); } }
     else if (a === "buy") doBuy();
     else if (a === "sell") doSell();
+    else if (a === "feeClaim" || a === "feePay" || a === "feeMove" || a === "feeGive") feeAct(a, v);
     else if (a === "claimCreator") simpleTx("Pay the creator", "claimCreatorFees", "Creator fees paid to the creator.");
     else if (a === "sweepPlatform") simpleTx("Pay the launchpad", "sweepPlatformFees", "Launchpad fees paid to the launchpad wallet.");
     else if (a === "faucet") faucet(b.dataset.v);
@@ -1356,6 +1484,7 @@
     try { setPhoto(await shrinkPhoto(f)); $("#lErr").textContent = ""; }
     catch (err) { setPhoto(null); e.target.value = ""; $("#lErr").textContent = err.message; }
   });
+  document.addEventListener("input", e => { if (e.target && /^fp[HWS]/.test(e.target.id || "")) paintFeePlan(); });
   $("#lNet").addEventListener("change", e => { $("#netSel").value = e.target.value; setChain(e.target.value).catch(err => toast(explain(err))); });
   document.addEventListener("input", e => {
     if (e.target.id === "buyAmt") S.buyAmt = e.target.value; else if (e.target.id === "sellAmt") S.sellAmt = e.target.value; else return;

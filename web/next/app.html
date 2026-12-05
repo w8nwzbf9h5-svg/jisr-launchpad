@@ -21,7 +21,6 @@
 <meta name="description" content="Launch and trade test coins on Ethereum Sepolia with Landing Pad: one fixed price, a reserve-backed floor, sell back at any time. Public test with test money.">
 <link rel="canonical" href="https://landingpad.fun/app">
 <meta property="og:url" content="https://landingpad.fun/app">
-<link rel="stylesheet" href="skin/lp-skin.css?v=32021106"><script defer src="skin/lp-skin.js?v=32021106"></script>
 </head>
 <body>
 
@@ -98,7 +97,7 @@
       <form class="form card" id="launchForm" novalidate>
         <div class="field"><label for="lName">Coin name</label><input type="text" id="lName" maxlength="32" placeholder="Desert Rocket" autocomplete="off"></div>
         <div class="field"><label for="lTicker">Ticker</label><input type="text" id="lTicker" maxlength="10" placeholder="DRKT" autocomplete="off" style="text-transform:uppercase;font-family:var(--mono)"></div>
-        <div class="field"><label for="lNet">Network and option</label><select id="lNet" class="netsel" style="max-width:100%;border-radius:8px;padding:10px 12px"></select><div class="hint" id="lNetHint"></div></div>
+        <div class="field"><label for="lNet">Network, option and pair asset</label><select id="lNet" class="netsel" style="max-width:100%;border-radius:8px;padding:10px 12px"></select><div class="hint" id="lNetHint"></div></div>
         <div class="field"><label for="lImgFile">Picture, optional</label>
           <input type="file" id="lImgFile" accept="image/png,image/jpeg,image/webp">
           <div id="lImgPrev" class="imgprev"></div>
@@ -108,6 +107,15 @@
         <div class="field"><label for="l-x">X (Twitter) link, optional</label><input type="text" id="l-x" maxlength="200" placeholder="https://x.com/yourcoin" autocomplete="off"></div>
         <div class="field"><label for="l-telegram">Telegram link, optional</label><input type="text" id="l-telegram" maxlength="200" placeholder="https://t.me/yourcoin" autocomplete="off"></div>
         <div class="field"><label for="l-website">Website, optional</label><input type="text" id="l-website" maxlength="200" placeholder="https://yourcoin.com" autocomplete="off"></div>
+        <fieldset class="field" id="fpBox" hidden style="border:1px solid var(--line);border-radius:12px;padding:12px 14px">
+          <legend style="padding:0 6px;font-weight:600">Who gets the creator's part of the fee</legend>
+          <div class="hint">The creator's part is 0.30% of every trade, paid in the pair asset. Share it as you like, up to 100%. After launch a share can be given away, never taken back.</div>
+          <div class="field"><label for="fpHolders">Holders of the coin, %</label><input type="text" id="fpHolders" inputmode="decimal" value="0" autocomplete="off"><div class="hint">Holders claim it in the pair asset, by the coins they hold when each fee comes in.</div></div>
+          <div class="field"><label for="fpW1">Another wallet, optional (a charity, a team)</label><input type="text" id="fpW1" placeholder="0x…" autocomplete="off"><input type="text" id="fpS1" inputmode="decimal" placeholder="its share, %" autocomplete="off" style="margin-top:6px"></div>
+          <div class="field"><label for="fpW2">Another wallet, optional</label><input type="text" id="fpW2" placeholder="0x…" autocomplete="off"><input type="text" id="fpS2" inputmode="decimal" placeholder="its share, %" autocomplete="off" style="margin-top:6px"></div>
+          <div class="field"><label for="fpW3">Another wallet, optional</label><input type="text" id="fpW3" placeholder="0x…" autocomplete="off"><input type="text" id="fpS3" inputmode="decimal" placeholder="its share, %" autocomplete="off" style="margin-top:6px"></div>
+          <div class="hint" id="fpMine" aria-live="polite"></div>
+        </fieldset>
         <div class="err" id="lErr" role="alert"></div>
         <button class="btn primary wide" type="submit" id="launchBtn">Launch the coin</button>
         <div class="hint">You pay the network fee for one transaction. You receive no coins: you buy at the sale price like everyone else.</div>
@@ -164,7 +172,7 @@
 <script>
 /* Load the scripts in order. deployments.js is always fetched fresh, so a newly linked contract shows at once. */
 (function () {
-  var files = ["../vendor/ethers.umd.min.js?v=53295051", "deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "wallet.js?v=d813d5f2", "app.js?v=72db3532"];
+  var files = ["../vendor/ethers.umd.min.js?v=53295051", "deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "wallet.js?v=d813d5f2", "app.js?v=0fffb443"];
   (function next(i) {
     if (i >= files.length) return;
     var s = document.createElement("script");
