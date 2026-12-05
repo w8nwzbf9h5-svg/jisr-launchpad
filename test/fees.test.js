@@ -52,6 +52,6 @@ describe("Trading fee set by the owner, never above 2%", function () {
   it("gives the owner no pause, freeze or cap: only the platform wallet and the fee", async function () {
     const F = await ethers.getContractFactory("LaunchpadFactory");
     const names = F.interface.fragments.filter((f) => f.type === "function" && !["view", "pure"].includes(f.stateMutability)).map((f) => f.name).sort();
-    expect(names).to.deep.equal(["acceptOwnership", "createCoin", "renounceOwnership", "setFees", "setPlatformWallet", "setPromotion", "transferOwnership"]);
+    expect(names).to.deep.equal(["acceptOwnership", "addPair", "createCoin", "createCoinWith", "renounceOwnership", "setFees", "setPairOpen", "setPlatformWallet", "setPromotion", "transferOwnership"]);
   });
 });

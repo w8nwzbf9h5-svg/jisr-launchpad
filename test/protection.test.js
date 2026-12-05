@@ -148,7 +148,7 @@ describe("Optional protection (draft)", function () {
     await market.connect(a).sell(await coin.balanceOf(a.address), 0, a.address, FAR);
     expect(await market.uncappedOf(a.address)).to.equal(0n);
     expect(await market.protectedOf(a.address)).to.equal(0n);
-    await reverts(market.connect(a).onTransferOut(a.address, 1n, 1n), "OnlyCoin");
+    await reverts(market.connect(a).moved(a.address, a.address, 1n, 1n, 1n), "OnlyCoin");
     expect(await stable.balanceOf(market.target)).to.equal(await held(ctx));
   });
   it("re-inject: buys with set-aside money at the normal fee, keeps the rest protected, and the books still balance", async function () {

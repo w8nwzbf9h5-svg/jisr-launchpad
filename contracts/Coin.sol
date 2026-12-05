@@ -8,16 +8,12 @@ import {ERC20Upgradeable} from "@openzeppelin/contracts-upgradeable/token/ERC20/
 /// against the 2.5% limit. It is told when a wallet moves coins to another wallet.
 interface IProtectedCap {
     function uncappedOf(address holder) external view returns (uint256);
-    function onTransferOut(address from, uint256 value, uint256 balanceBefore) external;
+    function moved(address from, address to, uint256 value, uint256 fromBefore, uint256 toBefore) external;
     function creator() external view returns (address);
     function creatorFreeAt() external view returns (uint256);
 }
 
 /// The factory that launches the coin names its batch lane.
-interface ILaneSource {
-    function batchLane() external view returns (address);
-}
-
 /// @title Coin
 /// @notice Fixed-supply launchpad coin. The whole supply is minted once to its market.
 ///         There is no owner, no further minting, no pause, no blacklist and no fee switch.
@@ -52,14 +48,15 @@ contract Coin is ERC20Upgradeable {
         string calldata name_,
         string calldata symbol_,
         string calldata metadataURI_,
-        address market_
+        address market_,
+        address lane_
     ) external initializer {
         __ERC20_init(name_, symbol_);
         market = market_;
         metadataURI = metadataURI_;
         creator = IProtectedCap(market_).creator();
         creatorFreeAt = IProtectedCap(market_).creatorFreeAt();
-        lane = ILaneSource(msg.sender).batchLane();
+        lane = lane_;
         _mint(market_, TOTAL_SUPPLY);
     }
 
@@ -69,9 +66,11 @@ contract Coin is ERC20Upgradeable {
         if (from == market) { if (to != address(0)) boughtInBlock[to] = block.number; }
         else if (from != address(0) && boughtInBlock[from] == block.number) revert SameBlock();
         uint256 before = from == address(0) ? 0 : balanceOf(from);
+        uint256 toBefore = to == address(0) ? 0 : balanceOf(to);
         super._update(from, to, value);
-        // coins moved from one wallet to another no longer count as bought with protection
-        if (from != market && from != address(0) && to != market) IProtectedCap(market).onTransferOut(from, value, before);
+        // the market follows every move: coins sent from one wallet to another no longer count as bought
+        // with protection, and the holders' rewards follow the coins
+        if (from != address(0)) IProtectedCap(market).moved(from, to, value, before, toBefore);
         if (to == creator && balanceOf(to) > CREATOR_MAX) revert CreatorCap();
         if (to != market && to != lane && to != address(0) && balanceOf(to) > MAX_WALLET && balanceOf(to) > MAX_WALLET + IProtectedCap(market).uncappedOf(to)) revert WalletLimit();
     }
