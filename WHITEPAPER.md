@@ -92,7 +92,7 @@ Every coin picks one of two options at launch. The chart is the same for both. A
 
 - The floor: any holder can sell back at the floor price, at any time.
 - Protection is your choice: set aside 0%, 30%, 50% or 70% of a buy above the floor.
-- Re-inject: put protected money back into the coin later, with the normal fee. Being built.
+- Re-inject: put protected money back into the coin later, with the normal fee. Live on the Sepolia test network.
 - What is paid above the floor can be lost.
 
 | Market value | Curve coins sold | Money paid in, about |

@@ -92,7 +92,7 @@ Chaque jeton choisit l'une des deux options au lancement. Le graphique est le m�
 
 - Le plancher : tout détenteur peut revendre au prix plancher, à tout moment.
 - La protection est votre choix : mettez de côté 0 %, 30 %, 50 % ou 70 % d'un achat au-dessus du plancher.
-- Réinjecter : remettez plus tard l'argent protégé dans le jeton, avec les frais habituels. En cours de construction.
+- Réinjecter : remettez plus tard l'argent protégé dans le jeton, avec les frais habituels. Disponible dès maintenant sur le réseau de test Sepolia.
 - Ce qui est payé au-dessus du plancher peut être perdu.
 
 | Valeur de marché | Monnaies de la courbe vendues | Argent versé, environ |

@@ -92,7 +92,7 @@ Cada moneda elige una de dos opciones al lanzarse. El gráfico es el mismo para 
 
 - El suelo: cualquier titular puede vender al precio del suelo en cualquier momento.
 - La protección es tu elección: aparta el 0%, 30%, 50% o 70% de una compra por encima del suelo.
-- Reinyectar: vuelve a poner el dinero protegido en la moneda más tarde, con la comisión normal. En construcción.
+- Reinyectar: vuelve a poner el dinero protegido en la moneda más tarde, con la comisión normal. Ya disponible en la red de pruebas Sepolia.
 - Lo que se paga por encima del suelo se puede perder.
 
 | Valor de mercado | Monedas de la curva vendidas | Dinero pagado, aprox. |

@@ -92,7 +92,7 @@ Her coin çıkarılırken iki seçenekten birini seçer. Grafik ikisi için ayn�
 
 - Taban: her sahip istediği zaman taban fiyatından geri satabilir.
 - Koruma sizin seçiminiz: tabanın üstündeki bir alımın %0, %30, %50 veya %70'ini ayırın.
-- Yeniden yatırma: korunan parayı sonradan normal ücretle coine geri koyun. Yapım aşamasında.
+- Yeniden yatırma: korunan parayı sonradan normal ücretle coine geri koyun. Artık Sepolia test ağında kullanılabilir.
 - Tabanın üstünde ödenen para kaybedilebilir.
 
 | Piyasa değeri | Satılan eğri coini | Yatırılan para, yaklaşık |

@@ -92,7 +92,7 @@ Cada moeda escolhe uma de duas opções no lançamento. O gráfico é o mesmo pa
 
 - O piso: qualquer detentor pode vender de volta ao preço do piso, a qualquer momento.
 - A proteção é escolha sua: reserve 0%, 30%, 50% ou 70% de uma compra acima do piso.
-- Reinjetar: coloque o dinheiro protegido de volta na moeda depois, com a taxa normal. Em construção.
+- Reinjetar: coloque o dinheiro protegido de volta na moeda depois, com a taxa normal. Já disponível na rede de testes Sepolia.
 - O que é pago acima do piso pode ser perdido.
 
 | Valor de mercado | Moedas da curva vendidas | Dinheiro pago, aprox. |

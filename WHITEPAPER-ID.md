@@ -92,7 +92,7 @@ Setiap koin memilih satu dari dua pilihan saat diluncurkan. Grafiknya sama untuk
 
 - Batas bawah: setiap pemegang bisa menjual kembali pada harga batas bawah, kapan saja.
 - Perlindungan adalah pilihan Anda: sisihkan 0%, 30%, 50% atau 70% dari pembelian di atas batas bawah.
-- Suntik ulang: masukkan kembali uang yang dilindungi ke koin nanti, dengan biaya normal. Sedang dibangun.
+- Suntik ulang: masukkan kembali uang yang dilindungi ke koin nanti, dengan biaya normal. Sudah tersedia di jaringan uji Sepolia.
 - Yang dibayar di atas batas bawah bisa hilang.
 
 | Nilai pasar | Koin kurva terjual | Uang yang masuk, kira-kira |

@@ -756,7 +756,6 @@ zor52d Quebre
 1e6fmbx Duas formas de lançar uma moeda
 5k6qrk Ainda não foi construído. Os números finais são definidos quando o contrato for escrito.
 ajtsqk Cada moeda escolhe uma de duas opções no lançamento. O gráfico é o mesmo para as duas. Na horizontal: dinheiro pago. Na vertical: o valor de mercado resultante.
-e9yflh Reinjetar: coloque o dinheiro protegido de volta na moeda depois, com a taxa normal. Em construção.
 erlm5c O que é pago acima do piso pode ser perdido.
 ncxm7r Opção 1
 nmx7wq Opção 2
@@ -765,3 +764,4 @@ r1wa22 Começa perto de $4K e termina perto de $60K, após cerca de $13K pagos.
 ryqei0 O piso: qualquer detentor pode vender de volta ao preço do piso, a qualquer momento.
 yzu78v Um preço para todos até $100K, com um piso pago antecipadamente. Depois, 200 milhões de moedas em uma curva que pode chegar a cerca de $100B.
 z2w3rc Curva clássica
+13hf4kr Reinjetar: coloque o dinheiro protegido de volta na moeda depois, com a taxa normal. Já disponível na rede de testes Sepolia.
