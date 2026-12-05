@@ -242,8 +242,8 @@ h1,h2,h3,.brand{font-family:var(--display)}
   .top .right:has(.netsel){display:contents}
   .top .right:has(.netsel) .hsoc{margin-left:auto}
   [dir="rtl"] .top .right:has(.netsel) .hsoc{margin-left:0;margin-right:auto}
-  .top .netsel{order:2;flex:1 1 50%;min-width:0;max-width:none}
-  .top .wbtn{order:2;flex:none;max-width:58%;overflow:hidden}
+  .top .netsel{order:2;flex:1 1 40%;min-width:0;max-width:none}
+  .top .wbtn{order:2;flex:0 1 auto;min-width:0;max-width:56%;overflow:hidden}
   .top .wbtn #walletTxt{overflow:hidden;text-overflow:ellipsis}
   .top nav{order:3;scrollbar-width:none;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(90deg,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}
   .top nav::-webkit-scrollbar{display:none}

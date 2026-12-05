@@ -97,6 +97,7 @@ function waitFor(child, text, ms) {
     console.log("    card after: " + (await text("#reinj")).slice(0, 200));
     assert.deepEqual(pageErrors, [], "no script errors on the page");
     step("no script errors");
+    await page.$eval("#reinj", (e) => e.scrollIntoView({ block: "center" })); await sleep(300);
     await page.screenshot({ path: "/tmp/reinject_card.png", fullPage: false });
   } catch (e) {
     failed = true; console.error("FAILED: " + (e && e.stack || e));
