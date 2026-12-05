@@ -457,7 +457,7 @@ describe("No admin powers", function () {
     const market = await ethers.getContractFactory("CoinMarket");
     const names = market.interface.fragments.filter((f) => f.type === "function" && !["view", "pure"].includes(f.stateMutability)).map((f) => f.name).sort();
     // buyProtected and reclaimProtection only move a buyer's own set-aside money back to that buyer; onTransferOut answers only the coin
-    expect(names).to.deep.equal(["buy", "buyProtected", "buyWithNative", "claimCreatorFees", "initialize", "onTransferOut", "reclaimProtection", "reinforce", "sell", "sellForNative", "sweepPlatformFees"]);
+    expect(names).to.deep.equal(["buy", "buyProtected", "buyWithNative", "claimCreatorFees", "initialize", "onTransferOut", "reclaimProtection", "reinforce", "reinject", "sell", "sellForNative", "sweepPlatformFees"]);
     const coin = await ethers.getContractFactory("Coin");
     const coinNames = coin.interface.fragments.filter((f) => f.type === "function" && !["view", "pure"].includes(f.stateMutability)).map((f) => f.name).sort();
     expect(coinNames).to.deep.equal(["approve", "initialize", "transfer", "transferFrom"]);
