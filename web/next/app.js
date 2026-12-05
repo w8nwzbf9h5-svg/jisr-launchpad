@@ -29,6 +29,25 @@
     "event CoinCreated(address indexed creator, address indexed coin, address indexed market, string name, string symbol, string metadataURI)",
     "error BadName()"
   ];
+  /* Option 1, the classic curve: its own factory and market (ClassicFactory.sol, ClassicMarket.sol). No floor. */
+  const CLASSIC_FACTORY_ABI = [
+    "function coinCount() view returns (uint256)", "function coins(uint256) view returns (address)", "function marketOf(address) view returns (address)",
+    "function stable() view returns (address)", "function platformWallet() view returns (address)", "function virtualStable() view returns (uint256)",
+    "function metadataURI(address) view returns (string)",
+    "function createCoin(string name, string symbol, string metadataURI) returns (address coin, address market)",
+    "event CoinCreated(address indexed creator, address indexed coin, address indexed market, string name, string symbol, string metadataURI)",
+    "error BadName()"
+  ];
+  const CLASSIC_ABI = [
+    "function price() view returns (uint256)", "function realStable() view returns (uint256)", "function stableSide() view returns (uint256)", "function coinSide() view returns (uint256)",
+    "function graduated() view returns (bool)", "function creator() view returns (address)", "function virtualStable() view returns (uint256)",
+    "function feeBps() view returns (uint256)", "function creatorBps() view returns (uint256)", "function platformBps() view returns (uint256)",
+    "function quoteBuy(uint256 stableIn) view returns (uint256 coinsOut, uint256 used, bool reachesGraduation)", "function quoteSell(uint256 coinsIn) view returns (uint256)",
+    "function buy(uint256 stableIn, uint256 minCoinsOut, uint256 deadline) returns (uint256)", "function sell(uint256 coinsIn, uint256 minStableOut, uint256 deadline) returns (uint256)",
+    "event Bought(address indexed buyer, uint256 stablePaid, uint256 coinsOut)", "event Sold(address indexed seller, uint256 coinsIn, uint256 stableOut)",
+    "error Expired()", "error Slippage()", "error ZeroAmount()"
+  ];
+  const CLASSIC_VCOINS = 73_000_000n * 10n ** 18n, CLASSIC_GRAD = Math.sqrt(1073 / 73) - 1; // real money at graduation = virtual reserve x this
   const MARKET_ABI = [
     "function creator() view returns (address)",
     "function salePrice() view returns (uint256)",
@@ -313,7 +332,8 @@
     const out = [];
     for (const id of Object.keys(CFG.chains)) {
       const c = CFG.chains[id];
-      [c.factory].concat(c.extraFactories || []).filter(f => ethers.isAddress(f || "")).forEach((f, i) => out.push({ key: id + ":" + i, id, factory: f }));
+      [c.factory].concat(c.extraFactories || []).filter(f => ethers.isAddress(f || "")).forEach((f, i) => out.push({ key: id + ":" + i, id, factory: f, listed: i === 0 }));
+      if (ethers.isAddress(c.classic || "")) out.push({ key: id + ":c", id, factory: c.classic, classic: true, listed: true });
     }
     return out;
   }
@@ -348,7 +368,7 @@
   }
   async function setChain(key) {
     const mk = markets().find(x => x.key === key) || markets()[0];
-    S.marketKey = mk.key; S.chainId = mk.id; S.cfg = Object.assign({}, CFG.chains[mk.id], { factory: mk.factory }, featOf(mk.id, mk.factory));
+    S.marketKey = mk.key; S.chainId = mk.id; S.cfg = Object.assign({}, CFG.chains[mk.id], { factory: mk.factory, classic: !!mk.classic }, mk.classic ? { protection: false, noCap: false, plan3: false } : featOf(mk.id, mk.factory));
     // the cross-network sale helper deployed for this factory, if any
     const brs = CFG.chains[mk.id].bridges || {}, brKey = Object.keys(brs).find(k => k.toLowerCase() === mk.factory.toLowerCase());
     S.cfg.bridge = brKey && ethers.isAddress(brs[brKey] || "") ? brs[brKey] : null;
@@ -357,6 +377,9 @@
     S.ro = S.cfg.rpcUrl ? new ethers.JsonRpcProvider(S.cfg.rpcUrl, Number(S.chainId), { staticNetwork: true }) : S.wallet;
     S.board = []; S.m = null; S.signer = null;
     if (!S.ro) { strip("Connect a wallet on " + S.cfg.name + " to load this network."); renderAll(); return; }
+    if (!mk.listed && !document.querySelector('#netSel option[value="' + mk.key + '"]')) $("#netSel").insertAdjacentHTML("beforeend", '<option value="' + mk.key + '">' + esc(S.cfg.name + " · earlier test version") + "</option>");
+    paintOption();
+    if (S.cfg.classic) { await setClassic(); return; }
     S.factory = new ethers.Contract(S.cfg.factory, FACTORY_ABI, S.ro);
     const cfg = S.cfg;
     const [stableAddr, routerAddr, weth, cap, feat] = await Promise.all([S.factory.stable(), S.factory.router(), S.factory.wrappedNative(), S.factory.saleMarketCap(), features(mk.id, mk.factory, S.ro)]);
@@ -382,18 +405,59 @@
     strip(S.cfg.test ? "Test network. Coins and money here have no value." : "");
     await refresh();
   }
-  // when one network has several factories, say which rules each one has, so the choices can be told apart
+  /* The launch page shows which of the two options is chosen, and that option's terms. */
+  let padTerms = null;
+  function paintOption() {
+    const classic = !!(S.cfg && S.cfg.classic), box = $("#lTerms"), has = k => markets().some(x => x.id === S.chainId && x.listed && !!x.classic === (k === "classic"));
+    document.querySelectorAll("[data-act=lopt]").forEach(b => {
+      const on = (b.dataset.v === "classic") === classic, there = has(b.dataset.v);
+      b.setAttribute("aria-pressed", on ? "true" : "false"); b.classList.toggle("on", on); b.disabled = !there;
+      const n = b.querySelector(".lopt-na"); if (n) n.hidden = there;
+    });
+    document.querySelectorAll("[data-hero]").forEach(h => { h.hidden = (h.dataset.hero === "classic") !== classic; });
+    if (!box) return;
+    if (padTerms === null) padTerms = box.innerHTML;
+    const kv = (a, b) => '<div class="kv"><span>' + a + '</span><b class="num">' + b + "</b></div>";
+    box.innerHTML = !classic ? padTerms : '<span class="label">Launch terms, fixed for every classic-curve coin</span>' +
+      kv("Total supply", "1,000,000,000") + kv("Price", "One curve from the first coin") + kv("Market cap at the start", '<span id="tcStart">about $4.2K</span>') +
+      kv("End of the curve", '<span id="tcEnd">about $61.6K, after about $12.8K paid in</span>') + kv("After the curve", "An open pool, no cap") +
+      kv("Floor", "None: the price can fall to nearly zero") + kv("Trading fee", "1.25%") + kv("Your creator share", "0.30% of every trade") +
+      kv("Stays in the coin's pool", "0.45%") + kv("Launchpad share", "0.50%") + kv("Most one wallet can hold", "No limit") + kv("Who can withdraw the pool", "Nobody");
+    const p = $("#lIntro"); if (p) p.textContent = classic
+      ? "Option 1, the classic curve: the pump.fun way. One curve from the first coin, no floor, then an open pool. Launching sends one transaction from your wallet."
+      : "Option 2, Landing Pad: one price for everyone to $100K with a floor, then a curve, with optional protection and re-inject. Launching sends one transaction from your wallet.";
+  }
+  async function setClassic() {
+    S.factory = new ethers.Contract(S.cfg.factory, CLASSIC_FACTORY_ABI, S.ro);
+    const [stableAddr, virt] = await Promise.all([S.factory.stable(), S.factory.virtualStable()]);
+    const st = new ethers.Contract(stableAddr, ERC20_ABI, S.ro);
+    const [symbol, dec] = await Promise.all([st.symbol(), st.decimals()]);
+    S.stable = { addr: stableAddr, symbol, dec: Number(dec), c: st, isUsd: /usd|dai/i.test(symbol) };
+    S.hasNative = false; S.router = null; S.weth = null; S.payWith = "stable"; S.recvIn = "stable"; S.mode = "instant"; S.protect = 0;
+    S.cfg.virtualStable = virt;
+    const v = usdNum(virt), start = v / 1.073, end = v / 0.073, paid = v * CLASSIC_GRAD, money = n => "$" + (n >= 1000 ? (n / 1000).toFixed(1) + "K" : n.toFixed(0));
+    $("#cSpecStart").textContent = "About " + money(start);
+    $("#cSpecPay").textContent = symbol; $("#cSpecNet").textContent = "On " + S.cfg.name;
+    const a = $("#tcStart"), b = $("#tcEnd"); if (a) a.textContent = "about " + money(start); if (b) b.textContent = "about " + money(end) + ", after about " + money(paid) + " paid in";
+    setLabel(S.marketKey, S.cfg.name + " · " + symbol);
+    $("#lNet").value = S.marketKey; $("#netSel").value = S.marketKey;
+    $("#lNetHint").textContent = "This coin will live on " + S.cfg.name + " only, priced in " + symbol + ". It has no floor.";
+    if (S.account) await bindSigner();
+    strip(S.cfg.test ? "Test network. Coins and money here have no value." : "");
+    await refresh();
+  }
+  // a network offers two options: Landing Pad (floor, curve, protection) and the classic curve
+  const optionName = key => String(key).endsWith(":c") ? "Classic curve" : "Landing Pad";
   function setLabel(key, text) {
-    const [id, i] = key.split(":"), c = CFG.chains[id] || {}, all = [c.factory].concat(c.extraFactories || []).filter(Boolean);
-    if (all.length > 1) {
-      const f = featOf(id, all[Number(i)] || "");
-      text += (f.plan3 ? " · to $100B" : "") + (f.noCap ? " · protection, no limit" : f.protection ? " · protection, 2.5% limit" : " · no protection");
-    }
+    const id = key.split(":")[0], name = (CFG.chains[id] || {}).name || "";
+    const cur = text.startsWith(name + " · ") ? text.slice(name.length + 3) : "";
+    const mk = markets().find(x => x.key === key);
+    text = name + " · " + (mk && !mk.listed ? "earlier test version" : optionName(key)) + (cur ? " · " + cur : "");
     document.querySelectorAll('option[value="' + key + '"]').forEach(o => { o.textContent = text; });
   }
   /* Fill in each network's currency name in the menus, in the background. */
   async function labelMarkets() {
-    for (const mk of markets()) {
+    for (const mk of markets().filter(x => x.listed)) {
       const c = CFG.chains[mk.id];
       if (!c.rpcUrl || mk.key === S.marketKey) continue;
       try {
@@ -445,7 +509,27 @@
   }
 
   /* ---------- reading the chain ---------- */
+  async function readClassic(coinAddr, full) {
+    const marketAddr = await S.factory.marketOf(coinAddr);
+    const mk = new ethers.Contract(marketAddr, CLASSIC_ABI, S.ro), coin = new ethers.Contract(coinAddr, COIN_ABI, S.ro);
+    const b = await Promise.all([coin.name(), coin.symbol(), mk.price(), mk.graduated(), mk.stableSide(), mk.coinSide(), mk.virtualStable(), S.factory.metadataURI(coinAddr)]);
+    const m = { classic: true, coinAddr, marketAddr, name: b[0], symbol: b[1], price: b[2], graduated: b[3], stableSide: b[4], coinSide: b[5], virtualStable: b[6], meta: parseMeta(b[7]) };
+    if (!FEE_CACHE[marketAddr]) {
+      try { const f = await Promise.all([mk.feeBps(), mk.creatorBps(), mk.platformBps()]); FEE_CACHE[marketAddr] = { fee: f[0], creator: f[1], platform: f[2] }; }
+      catch (_) { /* keep the fallback; try again on the next read */ }
+    }
+    m.fee = FEE_CACHE[marketAddr] || { fee: 125n, creator: 30n, platform: 50n };
+    m.real = m.graduated ? m.stableSide : m.stableSide - m.virtualStable;             // money really in the pool
+    m.out = TOTAL + (m.graduated ? 0n : CLASSIC_VCOINS) - m.coinSide;                 // coins held by buyers
+    m.gradPrice = m.virtualStable * 10n ** 36n / CLASSIC_VCOINS;                      // the price at which the curve ends
+    if (!full) return m;
+    const more = await Promise.all([mk.creator(), S.account ? coin.balanceOf(S.account) : 0n]);
+    m.creator = more[0]; m.held = more[1];
+    return m;
+  }
+  const classicPct = m => m.graduated ? 100 : Math.max(0, Math.min(100, usdNum(m.real) / (usdNum(m.virtualStable) * CLASSIC_GRAD) * 100));
   async function readMarket(coinAddr, full) {
+    if (S.cfg.classic) return readClassic(coinAddr, full);
     const marketAddr = await S.factory.marketOf(coinAddr);
     const mk = new ethers.Contract(marketAddr, MARKET_ABI, S.ro), coin = new ethers.Contract(coinAddr, COIN_ABI, S.ro);
     const base = await Promise.all([coin.name(), coin.symbol(), mk.salePrice(), mk.floorPrice(), mk.floorOut(), mk.curveOut(), mk.graduated(), mk.currentPrice(), coin.metadataURI()]);
@@ -491,6 +575,15 @@
   }
   async function loadTrades(m) {
     try {
+      if (m.classic) {
+        const mk = new ethers.Contract(m.marketAddr, CLASSIC_ABI, S.ro);
+        const latest = await S.ro.getBlockNumber(), from = Math.max(0, latest - CFG.tradeLookbackBlocks);
+        const [b, s] = await Promise.all([mk.queryFilter(mk.filters.Bought(), from, latest), mk.queryFilter(mk.filters.Sold(), from, latest)]);
+        const rows = b.map(e => ({ side: "buy", who: e.args[0], usd: e.args[1], coins: e.args[2], native: false, blk: e.blockNumber, i: e.index }))
+          .concat(s.map(e => ({ side: "sell", who: e.args[0], coins: e.args[1], usd: e.args[2], native: false, blk: e.blockNumber, i: e.index })));
+        rows.sort((x, y) => y.blk - x.blk || y.i - x.i);
+        return rows.slice(0, 10);
+      }
       const mk = new ethers.Contract(m.marketAddr, MARKET_ABI, S.ro);
       const latest = await S.ro.getBlockNumber(), from = Math.max(0, latest - CFG.tradeLookbackBlocks);
       const [b, s] = await Promise.all([mk.queryFilter(mk.filters.Bought(), from, latest), mk.queryFilter(mk.filters.Sold(), from, latest)]);
@@ -549,10 +642,11 @@
     if (S.view === "coin") renderCoin();
   }
   function pills(m) {
+    if (m.classic) return m.graduated ? '<span class="pill floor">Open pool</span>' : '<span class="pill">' + Math.floor(classicPct(m)) + "% of the curve</span>";
     if (!m.graduated) return '<span class="pill">' + (m.floorOut * 100n / SALE) + "% sold</span>";
     return '<span class="pill floor">Graduated</span><span class="pill floor">' + (m.curveOut === 0n ? "On the floor" : "Above the floor") + "</span>";
   }
-  function progressPct(m) { return m.graduated ? 100 : Number(m.floorOut * 1000n / SALE) / 10; }
+  function progressPct(m) { return m.classic ? classicPct(m) : m.graduated ? 100 : Number(m.floorOut * 1000n / SALE) / 10; }
   function renderBoard() {
     const el = $("#rows");
     if (!S.factory) { el.innerHTML = '<div class="empty">No network is set up yet. Deploy the factory, then add its address to deployments.js.</div>'; return; }
@@ -594,6 +688,7 @@
     const m = S.m, el = $("#v-coin");
     if (S.missing === S.cur) { el.innerHTML = '<button class="back" data-act="nav" data-v="board">← All coins</button><div class="empty">This coin was not found on the networks this page lists. Check the link.</div>'; return; }
     if (!m || m.coinAddr !== S.cur) { el.innerHTML = '<button class="back" data-act="nav" data-v="board">← All coins</button><div class="empty">Loading the coin…</div>'; return; }
+    if (m.classic) { renderCoinClassic(m, el); return; }
     poefLoad(m);
     const cover = m.liability > 0n ? Number(m.floorReserve * 1000n / m.liability) / 10 : null;
     const rise = Number(m.floorPrice * 10000n / m.salePrice) / 100 - 100;
@@ -634,11 +729,112 @@
     renderTrade();
     renderLane().catch(() => {});
   }
+  function renderCoinClassic(m, el) {
+    const isCreator = S.account && m.creator && S.account.toLowerCase() === m.creator.toLowerCase(), f = feeOf(m);
+    const third = m.graduated ? "<div><strong>" + fUsd(m.real) + "</strong><small>In the pool</small></div>" : "<div><strong>" + fUsd(mcap(m.gradPrice)) + "</strong><small>End of the curve</small></div>";
+    el.innerHTML =
+      '<button class="back" data-act="nav" data-v="board">← All coins</button>' +
+      '<div class="chead">' + ava(m) + "<div><h1>" + esc(m.name) + "</h1>" +
+      '<p><span class="num">$' + esc(m.symbol) + '</span> · created by <span class="num">' + short(m.creator) + "</span>" + (isCreator ? " (you)" : "") + " · " + esc(S.cfg.name) + " · classic curve</p></div></div>" +
+      (m.meta.description || m.meta.links.length ? '<div class="about">' +
+        (m.meta.description ? '<p id="cDesc">' + esc(m.meta.description) + "</p>" : "") +
+        (m.meta.links.length ? '<div class="chips" id="cLinks">' + m.meta.links.map(l => '<a class="chip sm" href="' + esc(l.href) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(l.label) + " ↗</a>").join("") + "</div>" : "") +
+        '<p class="hint">Written by the coin\'s creator. The launchpad does not check it.</p></div>' : "") +
+      '<div class="cgrid"><div class="col">' +
+        '<div class="card stats o1"><div><strong id="sMc">' + fUsd(mcap(m.price)) + "</strong><small>Market cap</small></div><div><strong>" + fPrice(m.price) + "</strong><small>Price</small></div>" + third + "</div>" +
+        '<div class="card o2"><div class="gradline"><span class="label">' + (m.graduated ? "Open pool" : "Curve progress") + '</span><span class="pills">' + pills(m) + "</span></div>" +
+          '<div class="runway' + (m.graduated ? " done" : "") + '"><i style="width:' + progressPct(m) + '%"></i></div>' +
+          '<p class="note">' + fTok(m.out) + " of 1.00B coins are held by buyers." + (m.graduated ? " The curve has ended: the coin trades in an open pool with no cap." : " At the end of the curve the coin goes on as an open pool, at the same price.") + "</p></div>" +
+        '<div class="card"><span class="label">The pool</span><div class="wallbox">' +
+          '<div class="kv"><span>' + esc(S.stable.symbol) + ' really in the pool</span><b class="num" id="sReserve">' + fUsd(m.real) + "</b></div>" +
+          '<div class="kv"><span>Trading fee</span><b class="num">' + pctOf(f.fee) + "%: creator " + pctOf(f.creator) + " · launchpad " + pctOf(f.platform) + " · stays in the pool " + pctOf(f.fee - f.creator - f.platform) + "</b></div></div>" +
+          '<div class="flag">No floor. Nothing backs the price: if holders sell, it can fall to nearly zero. This is option 1, the classic curve.</div>' +
+          '<p class="note">The contract has no owner and no withdrawal function: it pays sellers by formula, and the fee shares to the creator and the launchpad. <span class="addr">' + esc(m.marketAddr) + "</span></p></div>" +
+        '<div class="card"><span class="label">Latest trades</span><div class="trades">' +
+          ((S.trades || []).length ? S.trades.map(t => '<div class="tr"><span class="pill ' + t.side + '">' + t.side + "</span><span>" + (t.side === "buy" ? "paid " : "to ") + esc(S.stable.symbol) +
+            '<br><span class="who">' + short(t.who) + "</span></span><span class=\"amt\">" + fUsd(t.usd) + "<small>" + fTok(t.coins) + "</small></span></div>").join("") : '<p class="note">No recent trades.</p>') +
+        "</div></div>" +
+      '</div><div class="side"><div class="card" id="trade"></div></div></div>';
+    renderTrade();
+  }
+  function renderTradeClassic(m, el) {
+    let h = '<div class="tabs" role="tablist"><button role="tab" data-act="tab" data-v="buy" aria-selected="' + (S.tab === "buy") + '">Buy</button><button role="tab" data-act="tab" data-v="sell" aria-selected="' + (S.tab === "sell") + '">Sell</button></div>';
+    if (S.tab === "buy") {
+      h += '<div class="field"><label for="buyAmt">You pay</label><div class="amt-in"><input id="buyAmt" inputmode="decimal" autocomplete="off" placeholder="0.0" value="' + esc(S.buyAmt) + '"><span>' + esc(S.stable.symbol) + "</span></div>" +
+        '<div class="hint">Balance: ' + (S.bal ? fStable(S.bal.stable) : "connect a wallet to see it") + "</div></div>" +
+        '<div class="hint">Classic curve: no floor and no protection. The price moves with every buy and sell.</div>' +
+        '<div id="quote"></div><button class="btn primary wide" id="goBtn" data-act="buy">Buy $' + esc(m.symbol) + "</button>";
+    } else {
+      h += '<div class="field"><label for="sellAmt">You sell</label><div class="amt-in"><input id="sellAmt" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(S.sellAmt) + '"><span>' + esc(m.symbol) + "</span></div>" +
+        '<div class="hint">You hold ' + (S.account ? fTok(m.held) : "nothing yet: connect a wallet") + '</div><div class="chips">' + [25, 50, 100].map(v => '<button class="chip sm" data-act="pct" data-v="' + v + '">' + v + "%</button>").join("") + "</div></div>" +
+        '<div id="quote"></div><button class="btn sell wide" id="goBtn" data-act="sell">Sell $' + esc(m.symbol) + "</button>";
+    }
+    el.innerHTML = h;
+    updateQuote();
+  }
+  /* A classic-curve quote is asked from the contract itself (quoteBuy, quoteSell), so the page and the contract cannot disagree. */
+  async function buildPlanClassic() {
+    const m = S.m, mk = new ethers.Contract(m.marketAddr, CLASSIC_ABI, S.ro), f = feeOf(m);
+    const feeLine = base => '<div class="kv"><span>Trading fee, ' + pctOf(f.fee) + '%</span><b>' + fUsd(base * f.fee / BPS) + "</b></div>" +
+      '<div class="sub">Creator ' + fUsd(base * f.creator / BPS) + " · stays in the pool " + fUsd(base * (f.fee - f.creator - f.platform) / BPS) + " · launchpad " + fUsd(base * f.platform / BPS) + "</div>";
+    if (S.tab === "buy") {
+      const amt = parseAmt(S.buyAmt, S.stable.dec);
+      if (amt === null) return { html: '<div class="warn">That amount is not a number.</div>' };
+      if (amt === 0n) return { html: '<div class="hint">Enter an amount to see what you get.</div>' };
+      const [coins, used, reaches] = await mk.quoteBuy(amt);
+      if (coins === 0n) return { html: '<div class="warn">That is too small to buy any coins.</div>' };
+      const html = '<div class="kv"><span>Cost</span><b>' + fUsd(used) + "</b></div>" + feeLine(used) +
+        '<div class="kv big"><span>You receive</span><b>' + fTok(coins) + " " + esc(m.symbol) + "</b></div>" +
+        (reaches ? '<div class="flag"><b>This buy ends the curve.</b> It stops at the end price' + (used < amt ? ", so only " + fUsd(used) + " of your " + fUsd(amt) + " is used" : "") + ". The coin goes on as an open pool.</div>" : "") +
+        '<div class="flag">No floor: what you pay can be lost if others sell.</div>';
+      if (S.bal && amt > S.bal.stable) return { html: html + '<div class="warn">Your balance is lower than this amount.</div>' };
+      return { ok: true, html, plan: { kind: "buy", classic: true, amt, coins, used } };
+    }
+    const amt = parseAmt(S.sellAmt, 18);
+    if (amt === null) return { html: '<div class="warn">That amount is not a number.</div>' };
+    if (amt === 0n) return { html: '<div class="hint">Enter how many coins to sell.</div>' };
+    if (S.account && amt > m.held) return { html: '<div class="warn">You hold ' + fTok(m.held) + ". Lower the amount.</div>" };
+    const out = await mk.quoteSell(amt);
+    if (out === 0n) return { html: '<div class="warn">That amount cannot be sold.</div>' };
+    const gross = mulDiv(out, BPS, BPS - f.fee, false);
+    const html = '<div class="kv"><span>Sale value</span><b>' + fUsd(gross) + "</b></div>" + feeLine(gross) +
+      '<div class="kv big"><span>You receive</span><b>' + fStable(out) + "</b></div>";
+    return { ok: true, html, plan: { kind: "sell", classic: true, coins: amt, out } };
+  }
+  async function doBuyClassic() {
+    await run("Buy", async () => {
+      S.m = await readMarket(S.cur, true);
+      const r = await buildPlan(); if (!r.ok) { toast("The quote changed. Check it and try again."); return; }
+      const p = r.plan, mk = new ethers.Contract(S.m.marketAddr, CLASSIC_ABI, S.signer);
+      await ensureAllowance(S.stable.addr, S.m.marketAddr, p.amt);
+      toast("Confirm the buy in your wallet…", 60000);
+      const tx = await mk.buy(p.amt, slipDown(p.coins), deadline());
+      toast("Buying… waiting for the network.", 60000);
+      await tx.wait();
+      S.buyAmt = "";
+      toast("Bought " + fTok(p.coins) + " " + S.m.symbol + ".");
+    });
+  }
+  async function doSellClassic() {
+    await run("Sell", async () => {
+      S.m = await readMarket(S.cur, true);
+      const r = await buildPlan(); if (!r.ok) { toast("The quote changed. Check it and try again."); return; }
+      const p = r.plan, mk = new ethers.Contract(S.m.marketAddr, CLASSIC_ABI, S.signer);
+      await ensureAllowance(S.m.coinAddr, S.m.marketAddr, p.coins);
+      toast("Confirm the sale in your wallet…", 60000);
+      const tx = await mk.sell(p.coins, slipDown(p.out), deadline());
+      toast("Selling… waiting for the network.", 60000);
+      await tx.wait();
+      S.sellAmt = "";
+      toast("Sold " + fTok(p.coins) + " " + S.m.symbol + " for " + fStable(p.out) + ".");
+    });
+  }
   function payChips(act, sel) {
     return [["stable", S.stable.symbol]].concat(S.hasNative ? [["native", S.cfg.native]] : []).map(([v, l]) => '<button class="chip" data-act="' + act + '" data-v="' + v + '" aria-pressed="' + (sel === v) + '">' + esc(l) + "</button>").join("");
   }
   function renderTrade() {
     const m = S.m, el = $("#trade"); if (!m || !el) return;
+    if (m.classic) { renderTradeClassic(m, el); return; }
     let h = '<div class="tabs" role="tablist"><button role="tab" data-act="tab" data-v="buy" aria-selected="' + (S.tab === "buy") + '">Buy</button><button role="tab" data-act="tab" data-v="sell" aria-selected="' + (S.tab === "sell") + '">Sell</button></div>';
     const unit = S.payWith === "stable" ? S.stable.symbol : S.cfg.native;
     if (S.cfg.lane) {
@@ -678,6 +874,7 @@
 
   /* Work out the trade the inputs describe. Returns {ok, html, plan}. */
   async function buildPlan() {
+    if (S.m && S.m.classic) return buildPlanClassic();
     const m = S.m;
     if (S.tab === "buy") {
       const amt = parseAmt(S.buyAmt, S.payWith === "stable" ? S.stable.dec : 18);
@@ -1004,6 +1201,7 @@
 
   const deadline = () => BigInt(Math.floor(Date.now() / 1000) + CFG.deadlineSeconds);
   async function doBuy() {
+    if (S.m && S.m.classic) return doBuyClassic();
     await run("Buy", async () => {
       S.m = await readMarket(S.cur, true);
       const r = await buildPlan(); if (!r.ok) { toast("The quote changed. Check it and try again."); return; }
@@ -1034,6 +1232,7 @@
     });
   }
   async function doSell() {
+    if (S.m && S.m.classic) return doSellClassic();
     await run("Sell", async () => {
       S.m = await readMarket(S.cur, true);
       const r = await buildPlan(); if (!r.ok) { toast("The quote changed. Check it and try again."); return; }
@@ -1133,6 +1332,7 @@
     else if (a === "connect") connect();
     else if (a === "refresh") refresh();
     else if (a === "tab") { S.tab = v; renderTrade(); }
+    else if (a === "lopt") { const mk = markets().find(x => x.id === S.chainId && x.listed && !!x.classic === (v === "classic")); if (mk && mk.key !== S.marketKey) setChain(mk.key).catch(err => toast(explain(err))); }
     else if (a === "payWith") { S.payWith = v; S.buyAmt = ""; renderTrade(); }
     else if (a === "protect") { S.protect = Number(v); renderTrade(); }
     else if (a === "mode") { S.mode = v; if (v === "batch") { S.payWith = "stable"; S.recvIn = "stable"; S.recvOn = ""; } renderTrade(); }
@@ -1171,11 +1371,10 @@
 
   /* ---------- start ---------- */
   async function start() {
-    const list = markets(), ids = list.map(x => x.key), sel = $("#netSel");
-    const many = id => list.filter(x => x.id === id).length > 1;
-    const opts = list.map((x, i) => '<option value="' + x.key + '">' + esc(CFG.chains[x.id].name + (many(x.id) ? " · currency " + (Number(x.key.split(":")[1]) + 1) : "")) + "</option>").join("") || "<option>No network</option>";
+    // the menus offer the two options only; coins of earlier test factories still open from their own links
+    const list = markets().filter(x => x.listed), ids = list.map(x => x.key), sel = $("#netSel");
+    const opts = list.map(x => '<option value="' + x.key + '">' + esc(CFG.chains[x.id].name + " · " + optionName(x.key)) + "</option>").join("") || "<option>No network</option>";
     sel.innerHTML = opts; $("#lNet").innerHTML = opts;
-    list.forEach(x => setLabel(x.key, CFG.chains[x.id].name + (many(x.id) ? " · currency " + (Number(x.key.split(":")[1]) + 1) : "")));
     const h = location.hash.replace("#", "");
     if (h.startsWith("coin-") && ethers.isAddress(h.slice(5))) { S.view = "coin"; S.cur = h.slice(5); }
     else if (VIEWS.includes(h) && h !== "coin") S.view = h;

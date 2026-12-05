@@ -46,6 +46,7 @@
     $("aSetWallet").disabled = !on || !S.factory;
     ["aSetFees", "aSetPromo"].forEach((id) => { $(id).disabled = !on || !S.factory; });
     $("aBrDeploy").disabled = !on;
+    $("aClassic").disabled = !on;
     $("aAckWrap").hidden = !S.signer || n.test;
     if (S.signer) $("aNet").textContent = (n.name || "شبكة غير معرّفة") + " (" + S.chainId + ")" + (n.test ? " · تجريبية" : " · شبكة حقيقية");
   }
@@ -88,7 +89,7 @@
   }
 
   /* Gas to offer when neither the wallet nor the public endpoint can estimate it (measured use plus a margin). */
-  const GAS = { MockStable: 800000n, MockRouter: 1200000n, LaunchpadFactory: 4800000n, BridgeSeller: 1500000n };
+  const GAS = { MockStable: 800000n, MockRouter: 1200000n, LaunchpadFactory: 4800000n, BridgeSeller: 1500000n, ClassicFactory: 3500000n };
   /* `onAddress` is told the new contract's address as soon as it is known (before the network confirms), so a
      caller can remember it and not pay for the same contract twice if this page stops waiting too early. */
   async function deployContract(name, args, label, onAddress) {
@@ -162,6 +163,24 @@
   }
 
   /* The helper for selling here and receiving on another network. One per factory. */
+  /* Option 1, the classic curve: its own factory, beside the Landing Pad factory linked on this network.
+     Same reserve token and platform wallet; the curve starts with a virtual reserve of 4,500 of that token. */
+  async function deployClassic() {
+    await guarded("نشر مصنع المنحنى الكلاسيكي…", async () => {
+      const linked = (window.JISR_DEPLOYMENTS || {})[S.chainId] || {};
+      if (!ethers.isAddress(linked.factory || "")) throw new Error("لا يوجد مصنع Landing Pad مربوط بهذه الشبكة بعد. انشره أولاً من الخطوة 2 أو 3.");
+      if (!(await W.hasCode(S.chainId, linked.factory))) throw new Error("لا يوجد عقد على عنوان المصنع المربوط في هذه الشبكة. تأكد أن المحفظة على الشبكة الصحيحة.");
+      const f = new ethers.Contract(linked.factory, ART().LaunchpadFactory.abi, S.provider);
+      const [stable, platform] = await Promise.all([f.stable(), f.platformWallet()]);
+      const dec = Number(await new ethers.Contract(stable, ERC20, S.provider).decimals());
+      const c = await deployContract("ClassicFactory", [stable, platform, 4500n * 10n ** BigInt(dec)], "مصنع المنحنى الكلاسيكي");
+      const txt = '"classic": "' + c.target + '"';
+      $("aClassicOut").textContent = "العنوان: " + c.target + " (شبكة " + S.chainId + ")";
+      $("aClassicTxt").value = "chain " + S.chainId + "\n" + txt; $("aClassicTxt").hidden = false; $("aClassicCopy").hidden = false;
+      try { localStorage.setItem("jisr.classic:" + S.chainId, c.target); } catch (_) {}
+      status("تم نشر مصنع المنحنى الكلاسيكي. انسخ النص وأرسله.", "good");
+    });
+  }
   async function deployBridge() {
     await guarded("نشر عقد البيع عبر الشبكات…", async () => {
       const n = CFG.chains[S.chainId] || {};
@@ -292,6 +311,8 @@
   $("aConnect").addEventListener("click", connect);
   $("aReconnect").addEventListener("click", reconnect);
   $("aBrDeploy").addEventListener("click", deployBridge);
+  $("aClassic").addEventListener("click", deployClassic);
+  $("aClassicCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("aClassicTxt").value); status("تم نسخ النص.", "good"); } catch (_) { $("aClassicTxt").focus(); $("aClassicTxt").select(); } });
   $("aTestKit").addEventListener("click", () => testKit("usd"));
   $("aTestKitStock").addEventListener("click", () => testKit("stock"));
   $("aCheck").addEventListener("click", check);

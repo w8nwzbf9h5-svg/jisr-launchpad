@@ -353,7 +353,7 @@
     $("#sT").textContent = doneTrades.toLocaleString("en-US"); $("#sOut").textContent = (p.out / 1e6).toFixed(1) + "M";
     $("#sFl").textContent = tick(p.floor); $("#sChk").textContent = Math.max(0, upTo - 1).toLocaleString("en-US");
   }
-  let stressTimer = 0, stressCurve = 1;
+  let stressTimer = 0, stressCurve = 3; // the Landing Pad curve (two phases, to about $100B)
   function runStress(mode, opts) {
     opts = opts || {};
     const curve = opts.curve == null ? stressCurve : opts.curve;

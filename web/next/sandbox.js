@@ -135,7 +135,7 @@
     const c = { name, symbol, m: { v: v === 3 ? 3 : 1, salePrice: SALE_PRICE, floorPrice: SALE_PRICE, floorOut: 0n, curveOut: 0n, floorReserve: 0n, premiumReserve: 0n, creatorFees: 0n, platformFees: 0n, protectedTotal: 0n, graduated: false }, holders: {}, hist: [], bots: 0 };
     point(c);
     S.coins.push(c); S.cur = S.coins.length - 1;
-    tx("You launched " + name + " (" + symbol + ") on " + (v === 3 ? "the plan 3 curve (up to about $112B)" : "today's curve (up to about $40M)") + ". 1,000M coins, all in the market. You received none.", "launch");
+    tx("You launched " + name + " (" + symbol + ") on " + (v === 3 ? "the Landing Pad curve (up to about $100B)" : "the first test curve (up to about $40M)") + ". 1,000M coins, all in the market. You received none.", "launch");
   }
   function buy(c, who, budget, bps, isYou) {
     const h = c.holders[who] || (c.holders[who] = { coins: 0n, kept: 0n, paid: 0n, got: 0n });
@@ -288,7 +288,7 @@
         row("You receive", coinsTxt(coins) + " " + c.symbol, "big");
         row("Into the floor reserve", usd(q.floorPart, 2));
         if (q.premiumPart > 0n) row("Premium above the floor (can be lost)", usd(q.premiumPart, 2));
-        if (q.kept > 0n) row("Kept in your name (plan 2), back when you sell", usd(q.kept, 2), "prot");
+        if (q.kept > 0n) row("Kept in your name, back when you sell", usd(q.kept, 2), "prot");
         if (UI.bps && q.kept === 0n) out.append(el("p", "hint", "This buy is still inside the sale, at the floor price: there is nothing above the floor to protect."));
         row("Fee 1.25%: creator, launchpad, reserve", usd(q.creatorFee + q.platformFee + q.communityFee, 2));
         if (q.total < budget - budget / 200n) out.append(el("p", "hint", q.kept > 0n ? "Trimmed: the coins above the floor are nearly sold out." : "Trimmed by the 2.5% wallet limit or the coins left. A protected buy above the threshold has no wallet limit."));
