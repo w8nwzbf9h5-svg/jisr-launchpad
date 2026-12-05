@@ -99,6 +99,24 @@
     }
     return out;
   }
+  /* Option 1 on Solana: the coins of the classic-curve program, priced in SOL. */
+  async function loadSolanaClassic() {
+    const K = window.LandingCasino;
+    if (!SOL || !K || !web3 || !SOL.casinoProgramId) return [];
+    sol.conn = sol.conn || (window.JISR_RPC ? window.JISR_RPC.connection(web3, SOL.rpcUrl, "confirmed", SOL.readCache) : new web3.Connection(SOL.rpcUrl, "confirmed"));
+    const pid = new web3.PublicKey(SOL.casinoProgramId), cfg = await K.getConfig(sol.conn, pid);
+    if (!cfg) return [];
+    const ex = (kind, v) => SOL.explorer + "/" + kind + "/" + v + (SOL.clusterParam || ""), unit = Number(K.UNIT);
+    return (await K.getCoins(sol.conn, pid, cfg.coinCount, LIST_SIZE)).map((m) => {
+      const mint = m.mint.toBase58(), held = Number(m.complete ? K.TOTAL_SUPPLY - m.realTokens : K.CURVE_SUPPLY - m.realTokens) / unit;
+      return {
+        id: "sc/" + mint, kind: "sol", classic: true, net: SOL.name, tag: "SOL · classic", order: Number(m.index), name: m.name || "Unnamed", symbol: m.symbol || "?", image: "",
+        usd: false, unit: "SOL", sale: 30 / CLASSIC_SIDE, floor: null, sold: held, goal: CLASSIC_CURVE, graduated: m.complete, price: Number(m.virtualSol) / 1e9 / (Number(m.virtualTokens) / unit),
+        reserve: Number(m.realSol) / 1e9, owed: 0, creator: m.creator.toBase58(), coinAddr: mint, marketAddr: m.curve.toBase58(), curve: 0, dec: 9,
+        trade: "solana-classic.html" + (SOL.key ? "?net=" + SOL.key : "") + "#coin/" + mint, addrUrl: (a) => ex("address", a), txUrl: (t) => ex("tx", t), created: null
+      };
+    });
+  }
   /* A past transaction never changes, so what a chart needs from each one is remembered in this browser, and
      the next visit reads only the new ones. Each is kept small: its time, who signed it, and the coin and
      money balances before and after. */
@@ -106,9 +124,12 @@
   const amount = (list, owner, mint) => { const e = (list || []).find((b) => b[0] === owner && b[1] === mint); return e ? BigInt(e[2]) : null; };
   function slim(tx, mints) {
     if (!tx || !tx.meta || !tx.transaction) return null;
+    const keyOf = (k) => String(k.pubkey && k.pubkey.toBase58 ? k.pubkey.toBase58() : k.pubkey || k);
+    const at = mints.__sol ? tx.transaction.message.accountKeys.findIndex((k) => keyOf(k) === mints.__sol) : -1;
     const bal = (list) => (list || []).filter((b) => mints[b.mint]).map((b) => [b.owner || "", b.mint, b.uiTokenAmount.amount]);
     const signer = (tx.transaction.message.accountKeys.find((k) => k.signer) || {}).pubkey;
-    return { t: tx.blockTime || 0, err: !!tx.meta.err, sig: tx.transaction.signatures[0], who: signer ? String(signer.toBase58 ? signer.toBase58() : signer) : "", pre: bal(tx.meta.preTokenBalances), post: bal(tx.meta.postTokenBalances) };
+    return { t: tx.blockTime || 0, err: !!tx.meta.err, sig: tx.transaction.signatures[0], who: signer ? String(signer.toBase58 ? signer.toBase58() : signer) : "", pre: bal(tx.meta.preTokenBalances), post: bal(tx.meta.postTokenBalances),
+      lam: at >= 0 ? [String(tx.meta.preBalances[at]), String(tx.meta.postBalances[at])] : null };
   }
   function remembered(market) {
     try { const v = JSON.parse(localStorage.getItem(TX_STORE + market) || "{}"); return v && typeof v === "object" ? v : {}; } catch (_) { return {}; }
@@ -137,9 +158,9 @@
     return sigs.map((sg) => map[sg] || null);
   }
   async function solDetail(c, progress) {
-    const market = new web3.PublicKey(c.marketAddr), stable = c.stable, unit = Math.pow(10, c.dec), coin = Number(J.COIN);
+    const market = new web3.PublicKey(c.marketAddr), stable = c.stable, unit = Math.pow(10, c.dec), coin = 1e6; // both programs' coins have 6 decimals
     const sigs = await sol.conn.getSignaturesForAddress(market, { limit: SOL_LIMIT });
-    const mints = {}; mints[c.coinAddr] = 1; mints[stable] = 1;
+    const mints = {}; mints[c.coinAddr] = 1; if (c.classic) mints.__sol = c.marketAddr; else mints[stable] = 1;
     const txs = await slimTxs(c.marketAddr, sigs.filter((s) => !s.err).map((s) => s.signature), mints, progress);
     const trades = []; let created = null;
     for (const tx of txs) {
@@ -150,6 +171,12 @@
       if (pre === post) continue;                                           // a fee payout or a top-up, not a trade
       const whoKey = tx.who;
       const buy = post < pre, coins = Number(buy ? pre - post : post - pre) / coin;
+      if (c.classic) {
+        // paid in SOL: what moved in the curve's own account, and the trade's average price
+        const value = tx.lam ? Math.abs(Number(tx.lam[1]) - Number(tx.lam[0])) / 1e9 : 0;
+        trades.push({ t: tx.t || 0, buy, coins, value, price: coins > 0 && value > 0 ? value / coins : c.price, who: whoKey, tx: tx.sig });
+        continue;
+      }
       const a = amount(tx.pre, whoKey, stable) || 0n, b = amount(tx.post, whoKey, stable) || 0n;
       let paid = Number(buy ? a - b : b - a) / unit;
       if (!(paid > 0)) {                                                    // paid from another account: fall back to what moved in the reserve
@@ -251,50 +278,92 @@
     if (uri[0] === "{") { try { return safeImage(JSON.parse(uri).image); } catch (_) { return ""; } }
     return safeImage(uri);
   }
+  const CLASSIC_FACTORY = ["function coinCount() view returns (uint256)", "function coins(uint256) view returns (address)", "function marketOf(address) view returns (address)", "function stable() view returns (address)",
+    "function metadataURI(address) view returns (string)", "function coinCountOf(address) view returns (uint256)", "function coinsOfPair(address, uint256) view returns (address)"];
+  const CLASSIC = ["function price() view returns (uint256)", "function realStable() view returns (uint256)", "function graduated() view returns (bool)", "function creator() view returns (address)",
+    "function virtualStable() view returns (uint256)", "function stable() view returns (address)",
+    "event Bought(address indexed buyer, uint256 stablePaid, uint256 coinsOut)", "event Sold(address indexed seller, uint256 coinsIn, uint256 stableOut)"];
+  const BY_PAIR = ["function coinCountOf(address) view returns (uint256)", "function coinsOfPair(address, uint256) view returns (address)"];
+  const CLASSIC_CURVE = 793.1e6, CLASSIC_SIDE = 1073e6;   // whole coins: sold on the classic curve, and its starting coin side
+  const sameAddr = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
   async function loadEvm() {
     const out = [];
     if (!ethers || !W) return out;
     for (const id of Object.keys(CFG.chains)) {
       const ch = CFG.chains[id], facs = [ch.factory].filter((f) => ethers.isAddress(f || "")); // earlier test factories are not listed
-      if (!facs.length) continue;
-      const p = W.reader(id);
+      const p = facs.length || ethers.isAddress(ch.classic || "") ? W.reader(id) : null;
       if (!p) continue;
       evm[id] = evm[id] || { p, times: {} };
+      const tokens = {};   // pair asset -> { sym, unit }
+      const token = async (addr) => {
+        const k = String(addr).toLowerCase();
+        if (!tokens[k]) { const T = new ethers.Contract(addr, TOKEN, p), [sym, dec] = await Promise.all([T.symbol(), T.decimals()]); tokens[k] = { sym, unit: Math.pow(10, Number(dec)) }; }
+        return tokens[k];
+      };
+      const links = { addrUrl: (a) => ch.explorer ? ch.explorer + "/address/" + a : "", txUrl: (t) => ch.explorer ? ch.explorer + "/tx/" + t : "" };
+      // option 2, Landing Pad: the coins of every pair asset the factory lists (one asset on older factories)
       for (const fac of facs) {
         try {
           const F = new ethers.Contract(fac, FACTORY, p), stableAddr = await F.stable();
-          // a factory with several pair assets: this page lists the coins paired with its first asset
-          const byPair = Array.isArray(ch.pairs) ? new ethers.Contract(fac, ["function coinCountOf(address) view returns (uint256)", "function coinsOfPair(address, uint256) view returns (address)"], p) : null;
-          const count = byPair ? await byPair.coinCountOf(stableAddr) : await F.coinCount();
-          const T = new ethers.Contract(stableAddr, TOKEN, p), [sym, dec] = await Promise.all([T.symbol(), T.decimals()]);
-          const unit = Math.pow(10, Number(dec)), n = Number(count), idx = [];
+          const byPair = Array.isArray(ch.pairs) && ch.pairs.length ? new ethers.Contract(fac, BY_PAIR, p) : null;
+          const pairs = byPair ? ch.pairs.filter((a) => ethers.isAddress(a || "")) : [stableAddr];
           // the curve of this factory's coins, from its market contract; the list in deployments.js if that does not answer
-          let curve = Array.isArray(ch.plan3) && ch.plan3.some((x) => String(x).toLowerCase() === fac.toLowerCase()) ? 3 : 1;
+          let curve = Array.isArray(ch.plan3) && ch.plan3.some((x) => sameAddr(x, fac)) ? 3 : 1;
           try {
             const tpl = await new ethers.Contract(fac, ["function marketTemplate() view returns (address)"], p).marketTemplate();
             curve = await new ethers.Contract(tpl, ["function CURVE_VERSION() view returns (uint256)"], p).CURVE_VERSION().then((v) => (v === 3n ? 3 : 1), (e) => { if (e && (e.code === "CALL_EXCEPTION" || e.code === "BAD_DATA")) return 1; throw e; });
           } catch (_) { /* keep the listed value */ }
-          for (let i = n - 1; i >= 0 && idx.length < LIST_SIZE; i--) idx.push(i);
-          const rows = await Promise.all(idx.map(async (i) => {
-            const coinAddr = byPair ? await byPair.coinsOfPair(stableAddr, i) : await F.coins(i), marketAddr = await F.marketOf(coinAddr);
-            const C = new ethers.Contract(coinAddr, COIN, p), M = new ethers.Contract(marketAddr, MARKET, p);
-            const v = await Promise.all([C.name(), C.symbol(), C.metadataURI().catch(() => ""), M.creator(), M.salePrice(), M.floorPrice(), M.floorOut(), M.curveOut(), M.floorReserve(), M.premiumReserve(), M.graduated(), M.currentPrice(), M.floorLiability()]);
-            const per = (x) => Number(x) / 1e18 / unit, coins = (x) => Number(x) / 1e18;
-            return {
-              id: "e/" + id + "/" + coinAddr, kind: "evm", chain: id, net: ch.name, tag: ch.native || "EVM", order: i, name: v[0], symbol: v[1], image: imageOf(v[2]),
-              usd: /usd/i.test(sym), unit: sym, sale: per(v[4]), floor: per(v[5]), sold: coins(v[6]) + coins(v[7]), graduated: v[10], price: per(v[11]),
-              reserve: (Number(v[8]) + Number(v[9])) / unit, owed: Number(v[12]) / unit, creator: v[3], coinAddr, marketAddr, factory: fac, unitScale: unit, curve,
-              trade: "app.html#coin-" + coinAddr, addrUrl: (a) => ch.explorer ? ch.explorer + "/address/" + a : "", txUrl: (t) => ch.explorer ? ch.explorer + "/tx/" + t : "", created: null
-            };
-          }));
-          out.push(...rows);
+          for (const pair of pairs) {
+            const { sym, unit } = await token(pair), first = sameAddr(pair, stableAddr);
+            const n = Number(byPair ? await byPair.coinCountOf(pair) : await F.coinCount()), idx = [];
+            for (let i = n - 1; i >= 0 && idx.length < LIST_SIZE; i--) idx.push(i);
+            const rows = await Promise.all(idx.map(async (i) => {
+              const coinAddr = byPair ? await byPair.coinsOfPair(pair, i) : await F.coins(i), marketAddr = await F.marketOf(coinAddr);
+              const C = new ethers.Contract(coinAddr, COIN, p), M = new ethers.Contract(marketAddr, MARKET, p);
+              const v = await Promise.all([C.name(), C.symbol(), C.metadataURI().catch(() => ""), M.creator(), M.salePrice(), M.floorPrice(), M.floorOut(), M.curveOut(), M.floorReserve(), M.premiumReserve(), M.graduated(), M.currentPrice(), M.floorLiability()]);
+              const per = (x) => Number(x) / 1e18 / unit, coins = (x) => Number(x) / 1e18;
+              return Object.assign({
+                id: "e/" + id + "/" + coinAddr, kind: "evm", chain: id, net: ch.name, tag: (ch.native || "EVM") + (first ? "" : " · " + sym), order: i, name: v[0], symbol: v[1], image: imageOf(v[2]),
+                usd: /usd/i.test(sym), unit: sym, sale: per(v[4]), floor: per(v[5]), sold: coins(v[6]) + coins(v[7]), goal: SALE, graduated: v[10], price: per(v[11]),
+                reserve: (Number(v[8]) + Number(v[9])) / unit, owed: Number(v[12]) / unit, creator: v[3], coinAddr, marketAddr, factory: fac, unitScale: unit, curve,
+                trade: "app.html#coin-" + coinAddr, created: null
+              }, links);
+            }));
+            out.push(...rows);
+          }
         } catch (e) { S.notes.push(ch.name + " did not answer."); }
+      }
+      // option 1, the classic curve: one curve from the first coin, no floor, then an open pool
+      if (ethers.isAddress(ch.classic || "")) {
+        try {
+          const fac = ch.classic, F = new ethers.Contract(fac, CLASSIC_FACTORY, p), stableAddr = await F.stable();
+          const listed = Array.isArray(ch.classicPairs) && ch.classicPairs.length;
+          const pairs = listed ? ch.classicPairs.filter((a) => ethers.isAddress(a || "")) : [stableAddr];
+          for (const pair of pairs) {
+            const { sym, unit } = await token(pair);
+            const n = Number(listed ? await F.coinCountOf(pair) : await F.coinCount()), idx = [];
+            for (let i = n - 1; i >= 0 && idx.length < LIST_SIZE; i--) idx.push(i);
+            const rows = await Promise.all(idx.map(async (i) => {
+              const coinAddr = listed ? await F.coinsOfPair(pair, i) : await F.coins(i), marketAddr = await F.marketOf(coinAddr);
+              const C = new ethers.Contract(coinAddr, ["function name() view returns (string)", "function symbol() view returns (string)", "function balanceOf(address) view returns (uint256)"], p), M = new ethers.Contract(marketAddr, CLASSIC, p);
+              const v = await Promise.all([C.name(), C.symbol(), F.metadataURI(coinAddr).catch(() => ""), M.creator(), M.price(), M.realStable(), M.graduated(), M.virtualStable(), C.balanceOf(marketAddr)]);
+              const per = (x) => Number(x) / 1e18 / unit;
+              return Object.assign({
+                id: "e/" + id + "/" + coinAddr, kind: "evm", classic: true, chain: id, net: ch.name, tag: (ch.native || "EVM") + " · classic" + (sameAddr(pair, stableAddr) ? "" : " · " + sym), order: i, name: v[0], symbol: v[1], image: imageOf(v[2]),
+                usd: /usd/i.test(sym), unit: sym, sale: Number(v[7]) / unit / CLASSIC_SIDE, floor: null, sold: SUPPLY - Number(v[8]) / 1e18, goal: CLASSIC_CURVE, graduated: v[6], price: per(v[4]),
+                reserve: Number(v[5]) / unit, owed: 0, creator: v[3], coinAddr, marketAddr, factory: fac, unitScale: unit, curve: 0,
+                trade: "app.html#coin-" + coinAddr, created: null
+              }, links);
+            }));
+            out.push(...rows);
+          }
+        } catch (e) { S.notes.push(ch.name + " (classic curve) did not answer."); }
       }
     }
     return out;
   }
   async function evmDetail(c) {
-    const e = evm[c.chain], p = e.p, M = new ethers.Interface(MARKET), CI = new ethers.Interface(COIN);
+    const e = evm[c.chain], p = e.p, M = new ethers.Interface(c.classic ? CLASSIC : MARKET), CI = new ethers.Interface(COIN);
     const born = await bornAt(c);
     const tl = await logs(p, { address: c.marketAddr, topics: [[M.getEvent("Bought").topicHash, M.getEvent("Sold").topicHash]] }, born.block);
     const hl = await logs(p, { address: c.coinAddr, topics: [CI.getEvent("Transfer").topicHash] }, born.block).catch(() => null);
@@ -302,11 +371,13 @@
     tl.sort((a, b) => a.blockNumber - b.blockNumber || a.index - b.index);
     const trades = tl.map((l) => {
       const ev = M.parseLog(l), buy = ev.name === "Bought";
-      return { t: times[l.blockNumber] || 0, buy, coins: Number(ev.args.coins) / 1e18, value: Number(buy ? ev.args.stablePaid : ev.args.stableOut) / c.unitScale, who: buy ? ev.args.buyer : ev.args.seller, tx: l.transactionHash, price: 0 };
+      const coins = Number(c.classic ? (buy ? ev.args.coinsOut : ev.args.coinsIn) : ev.args.coins) / 1e18, value = Number(buy ? ev.args.stablePaid : ev.args.stableOut) / c.unitScale;
+      // on the classic curve a trade's own average price is shown: what was paid or received for each coin, the fee included
+      return { t: times[l.blockNumber] || 0, buy, coins, value, who: buy ? ev.args.buyer : ev.args.seller, tx: l.transactionHash, price: c.classic && coins > 0 ? value / coins : 0 };
     });
     // The number of coins sold after each trade, counted back from what is sold now, gives the price at that moment.
     let sold = c.sold;
-    for (let i = trades.length - 1; i >= 0; i--) { trades[i].price = priceAt(sold, c.sale, undefined, c.curve); sold += trades[i].buy ? -trades[i].coins : trades[i].coins; }
+    for (let i = trades.length - 1; i >= 0 && !c.classic; i--) { trades[i].price = priceAt(sold, c.sale, undefined, c.curve); sold += trades[i].buy ? -trades[i].coins : trades[i].coins; }
     let holders = null;
     if (hl) {
       const bal = {};
@@ -371,9 +442,9 @@
     } else {
       S.candles.setData([]); S.vol.setData([]); S.last = null; S.lastVol = null;
       note.hidden = false;
-      note.textContent = !d ? "Reading the trades from the chain…" : d.failed ? "The network did not return this coin's trades. Press Refresh to try again." : "No trades yet. The price is the fixed sale price, " + money(c.sale, c) + " a coin.";
+      note.textContent = !d ? "Reading the trades from the chain…" : d.failed ? "The network did not return this coin's trades. Press Refresh to try again." : c.classic ? "No trades yet. The curve starts at " + money(c.sale, c) + " a coin." : "No trades yet. The price is the fixed sale price, " + money(c.sale, c) + " a coin.";
     }
-    S.floorLine = S.candles.createPriceLine({ price: c.floor, color: FLOOR, lineWidth: 2, lineStyle: 0, axisLabelVisible: true, title: "floor" });
+    if (c.floor != null) S.floorLine = S.candles.createPriceLine({ price: c.floor, color: FLOOR, lineWidth: 2, lineStyle: 0, axisLabelVisible: true, title: "floor" });
     readout(S.last, S.lastVol);
   }
 
@@ -392,7 +463,7 @@
       '<button type="button" class="mk-row" role="listitem" data-id="' + esc(c.id) + '"' + (S.cur && S.cur.id === c.id ? ' aria-current="true"' : "") + ">" +
       '<span class="who">' + ava(c) + '<span class="nm"><b>' + esc(c.name) + '</b><small><span class="net">' + esc(c.tag) + "</span>" + esc(c.symbol) + (c.graduated ? ", graduated" : "") + "</small></span></span>" +
       '<span class="n">' + esc(money(c.price, c)) + '</span><span class="n">' + esc(money(c.price * SUPPLY, c)) + "</span>" +
-      '<span class="bar" title="' + esc(num(c.sold)) + ' of 800M sold"><i style="width:' + Math.min(100, c.sold / SALE * 100).toFixed(1) + '%"></i></span></button>').join("")
+      '<span class="bar" title="' + esc(num(c.sold)) + " of " + esc(num(c.goal || SALE)) + ' sold"><i style="width:' + Math.min(100, c.sold / (c.goal || SALE) * 100).toFixed(1) + '%"></i></span></button>').join("")
       : '<p class="mk-note">' + (S.coins.length ? "No coin matches that search." : "No coins have been launched yet. Launch the first one from the Solana or Ethereum page.") + "</p>";
     // while one network is still being read, say so: the list is not complete yet
     const note = $("#listNote"), said = (S.waiting ? ["Still reading " + S.waiting + "…"] : []).concat(S.notes);
@@ -414,11 +485,17 @@
     const vol = d && !d.failed ? d.trades.filter((t) => t.t >= day).reduce((s, t) => s + t.value, 0) : null;
     const cover = c.owed > 0 ? c.reserve / c.owed * 100 : null;
     $("#dStats").innerHTML =
-      stat("Price", money(c.price, c), c.sold < SALE ? "fixed until 800M are sold" : "on the curve") +
-      stat("Market cap", money(c.price * SUPPLY, c), "price × 1B coins") +
-      stat("Floor", money(c.floor, c), "paid on any sale", "floor") +
-      stat("Reserve", money(c.reserve, c), cover == null ? "nothing owed yet" : "owes " + money(c.owed, c) + ", " + cover.toFixed(1) + "% covered") +
-      stat("Sold", num(c.sold) + " coins", c.graduated ? "graduated" : (c.sold / SALE * 100).toFixed(1) + "% of the 800M sale") +
+      (c.classic
+        ? stat("Price", money(c.price, c), c.graduated ? "open pool" : "on the classic curve") +
+          stat("Market cap", money(c.price * SUPPLY, c), "price × 1B coins") +
+          stat("Floor", "None", "the price can fall to nearly zero") +
+          stat("In the pool", money(c.reserve, c), "what sellers are paid from") +
+          stat("Sold", num(c.sold) + " coins", c.graduated ? "curve complete" : (c.sold / CLASSIC_CURVE * 100).toFixed(1) + "% of the 793.1M curve")
+        : stat("Price", money(c.price, c), c.sold < SALE ? "fixed until 800M are sold" : "on the curve") +
+          stat("Market cap", money(c.price * SUPPLY, c), "price × 1B coins") +
+          stat("Floor", money(c.floor, c), "paid on any sale", "floor") +
+          stat("Reserve", money(c.reserve, c), cover == null ? "nothing owed yet" : "owes " + money(c.owed, c) + ", " + cover.toFixed(1) + "% covered") +
+          stat("Sold", num(c.sold) + " coins", c.graduated ? "graduated" : (c.sold / SALE * 100).toFixed(1) + "% of the 800M sale")) +
       stat("Volume, 24h", vol == null ? "…" : money(vol, c), d && !d.failed ? d.trades.filter((t) => t.t >= day).length + " trades" : "") +
       stat("Trades", d && !d.failed ? String(d.trades.length) + (d.cut ? "+" : "") : "…", d && d.cut ? "the newest read" : "in the history read") +
       stat("Holders", d && d.holders ? String(d.holders.filter((h) => h.who !== c.marketAddr).length) + (d.more ? "+" : "") : "…", d && d.more ? "the 20 largest are listed" : "");
@@ -434,19 +511,29 @@
     if (S.tab === "trades") {
       const rows = d.trades.slice().reverse().slice(0, 200).map((t) => "<tr><td>" + esc(t.t ? ago(t.t) + " ago" : "–") + '</td><td><span class="side ' + (t.buy ? "buy" : "sell") + '">' + (t.buy ? "Buy" : "Sell") + '</span></td><td class="r">' + esc(money(t.value, c)) +
         '</td><td class="r">' + esc(num(t.coins)) + '</td><td class="r">' + esc(money(t.price, c)) + "</td><td>" + who(c, t.who) + "</td><td>" + (c.txUrl(t.tx) ? '<a href="' + esc(c.txUrl(t.tx)) + '" target="_blank" rel="noopener">view</a>' : esc(short(t.tx))) + "</td></tr>").join("");
-      pane.innerHTML = rows ? '<div class="mk-tablewrap"><table class="mk-table"><thead><tr><th>When</th><th>Side</th><th class="r">Value</th><th class="r">Coins</th><th class="r">Price after</th><th>Wallet</th><th>Transaction</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
+      pane.innerHTML = rows ? '<div class="mk-tablewrap"><table class="mk-table"><thead><tr><th>When</th><th>Side</th><th class="r">Value</th><th class="r">Coins</th><th class="r">' + (c.classic ? "Price paid" : "Price after") + '</th><th>Wallet</th><th>Transaction</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
         (d.cut ? '<p class="mk-note">Showing the newest trades. Older ones are on the chain but are not read here.</p>' : "")
         : '<p class="mk-note">No trades yet.</p>';
     } else if (S.tab === "holders") {
       if (!d.holders) { pane.innerHTML = '<p class="mk-note">The network did not return the holders. Press Refresh to try again.</p>'; return; }
-      const rows = d.holders.slice(0, 50).map((h, i) => "<tr><td class=\"r\">" + (i + 1) + "</td><td>" + (h.who === c.marketAddr ? esc(short(h.who)) + '<span class="tag">not sold yet, held by the launchpad</span>' : who(c, h.who)) +
-        '</td><td class="r">' + esc(num(h.coins)) + '</td><td class="r">' + (h.coins / SUPPLY * 100).toFixed(2) + '%</td><td class="r">' + esc(money(h.coins * c.floor, c)) + "</td></tr>").join("");
-      pane.innerHTML = '<div class="mk-tablewrap"><table class="mk-table"><thead><tr><th class="r">#</th><th>Wallet</th><th class="r">Coins</th><th class="r">Share of supply</th><th class="r">Worth at the floor</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
+      const rows = d.holders.slice(0, 50).map((h, i) => "<tr><td class=\"r\">" + (i + 1) + "</td><td>" + (h.who === c.marketAddr ? esc(short(h.who)) + '<span class="tag">' + (c.classic ? "not sold yet, held by the curve" : "not sold yet, held by the launchpad") + "</span>" : who(c, h.who)) +
+        '</td><td class="r">' + esc(num(h.coins)) + '</td><td class="r">' + (h.coins / SUPPLY * 100).toFixed(2) + '%</td><td class="r">' + esc(money(h.coins * (c.classic ? c.price : c.floor), c)) + "</td></tr>").join("");
+      pane.innerHTML = '<div class="mk-tablewrap"><table class="mk-table"><thead><tr><th class="r">#</th><th>Wallet</th><th class="r">Coins</th><th class="r">Share of supply</th><th class="r">' + (c.classic ? "Worth at the price now" : "Worth at the floor") + '</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
         (d.more ? '<p class="mk-note">The 20 largest accounts are listed.</p>' : "") + (d.approx ? '<p class="mk-note">The network would not list the holders, so this list is built from the trades above. Coins sent from wallet to wallet outside the launchpad are not counted.</p>' : "");
     } else {
       const hs = d.holders ? d.holders.filter((h) => h.who !== c.marketAddr) : null, top = hs && hs.length ? hs[0].coins / SUPPLY * 100 : null;
       const mine = hs ? (hs.find((h) => h.who === c.creator) || { coins: 0 }).coins / SUPPLY * 100 : null;
       const li = (ok, title, text) => '<li class="' + (ok == null ? "na" : ok ? "ok" : "no") + '"><span class="st">' + (ok == null ? "n/a" : ok ? "ok" : "FAIL") + "</span><span>" + esc(title) + "<small>" + esc(text) + "</small></span></li>";
+      if (c.classic) {
+        pane.innerHTML = '<ul class="mk-checks">' +
+          li(null, "No floor", "This coin is on the classic curve. Its price is set only by buying and selling and can fall to nearly zero. The pool holds " + money(c.reserve, c) + ".") +
+          li(null, "The largest wallet", top == null ? "The holders could not be read." : "The largest wallet holds " + top.toFixed(2) + "% of the supply. The classic curve has no wallet limit.") +
+          li(null, "What the creator holds", mine == null ? "The holders could not be read." : "The creator's wallet holds " + mine.toFixed(2) + "% of the supply.") +
+          (c.kind === "sol" ? li(d.locked ? d.locked.mint : null, "Nobody can make more coins", d.locked ? (d.locked.mint ? "No wallet holds the right to mint this coin." : "The mint is controlled by another address.") : "Could not be read.")
+            : li(d.supply == null ? null : Math.abs(d.supply - SUPPLY) < 1, "The supply is fixed at 1 billion", d.supply == null ? "Could not be read." : "The coin's contract reports " + num(d.supply) + " coins.")) +
+          "</ul>";
+        return;
+      }
       pane.innerHTML = '<ul class="mk-checks">' +
         li(c.owed > 0 ? c.reserve >= c.owed : null, "The reserve covers every coin at the floor", "It holds " + money(c.reserve, c) + " and owes " + money(c.owed, c) + " if every holder sold now.") +
         li(c.floor >= c.sale, "The floor has never gone down", "The floor is " + money(c.floor, c) + ". The sale price was " + money(c.sale, c) + ".") +
@@ -478,7 +565,10 @@
     };
     try {
       await Promise.all([
-        loadSolana().catch(() => { S.notes.push((SOL && SOL.name || "Solana") + " did not answer."); return []; }).then(take(0)),
+        Promise.all([
+          loadSolana().catch(() => { S.notes.push((SOL && SOL.name || "Solana") + " did not answer."); return []; }),
+          loadSolanaClassic().catch(() => { S.notes.push("Solana (classic curve) did not answer."); return []; })
+        ]).then((parts) => parts[0].concat(parts[1])).then(take(0)),
         loadEvm().catch(() => []).then(take(1))]);
     } finally { S.waiting = ""; }
     setCoins((got[0] || []).concat(got[1] || []));
