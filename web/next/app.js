@@ -536,7 +536,7 @@
     const wb = $("#walletBtn");
     wb.classList.toggle("on", !!S.account);
     $("#walletTxt").textContent = S.account ? short(S.account) + (S.bal ? " · " + fUsd(S.bal.stable) : "") : "Connect wallet";
-    const faucet = S.cfg && S.cfg.faucet && S.account ? ' <button class="linkbtn" data-act="faucet">Get 10,000 test ' + esc(S.stable ? S.stable.symbol : "USD") + "</button>" : "";
+    const faucet = S.cfg && S.cfg.faucet && S.account ? ' <button class="linkbtn" data-act="faucet">Get 10,000 test ' + esc(S.stable ? S.stable.symbol : "USD") + '</button> <button class="linkbtn" data-act="faucet" data-v="1000000">Get 1,000,000</button>' : "";
     $("#foot").innerHTML = (S.cfg ? "Network: " + esc(S.cfg.name) + ". Factory <span class=\"addr\">" + esc(S.cfg.factory) + "</span>." : "No network configured.") + faucet +
       " Not audited. Use at your own risk. <a class=\"linkbtn\" href=\"whitepaper.html\">White paper</a> <a class=\"linkbtn\" href=\"https://x.com/landingpadfun\" rel=\"noopener\">X</a> <a class=\"linkbtn\" href=\"https://t.me/landingpadfun\" rel=\"noopener\">Telegram</a> <a class=\"linkbtn\" href=\"https://github.com/w8nwzbf9h5-svg/jisr-launchpad\" rel=\"noopener\">GitHub</a> <a class=\"linkbtn\" href=\"./#contact\">Contact us</a>";
     renderXfers();
@@ -1092,11 +1092,12 @@
       toast(done);
     });
   }
-  async function faucet() {
+  async function faucet(n) {
+    const amt = /^\d{1,9}$/.test(n || "") ? BigInt(n) : 10000n;
     await run("Test money", async () => {
       const t = new ethers.Contract(S.stable.addr, ERC20_ABI, S.signer);
-      await (await t.mint(S.account, 10000n * 10n ** BigInt(S.stable.dec))).wait();
-      toast("10,000 test " + S.stable.symbol + " added to your wallet.");
+      await (await t.mint(S.account, amt * 10n ** BigInt(S.stable.dec))).wait();
+      toast(Number(amt).toLocaleString("en-US") + " test " + S.stable.symbol + " added to your wallet.");
     });
   }
 
@@ -1125,7 +1126,7 @@
     else if (a === "sell") doSell();
     else if (a === "claimCreator") simpleTx("Pay the creator", "claimCreatorFees", "Creator fees paid to the creator.");
     else if (a === "sweepPlatform") simpleTx("Pay the launchpad", "sweepPlatformFees", "Launchpad fees paid to the launchpad wallet.");
-    else if (a === "faucet") faucet();
+    else if (a === "faucet") faucet(b.dataset.v);
     else if (a === "clearPhoto") { $("#lImgFile").value = ""; setPhoto(null); }
   });
   $("#lImgFile").addEventListener("change", async e => {
