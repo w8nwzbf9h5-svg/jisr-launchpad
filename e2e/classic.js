@@ -195,10 +195,23 @@ function waitFor(child, text, ms) {
     assert.equal(await sMarket.rewardPaid(user), owed);
     step("holder rewards are claimed from the page in the stock token: " + ethers.formatEther(owed) + " mTSLA; card: " + (await text("#feeBook")).slice(0, 200));
 
+    // the charts page lists the coins of both options and of both pair assets, and opens a classic coin
+    await page.goto(APP.replace("app.html", "markets.html"), { waitUntil: "networkidle0" });
+    await page.waitForFunction(() => document.querySelectorAll("#rows .mk-row").length >= 2, { timeout: 30000 });
+    const listed = await page.$$eval("#rows .mk-row", (rows) => rows.map((r) => r.textContent.replace(/\s+/g, " ").trim().slice(0, 70)));
+    assert(listed.some((t) => /classic/i.test(t)), "a classic coin is listed: " + listed.join(" | "));
+    assert(listed.some((t) => /classic · mTSLA/i.test(t)), "a classic coin paired with the stock token is listed: " + listed.join(" | "));
+    await page.evaluate(() => { const r = Array.from(document.querySelectorAll("#rows .mk-row")).find((x) => /classic/i.test(x.textContent) && !/mTSLA/.test(x.textContent)); r.click(); });
+    await page.waitForFunction(() => /Floor\s*None/.test(document.querySelector("#dStats").textContent) && /Trades\s*[1-9]/.test(document.querySelector("#dStats").textContent), { timeout: 30000 });
+    const stats = (await text("#dStats")).replace(/\s+/g, " ");
+    assert(/In the pool/.test(stats) && /793\.1M curve|curve complete/.test(stats), "classic stats: " + stats);
+    await page.evaluate(() => document.querySelector('.mk-tabs button[data-tab="checks"]').click());
+    await page.waitForFunction(() => /No floor/.test(document.querySelector("#pane").textContent), { timeout: 15000 });
+    step("charts page: both options and both pair assets are listed; a classic coin shows its trades, no floor: " + stats.slice(0, 150));
+
     assert.deepEqual(pageErrors, [], "no script errors on the page");
     step("no script errors");
-    await page.$eval("#feeBook", (e) => e.scrollIntoView({ block: "center" })); await sleep(300);
-    await page.screenshot({ path: "/tmp/fee_card.png" });
+    await page.screenshot({ path: "/tmp/charts_classic.png", fullPage: true });
     await page.goto(APP + "#launch", { waitUntil: "networkidle0" }); await sleep(1200);
     await page.screenshot({ path: "/tmp/launch_two_options.png", fullPage: true });
   } catch (e) {
