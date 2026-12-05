@@ -1,0 +1,60 @@
+{
+ "network": "solana-devnet",
+ "program": "FLRUDiWr8DfhZEz9cfpSdqzupFRpV8EquxRQZq6TKwxB",
+ "market": "BKd5Fm52SezRKEPBeJVsRnDAXfx5VuNPW96uLhGRhaSt",
+ "baseMint": "VNkAeBEA3wQp6YDDbygNk6K3U8NWmmH3ovc6zZ2Q4hM",
+ "quoteMint": "7htv5MzTssaQvg83SnnyY6DyKjC8v4oxoyJHV6Ctprdf",
+ "ruleHash": "237fc34abe150b800c5f41c0835fc0b051fc3af48428a6dc06c256957b6fd5dc",
+ "params": {
+  "feeBps": 30,
+  "lotSize": 1000000,
+  "maxTick": 100000,
+  "minTick": 1,
+  "referenceTick": 100,
+  "replacements": 32,
+  "settleGrace": 604800,
+  "sideCap": 16,
+  "tickQuote": 10000,
+  "window": 300
+ },
+ "deployedAt": "2026-12-01T16:11:19.237Z",
+ "final": true,
+ "programBytes": 432056,
+ "liveRun": {
+  "balancesExact": true,
+  "batch": 0,
+  "fills": [
+   30,
+   30,
+   0,
+   20,
+   40
+  ],
+  "fullSide": {
+   "batch": 1,
+   "dustOrders": 16,
+   "largerAccepted": true,
+   "priceTick": 100,
+   "replacedIndex": 15,
+   "sameSizeRefused": 6004,
+   "settle": "wgwpjZ6s7VjDxMKSEQ8uAV1KhcQh8dEtnwa4J1eZk3GmdiRDsLFUPyKUwo769nF7aunEX5Jq8RBonjSo2TXAaMP",
+   "settleComputeUnits": 44595,
+   "volume": 20
+  },
+  "priceTick": 100,
+  "refused": {
+   "beforeClose": 6006,
+   "higherPrice": 6009,
+   "moreVolume": 6010,
+   "movedLot": 6011
+  },
+  "settle": "4NfXXSBL7AGNimyK8DJVJtdrngEaqPfsb9ekwS7bWi9mJu3pK4GHZzDGFHcd6wRXpstqgKEoHc4LAP4Y13S9pekb",
+  "settleComputeUnits": 14534,
+  "volume": 60
+ },
+ "note": "Test network. Test tokens with no value. Not audited.",
+ "baseVault": "8TjaEydt4ZW6BAhujsvnbeiNtY8WfyYxms8hktaZGfUN",
+ "quoteVault": "Gb62Bp1yHwgzRuDHkQ9QuQbMfiLJQK2eVza5wM6udXMA",
+ "genesis": 1796140872,
+ "marketId": 1
+}

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoEF report: a Solana token investigated from the chain</title>
+<meta name="description" content="A paid PoEF report on a Solana token: the contract, the 100 largest holders, bundles and snipers at launch, the creator's past tokens, trading patterns, linked and fresh wallets, and a score out of 100. Paid in USDC, confirmed on the chain.">
+<link rel="icon" href="poef-mark.svg" type="image/svg+xml">
+<link rel="canonical" href="https://landingpad.fun/report">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PoEF report: a Solana token investigated from the chain">
+<meta property="og:description" content="Holders, bundles, snipers, the creator's past tokens, trading patterns and a score out of 100. Paid in USDC.">
+<meta property="og:url" content="https://landingpad.fun/report">
+<meta property="og:image" content="https://landingpad.fun/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@landingpadfun">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#080D16;--surface:#101827;--raised:#172233;--line:#243047;--ink:#EAF0F8;--muted:#9AA8BB;--gold:#D4B46E;--gold2:#E9D19A;--pass:#35C69A;--warn:#E4AD55;--fail:#E05260;--sci:#4D9DE0;--pred:#A78BFA}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.6 "Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1240px;margin:0 auto;padding:22px 20px 80px}
+a{color:var(--gold)}a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+.back{display:inline-block;margin:0 0 22px;font-weight:600;text-decoration:none}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(30px,5.4vw,48px);line-height:1.06;max-width:18ch;font-weight:700}
+h2{font-size:24px;line-height:1.2;margin:0 0 4px;font-weight:700}
+h3{font-size:16px;font-weight:600}
+p{margin:0 0 12px;max-width:66ch}.lede{color:#B4BCCD;font-size:18px;margin-top:14px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.mono{font-family:"IBM Plex Mono",monospace;font-size:13px;word-break:break-all}
+.btn{background:var(--gold);color:#15110a;border:0;border-radius:10px;padding:13px 18px;font:700 15px "Inter",sans-serif;cursor:pointer;text-decoration:none;display:inline-block}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:8px}
+.try{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 8px;max-width:720px}
+.try input{flex:1 1 320px;background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:14px 16px;font:500 15px "IBM Plex Mono",monospace}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;margin-top:20px}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:16px}
+.tier{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--raised);display:flex;flex-direction:column;gap:8px}
+.tier.full{border-color:rgba(212,175,55,.6);background:linear-gradient(180deg,rgba(212,175,55,.08),rgba(212,175,55,0) 70%),var(--raised)}
+.tier .price{font:700 28px "Space Grotesk",sans-serif}
+.tier ul{margin:0 0 8px;padding-left:18px;color:#C9D0DD;font-size:14px}.tier li{margin:0 0 4px}
+.tier .btn{margin-top:auto}
+.pay{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start}
+@media (max-width:700px){.pay{grid-template-columns:1fr}}
+.qr{background:#fff;border-radius:14px;padding:12px;width:244px;height:244px}
+.qr svg,.qr img{width:220px;height:220px;display:block}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:6px 14px;font-size:15px;margin:10px 0 14px}
+.kv dt{color:var(--muted)}.kv dd{margin:0}
+.copy{background:none;border:1px solid var(--line);color:var(--muted);border-radius:6px;font:500 12px Inter;padding:2px 8px;margin-left:6px;cursor:pointer}
+.wait{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--warn);font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--warn);animation:p 1.4s infinite}
+@keyframes p{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+.ok{color:var(--pass)}
+/* the report */
+.hero{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;padding:26px;border:1px solid rgba(212,175,55,.45);border-radius:18px;background:radial-gradient(120% 140% at 100% 0,rgba(212,175,55,.13),rgba(212,175,55,0) 55%),var(--surface);margin-top:8px}
+@media (max-width:700px){.hero{grid-template-columns:1fr}}
+.hero .name{font:700 34px/1.1 "Space Grotesk",sans-serif}
+.seal{width:168px;height:168px;position:relative}
+.seal svg{width:100%;height:100%}
+.seal .n{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 46px/1 "Space Grotesk",sans-serif;color:var(--gold2)}
+.seal .n small{font:600 11px Inter;color:var(--muted);letter-spacing:.06em;margin-top:6px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+section.part{margin-top:34px}
+section.part>header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font:700 22px "Space Grotesk",sans-serif}
+.stat span{color:var(--muted);font-size:13px}
+.row{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.row:first-child{border-top:0}
+.row small{display:block;color:var(--muted);font-size:13px}
+.tag{flex:none;min-width:58px;text-align:center;font:600 12px Inter;border-radius:6px;padding:3px 6px;margin-top:2px}
+.tag.pass{color:var(--pass);background:rgba(0,225,179,.1)}.tag.warn{color:var(--warn);background:rgba(242,184,75,.12)}.tag.fail{color:var(--fail);background:rgba(255,107,107,.12)}.tag.gold{color:var(--gold2);background:rgba(212,175,55,.12)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--muted);font-weight:500;font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:6px 8px;border-bottom:1px solid rgba(35,42,56,.6);vertical-align:top}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{max-height:440px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.scroll thead th{position:sticky;top:0;background:var(--surface)}
+.chart{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}
+.chart svg{width:100%;height:180px;display:block}
+.loading{color:var(--muted);padding:12px 0}
+.passes{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.passes .actions{margin-top:8px}.passuse{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.passuse input{flex:1 1 220px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:500 13px "IBM Plex Mono",monospace}
+.chart .cl{fill:#8D96A8;font:500 13px Inter,sans-serif}.chart .cv{fill:#ECEFF5;font:600 13px Inter,sans-serif}.chart .dn{fill:#F1D77A;font:700 22px "Space Grotesk",sans-serif}
+.chart svg{width:100%;height:auto}.chart .mark{cursor:pointer}.chart .mark:hover rect,.chart .mark:hover circle{opacity:.8;stroke:#fff;stroke-width:1}
+.stack{display:flex;height:26px;border-radius:8px;overflow:hidden;background:#1a2030}.stack .seg{height:100%;cursor:pointer;min-width:2px}.stack .seg:hover{filter:brightness(1.25)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px;color:#B4BCCD}.legend span{display:inline-flex;align-items:center;gap:6px;cursor:default}.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}.legend b{color:#ECEFF5}
+.legend.col{flex-direction:column;justify-content:center}.chart.donut{display:flex;flex-wrap:wrap;align-items:center;gap:22px}.chart.donut svg{width:190px;height:190px;flex:none}
+.tipbox{position:fixed;z-index:100;pointer-events:none;background:#0B0E14;border:1px solid rgba(212,175,55,.6);color:#ECEFF5;font:500 13px Inter,sans-serif;padding:7px 10px;border-radius:8px;max-width:320px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.verdict{display:flex;gap:20px;align-items:center;border:2px solid;border-radius:16px;padding:18px 20px;background:var(--surface);margin-bottom:16px}.verdict .vscore{font:700 44px/1 "Space Grotesk",sans-serif;text-align:center}.verdict .vscore small{display:block;font:600 12px Inter;color:var(--muted)}.verdict p{margin:6px 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media (max-width:700px){.two{grid-template-columns:1fr}}.vl{margin:8px 0;padding-left:18px}.vl li{margin:0 0 6px}.vl.bad li::marker{color:var(--fail)}.vl.good li::marker{color:var(--pass)}
+.sample{margin:28px 0 0;max-width:720px}.sample img{width:100%;height:auto;max-height:520px;object-fit:cover;object-position:top;border:1px solid rgba(212,175,55,.45);border-radius:14px;display:block}.sample figcaption{color:var(--muted);font-size:14px;margin-top:8px}
+.coin{display:inline-flex;align-items:center;gap:10px}.coin img,.coin .noimg{width:28px;height:28px;border-radius:50%;object-fit:cover;background:var(--raised);flex:none;display:inline-block}
+.err{color:var(--fail)}
+.locked{color:var(--muted);border:1px dashed var(--line);border-radius:12px;padding:14px 16px}
+.note{margin-top:40px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--muted);font-size:13px}
+@media print{
+  body.trial main{display:none!important}
+  body.trial::after{content:"The free PoEF report is shown on landingpad.fun only. The $10 full investigation can be saved as a PDF.";display:block;padding:40px;font:600 16px Inter,sans-serif;color:#EAF0F8}
+}
+</style>
+<link rel="stylesheet" href="report-atlas.css?v=562b49aa">
+<link rel="stylesheet" href="skin/lp-skin.css"><script defer src="skin/lp-skin.js"></script>
+</head>
+<body>
+<script src="site-header.js?v=1a6307df"></script>
+<main>
+<a class="back noprint" href="check.html"><img src="poef-mark.svg" width="22" height="22" alt="" style="vertical-align:-5px;margin-right:8px">PoEF Check</a>
+
+<div id="start">
+  <div class="wbar noprint" id="wbar"></div>
+  <h1>Investigate a Solana token before you buy</h1>
+  <p class="lede">A PoEF report reads the token from the chain: what its contract allows, who holds it, who bought in the launch block, what its creator launched before, and whether its volume looks real. Every number links to where it was read.</p>
+  <form class="try" id="form">
+    <label class="muted small" for="ca" style="flex-basis:100%">Solana token mint address</label>
+    <input id="ca" placeholder="Paste a mint address" autocomplete="off" spellcheck="false" required>
+    <button class="btn" type="submit">Continue</button>
+  </form>
+  <div id="pick" aria-live="polite"></div>
+  <figure class="sample">
+    <a href="report-pages.html"><img src="../report-pages/p-03.jpg" width="1288" height="911" alt="Page 3 of a sample full report: the PoEF command center for Quantum Inu (QI)" loading="lazy"></a>
+    <figcaption>A real full report: Quantum Inu (QI), read on December 4, 2026. <a href="report-pages.html">See all 85 pages</a> or <a href="../report-pages/PoEF-sample-report-QI.pdf" download>download the PDF</a>.</figcaption>
+  </figure>
+</div>
+
+<div id="paybox" aria-live="polite"></div>
+<div id="report" aria-live="polite"></div>
+
+<div class="note">PoEF reports describe what can be read from the chain and from public market data at the time shown. They describe what happened and what a contract allows, not what anyone will do, and they say nothing about future prices. Not financial advice. Rule set 0.1. Payments are in USDC on Solana to Landing Pad's wallet <span class="mono">4tk7ARArYfYGLQsjSC3rEdkmeegQyorn2TLmQFEmUaP5</span>; the report opens when the payment is confirmed on the chain. Keep your report link: it is the key to your report for 90 days.</div>
+</main>
+<script src="../vendor/qrcode.js?v=18ae399f"></script>
+<script src="../vendor/solana-web3.iife.min.js?v=ecfdbe55" defer></script>
+<script src="report-atlas.js?v=be689004"></script>
+<script src="report-export.js?v=e8903808"></script>
+<script src="report-intel.js?v=bed77e8d"></script>
+<script src="report-page.js?v=9f720ddd"></script>
+</body>
+</html>

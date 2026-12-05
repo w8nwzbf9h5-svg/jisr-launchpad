@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Landing Pad">
+<meta property="og:title" content="Landing Pad: coins with a floor that is paid for in advance">
+<meta property="og:description" content="One fixed price for everyone, and a reserve nobody can withdraw. Operate the model and read the proof live from the chain. Public test.">
+<meta property="og:image" content="https://landingpad.fun/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@landingpadfun">
+<title>Landing Pad · Solana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=867d74d8">
+<style>
+.card h2{font-size:18px;font-weight:700;margin:0 0 8px}
+.photo-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.photo-row .ava img{width:100%;height:100%;object-fit:cover}
+.photo-link{margin-top:8px}
+.netlabel{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+</style>
+<meta name="description" content="Launch and trade test coins on Solana devnet with Landing Pad: one fixed price, a reserve-backed floor, sell back at any time. Public test with test money.">
+<link rel="canonical" href="https://landingpad.fun/solana">
+<meta property="og:url" content="https://landingpad.fun/solana">
+<link rel="stylesheet" href="skin/lp-skin.css"><script defer src="skin/lp-skin.js"></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <button class="brand" data-act="nav" data-v="board" aria-label="Landing Pad on Solana, go to the board"><b>LANDING</b><i></i><span>pad</span></button>
+    <nav aria-label="Main">
+      <a href="./">Home</a>
+      <button data-act="nav" data-v="board">Board</button>
+      <button data-act="nav" data-v="launch">Launch a coin</button>
+      <a href="markets.html">Charts</a>
+      <a href="app.html">Ethereum networks</a>
+      <a href="whitepaper.html">White paper</a>
+      <a href="poef.html" translate="no">PoEF</a>
+    </nav>
+    <div class="right">
+      <div class="hsoc" translate="no"><a class="hs-tg" href="https://t.me/landingpadfun" target="_blank" rel="noopener" aria-label="Landing Pad on Telegram"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></a><a class="hs-x" href="https://x.com/landingpadfun" target="_blank" rel="noopener" aria-label="Landing Pad on X"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg></a><a class="hs-yt" href="https://www.youtube.com/@landingpadfun" target="_blank" rel="noopener" aria-label="Landing Pad on YouTube"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a><a class="hs-tt" href="https://www.tiktok.com/@landingpadfun" target="_blank" rel="noopener" aria-label="Landing Pad on TikTok"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a><a class="hs-gh" href="https://github.com/w8nwzbf9h5-svg/jisr-launchpad" target="_blank" rel="noopener" aria-label="Landing Pad on GitHub"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></div>
+      <span class="netlabel">Solana</span>
+      <button class="wbtn" id="walletBtn" data-act="connect"><span class="dot"></span><span id="walletTxt">Connect Phantom</span></button>
+    </div>
+  </div>
+</header>
+<div class="strip"><div class="wrap" id="stripTxt"></div></div>
+
+<main class="wrap">
+
+<section id="v-setup"><div class="empty">Loading…</div></section>
+
+<section id="v-board" hidden>
+  <div class="hero">
+    <h1>Launch a coin with a floor that is <em>covered 100%.</em></h1>
+    <p>Every coin is sold at one fixed price, and the money stays in a reserve that nobody can withdraw. Any holder can sell back at the floor price at any time.</p>
+    <div class="cta"><button class="btn primary" data-act="nav" data-v="launch">Launch a coin</button><a class="btn" href="whitepaper.html">How it works</a></div>
+    <div class="spec">
+      <div><span class="label">Sale price</span><strong>Fixed, $100K market cap</strong><small>Same price for everyone. No early discount.</small></div>
+      <div><span class="label">Trading fee</span><strong>1.25% per trade</strong><small>Creator 0.30 · floor reserve 0.45 · launchpad 0.50. Test markets made before 3 December charge 5%.</small></div>
+      <div><span class="label">Pay with</span><strong id="specPay">Test dollars</strong><small id="specNet">On Solana</small></div>
+      <div><span class="label">Wallet limit</span><strong>2.5% of supply</strong><small>Checked on each plain buy, on the buyer's main coin account, the creator included. On Solana, coins moved to another account are not counted, so one person can hold more. No limit on protected buys</small></div>
+    </div>
+  </div>
+  <div class="boardhead">
+    <h2>Coins on the board</h2>
+    <button class="btn" data-act="refresh">Refresh</button>
+  </div>
+  <div class="board">
+    <div class="cols label"><span></span><span>Coin</span><span>Market cap</span><span>Sale progress</span><span style="text-align:right">Status</span></div>
+    <div id="rows"><div class="empty">Loading coins…</div></div>
+  </div>
+  <div id="adminBox"></div>
+</section>
+
+<section id="v-coin" hidden></section>
+
+<section id="v-launch" hidden>
+  <div class="page">
+    <h1>Launch a coin</h1>
+    <p>Every coin launches on the same terms, so buyers know what they are getting. You choose the name, the picture and the links. Launching sends one transaction from your wallet.</p>
+    <div class="lgrid">
+      <div class="form card">
+        <div class="field"><label for="lName">Coin name</label><input type="text" id="lName" maxlength="32" placeholder="Desert Rocket" autocomplete="off"></div>
+        <div class="field"><label for="lTicker">Ticker</label><input type="text" id="lTicker" maxlength="10" placeholder="DRKT" autocomplete="off" style="text-transform:uppercase;font-family:var(--mono)"></div>
+        <div class="field"><label for="lImgFile">Picture, optional</label>
+          <div class="photo-row"><span class="ava" id="lImgPrev" aria-hidden="true">?</span><input type="file" id="lImgFile" accept="image/png,image/jpeg,image/webp,image/gif"><button class="linkbtn" type="button" data-act="clearPhoto" id="lImgClear" hidden>Remove</button></div>
+          <div class="hint" id="lImgHint">Choose a picture from your device. It is shrunk to a small square and stored with the coin.</div>
+          <input type="text" id="lImg" class="photo-link" maxlength="120" placeholder="or paste a picture link: https://…/picture.png" autocomplete="off" aria-label="Picture link, instead of a file">
+        </div>
+        <div class="field"><label for="lDesc">Description, optional</label><textarea id="lDesc" maxlength="160" placeholder="What is this coin about?"></textarea><div class="hint">Solana keeps a coin's description and links in 400 bytes in total, so keep them short.</div></div>
+        <div class="field"><label for="l-x">X (Twitter) link, optional</label><input type="text" id="l-x" maxlength="80" placeholder="https://x.com/yourcoin" autocomplete="off"></div>
+        <div class="field"><label for="l-telegram">Telegram link, optional</label><input type="text" id="l-telegram" maxlength="80" placeholder="https://t.me/yourcoin" autocomplete="off"></div>
+        <div class="field"><label for="l-website">Website, optional</label><input type="text" id="l-website" maxlength="80" placeholder="https://yourcoin.com" autocomplete="off"></div>
+        <div class="err" id="lErr" role="alert" hidden></div>
+        <button class="btn primary wide" type="button" data-act="launch">Launch the coin</button>
+        <div class="hint">Launching is one transaction and costs about 0.03 SOL: the network's charge for the coin's accounts, including the one wallets read its name from. You receive no coins: you buy at the sale price like everyone else. Wallets show the name at once; the picture follows after the site is next published.</div>
+      </div>
+      <div class="card">
+        <span class="label">Launch terms, fixed for every coin</span>
+        <div class="kv"><span>Total supply</span><b class="num">1,000,000,000</b></div>
+        <div class="kv"><span>Sold in the sale</span><b class="num">800,000,000</b></div>
+        <div class="kv"><span>Graduation</span><b class="num">When the sale sells out</b></div>
+        <div class="kv"><span>Trading fee</span><b class="num" id="tFee">1.25%</b></div>
+        <div class="kv"><span>Your creator share</span><b class="num" id="tFeeCreator">0.30% of every trade</b></div>
+        <div class="kv"><span>To the floor reserve</span><b class="num" id="tFeeReserve">0.45%</b></div>
+        <div class="kv"><span>Launchpad share</span><b class="num" id="tFeePlatform">0.50%</b></div>
+        <div class="kv"><span>Most one wallet can hold</span><b class="num">2.5% of supply per buy account (on Solana not checked on transfers), no limit on protected buys</b></div>
+        <div class="kv"><span>Who can withdraw the reserve</span><b class="num">Nobody</b></div>
+        <p class="hint" id="lTerms"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer id="foot"></footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="../vendor/solana-web3.iife.min.js?v=ecfdbe55"></script>
+<script src="../solana/config.js?v=d67e5190"></script>
+<script src="../solana/jisr-solana.js?v=0352570d"></script>
+<script src="../solana/fairness.js?v=05b48264"></script>
+<script src="../solana/risk.js?v=90d36345"></script>
+<script src="../solana/app.js?v=69b9ac52"></script>
+<script src="visits.js?v=04b65a9c" defer></script>
+<script src="mc.js" defer></script>
+<p id="rights-notice" style="margin:0;padding:14px 20px;font:13px/1.5 system-ui,sans-serif;color:#9fb2c8;background:#08111e;border-top:1px solid #1f3350;text-align:center">© 2026 Landing Pad. All rights reserved. This site and the PoEF study (its text, method descriptions, figures, data and results) are proprietary, protected works. No licence is granted. Copying, republishing, reusing or building on any part of them without prior written permission is prohibited, and whoever does so bears legal responsibility.</p>
+</body>
+</html>
