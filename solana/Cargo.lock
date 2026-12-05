@@ -2407,6 +2407,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "jisr-casino"
+version = "0.1.0"
+dependencies = [
+ "anchor-lang",
+ "anchor-spl",
+ "jisr-math",
+]
+
+[[package]]
 name = "jisr-hook"
 version = "0.1.0"
 dependencies = [

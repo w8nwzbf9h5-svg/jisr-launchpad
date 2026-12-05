@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/jisr-math", "programs/jisr", "programs/jisr-hook"]
+members = ["crates/jisr-math", "programs/jisr", "programs/jisr-hook", "programs/jisr-casino"]
 resolver = "2"
 
 [profile.release]

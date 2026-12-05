@@ -13,6 +13,8 @@
 //! All rounding favours the reserve.
 #![cfg_attr(not(test), no_std)]
 
+pub mod casino;
+
 /// Base units in one coin (6 decimals).
 pub const COIN: u64 = 1_000_000;
 pub const COIN_DECIMALS: u8 = 6;
