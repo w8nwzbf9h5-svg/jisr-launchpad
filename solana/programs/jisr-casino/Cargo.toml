@@ -1,0 +1,26 @@
+[package]
+name = "jisr-casino"
+version = "0.1.0"
+edition = "2021"
+license-file = "../../../LICENSE"
+publish = false
+description = "Landing Pad casino option for Solana: the pump.fun bonding curve with its numbers, no floor."
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "jisr_casino"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+
+[dependencies]
+anchor-lang = { version = "0.31.1", features = ["init-if-needed"] }
+anchor-spl = "0.31.1"
+jisr-math = { path = "../../crates/jisr-math" }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))', 'cfg(feature, values("anchor-debug", "custom-heap", "custom-panic"))'] }
