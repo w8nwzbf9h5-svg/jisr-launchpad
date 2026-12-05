@@ -469,7 +469,6 @@ lrcjli Simülasyon
 10gpp5k Test ağı
 5vmvis Adillik
 1cj9reg Bir piyasayı yayımladığı kurallara göre denetleyen araştırma protokolümüz. Launchpad'in gelecekteki temeline dair vizyonumuzdur ve henüz launchpad'in parçası değildir.
-
 # How it was built and tested (2026-12-02)
 10jxi66	PoEF için önerilen kimlik
 11ouvne	OpenZeppelin 5.1 üzerinde Solidity ile yazılmış sözleşmeler: coin, onun piyasası ve coin çıkaran fabrika.
@@ -600,7 +599,6 @@ us3mrr <1>Yalnızca konsept</1> Landing Pad ana sayfası, masaüstü konsepti<2>
 w9i2s6 PoEF destekli Landing Pad
 xdbm5g PoEF.io: yeni bir ekonomik standardın doğuşu
 z3y6ro <1>Yapıldı</1> Birleşik ana istem, sürüm 4<2>Belge mevcut ve fikri mülkiyet incelemesi sürerken gizli tutuluyor.</2>
-
 1n54v7i <1>Kısmen yapıldı</1> Bir geliştiricinin coin çıkarmak için kabul ettiği kurallar<2>İki zincirin sözleşmelerine yazıldı: en fazla %5, 30 gün satış yok, ardından satın alınan coinlerin %3'ü her gün serbest kalır (hepsi 64. günde), o zamana dek transfer yok; basma, dondurma, kural değiştirme veya rezerv çekme yetkisi yok. Solana test ağında çalışıyor; Ethereum test ağına bir sonraki dağıtımda gelecek. Geliştiriciden hiçbir mali teminat istenmez.</2>
 14519d3 Güvenme. Kontrol et.
 10n4q32 Tarayıcınızın şu anda herkese açık test ağlarından hesapladığı dört kontrol. Bu paneldeki hiçbir rakamı biz yazmıyoruz.
@@ -754,7 +752,6 @@ zor52d Kır
 1cwj3aa Koruma sizin seçiminiz: tabanın üstündeki bir alımın %0, %30, %50 veya %70'ini ayırın.
 1e3gary pump.fun usulü: ilk coinden itibaren tek eğri ve taban yok. Sonunda coin açık bir havuza geçer.
 1e6fmbx Coin çıkarmanın iki yolu
-5k6qrk Henüz yapılmadı. Nihai rakamları sözleşme yazılırken belirlenir.
 ajtsqk Her coin çıkarılırken iki seçenekten birini seçer. Grafik ikisi için aynıdır. Yatay: ödenen para. Dikey: oluşan piyasa değeri.
 erlm5c Tabanın üstünde ödenen para kaybedilebilir.
 ncxm7r Seçenek 1
@@ -765,3 +762,5 @@ ryqei0 Taban: her sahip istediği zaman taban fiyatından geri satabilir.
 yzu78v $100K'ya kadar herkese tek fiyat, peşin ödenmiş bir tabanla. Sonra yaklaşık $100B'ye ulaşabilen bir eğride 200 milyon coin.
 z2w3rc Klasik eğri
 13hf4kr Yeniden yatırma: korunan parayı sonradan normal ücretle coine geri koyun. Artık Sepolia test ağında kullanılabilir.
+wak8y9 Sözleşme yazıldı ve test edildi. Henüz bir ağda değil.
+q58d30 Bir trader kalabalığı, bir saldırgan ya da bir balina başlatın. Her işlem tarayıcınızda launchpad'in kendi aritmetiğiyle fiyatlanır ve her birinden sonra sayfa asıl kuralı kontrol eder: rezerv, dolaşımdaki her coini taban fiyattan geri alabilir.

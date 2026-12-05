@@ -86,7 +86,7 @@ Chaque jeton choisit l'une des deux options au lancement. Le graphique est le m�
 
 - Pas de plancher : le prix peut tomber à zéro.
 - Démarre vers $4K et finit vers $60K, après environ $13K versés.
-- Pas encore construit. Ses chiffres définitifs seront fixés à l'écriture du contrat.
+- Contrat écrit et testé. Pas encore sur un réseau.
 
 **Option 2: Landing Pad.** Un seul prix pour tous jusqu'à $100K, avec un plancher payé d'avance. Puis 200 millions de jetons sur une courbe qui peut atteindre environ $100B.
 
@@ -120,7 +120,7 @@ Le coût de cette conception : si un bug est découvert après le lancement, per
 ## 4. Pour les créateurs
 
 - Lancer un jeton coûte une transaction réseau. Il n'y a pas de frais de listing.
-- Le créateur ne reçoit aucun jeton. Pour en détenir, il achète au prix de vente comme tout le monde, dans la même limite de 2.5 % ; avec les achats protégés (plan 2), le portefeuille du créateur s'arrête à 5 %.
+- Le créateur ne reçoit aucun jeton. Pour en détenir, il achète au prix de vente comme tout le monde, dans la même limite de 2.5 % ; avec les achats protégés, le portefeuille du créateur s'arrête à 5 %.
 - Le créateur gagne 0.30 % de chaque transaction sur son jeton, versé automatiquement dans son portefeuille au fil des transactions.
 - Règles de lancement pour le portefeuille du créateur lui-même, imposées par les contrats : il ne vend rien pendant 30 jours après le lancement ; ensuite, 3 % des jetons qu'il a achetés se libèrent chaque jour (99 % au jour 63, tous au jour 64) ; et il ne peut pas envoyer de jetons vers un autre portefeuille avant le jour 64. Ces règles lient un seul portefeuille. Un créateur qui achète par d'autres portefeuilles n'est pas arrêté par elles ; le rapport des 100 premiers acheteurs, sur la page de chaque jeton, montre les portefeuilles liés au créateur.
 
@@ -195,8 +195,8 @@ Sur le marché de test Sepolia, le lot 8 a passé sept moteurs ; Accountability 
 
 Déploiement de test sur Sepolia :
 
-- Fabrique de la plateforme : `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x457E3C01DDD350600015CA1c8481631dFDffe4Ac` (la plus récente, avec la règle du même bloc)
-- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3), `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww` (la plus récente : Token-2022 avec l'attente de 10 slots)
+- Fabrique de la plateforme : `0xcF174Aa3d919675136490a23a8910E5FBeD13f7d`
+- Solana devnet: `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww`
 - Site : https://landingpad.fun/
 - Code : https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 

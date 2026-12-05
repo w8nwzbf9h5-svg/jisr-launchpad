@@ -86,7 +86,7 @@ Her coin çıkarılırken iki seçenekten birini seçer. Grafik ikisi için ayn�
 
 - Taban yok: fiyat sıfıra düşebilir.
 - Yaklaşık $4K'da başlar ve yaklaşık $13K ödendikten sonra $60K civarında biter.
-- Henüz yapılmadı. Nihai rakamları sözleşme yazılırken belirlenir.
+- Sözleşme yazıldı ve test edildi. Henüz bir ağda değil.
 
 **Seçenek 2: Landing Pad.** $100K'ya kadar herkese tek fiyat, peşin ödenmiş bir tabanla. Sonra yaklaşık $100B'ye ulaşabilen bir eğride 200 milyon coin.
 
@@ -120,7 +120,7 @@ Bu tasarımın bedeli: çıkıştan sonra bir hata bulunursa, kimse çalışan b
 ## 4. Oluşturanlar için
 
 - Coin çıkarmak bir ağ işlemine mal olur. Listeleme ücreti yoktur.
-- Oluşturan kişi coin almaz. Coini tutmak isterse herkes gibi satış fiyatından, aynı %2.5 sınırı içinde satın alır; korumalı alımlarla (plan 2) oluşturanın cüzdanı %5'te durur.
+- Oluşturan kişi coin almaz. Coini tutmak isterse herkes gibi satış fiyatından, aynı %2.5 sınırı içinde satın alır; korumalı alımlarla oluşturanın cüzdanı %5'te durur.
 - Oluşturan kişi coinindeki her işlemin %0.30'ini kazanır; bu tutar coin işlem gördükçe cüzdanına otomatik olarak ödenir.
 - Oluşturanın kendi cüzdanı için sözleşmelerin uyguladığı çıkış kuralları: çıkıştan sonraki 30 gün hiçbir şey satmaz; ardından satın aldığı coinlerin %3'ü her gün serbest kalır (63. günde %99, 64. günde hepsi); ve 64. günden önce başka bir cüzdana coin gönderemez. Kurallar tek bir cüzdanı bağlar. Başka cüzdanlardan alan bir oluşturanı durdurmazlar; her coin sayfasındaki ilk 100 alıcı raporu oluşturana bağlı cüzdanları gösterir.
 
@@ -195,8 +195,8 @@ Sepolia test piyasasında 8 numaralı toplu işlem yedi motordan geçti; Account
 
 Sepolia'daki test kurulumu:
 
-- Platform fabrikası: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x457E3C01DDD350600015CA1c8481631dFDffe4Ac` (en yeni, aynı blok kuralıyla)
-- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3), `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww` (en yeni: 10 slot beklemeli Token-2022)
+- Platform fabrikası: `0xcF174Aa3d919675136490a23a8910E5FBeD13f7d`
+- Solana devnet: `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww`
 - Site: https://landingpad.fun/
 - Kod: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 

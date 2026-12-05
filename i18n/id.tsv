@@ -469,7 +469,6 @@ lrcjli Simulasi
 10gpp5k Testnet
 5vmvis Keadilan
 1cj9reg Protokol riset kami yang memeriksa pasar berdasarkan aturan yang dipublikasikannya. Ini visi kami untuk fondasi launchpad di masa depan, dan belum menjadi bagian dari launchpad.
-
 # How it was built and tested (2026-12-02)
 10jxi66	Identitas PoEF yang diusulkan
 11ouvne	Kontrak dalam Solidity di atas OpenZeppelin 5.1: koin, pasarnya, dan pabrik yang meluncurkan koin.
@@ -600,7 +599,6 @@ us3mrr <1>Konsep saja</1> Beranda Landing Pad, konsep desktop<2>Beranda yang sek
 w9i2s6 Landing Pad, didukung PoEF
 xdbm5g PoEF.io: lahirnya standar ekonomi baru
 z3y6ro <1>Dibangun</1> Prompt induk terpadu, versi 4<2>Dokumennya ada dan dijaga privat selama tinjauan kekayaan intelektual.</2>
-
 1n54v7i <1>Sebagian dibangun</1> Aturan yang diterima pengembang untuk meluncurkan koin<2>Tertulis di kontrak kedua rantai: paling banyak 5%, tidak ada penjualan selama 30 hari, lalu 3% dari koin yang dibeli terbuka setiap hari (semuanya pada hari ke-64), tidak ada transfer sebelum itu, dan tidak ada wewenang mencetak, membekukan, mengubah aturan, atau menarik cadangan. Aktif di jaringan uji Solana; jaringan uji Ethereum mendapatkannya pada penerapan berikutnya. Pengembang tidak diminta jaminan keuangan apa pun.</2>
 14519d3 Jangan percaya. Periksa.
 10n4q32 Empat pemeriksaan yang dihitung browser Anda saat ini dari jaringan uji publik. Tidak ada angka di panel ini yang kami ketik sendiri.
@@ -754,7 +752,6 @@ zor52d Tembus
 1cwj3aa Perlindungan adalah pilihan Anda: sisihkan 0%, 30%, 50% atau 70% dari pembelian di atas batas bawah.
 1e3gary Cara pump.fun: satu kurva sejak koin pertama dan tanpa batas bawah. Di akhir, koin pindah ke pool terbuka.
 1e6fmbx Dua cara meluncurkan koin
-5k6qrk Belum dibangun. Angka akhirnya ditetapkan saat kontrak ditulis.
 ajtsqk Setiap koin memilih satu dari dua pilihan saat diluncurkan. Grafiknya sama untuk keduanya. Mendatar: uang yang dibayarkan. Tegak: nilai pasar yang dihasilkan.
 erlm5c Yang dibayar di atas batas bawah bisa hilang.
 ncxm7r Pilihan 1
@@ -765,3 +762,5 @@ ryqei0 Batas bawah: setiap pemegang bisa menjual kembali pada harga batas bawah,
 yzu78v Satu harga untuk semua hingga $100K, dengan batas bawah yang dibayar di muka. Lalu 200 juta koin di kurva yang bisa mencapai sekitar $100B.
 z2w3rc Kurva klasik
 13hf4kr Suntik ulang: masukkan kembali uang yang dilindungi ke koin nanti, dengan biaya normal. Sudah tersedia di jaringan uji Sepolia.
+wak8y9 Kontrak sudah ditulis dan diuji. Belum ada di jaringan mana pun.
+q58d30 Jalankan kerumunan trader, seorang penyerang, atau seekor paus. Setiap transaksi dihargai dengan aritmetika launchpad sendiri, di browser Anda, dan setelah tiap transaksi halaman memeriksa aturan yang penting: cadangan mampu membeli kembali setiap koin yang beredar pada harga dasar.

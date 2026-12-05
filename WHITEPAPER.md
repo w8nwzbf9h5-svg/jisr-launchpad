@@ -86,7 +86,7 @@ Every coin picks one of two options at launch. The chart is the same for both. A
 
 - No floor: the price can fall to zero.
 - Starts near $4K and ends near $60K, after about $13K paid in.
-- Not built yet. Its final numbers are set when the contract is written.
+- Contract written and tested. Not on a network yet.
 
 **Option 2: Landing Pad.** One price for everyone up to $100K, with a floor paid for in advance. Then 200 million coins on a curve that can reach about $100B.
 
@@ -120,7 +120,7 @@ The cost of this design: if a bug is found after launch, nobody can pause or pat
 ## 4. For creators
 
 - Launching costs one network transaction. There is no listing fee.
-- The creator receives no coins. To hold the coin, the creator buys at the sale price like everyone else, within the same 2.5% limit; with protected buys (plan 2) the creator's wallet stops at 5%.
+- The creator receives no coins. To hold the coin, the creator buys at the sale price like everyone else, within the same 2.5% limit; with protected buys the creator's wallet stops at 5%.
 - The creator earns 0.30% of every trade in the coin, paid out to the creator's wallet automatically as the coin trades.
 - Launch rules for the creator's own wallet, enforced by the contracts: it sells nothing for 30 days after launch; from then on 3% of the coins it bought unlocks each day (99% on day 63, all of them on day 64); and it cannot move coins to another wallet until day 64. The rules bind one wallet. A creator who buys through other wallets is not stopped by them; the first-100-buyers report on each coin page shows wallets linked to the creator.
 
@@ -195,8 +195,8 @@ On the Sepolia test market, batch 8 passed seven engines; Accountability did not
 
 Test deployment on Sepolia:
 
-- Launchpad factory: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x457E3C01DDD350600015CA1c8481631dFDffe4Ac` (newest, with the same-block rule)
-- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3), `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww` (newest: Token-2022 with the 10-slot hold)
+- Launchpad factory: `0xcF174Aa3d919675136490a23a8910E5FBeD13f7d`
+- Solana devnet: `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww`
 - Site: https://landingpad.fun/
 - Code: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 

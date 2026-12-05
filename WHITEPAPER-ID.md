@@ -86,7 +86,7 @@ Setiap koin memilih satu dari dua pilihan saat diluncurkan. Grafiknya sama untuk
 
 - Tanpa batas bawah: harga bisa jatuh ke nol.
 - Mulai di sekitar $4K dan berakhir di sekitar $60K, setelah sekitar $13K dibayarkan.
-- Belum dibangun. Angka akhirnya ditetapkan saat kontrak ditulis.
+- Kontrak sudah ditulis dan diuji. Belum ada di jaringan mana pun.
 
 **Pilihan 2: Landing Pad.** Satu harga untuk semua hingga $100K, dengan batas bawah yang dibayar di muka. Lalu 200 juta koin di kurva yang bisa mencapai sekitar $100B.
 
@@ -120,7 +120,7 @@ Harga dari rancangan ini: jika ditemukan bug setelah peluncuran, tidak ada yang 
 ## 4. Untuk pembuat koin
 
 - Peluncuran memerlukan satu transaksi jaringan. Tidak ada biaya listing.
-- Pembuat tidak menerima koin. Untuk memegang koin, pembuat membeli pada harga jual seperti orang lain, dalam batas 2.5% yang sama; dengan pembelian terlindungi (rencana 2) dompet pembuat berhenti di 5%.
+- Pembuat tidak menerima koin. Untuk memegang koin, pembuat membeli pada harga jual seperti orang lain, dalam batas 2.5% yang sama; dengan pembelian terlindungi dompet pembuat berhenti di 5%.
 - Pembuat memperoleh 0.30% dari setiap transaksi koinnya, dibayarkan otomatis ke dompetnya seiring koin diperdagangkan.
 - Aturan peluncuran untuk dompet pembuat sendiri, ditegakkan oleh kontrak: tidak menjual apa pun selama 30 hari setelah peluncuran; sesudah itu 3% dari koin yang dibelinya terbuka setiap hari (99% pada hari ke-63, semuanya pada hari ke-64); dan tidak dapat memindahkan koin ke dompet lain sebelum hari ke-64. Aturan ini mengikat satu dompet. Pembuat yang membeli lewat dompet lain tidak dihentikan olehnya; laporan 100 pembeli pertama di halaman setiap koin menunjukkan dompet yang terkait dengan pembuat.
 
@@ -195,8 +195,8 @@ Di pasar uji Sepolia, batch 8 lolos tujuh mesin; Accountability tidak berlaku, k
 
 Pemasangan uji di Sepolia:
 
-- Pabrik platform: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x457E3C01DDD350600015CA1c8481631dFDffe4Ac` (terbaru, dengan aturan blok yang sama)
-- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3), `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww` (terbaru: Token-2022 dengan masa simpan 10 slot)
+- Pabrik platform: `0xcF174Aa3d919675136490a23a8910E5FBeD13f7d`
+- Solana devnet: `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww`
 - Situs: https://landingpad.fun/
 - Kode: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 

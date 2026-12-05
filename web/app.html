@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=f395cff4">
+<link rel="stylesheet" href="styles.css?v=0a0ff238">
 <meta name="description" content="Launch and trade test coins on Ethereum Sepolia with Landing Pad: one fixed price, a reserve-backed floor, sell back at any time. Public test with test money.">
 <link rel="canonical" href="https://landingpad.fun/app">
 <meta property="og:url" content="https://landingpad.fun/app">
@@ -50,7 +50,18 @@
 <main class="wrap">
 
 <section id="v-board">
-  <div class="hero">
+  <div class="hero" data-hero="classic" hidden>
+    <h1>Launch a coin on the <em>classic curve.</em></h1>
+    <p>Option 1, the pump.fun way: one curve from the first coin and no floor. The price moves with every buy and sell and can fall to nearly zero. At the end of the curve the coin goes on as an open pool.</p>
+    <div class="cta"><button class="btn primary" data-act="nav" data-v="launch">Launch a coin</button><button class="btn" data-act="nav" data-v="how">How it works</button></div>
+    <div class="spec">
+      <div><span class="label">Start</span><strong id="cSpecStart">About $4.2K</strong><small>Market cap of a new coin. It rises with every buy.</small></div>
+      <div><span class="label">Trading fee</span><strong>1.25% per trade</strong><small>Creator 0.30 · stays in the pool 0.45 · launchpad 0.50.</small></div>
+      <div><span class="label">Pay with</span><strong id="cSpecPay">Stablecoin</strong><small id="cSpecNet">Choose a network to begin</small></div>
+      <div><span class="label">Floor</span><strong>None</strong><small>No floor, no protection, no wallet limit.</small></div>
+    </div>
+  </div>
+  <div class="hero" data-hero="pad">
     <h1>Launch a coin with a floor that is <em>covered 100%.</em></h1>
     <p>Every coin is sold at one fixed price, and the money stays in a reserve that nobody can withdraw. Any holder can sell back at the floor price at any time.</p>
     <div class="cta"><button class="btn primary" data-act="nav" data-v="launch">Launch a coin</button><button class="btn" data-act="nav" data-v="how">How it works</button></div>
@@ -76,12 +87,17 @@
 <section id="v-launch" hidden>
   <div class="page">
     <h1>Launch a coin</h1>
-    <p>Every coin launches on the same terms, so buyers know what they are getting. You choose the network, the name, the picture and the links. Launching sends one transaction from your wallet.</p>
+    <p>Pick one of two options. Within an option every coin launches on the same terms, so buyers know what they are getting.</p>
+    <div class="lopts" role="group" aria-label="Launch option">
+      <button type="button" class="lopt" data-act="lopt" data-v="classic" aria-pressed="false"><small>Option 1</small><b>Classic curve</b><span>The pump.fun way: one curve from the first coin, no floor, then an open pool.</span><em class="lopt-na" hidden>Not on this network yet</em></button>
+      <button type="button" class="lopt on" data-act="lopt" data-v="pad" aria-pressed="true"><small>Option 2</small><b>Landing Pad</b><span>One price to $100K with a floor, then a curve to about $100B. Optional protection and re-inject.</span><em class="lopt-na" hidden>Not on this network yet</em></button>
+    </div>
+    <p id="lIntro">Launching sends one transaction from your wallet.</p>
     <div class="lgrid">
       <form class="form card" id="launchForm" novalidate>
         <div class="field"><label for="lName">Coin name</label><input type="text" id="lName" maxlength="32" placeholder="Desert Rocket" autocomplete="off"></div>
         <div class="field"><label for="lTicker">Ticker</label><input type="text" id="lTicker" maxlength="10" placeholder="DRKT" autocomplete="off" style="text-transform:uppercase;font-family:var(--mono)"></div>
-        <div class="field"><label for="lNet">Network and currency</label><select id="lNet" class="netsel" style="max-width:100%;border-radius:8px;padding:10px 12px"></select><div class="hint" id="lNetHint"></div></div>
+        <div class="field"><label for="lNet">Network and option</label><select id="lNet" class="netsel" style="max-width:100%;border-radius:8px;padding:10px 12px"></select><div class="hint" id="lNetHint"></div></div>
         <div class="field"><label for="lImgFile">Picture, optional</label>
           <input type="file" id="lImgFile" accept="image/png,image/jpeg,image/webp">
           <div id="lImgPrev" class="imgprev"></div>
@@ -95,8 +111,8 @@
         <button class="btn primary wide" type="submit" id="launchBtn">Launch the coin</button>
         <div class="hint">You pay the network fee for one transaction. You receive no coins: you buy at the sale price like everyone else.</div>
       </form>
-      <div class="card">
-        <span class="label">Launch terms, fixed for every coin</span>
+      <div class="card" id="lTerms">
+        <span class="label">Launch terms, fixed for every Landing Pad coin</span>
         <div class="kv"><span>Total supply</span><b class="num">1,000,000,000</b></div>
         <div class="kv"><span>Sold in the sale</span><b class="num">800,000,000</b></div>
         <div class="kv"><span>Sale price, same for everyone</span><b class="num" id="tPrice">One fixed price</b></div>
@@ -116,22 +132,24 @@
 <section id="v-how" hidden>
   <div class="page">
     <h1>How it works</h1>
+    <p>Every coin picks one of two options at launch.</p>
     <div class="how">
-      <div class="card"><h2><span>01</span>One fixed price for everyone</h2>
-        <p>Supply is 1 billion. 800 million are sold at one price. With a dollar stablecoin that is $0.0001 a coin, a $100K market cap from the first minute. The creator, the first buyer and the last buyer all pay the same.</p></div>
-      <div class="card"><h2><span>02</span>A reserve nobody can withdraw</h2>
-        <p>The money that buys coins goes into the coin's own contract, in the network's reserve currency: a dollar stablecoin, or on some networks a stock token. The contract has no owner and no withdrawal function. It pays sellers by formula, the creator 1% and the launchpad 2%. Nothing else can leave.</p></div>
-      <div class="card"><h2><span>03</span>A floor covered 100%</h2>
-        <p>Every coin that leaves the contract puts one floor price into the reserve, so the reserve can buy back every coin at the floor price at any time.</p>
-        <ul><li>Buy with $1,000 and you hold $987.50 of coins after the buy fee.</li><li>Sell them back at the floor and you receive about $975.</li><li>That 2.5% is the most a sale buyer loses by selling at the floor.</li></ul></div>
-      <div class="card"><h2><span>04</span>A floor that rises</h2>
-        <p>2% of every trade stays in the reserve. Once the sale has sold out, that surplus lifts the floor price. It never comes down.</p></div>
-      <div class="card"><h2><span>05</span>After the sale sells out</h2>
-        <p>The last 200 million coins trade above the floor. New demand pushes the price up. If buyers leave, the price falls back to the floor and stops there.</p></div>
-      <div class="card"><h2><span>06</span>Paying and getting paid</h2>
-        <p>Pay with the reserve currency, or, where the network has a swap route, with the network's own currency, which is swapped on the way in. When you sell, choose either one.</p></div>
-      <div class="card"><h2><span>07</span>What it cannot do</h2>
-        <div class="flag">A buyer who pays more than the floor can lose the difference. When the reserve is a stock token, the floor is a number of those tokens, so its dollar value moves with the stock. A stablecoin can lose its peg or freeze an address. A bug in a contract can lose funds, and nobody can pause or patch a live market. The 2.5% limit is per address. This is a capped loss, never a guarantee.</div></div>
+      <div class="card"><h2><span>1</span>Option 1: Classic curve</h2>
+        <p>The pump.fun way. Supply is 1 billion, all of it in the coin's own market. One curve prices the coin from the first buy: it starts near a $4.2K market cap and ends near $61.6K, after about $12.8K has been paid in. Then the same contract goes on as an open pool with no cap, at the same price.</p>
+        <ul><li>No floor and no protection: the price can fall to nearly zero.</li><li>Fee 1.25% of every trade: 0.30% to the creator, 0.50% to the launchpad, 0.45% stays in the coin's pool.</li><li>No wallet limit. The creator receives no coins.</li></ul></div>
+      <div class="card"><h2><span>2</span>Option 2: Landing Pad</h2>
+        <p>Supply is 1 billion. The first 800 million are sold at one price for everyone: with a dollar stablecoin that is $0.0001 a coin, a $100K market cap. Every coin sold puts the floor price into a reserve, so any holder can sell back at the floor price at any time.</p>
+        <ul><li>Buy with $1,000 in the sale and you hold $987.50 of coins after the fee. Sold back at the floor they return about $975.</li><li>Fee 1.25% of every trade: 0.30% to the creator, 0.50% to the launchpad, 0.45% to the floor reserve, which lifts the floor.</li></ul></div>
+      <div class="card"><h2><span>3</span>Landing Pad: above the floor</h2>
+        <p>The last 200 million coins trade on a curve above the floor: fast up to about $100M of market value, then slowly, up to about $100B. If buyers leave, the price falls back to the floor and stops there.</p></div>
+      <div class="card"><h2><span>4</span>Landing Pad: protection and re-inject</h2>
+        <p>On a buy above the floor you may set aside 0%, 30%, 50% or 70% of the money in your own name. That part buys no coins and comes back, with no fee, when you sell. Later you may re-inject part or all of it: it buys coins at the current price, with the normal fee, like any new buy.</p></div>
+      <div class="card"><h2><span>5</span>Wallet limits on Landing Pad</h2>
+        <p>One wallet holds at most 2.5% of supply in plain coins. A protected buy is outside that limit. The creator's wallet holds at most 5%, and its coins are locked at first.</p></div>
+      <div class="card"><h2><span>6</span>Who holds the money</h2>
+        <p>The money that buys coins goes into the coin's own contract. It has no withdrawal function: it pays sellers by formula, and the fee shares to the creator and the launchpad. Nobody can pause or patch a live market.</p></div>
+      <div class="card"><h2><span>7</span>What it cannot do</h2>
+        <div class="flag">On the classic curve everything paid can be lost. On Landing Pad, what is paid above the floor can be lost; the floor is a capped loss, never a guarantee of profit. A stablecoin can lose its peg or freeze an address. A bug in a contract can lose funds. Limits per wallet do not stop one person from using several wallets. These contracts are not audited.</div></div>
     </div>
   </div>
 </section>
@@ -145,7 +163,7 @@
 <script>
 /* Load the scripts in order. deployments.js is always fetched fresh, so a newly linked contract shows at once. */
 (function () {
-  var files = ["vendor/ethers.umd.min.js?v=53295051", "deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "wallet.js?v=d813d5f2", "app.js?v=d07a8421"];
+  var files = ["vendor/ethers.umd.min.js?v=53295051", "deployments.js?t=" + Date.now(), "config.js?v=fe53870c", "wallet.js?v=d813d5f2", "app.js?v=72db3532"];
   (function next(i) {
     if (i >= files.length) return;
     var s = document.createElement("script");

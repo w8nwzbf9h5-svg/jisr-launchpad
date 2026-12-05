@@ -86,7 +86,7 @@ Landing Pad 取消了早期的低价代币，并在每个代币下面放入真�
 
 - 没有底价：价格可能跌到零。
 - 起点约 $4K，终点约 $60K，约投入 $13K 之后。
-- 尚未构建。最终数字在编写合约时确定。
+- 合约已写好并通过测试，尚未部署到任何网络。
 
 **选项 2: Landing Pad.** $100K 之前人人同价，底价已预先付清。之后 2 亿枚币在曲线上出售，最高可达约 $100B。
 
@@ -120,7 +120,7 @@ Landing Pad 取消了早期的低价代币，并在每个代币下面放入真�
 ## 4. 给创建者
 
 - 发行只需一笔链上交易，没有上币费。
-- 创建者不会收到任何代币。如果想持有，需要和其他人一样按发售价购买，并受同样的 2.5% 上限约束；通过受保护购买（方案 2），创建者钱包最多持有 5%。
+- 创建者不会收到任何代币。如果想持有，需要和其他人一样按发售价购买，并受同样的 2.5% 上限约束；通过受保护购买，创建者钱包最多持有 5%。
 - 创建者可获得其代币每笔交易的 0.30%，随着代币交易自动支付到其钱包。
 - 针对创建者自己钱包的发行规则，由合约强制执行：发行后 30 天内不能卖出任何代币；此后每天解锁其所购代币的 3%（第 63 天达到 99%，第 64 天全部解锁）；第 64 天之前不能把代币转到其他钱包。这些规则约束的是一个钱包。创建者若通过其他钱包购买，这些规则拦不住；每个代币页面上的前 100 名买家报告会显示与创建者关联的钱包。
 
@@ -195,8 +195,8 @@ PoEF 是 Landing Pad 面向可验证市场的研究协议。它由两部分组�
 
 Sepolia 上的测试部署：
 
-- 平台工厂合约：`0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x457E3C01DDD350600015CA1c8481631dFDffe4Ac` （最新，含同区块规则）
-- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3), `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww` （最新：带 10 slot 持有期的 Token-2022）
+- 平台工厂合约：`0xcF174Aa3d919675136490a23a8910E5FBeD13f7d`
+- Solana devnet: `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww`
 - 网站：https://landingpad.fun/
 - 代码：https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 

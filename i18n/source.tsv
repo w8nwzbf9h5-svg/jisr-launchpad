@@ -151,7 +151,7 @@ z2w3rc	Classic curve
 1e3gary	The pump.fun way: one curve from the first coin and no floor. At the end the coin moves to an open pool.
 oxhjdk	No floor: the price can fall to zero.
 r1wa22	Starts near $4K and ends near $60K, after about $13K paid in.
-5k6qrk	Not built yet. Its final numbers are set when the contract is written.
+wak8y9	Contract written and tested. Not on a network yet.
 nmx7wq	Option 2
 yzu78v	One price for everyone up to $100K, with a floor paid for in advance. Then 200 million coins on a curve that can reach about $100B.
 ryqei0	The floor: any holder can sell back at the floor price, at any time.
@@ -257,7 +257,7 @@ b6t6rl	Send my vote
 1v34vmd	Try the numbers first
 qyxw4p	Choose an answer for each proposal.
 so3jod	Try to break it
-k0kw9h	Start a crowd of traders, an attacker, or a whale, on today's curve or on the plan 3 curve. Every trade is priced by the launchpad's own arithmetic, in your browser, and after each one the page checks the rule that matters: the reserve can buy back every coin in circulation at the floor price.
+q58d30	Start a crowd of traders, an attacker, or a whale. Every trade is priced by the launchpad's own arithmetic, in your browser, and after each one the page checks the rule that matters: the reserve can buy back every coin in circulation at the floor price.
 ag5fhw	Curve
 1sawk0u	Today
 1ekj5z3	Plan 3

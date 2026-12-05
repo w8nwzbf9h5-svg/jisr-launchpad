@@ -86,7 +86,7 @@ Cada moneda elige una de dos opciones al lanzarse. El gráfico es el mismo para 
 
 - Sin suelo: el precio puede caer a cero.
 - Empieza cerca de $4K y termina cerca de $60K, tras unos $13K pagados.
-- Aún no está construido. Sus cifras finales se fijan al escribir el contrato.
+- Contrato escrito y probado. Aún no está en ninguna red.
 
 **Opción 2: Landing Pad.** Un precio para todos hasta $100K, con un suelo pagado por adelantado. Después, 200 millones de monedas en una curva que puede llegar a unos $100B.
 
@@ -120,7 +120,7 @@ El coste de este diseño: si se encuentra un error después del lanzamiento, nad
 ## 4. Para creadores
 
 - Lanzar cuesta una transacción de red. No hay comisión de listado.
-- El creador no recibe monedas. Para tener la moneda, compra al precio de venta como todos, dentro del mismo límite del 2.5%; con compras protegidas (plan 2) la billetera del creador se detiene en el 5%.
+- El creador no recibe monedas. Para tener la moneda, compra al precio de venta como todos, dentro del mismo límite del 2.5%; con compras protegidas la billetera del creador se detiene en el 5%.
 - El creador gana el 0.30% de cada operación con su moneda, y se le paga automáticamente en su billetera a medida que la moneda se negocia.
 - Reglas de lanzamiento para la billetera del propio creador, impuestas por los contratos: no vende nada durante 30 días tras el lanzamiento; desde entonces se libera cada día el 3% de las monedas que compró (99% el día 63, todas el día 64); y no puede mover monedas a otra billetera hasta el día 64. Las reglas atan a una billetera. Un creador que compra con otras billeteras no queda frenado por ellas; el informe de los primeros 100 compradores en la página de cada moneda muestra las billeteras vinculadas al creador.
 
@@ -195,8 +195,8 @@ En el mercado de prueba de Sepolia, el lote 8 pasó siete motores; Accountabilit
 
 Despliegue de prueba en Sepolia:
 
-- Fábrica de la plataforma: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x457E3C01DDD350600015CA1c8481631dFDffe4Ac` (la más nueva, con la regla del mismo bloque)
-- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3), `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww` (la más nueva: Token-2022 con la espera de 10 slots)
+- Fábrica de la plataforma: `0xcF174Aa3d919675136490a23a8910E5FBeD13f7d`
+- Solana devnet: `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww`
 - Sitio: https://landingpad.fun/
 - Código: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 
