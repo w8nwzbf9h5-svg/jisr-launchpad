@@ -469,7 +469,6 @@ lrcjli Simulación
 10gpp5k Red de pruebas
 5vmvis Equidad
 1cj9reg Nuestro protocolo de investigación que comprueba un mercado según las reglas que publicó. Es nuestra visión de la base futura del launchpad y todavía no forma parte de él.
-
 # How it was built and tested (2026-12-02)
 10jxi66	La identidad propuesta de PoEF
 11ouvne	Contratos en Solidity sobre OpenZeppelin 5.1: la moneda, su mercado y la fábrica que lanza monedas.
@@ -600,7 +599,6 @@ us3mrr <1>Solo concepto</1> Inicio de Landing Pad, concepto de escritorio<2>La p
 w9i2s6 Landing Pad, impulsado por PoEF
 xdbm5g PoEF.io: el origen de un nuevo estándar económico
 z3y6ro <1>Construido</1> El prompt maestro unificado, versión 4<2>El documento existe y se mantiene privado mientras se revisa la propiedad intelectual.</2>
-
 1n54v7i <1>Construido en parte</1> Reglas que acepta un desarrollador para lanzar<2>Escritas en los contratos de las dos cadenas: 5% como máximo, ninguna venta durante 30 días, luego se libera cada día el 3% de las monedas compradas (todas para el día 64), ninguna transferencia antes, y ningún poder de emitir, congelar, cambiar reglas o retirar la reserva. Activo en la red de pruebas de Solana; la red de pruebas de Ethereum lo recibe en su próximo despliegue. No se pide al desarrollador ninguna garantía financiera.</2>
 14519d3 No confíes. Compruébalo.
 10n4q32 Cuatro comprobaciones que tu navegador calcula ahora mismo con las redes de prueba públicas. Ninguna cifra de este panel la escribimos nosotros.
@@ -725,3 +723,44 @@ b7iz86 <1>Solo concepto</1> PoEF.io: el origen de un nuevo estándar económico<
 1vcy8mt Una revisión de tu contrato y después un certificado y una insignia que los compradores pueden comprobar. Oferta de lanzamiento: $374 en lugar de $499 para los primeros 100 certificados.
 148x7os <1>$499</1> <2>$374</2> por revisión
 1khncka Oferta de lanzamiento: 25% de descuento en los primeros 100 certificados
+10sko64 Lanza una moneda de prueba e intenta romper su suelo.
+19g71ko Lanza una moneda con dinero de prueba.
+1b9tgi9 Cómo funciona, vídeos y el libro blanco.
+1gmd6dk Haz revisar tu lanzamiento antes de que nadie compre.
+1jssfa8 Solicitar un certificado
+1mwu2qd Qué revisamos
+1n72qry Comunidad
+1ni13dg Prensa
+1nzh6ml Opera con dinero de prueba.
+1padbm0 Siguiente
+1t5jxvs Anterior
+1v15wmu Las ocho herramientas. Usa las flechas izquierda y derecha para girar el círculo.
+1winv95 Operar
+1xv0szk Revisa cualquier moneda antes de comprar.
+1yszxkv Votación, hoja de ruta, LPAD y contacto.
+axslks Las ocho herramientas
+dmfioz Revisión gratis
+gqo5v1 Simulador
+jbem3g Planes y precios
+lz65mo Más
+m5bcbk Gráficos y precios de cada moneda lanzada aquí.
+oqqg2v Revisar
+wwt148 Informes
+zor52d Rómpela
+1183s33 Dos opciones
+1bblwmz Ver las dos opciones
+1cwj3aa La protección es tu elección: aparta el 0%, 30%, 50% o 70% de una compra por encima del suelo.
+1e3gary Al estilo pump.fun: una sola curva desde la primera moneda y sin suelo. Al final la moneda pasa a un pool abierto.
+1e6fmbx Dos formas de lanzar una moneda
+ajtsqk Cada moneda elige una de dos opciones al lanzarse. El gráfico es el mismo para ambas. Horizontal: dinero pagado. Vertical: el valor de mercado que da.
+erlm5c Lo que se paga por encima del suelo se puede perder.
+ncxm7r Opción 1
+nmx7wq Opción 2
+oxhjdk Sin suelo: el precio puede caer a cero.
+r1wa22 Empieza cerca de $4K y termina cerca de $60K, tras unos $13K pagados.
+ryqei0 El suelo: cualquier titular puede vender al precio del suelo en cualquier momento.
+yzu78v Un precio para todos hasta $100K, con un suelo pagado por adelantado. Después, 200 millones de monedas en una curva que puede llegar a unos $100B.
+z2w3rc Curva clásica
+13hf4kr Reinyectar: vuelve a poner el dinero protegido en la moneda más tarde, con la comisión normal. Ya disponible en la red de pruebas Sepolia.
+wak8y9 Contrato escrito y probado. Aún no está en ninguna red.
+q58d30 Pon en marcha una multitud de operadores, un atacante o una ballena. Cada operación se calcula con la aritmética de la propia plataforma, en tu navegador, y después de cada una la página comprueba la regla que importa: la reserva puede recomprar al precio mínimo todas las monedas en circulación.

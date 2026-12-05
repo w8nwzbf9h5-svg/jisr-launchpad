@@ -469,7 +469,6 @@ lrcjli Simulation
 10gpp5k Réseau de test
 5vmvis Équité
 1cj9reg Notre protocole de recherche qui vérifie un marché au regard des règles qu'il a publiées. C'est notre vision de la future base du launchpad, et il n'en fait pas encore partie.
-
 # How it was built and tested (2026-12-02)
 10jxi66	L'identité proposée de PoEF
 11ouvne	Des contrats en Solidity sur OpenZeppelin 5.1 : la pièce, son marché et la fabrique qui lance les pièces.
@@ -600,7 +599,6 @@ us3mrr <1>Concept seulement</1> Accueil de Landing Pad, concept pour ordinateur<
 w9i2s6 Landing Pad, propulsé par PoEF
 xdbm5g PoEF.io : la genèse d'un nouveau standard économique
 z3y6ro <1>Construit</1> Le prompt maître unifié, version 4<2>Le document existe et reste privé pendant l'examen de la propriété intellectuelle.</2>
-
 1n54v7i <1>En partie construit</1> Les règles qu'un développeur accepte pour lancer<2>Inscrites dans les contrats des deux chaînes : 5 % au plus, aucune vente pendant 30 jours, puis 3 % des jetons achetés se libèrent chaque jour (tous au jour 64), aucun transfert avant, et aucun pouvoir d'émettre, de geler, de changer les règles ou de retirer la réserve. Actif sur le réseau de test Solana ; le réseau de test Ethereum le recevra à son prochain déploiement. Aucune garantie financière n’est demandée au développeur.</2>
 14519d3 Ne faites pas confiance. Vérifiez.
 10n4q32 Quatre vérifications que votre navigateur calcule à l'instant sur les réseaux de test publics. Aucun chiffre de ce panneau n'est saisi par nous.
@@ -725,3 +723,44 @@ b7iz86 <1>Concept seulement</1> PoEF.io : la genèse d'un nouveau standard écon
 1vcy8mt Une revue de votre contrat, puis un certificat et un badge que les acheteurs peuvent vérifier. Offre de lancement : $374 au lieu de $499 pour les 100 premiers certificats.
 148x7os <1>$499</1> <2>$374</2> par revue
 1khncka Offre de lancement : 25% de réduction sur les 100 premiers certificats
+10sko64 Lancez un jeton de test et essayez de casser son plancher.
+19g71ko Lancez un jeton avec de l'argent de test.
+1b9tgi9 Le fonctionnement, les vidéos et le livre blanc.
+1gmd6dk Faites examiner votre lancement avant le premier achat.
+1jssfa8 Demander un certificat
+1mwu2qd Ce que nous vérifions
+1n72qry Communauté
+1ni13dg Presse
+1nzh6ml Échangez avec de l'argent de test.
+1padbm0 Suivant
+1t5jxvs Précédent
+1v15wmu Les huit outils. Utilisez les flèches gauche et droite pour faire tourner le cercle.
+1winv95 Échanger
+1xv0szk Vérifiez n'importe quel jeton avant d'acheter.
+1yszxkv Vote, feuille de route, LPAD et contact.
+axslks Les huit outils
+dmfioz Vérification gratuite
+gqo5v1 Simulateur
+jbem3g Formules et prix
+lz65mo Plus
+m5bcbk Graphiques et prix de chaque jeton lancé ici.
+oqqg2v Vérifier
+wwt148 Rapports
+zor52d Cassez-le
+1183s33 Deux options
+1bblwmz Voir les deux options
+1cwj3aa La protection est votre choix : mettez de côté 0 %, 30 %, 50 % ou 70 % d'un achat au-dessus du plancher.
+1e3gary À la manière de pump.fun : une seule courbe dès le premier jeton, sans plancher. À la fin, le jeton passe dans un pool ouvert.
+1e6fmbx Deux façons de lancer un jeton
+ajtsqk Chaque jeton choisit l'une des deux options au lancement. Le graphique est le même pour les deux. En abscisse : l'argent versé. En ordonnée : la valeur de marché obtenue.
+erlm5c Ce qui est payé au-dessus du plancher peut être perdu.
+ncxm7r Option 1
+nmx7wq Option 2
+oxhjdk Pas de plancher : le prix peut tomber à zéro.
+r1wa22 Démarre vers $4K et finit vers $60K, après environ $13K versés.
+ryqei0 Le plancher : tout détenteur peut revendre au prix plancher, à tout moment.
+yzu78v Un seul prix pour tous jusqu'à $100K, avec un plancher payé d'avance. Puis 200 millions de jetons sur une courbe qui peut atteindre environ $100B.
+z2w3rc Courbe classique
+13hf4kr Réinjecter : remettez plus tard l'argent protégé dans le jeton, avec les frais habituels. Disponible dès maintenant sur le réseau de test Sepolia.
+wak8y9 Contrat écrit et testé. Pas encore sur un réseau.
+q58d30 Lancez une foule de traders, un attaquant ou une baleine. Chaque transaction est calculée avec l'arithmétique de la plateforme, dans votre navigateur, et après chacune la page vérifie la règle qui compte : la réserve peut racheter au prix plancher tous les jetons en circulation.

@@ -31,7 +31,7 @@ cl30w4	Verify
 ydykze	Developers
 1c7vye9	LPAD coin
 1lmyixt	The model
-4v8h3j	Three plans
+1183s33	Two options
 gqtxov	The road to mainnet
 1f7n2kc	How a coin lives
 18tzba0	What exists today
@@ -119,6 +119,20 @@ zt3enj	The eight engines, as they stand today
 112d79v	Built
 131y10l	No coin carries a verified mark. Every certificate is a demo or a test-network record, and independent verification comes before a certificate means more than that.
 1488djk	Open the engines page
+1e6fmbx	Two ways to launch a coin
+ajtsqk	Every coin picks one of two options at launch. The chart is the same for both. Across: money paid in. Up: the market value it gives.
+ncxm7r	Option 1
+z2w3rc	Classic curve
+1e3gary	The pump.fun way: one curve from the first coin and no floor. At the end the coin moves to an open pool.
+oxhjdk	No floor: the price can fall to zero.
+r1wa22	Starts near $4K and ends near $60K, after about $13K paid in.
+wak8y9	Contract written and tested. Not on a network yet.
+nmx7wq	Option 2
+yzu78v	One price for everyone up to $100K, with a floor paid for in advance. Then 200 million coins on a curve that can reach about $100B.
+ryqei0	The floor: any holder can sell back at the floor price, at any time.
+1cwj3aa	Protection is your choice: set aside 0%, 30%, 50% or 70% of a buy above the floor.
+13hf4kr	Re-inject: put protected money back into the coin later, with the normal fee. Live on the Sepolia test network.
+erlm5c	What is paid above the floor can be lost.
 13lecv0	The model, running
 1no0do1	Drag across the chart. Every number below is worked out by the same arithmetic the contracts run.
 1xt5umv	Sale: one price for everyone
@@ -135,6 +149,7 @@ mzrfpc	Floor price
 1frh2q6	Buy at this point with
 1h5fdvz	Amount in dollars
 1sxm3z3	A model of one coin priced in dollars, with every coin bought in order and none sold back. Real coins move both ways; the reserve rule is the same.
+1bblwmz	See the two options
 bvyv70	Three plans, side by side
 1rzv7qw	Plan 1 is Landing Pad as it runs today. Plan 2 adds protection: part of each buy above the $100K threshold is kept in your name and comes back when you sell. Plan 3 adds a curve in two phases: fast to about $100M, then slow, up to about $100B. The core we are building combines them: plan 3's curve with plan 2's optional protection, which earns a share of the panic-selling brake (see <1>Vote</1>).
 1ws18to	You put in
@@ -181,7 +196,6 @@ qertfw	Trades, 24h
 t9d9b9	Network
 1oy2zwu	Supply
 edewnu	LPAD is a meme coin. It trades on pump.fun's curve, so it does not have the floor that coins launched on Landing Pad get, and it carries no claim on the launchpad or its fees. Other coins can copy the name: check the address above before you buy.
-u62pj6	Our launchpad, and what is up for vote
 ox6jse	The core below is what we are building Landing Pad on. The proposals under it are open for your vote.
 1ok7v6m	The final decisions for the launch
 1nhwh98	The rules on this site are the final decisions taken for launching Landing Pad. They replace earlier proposals and drafts in our posts. They change only through a real community vote by real holders of the LPAD coin, with no fewer than 1,000 holders. If such a vote passes, the proposal is changed to follow its result.
@@ -218,7 +232,7 @@ b6t6rl	Send my vote
 1v34vmd	Try the numbers first
 qyxw4p	Choose an answer for each proposal.
 so3jod	Try to break it
-k0kw9h	Start a crowd of traders, an attacker, or a whale, on today's curve or on the plan 3 curve. Every trade is priced by the launchpad's own arithmetic, in your browser, and after each one the page checks the rule that matters: the reserve can buy back every coin in circulation at the floor price.
+q58d30	Start a crowd of traders, an attacker, or a whale. Every trade is priced by the launchpad's own arithmetic, in your browser, and after each one the page checks the rule that matters: the reserve can buy back every coin in circulation at the floor price.
 ag5fhw	Curve
 1sawk0u	Today
 1ekj5z3	Plan 3
@@ -503,7 +517,6 @@ j2r06s	Loading the calendar…
 1ksibi	New here? Read the <1>guides</1>, watch the <2>videos</2> or get the <3>press kit</3>.
 jue0h7	Guide
 150qz7v	Hi, I'm your guide. Every coin here is backed by a reserve that holders can always sell back to, at the floor.
-1yl3zf	Drag the chart. Every number is worked out by the same arithmetic the contracts run.
 1jgndmx	Mainnet will be deployed soon, after we finish our internal security review. Until then, everything is test money.
 17v7xmn	The reserve is checked after every simulated trade. Passing is not proof that there are no bugs.
 ca8uwz	These checks are read live from Solana and Ethereum, not from our server.

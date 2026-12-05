@@ -1,0 +1,14 @@
+/* Two launch options (Classic curve, Landing Pad): the cards and their shared chart on the home page. */
+.lpt{padding:40px 0 10px}
+.lpt>h2{margin:0 0 8px;font:700 clamp(24px,3.4vw,34px)/1.15 var(--display);letter-spacing:-.02em}
+.lpt-lede{margin:0 0 18px;max-width:70ch;color:#C9D4E5}
+.lpt-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.lpt-card{padding:20px;border:1px solid #1F3A6B;border-radius:20px;background:linear-gradient(180deg,rgba(16,32,60,.78),rgba(8,17,33,.78))}
+.lpt-ours{border-color:rgba(245,185,59,.6);box-shadow:0 0 50px rgba(245,185,59,.08)}
+.lpt-n{margin:0;font:500 13px/1 var(--mono);color:#F5B93B}
+.lpt-card h3{margin:6px 0 6px;font:600 26px/1.1 var(--display)}
+.lpt-sum{margin:0 0 12px;color:#C9D4E5;font-size:15px}
+.lpt-chart{margin:0 0 12px;border:1px solid rgba(31,58,107,.8);border-radius:14px;background:#060D1A;direction:ltr}
+.lpt-chart svg{display:block;width:100%;height:auto}
+.lpt-card ul{margin:0;padding-inline-start:20px;color:#C9D4E5;font-size:14.5px;display:grid;gap:6px}
+@media (max-width:900px){.lpt-grid{grid-template-columns:1fr}}

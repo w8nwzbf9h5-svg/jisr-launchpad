@@ -78,13 +78,22 @@ Harga dasar hanya menjamin harga dasar. Pembeli yang membayar premi di atas harg
 
 Tidak ada dompet yang boleh memegang lebih dari 2.5% pasokan sebuah koin. Ini berlaku untuk semua dompet, termasuk dompet pembuat. Batas ini membatasi jumlah yang bisa dijual satu alamat sekaligus. Batas ini tidak bisa mencegah satu orang memakai beberapa dompet: blockchain tidak tahu bahwa dua alamat dimiliki orang yang sama.
 
-### 2.7 Di jaringan uji: tiga rencana
+### 2.7 Dua pilihan
 
-Rencana 1 adalah koin yang dijelaskan di atas. Dua perubahan berjalan hanya di jaringan uji (Sepolia dan Solana devnet), dengan uang uji yang tidak bernilai, agar siapa pun bisa mencobanya dan memberi suara. Tidak satu pun berjalan di jaringan sungguhan.
+Setiap koin memilih satu dari dua pilihan saat diluncurkan. Grafiknya sama untuk keduanya. Mendatar: uang yang dibayarkan. Tegak: nilai pasar yang dihasilkan.
 
-**Rencana 2: perlindungan opsional.** Sebelum pembelian di atas penjualan, pembeli boleh menyisihkan 0%, 30%, 50%, atau 70% uangnya atas namanya sendiri. Bagian itu tidak membeli koin dan tidak menggerakkan harga. Saat menjual, bagian itu kembali tanpa biaya, sebanding dengan koin yang dijual, dan dompet yang sudah menjual semuanya dapat mengambil sisanya. Pembelian terlindungi tidak punya batas dompet; pembelian lain tetap dibatasi 2,5%. Perlindungan mengurangi kerugian pembeli yang menjual terakhir. Tidak menghapusnya.
+**Pilihan 1: Kurva klasik.** Cara pump.fun: satu kurva sejak koin pertama dan tanpa batas bawah. Di akhir, koin pindah ke pool terbuka.
 
-**Rencana 3: kurva dua fase.** Pada fase pertama, 100 juta koin kurva pertama naik cepat, sampai nilai pasar sekitar 100 juta dolar. Pada fase kedua, 100 juta koin terakhir diperdagangkan seperti pool produk-konstan dengan kedalaman awal sekitar 10 juta dolar, sehingga harga bergerak pelan, sampai sekitar 112 miliar dolar saat 197 juta koin kurva terjual.
+- Tanpa batas bawah: harga bisa jatuh ke nol.
+- Mulai di sekitar $4K dan berakhir di sekitar $60K, setelah sekitar $13K dibayarkan.
+- Kontrak sudah ditulis dan diuji. Belum ada di jaringan mana pun.
+
+**Pilihan 2: Landing Pad.** Satu harga untuk semua hingga $100K, dengan batas bawah yang dibayar di muka. Lalu 200 juta koin di kurva yang bisa mencapai sekitar $100B.
+
+- Batas bawah: setiap pemegang bisa menjual kembali pada harga batas bawah, kapan saja.
+- Perlindungan adalah pilihan Anda: sisihkan 0%, 30%, 50% atau 70% dari pembelian di atas batas bawah.
+- Suntik ulang: masukkan kembali uang yang dilindungi ke koin nanti, dengan biaya normal. Sudah tersedia di jaringan uji Sepolia.
+- Yang dibayar di atas batas bawah bisa hilang.
 
 | Nilai pasar | Koin kurva terjual | Uang yang masuk, kira-kira |
 |---|---|---|
@@ -92,8 +101,6 @@ Rencana 1 adalah koin yang dijelaskan di atas. Dua perubahan berjalan hanya di j
 | 1 miliar $ | 168 juta | 22 juta $ |
 | 10 miliar $ | 190 juta | 90 juta $ |
 | 100 miliar $ | 196,8 juta | 307 juta $ |
-
-Pada fase kedua, menggerakkan harga 1% butuh sekitar 50.000 $ pembelian di 100 juta dan sekitar 160.000 $ di 1 miliar, dan penjualan menurunkannya sama pelannya. Di bawah 100 juta, kurva naik lebih cepat daripada rencana 1. Di setiap rencana, pembeli yang membayar di atas lantai dan menjual setelah orang lain bisa kehilangan apa yang dibayar di atas lantai; lantai hanya menutup harga lantai.
 
 ## 3. Siapa mengendalikan apa
 
@@ -113,7 +120,7 @@ Harga dari rancangan ini: jika ditemukan bug setelah peluncuran, tidak ada yang 
 ## 4. Untuk pembuat koin
 
 - Peluncuran memerlukan satu transaksi jaringan. Tidak ada biaya listing.
-- Pembuat tidak menerima koin. Untuk memegang koin, pembuat membeli pada harga jual seperti orang lain, dalam batas 2.5% yang sama; dengan pembelian terlindungi (rencana 2) dompet pembuat berhenti di 5%.
+- Pembuat tidak menerima koin. Untuk memegang koin, pembuat membeli pada harga jual seperti orang lain, dalam batas 2.5% yang sama; dengan pembelian terlindungi dompet pembuat berhenti di 5%.
 - Pembuat memperoleh 0.30% dari setiap transaksi koinnya, dibayarkan otomatis ke dompetnya seiring koin diperdagangkan.
 - Aturan peluncuran untuk dompet pembuat sendiri, ditegakkan oleh kontrak: tidak menjual apa pun selama 30 hari setelah peluncuran; sesudah itu 3% dari koin yang dibelinya terbuka setiap hari (99% pada hari ke-63, semuanya pada hari ke-64); dan tidak dapat memindahkan koin ke dompet lain sebelum hari ke-64. Aturan ini mengikat satu dompet. Pembuat yang membeli lewat dompet lain tidak dihentikan olehnya; laporan 100 pembeli pertama di halaman setiap koin menunjukkan dompet yang terkait dengan pembuat.
 
@@ -188,8 +195,8 @@ Di pasar uji Sepolia, batch 8 lolos tujuh mesin; Accountability tidak berlaku, k
 
 Pemasangan uji di Sepolia:
 
-- Pabrik platform: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x457E3C01DDD350600015CA1c8481631dFDffe4Ac` (terbaru, dengan aturan blok yang sama)
-- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3), `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww` (terbaru: Token-2022 dengan masa simpan 10 slot)
+- Pabrik platform: `0xcF174Aa3d919675136490a23a8910E5FBeD13f7d`
+- Solana devnet: `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww`
 - Situs: https://landingpad.fun/
 - Kode: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 

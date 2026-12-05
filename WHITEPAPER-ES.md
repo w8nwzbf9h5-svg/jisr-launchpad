@@ -78,13 +78,22 @@ El mínimo cubre solo el precio mínimo. Quien paga una prima por encima del mí
 
 Ninguna billetera puede tener más del 2.5% del suministro de una moneda. Se aplica a todas las billeteras, incluida la del creador. Limita cuánto puede vender de golpe una dirección. No puede impedir que una persona use varias billeteras: una blockchain no sabe que dos direcciones pertenecen a la misma persona.
 
-### 2.7 En las redes de prueba: tres planes
+### 2.7 Dos opciones
 
-El plan 1 es la moneda descrita arriba. Dos cambios funcionan solo en las redes de prueba (Sepolia y Solana devnet), con dinero de prueba sin valor, para que cualquiera los pruebe y vote sobre ellos. Ninguno funciona en una red real.
+Cada moneda elige una de dos opciones al lanzarse. El gráfico es el mismo para ambas. Horizontal: dinero pagado. Vertical: el valor de mercado que da.
 
-**Plan 2: protección opcional.** Antes de una compra por encima de la venta, el comprador puede apartar a su nombre el 0%, 30%, 50% o 70% del dinero. Esa parte no compra monedas ni mueve el precio. Cuando vende, se le devuelve sin comisión, en proporción a las monedas vendidas, y una cartera que lo ha vendido todo puede recuperar lo que quede. Una compra protegida no tiene límite por cartera; las demás compras mantienen el límite del 2,5%. La protección reduce la pérdida de quien vende último. No la elimina.
+**Opción 1: Curva clásica.** Al estilo pump.fun: una sola curva desde la primera moneda y sin suelo. Al final la moneda pasa a un pool abierto.
 
-**Plan 3: una curva en dos fases.** En la primera fase, los primeros 100 millones de monedas de la curva suben rápido, hasta un valor de mercado cercano a 100 millones de dólares. En la segunda fase, los últimos 100 millones se negocian como un fondo de producto constante que empieza con unos 10 millones de dólares de profundidad, así que el precio se mueve despacio, hasta unos 112.000 millones de dólares cuando se han vendido 197 millones de monedas de la curva.
+- Sin suelo: el precio puede caer a cero.
+- Empieza cerca de $4K y termina cerca de $60K, tras unos $13K pagados.
+- Contrato escrito y probado. Aún no está en ninguna red.
+
+**Opción 2: Landing Pad.** Un precio para todos hasta $100K, con un suelo pagado por adelantado. Después, 200 millones de monedas en una curva que puede llegar a unos $100B.
+
+- El suelo: cualquier titular puede vender al precio del suelo en cualquier momento.
+- La protección es tu elección: aparta el 0%, 30%, 50% o 70% de una compra por encima del suelo.
+- Reinyectar: vuelve a poner el dinero protegido en la moneda más tarde, con la comisión normal. Ya disponible en la red de pruebas Sepolia.
+- Lo que se paga por encima del suelo se puede perder.
 
 | Valor de mercado | Monedas de la curva vendidas | Dinero pagado, aprox. |
 |---|---|---|
@@ -92,8 +101,6 @@ El plan 1 es la moneda descrita arriba. Dos cambios funcionan solo en las redes 
 | 1.000 millones $ | 168 millones | 22 millones $ |
 | 10.000 millones $ | 190 millones | 90 millones $ |
 | 100.000 millones $ | 196,8 millones | 307 millones $ |
-
-En la segunda fase, mover el precio un 1% requiere unos 50.000 $ de compras a 100 millones y unos 160.000 $ a 1.000 millones, y las ventas lo bajan con la misma suavidad. Por debajo de 100 millones la curva sube más rápido que en el plan 1. En todos los planes, quien paga por encima del suelo y vende después que otros puede perder lo pagado por encima del suelo; el suelo cubre solo el precio del suelo.
 
 ## 3. Quién controla qué
 
@@ -113,7 +120,7 @@ El coste de este diseño: si se encuentra un error después del lanzamiento, nad
 ## 4. Para creadores
 
 - Lanzar cuesta una transacción de red. No hay comisión de listado.
-- El creador no recibe monedas. Para tener la moneda, compra al precio de venta como todos, dentro del mismo límite del 2.5%; con compras protegidas (plan 2) la billetera del creador se detiene en el 5%.
+- El creador no recibe monedas. Para tener la moneda, compra al precio de venta como todos, dentro del mismo límite del 2.5%; con compras protegidas la billetera del creador se detiene en el 5%.
 - El creador gana el 0.30% de cada operación con su moneda, y se le paga automáticamente en su billetera a medida que la moneda se negocia.
 - Reglas de lanzamiento para la billetera del propio creador, impuestas por los contratos: no vende nada durante 30 días tras el lanzamiento; desde entonces se libera cada día el 3% de las monedas que compró (99% el día 63, todas el día 64); y no puede mover monedas a otra billetera hasta el día 64. Las reglas atan a una billetera. Un creador que compra con otras billeteras no queda frenado por ellas; el informe de los primeros 100 compradores en la página de cada moneda muestra las billeteras vinculadas al creador.
 
@@ -188,8 +195,8 @@ En el mercado de prueba de Sepolia, el lote 8 pasó siete motores; Accountabilit
 
 Despliegue de prueba en Sepolia:
 
-- Fábrica de la plataforma: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x457E3C01DDD350600015CA1c8481631dFDffe4Ac` (la más nueva, con la regla del mismo bloque)
-- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3), `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww` (la más nueva: Token-2022 con la espera de 10 slots)
+- Fábrica de la plataforma: `0xcF174Aa3d919675136490a23a8910E5FBeD13f7d`
+- Solana devnet: `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww`
 - Sitio: https://landingpad.fun/
 - Código: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 

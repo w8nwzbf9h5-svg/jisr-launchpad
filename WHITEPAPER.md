@@ -78,13 +78,22 @@ The floor covers the floor price only. A buyer who pays a premium above the floo
 
 No wallet can hold more than 2.5% of a coin's supply. This applies to every wallet, the creator's included. It limits how much one address can sell at once. It cannot stop one person from using several wallets: a blockchain cannot tell that two addresses belong to the same person.
 
-### 2.7 On the test networks: three plans
+### 2.7 Two options
 
-Plan 1 is the coin described above. Two changes run on the test networks only (Sepolia and Solana devnet), with test money that has no value, so that anyone can try them and vote on them. Neither runs on a real network.
+Every coin picks one of two options at launch. The chart is the same for both. Across: money paid in. Up: the market value it gives.
 
-**Plan 2: optional protection.** Before a buy above the sale, the buyer may set aside 0%, 30%, 50% or 70% of the money in their own name. That part buys no coins and does not move the price. When the buyer sells, it comes back with no fee, in proportion to the coins sold, and a wallet that has sold everything can take back what is left. A protected buy has no wallet limit; other buys keep the 2.5% limit. Protection lowers the loss of a buyer who sells last. It does not remove it.
+**Option 1: Classic curve.** The pump.fun way: one curve from the first coin and no floor. At the end the coin moves to an open pool.
 
-**Plan 3: a two-phase curve.** In phase one, the first 100 million curve coins rise fast, to a market value near $100 million. In phase two, the last 100 million coins trade like a constant-product pool that starts about $10 million deep, so the price moves slowly, up to about $112 billion when 197 million curve coins are sold.
+- No floor: the price can fall to zero.
+- Starts near $4K and ends near $60K, after about $13K paid in.
+- Contract written and tested. Not on a network yet.
+
+**Option 2: Landing Pad.** One price for everyone up to $100K, with a floor paid for in advance. Then 200 million coins on a curve that can reach about $100B.
+
+- The floor: any holder can sell back at the floor price, at any time.
+- Protection is your choice: set aside 0%, 30%, 50% or 70% of a buy above the floor.
+- Re-inject: put protected money back into the coin later, with the normal fee. Live on the Sepolia test network.
+- What is paid above the floor can be lost.
 
 | Market value | Curve coins sold | Money paid in, about |
 |---|---|---|
@@ -92,8 +101,6 @@ Plan 1 is the coin described above. Two changes run on the test networks only (S
 | $1 billion | 168 million | $22 million |
 | $10 billion | 190 million | $90 million |
 | $100 billion | 196.8 million | $307 million |
-
-In phase two, moving the price by 1% takes about $50,000 of buying at $100 million and about $160,000 at $1 billion, and selling comes down just as gradually. Below $100 million the curve rises faster than in plan 1. In every plan, a buyer who pays above the floor and sells after others can lose what was paid above the floor; the floor covers the floor price only.
 
 ## 3. Who controls what
 
@@ -113,7 +120,7 @@ The cost of this design: if a bug is found after launch, nobody can pause or pat
 ## 4. For creators
 
 - Launching costs one network transaction. There is no listing fee.
-- The creator receives no coins. To hold the coin, the creator buys at the sale price like everyone else, within the same 2.5% limit; with protected buys (plan 2) the creator's wallet stops at 5%.
+- The creator receives no coins. To hold the coin, the creator buys at the sale price like everyone else, within the same 2.5% limit; with protected buys the creator's wallet stops at 5%.
 - The creator earns 0.30% of every trade in the coin, paid out to the creator's wallet automatically as the coin trades.
 - Launch rules for the creator's own wallet, enforced by the contracts: it sells nothing for 30 days after launch; from then on 3% of the coins it bought unlocks each day (99% on day 63, all of them on day 64); and it cannot move coins to another wallet until day 64. The rules bind one wallet. A creator who buys through other wallets is not stopped by them; the first-100-buyers report on each coin page shows wallets linked to the creator.
 
@@ -188,8 +195,8 @@ On the Sepolia test market, batch 8 passed seven engines; Accountability did not
 
 Test deployment on Sepolia:
 
-- Launchpad factory: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x457E3C01DDD350600015CA1c8481631dFDffe4Ac` (newest, with the same-block rule)
-- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3), `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww` (newest: Token-2022 with the 10-slot hold)
+- Launchpad factory: `0xcF174Aa3d919675136490a23a8910E5FBeD13f7d`
+- Solana devnet: `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww`
 - Site: https://landingpad.fun/
 - Code: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 

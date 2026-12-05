@@ -78,13 +78,22 @@ Taban yalnızca taban fiyatı karşılar. Tabanın üstünde prim ödeyen bir al
 
 Hiçbir cüzdan bir coinin arzının %2.5'inden fazlasını tutamaz. Bu, oluşturanın cüzdanı dahil bütün cüzdanlar için geçerlidir. Sınır, tek bir adresin bir seferde satabileceği miktarı kısıtlar. Bir kişinin birden çok cüzdan kullanmasını engelleyemez: bir blokzincir iki adresin aynı kişiye ait olduğunu bilemez.
 
-### 2.7 Test ağlarında: üç plan
+### 2.7 İki seçenek
 
-Plan 1, yukarıda anlatılan coindir. İki değişiklik yalnızca test ağlarında (Sepolia ve Solana devnet), değeri olmayan test parasıyla çalışır; herkes deneyip oy verebilsin diye. Hiçbiri gerçek bir ağda çalışmaz.
+Her coin çıkarılırken iki seçenekten birini seçer. Grafik ikisi için aynıdır. Yatay: ödenen para. Dikey: oluşan piyasa değeri.
 
-**Plan 2: isteğe bağlı koruma.** Satış bittikten sonraki bir alımdan önce alıcı, tutarın %0, %30, %50 veya %70'ini kendi adına ayırabilir. Bu kısım coin almaz ve fiyatı oynatmaz. Satışta, satılan coin oranında ücretsiz geri döner; her şeyini satmış bir cüzdan kalanını geri alabilir. Korumalı alımda cüzdan sınırı yoktur; diğer alımlarda %2,5 sınırı sürer. Koruma, en son satanın kaybını azaltır. Ortadan kaldırmaz.
+**Seçenek 1: Klasik eğri.** pump.fun usulü: ilk coinden itibaren tek eğri ve taban yok. Sonunda coin açık bir havuza geçer.
 
-**Plan 3: iki aşamalı eğri.** Birinci aşamada eğrinin ilk 100 milyon coini hızla yükselir, yaklaşık 100 milyon dolarlık piyasa değerine kadar. İkinci aşamada son 100 milyon coin, başlangıç derinliği yaklaşık 10 milyon dolar olan sabit çarpımlı bir havuz gibi işlem görür; böylece fiyat yavaş hareket eder ve eğriden 197 milyon coin satıldığında yaklaşık 112 milyar dolara ulaşır.
+- Taban yok: fiyat sıfıra düşebilir.
+- Yaklaşık $4K'da başlar ve yaklaşık $13K ödendikten sonra $60K civarında biter.
+- Sözleşme yazıldı ve test edildi. Henüz bir ağda değil.
+
+**Seçenek 2: Landing Pad.** $100K'ya kadar herkese tek fiyat, peşin ödenmiş bir tabanla. Sonra yaklaşık $100B'ye ulaşabilen bir eğride 200 milyon coin.
+
+- Taban: her sahip istediği zaman taban fiyatından geri satabilir.
+- Koruma sizin seçiminiz: tabanın üstündeki bir alımın %0, %30, %50 veya %70'ini ayırın.
+- Yeniden yatırma: korunan parayı sonradan normal ücretle coine geri koyun. Artık Sepolia test ağında kullanılabilir.
+- Tabanın üstünde ödenen para kaybedilebilir.
 
 | Piyasa değeri | Satılan eğri coini | Yatırılan para, yaklaşık |
 |---|---|---|
@@ -92,8 +101,6 @@ Plan 1, yukarıda anlatılan coindir. İki değişiklik yalnızca test ağların
 | 1 milyar $ | 168 milyon | 22 milyon $ |
 | 10 milyar $ | 190 milyon | 90 milyon $ |
 | 100 milyar $ | 196,8 milyon | 307 milyon $ |
-
-İkinci aşamada fiyatı %1 oynatmak 100 milyon dolarda yaklaşık 50.000 $, 1 milyar dolarda yaklaşık 160.000 $ alım gerektirir; satışlar da fiyatı aynı yavaşlıkla düşürür. 100 milyon doların altında eğri, plan 1'dekinden daha hızlı yükselir. Her planda, tabanın üstünde ödeyip başkalarından sonra satan alıcı, tabanın üstünde ödediğini kaybedebilir; taban yalnızca taban fiyatını karşılar.
 
 ## 3. Kim neyi kontrol eder
 
@@ -113,7 +120,7 @@ Bu tasarımın bedeli: çıkıştan sonra bir hata bulunursa, kimse çalışan b
 ## 4. Oluşturanlar için
 
 - Coin çıkarmak bir ağ işlemine mal olur. Listeleme ücreti yoktur.
-- Oluşturan kişi coin almaz. Coini tutmak isterse herkes gibi satış fiyatından, aynı %2.5 sınırı içinde satın alır; korumalı alımlarla (plan 2) oluşturanın cüzdanı %5'te durur.
+- Oluşturan kişi coin almaz. Coini tutmak isterse herkes gibi satış fiyatından, aynı %2.5 sınırı içinde satın alır; korumalı alımlarla oluşturanın cüzdanı %5'te durur.
 - Oluşturan kişi coinindeki her işlemin %0.30'ini kazanır; bu tutar coin işlem gördükçe cüzdanına otomatik olarak ödenir.
 - Oluşturanın kendi cüzdanı için sözleşmelerin uyguladığı çıkış kuralları: çıkıştan sonraki 30 gün hiçbir şey satmaz; ardından satın aldığı coinlerin %3'ü her gün serbest kalır (63. günde %99, 64. günde hepsi); ve 64. günden önce başka bir cüzdana coin gönderemez. Kurallar tek bir cüzdanı bağlar. Başka cüzdanlardan alan bir oluşturanı durdurmazlar; her coin sayfasındaki ilk 100 alıcı raporu oluşturana bağlı cüzdanları gösterir.
 
@@ -188,8 +195,8 @@ Sepolia test piyasasında 8 numaralı toplu işlem yedi motordan geçti; Account
 
 Sepolia'daki test kurulumu:
 
-- Platform fabrikası: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x457E3C01DDD350600015CA1c8481631dFDffe4Ac` (en yeni, aynı blok kuralıyla)
-- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3), `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww` (en yeni: 10 slot beklemeli Token-2022)
+- Platform fabrikası: `0xcF174Aa3d919675136490a23a8910E5FBeD13f7d`
+- Solana devnet: `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww`
 - Site: https://landingpad.fun/
 - Kod: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 

@@ -78,13 +78,22 @@ O piso cobre apenas o preço de piso. Quem paga um prêmio acima do piso pode pe
 
 Nenhuma carteira pode ter mais de 2.5% da oferta de uma moeda. Isso vale para todas as carteiras, inclusive a do criador. O limite restringe quanto um endereço pode vender de uma vez. Não impede que uma pessoa use várias carteiras: uma blockchain não sabe que dois endereços pertencem à mesma pessoa.
 
-### 2.7 Nas redes de teste: três planos
+### 2.7 Duas opções
 
-O plano 1 é a moeda descrita acima. Duas mudanças funcionam apenas nas redes de teste (Sepolia e Solana devnet), com dinheiro de teste sem valor, para que qualquer pessoa possa experimentá-las e votar. Nenhuma funciona numa rede real.
+Cada moeda escolhe uma de duas opções no lançamento. O gráfico é o mesmo para as duas. Na horizontal: dinheiro pago. Na vertical: o valor de mercado resultante.
 
-**Plano 2: proteção opcional.** Antes de uma compra acima da venda, o comprador pode reservar em seu nome 0%, 30%, 50% ou 70% do valor. Essa parte não compra moedas nem mexe no preço. Na venda, ela volta sem taxa, na proporção das moedas vendidas, e uma carteira que vendeu tudo pode reaver o restante. Uma compra protegida não tem limite por carteira; as demais compras mantêm o limite de 2,5%. A proteção reduz a perda de quem vende por último. Não a elimina.
+**Opção 1: Curva clássica.** Do jeito do pump.fun: uma curva desde a primeira moeda e sem piso. No fim a moeda vai para um pool aberto.
 
-**Plano 3: uma curva em duas fases.** Na primeira fase, os primeiros 100 milhões de moedas da curva sobem depressa, até um valor de mercado perto de 100 milhões de dólares. Na segunda, os últimos 100 milhões são negociados como um pool de produto constante que começa com cerca de 10 milhões de dólares de profundidade, por isso o preço anda devagar, até cerca de 112 mil milhões de dólares quando 197 milhões de moedas da curva estão vendidas.
+- Sem piso: o preço pode cair a zero.
+- Começa perto de $4K e termina perto de $60K, após cerca de $13K pagos.
+- Contrato escrito e testado. Ainda não está em nenhuma rede.
+
+**Opção 2: Landing Pad.** Um preço para todos até $100K, com um piso pago antecipadamente. Depois, 200 milhões de moedas em uma curva que pode chegar a cerca de $100B.
+
+- O piso: qualquer detentor pode vender de volta ao preço do piso, a qualquer momento.
+- A proteção é escolha sua: reserve 0%, 30%, 50% ou 70% de uma compra acima do piso.
+- Reinjetar: coloque o dinheiro protegido de volta na moeda depois, com a taxa normal. Já disponível na rede de testes Sepolia.
+- O que é pago acima do piso pode ser perdido.
 
 | Valor de mercado | Moedas da curva vendidas | Dinheiro pago, aprox. |
 |---|---|---|
@@ -92,8 +101,6 @@ O plano 1 é a moeda descrita acima. Duas mudanças funcionam apenas nas redes d
 | 1 mil milhões $ | 168 milhões | 22 milhões $ |
 | 10 mil milhões $ | 190 milhões | 90 milhões $ |
 | 100 mil milhões $ | 196,8 milhões | 307 milhões $ |
-
-Na segunda fase, mover o preço 1% exige cerca de 50 000 $ de compras a 100 milhões e cerca de 160 000 $ a mil milhões, e as vendas fazem-no descer com a mesma suavidade. Abaixo de 100 milhões a curva sobe mais depressa do que no plano 1. Em todos os planos, quem paga acima do piso e vende depois dos outros pode perder o que pagou acima do piso; o piso cobre apenas o preço do piso.
 
 ## 3. Quem controla o quê
 
@@ -113,7 +120,7 @@ O custo desse desenho: se um erro for encontrado depois do lançamento, ninguém
 ## 4. Para criadores
 
 - Lançar custa uma transação de rede. Não há taxa de listagem.
-- O criador não recebe moedas. Para ter a moeda, ele compra pelo preço de venda como todo mundo, dentro do mesmo limite de 2.5%; com compras protegidas (plano 2) a carteira do criador para em 5%.
+- O criador não recebe moedas. Para ter a moeda, ele compra pelo preço de venda como todo mundo, dentro do mesmo limite de 2.5%; com compras protegidas a carteira do criador para em 5%.
 - O criador ganha 0.30% de cada negociação da sua moeda, pago automaticamente na sua carteira à medida que a moeda é negociada.
 - Regras de lançamento para a carteira do próprio criador, impostas pelos contratos: não vende nada nos 30 dias após o lançamento; depois disso, 3% das moedas que comprou são liberadas a cada dia (99% no dia 63, todas no dia 64); e não pode mover moedas para outra carteira antes do dia 64. As regras valem para uma carteira. Um criador que compra por outras carteiras não é impedido por elas; o relatório dos primeiros 100 compradores, na página de cada moeda, mostra as carteiras ligadas ao criador.
 
@@ -188,8 +195,8 @@ No mercado de teste da Sepolia, o lote 8 passou em sete motores; Accountability 
 
 Implantação de teste na Sepolia:
 
-- Fábrica da plataforma: `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` (plan 2), `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` (plan 3), `0x457E3C01DDD350600015CA1c8481631dFDffe4Ac` (a mais recente, com a regra do mesmo bloco)
-- Solana devnet: `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` (plan 2), `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` (plan 3), `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww` (a mais recente: Token-2022 com a espera de 10 slots)
+- Fábrica da plataforma: `0xcF174Aa3d919675136490a23a8910E5FBeD13f7d`
+- Solana devnet: `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww`
 - Site: https://landingpad.fun/
 - Código: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 
