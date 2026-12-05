@@ -92,3 +92,4 @@
 .lpt-chart svg{display:block;width:100%;height:auto}
 .lpt-card ul{margin:0;padding-inline-start:20px;color:#C9D4E5;font-size:14.5px;display:grid;gap:6px}
 @media (max-width:900px){.lpt-grid{grid-template-columns:1fr}}
+.lpt-both{margin:16px 0 0;max-width:80ch;color:#C9D4E5;font-size:15px}

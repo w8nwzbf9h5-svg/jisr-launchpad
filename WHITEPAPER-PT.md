@@ -95,6 +95,8 @@ Cada moeda escolhe uma de duas opções no lançamento. O gráfico é o mesmo pa
 - Reinjetar: coloque o dinheiro protegido de volta na moeda depois, com a taxa normal. Já disponível na rede de testes Sepolia.
 - O que é pago acima do piso pode ser perdido.
 
+Nas duas opções: emparelhe a moeda com uma stablecoin em dólar, um token de ação ou outra moeda, e divida a parte da taxa do criador com outras carteiras e com os holders, até 100%. Os holders resgatam as recompensas no ativo emparelhado.
+
 | Valor de mercado | Moedas da curva vendidas | Dinheiro pago, aprox. |
 |---|---|---|
 | 100 milhões $ | 100 milhões | 0,4 milhão $ |

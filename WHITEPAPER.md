@@ -95,6 +95,8 @@ Every coin picks one of two options at launch. The chart is the same for both. A
 - Re-inject: put protected money back into the coin later, with the normal fee. Live on the Sepolia test network.
 - What is paid above the floor can be lost.
 
+On both options: pair the coin with a dollar stablecoin, a stock token or another coin, and share the creator's part of the fee with other wallets and with holders, up to 100%. Holders claim their rewards in the pair asset.
+
 | Market value | Curve coins sold | Money paid in, about |
 |---|---|---|
 | $100 million | 100 million | $0.4 million |

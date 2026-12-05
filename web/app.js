@@ -817,9 +817,9 @@
         '<div class="card" id="poefCard"><span class="label">Independent check, PoEF</span>' + poefHtml(m) + "</div>" +
         feeBookHtml(m) +
         '<div class="card"><span class="label">Fees waiting</span>' +
-          '<div class="kv"><span>Creator, ' + pctOf(feeOf(m).creator) + '%</span><b class="num">' + fUsd(m.creatorFees) + "</b></div>" +
+          (S.feeBook && S.feeBook.market === m.marketAddr ? "" : '<div class="kv"><span>Creator, ' + pctOf(feeOf(m).creator) + '%</span><b class="num">' + fUsd(m.creatorFees) + "</b></div>") +
           '<div class="kv"><span>Launchpad, ' + pctOf(feeOf(m).platform) + '%</span><b class="num">' + fUsd(m.platformFees) + "</b></div>" +
-          '<div class="chips" style="margin-top:8px"><button class="chip sm" data-act="claimCreator"' + (m.creatorFees === 0n ? " disabled" : "") + '>Pay the creator</button><button class="chip sm" data-act="sweepPlatform"' + (m.platformFees === 0n ? " disabled" : "") + ">Pay the launchpad</button></div>" +
+          '<div class="chips" style="margin-top:8px">' + (S.feeBook && S.feeBook.market === m.marketAddr ? "" : '<button class="chip sm" data-act="claimCreator"' + (m.creatorFees === 0n ? " disabled" : "") + '>Pay the creator</button>') + '<button class="chip sm" data-act="sweepPlatform"' + (m.platformFees === 0n ? " disabled" : "") + ">Pay the launchpad</button></div>" +
           '<p class="note">Every trade pays the fees out automatically. A fee waits here only when its wallet could not receive it at that moment; then anyone can press Pay, and the money can only go to the creator and to the launchpad wallet.</p></div>' +
         '<div class="card"><span class="label">Latest trades</span><div class="trades">' +
           ((S.trades || []).length ? S.trades.map(t => '<div class="tr"><span class="pill ' + t.side + '">' + t.side + "</span><span>" + (t.side === "buy" ? "paid " : "to ") + esc(t.native ? S.cfg.native : S.stable.symbol) +

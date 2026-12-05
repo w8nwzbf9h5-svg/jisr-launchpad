@@ -95,6 +95,8 @@ Setiap koin memilih satu dari dua pilihan saat diluncurkan. Grafiknya sama untuk
 - Suntik ulang: masukkan kembali uang yang dilindungi ke koin nanti, dengan biaya normal. Sudah tersedia di jaringan uji Sepolia.
 - Yang dibayar di atas batas bawah bisa hilang.
 
+Di kedua opsi: pasangkan koin dengan stablecoin dolar, token saham, atau koin lain, dan bagikan bagian biaya kreator ke dompet lain dan ke para holder, hingga 100%. Holder mengklaim hadiahnya dalam aset pasangan.
+
 | Nilai pasar | Koin kurva terjual | Uang yang masuk, kira-kira |
 |---|---|---|
 | 100 juta $ | 100 juta | 0,4 juta $ |
