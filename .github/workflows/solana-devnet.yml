@@ -78,7 +78,10 @@ jobs:
           rent=$(solana rent $((size + 45)) --lamports -u devnet | grep -i exempt | grep -oE '[0-9]+' | head -1)
           hsize=$(stat -c %s solana/target/deploy/jisr_hook.so)
           hrent=$(solana rent $((hsize + 45)) --lamports -u devnet | grep -i exempt | grep -oE '[0-9]+' | head -1)
-          need=$((2 * rent + 2 * hrent + 30000000))
+          # The uploads run one after another and each holds its rent twice only while it runs: the transfer check
+          # first (2 x its rent, then 1 x for good), then the program on top of that.
+          need=$((hrent + 2 * rent + 30000000))
+          if [ "$((2 * hrent + 30000000))" -gt "$need" ]; then need=$((2 * hrent + 30000000)); fi
           csize=$(stat -c %s solana/target/deploy/jisr_casino.so)
           crent=$(solana rent $((csize + 45)) --lamports -u devnet | grep -i exempt | grep -oE '[0-9]+' | head -1)
           # the uploads run one after another, so the held half comes back before the next one starts

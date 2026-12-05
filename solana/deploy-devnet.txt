@@ -19,3 +19,4 @@ deployment 15: 2026-12-03, the admin sets the trading fee (never above 2% in tot
 deployment 16: 2026-12-03, the fair lane: optional batch trading (orders collected for 2 minutes, buys and sells matched first, one price per side), on top of deployment 15
 deployment 17: 2026-12-05, re-inject (set-aside money buys coins at the current price) on top of deployment 16; the casino program (pump.fun curve and numbers, SOL pair) deployed beside it
 deployment 18: 2026-12-06, the build after the security review of the new code (round 4): classic curve with fees waiting in the coin's account, started by its deployer before being made final; re-inject count kept
+deployment 18, second try: the first stopped before deploying anything (the balance check asked for more devnet SOL than the uploads need)
