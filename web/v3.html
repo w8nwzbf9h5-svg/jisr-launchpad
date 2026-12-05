@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landing Pad: new home, preview</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!--
+  Preview of one home page (not two): the real menu on one line, the eight real tools as an
+  orbit of the owner's 3D objects, the platform and PoEF cards, and the free token check.
+  Every link is a page that already exists on the site. Nothing here is live: this file is
+  only on the branch claude/home-orbit-v3.
+-->
+<style>
+:root{--bg:#050B16;--surface:#0A1528;--raise:#10203C;--line:#1F3A6B;--ink:#EEF3FA;--muted:#93A3BD;--gold:#F5B93B;--gold2:#FFD98A;--blue:#4C7DFF;--green:#39D9A0;
+  --display:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;--body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:400 15.5px/1.55 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip;
+  background:radial-gradient(1100px 620px at 50% 34%,rgba(40,90,200,.28),transparent 62%),radial-gradient(900px 500px at -10% 10%,rgba(30,70,170,.18),transparent 60%),radial-gradient(900px 500px at 110% 12%,rgba(245,185,59,.07),transparent 60%),var(--bg)}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:3px;border-radius:8px}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* header: one line */
+.top{display:flex;align-items:center;gap:18px;max-width:1440px;margin:0 auto;padding:14px 24px}
+.brand{display:inline-flex;align-items:center;gap:10px;font:700 19px/1 var(--display);letter-spacing:.06em}
+.brand svg{width:34px;height:34px;border-radius:9px}
+.brand small{font:500 11px/1 var(--body);letter-spacing:.22em;color:var(--muted)}
+.nav{display:flex;align-items:center;gap:4px;margin-left:10px;flex:1;min-width:0}
+.nav a,.more>summary{padding:9px 11px;border-radius:9px;font-weight:500;font-size:14.5px;color:#D5DEEC;white-space:nowrap;cursor:pointer}
+.nav a:hover,.more>summary:hover{background:rgba(76,125,255,.14);color:#fff}
+.nav a.pill{border:1px solid var(--gold);color:var(--gold2);border-radius:999px;padding:8px 14px;margin-right:4px}
+.more{position:relative}
+.more>summary{list-style:none}
+.more>summary::-webkit-details-marker{display:none}
+.more>summary::after{content:"";display:inline-block;width:7px;height:7px;margin-left:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-3px) rotate(45deg)}
+.more .menu{position:absolute;z-index:200;top:calc(100% + 8px);left:0;min-width:210px;padding:8px;border:1px solid var(--line);border-radius:14px;background:#0A1528;box-shadow:0 20px 50px rgba(0,0,0,.5);display:grid}
+.more .menu a{padding:10px 12px}
+.chains{display:flex;gap:8px;margin-left:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:11px;border:1px solid var(--line);background:var(--raise);color:var(--ink);font:600 14.5px/1.2 var(--body);cursor:pointer;text-align:center}
+.btn:hover{border-color:var(--blue)}
+.btn.gold{background:linear-gradient(180deg,#FFD071,#F5B93B);border-color:#F5B93B;color:#07101F}
+.btn.gold:hover{filter:brightness(1.06)}
+.mnav{display:none}
+.strip{border-block:1px solid rgba(31,58,107,.7);background:rgba(10,21,40,.72);font-size:13px;color:#C9D4E5}
+.strip p{max-width:1440px;margin:0 auto;padding:8px 24px}
+.strip b{color:var(--green)}
+.strip .short{display:none}
+
+/* hero */
+main{max-width:1440px;margin:0 auto;padding:0 24px 40px}
+h1{margin:22px 0 4px;text-align:center;font:700 clamp(27px,4vw,54px)/1.08 var(--display);letter-spacing:-.02em;text-wrap:balance}
+.sub{margin:0 auto 6px;max-width:60ch;text-align:center;color:var(--muted);font-size:16.5px}
+.stage{display:grid;grid-template-columns:300px minmax(0,1fr) 300px;gap:24px;align-items:center}
+.stage>*{min-width:0}
+.card{position:relative;padding:20px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,rgba(16,32,60,.78),rgba(8,17,33,.78));backdrop-filter:blur(6px)}
+.card img{display:block;width:150px;height:150px;object-fit:contain;margin:-6px auto 6px;filter:drop-shadow(0 0 28px rgba(76,125,255,.45));animation:bob 7s ease-in-out infinite}
+.card .k{margin:0;color:var(--muted);font-size:13px}
+.card h2{margin:2px 0 8px;font:600 30px/1.1 var(--display)}
+.card .g{margin:0 0 8px;color:var(--gold);font-weight:600;font-size:16px;line-height:1.35}
+.card p{margin:0 0 14px;color:#C9D4E5;font-size:14.5px}
+.card .row{display:grid;gap:8px}
+.card .offer{margin:12px 0 0;font-size:13px;color:var(--gold2)}
+
+/* orbit */
+.orbit{position:relative;width:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.orbit svg.rings{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.rings .r1{fill:none;stroke:var(--gold);stroke-width:1.4;stroke-dasharray:3 9;opacity:.75;animation:dash 40s linear infinite}
+.rings .r2{fill:none;stroke:var(--blue);stroke-width:1;opacity:.45}
+.rings .r3{fill:url(#floor)}
+.spot{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(245,185,59,.5),rgba(245,185,59,.12) 55%,transparent)}
+.it{position:absolute;left:0;top:0;width:var(--s);padding:0;border:0;background:none;color:var(--ink);cursor:pointer;transform-origin:50% calc(var(--s)/2);will-change:transform,opacity;font:inherit;-webkit-tap-highlight-color:transparent}
+.it img{display:block;width:var(--s);height:var(--s);object-fit:contain;pointer-events:none;animation:bob 6s ease-in-out infinite}
+.it:nth-of-type(2n) img{animation-delay:-2s}
+.it:nth-of-type(3n) img{animation-delay:-4s}
+.it .lb{display:block;margin-top:2px;text-align:center;white-space:nowrap;font:600 16px/1.2 var(--display)}
+.it .lb b{margin-right:7px;color:var(--gold);font:500 12.5px/1 var(--mono)}
+.it.on img{filter:drop-shadow(0 0 26px rgba(245,185,59,.45))}
+.it.on .lb{color:var(--gold2)}
+.it.far .lb{visibility:hidden}
+.core{position:absolute;left:0;top:0;display:grid;place-items:center;border-radius:50%;z-index:50}
+.core img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 22px rgba(76,125,255,.6))}
+.core svg{position:absolute;width:34%;height:34%;fill:var(--gold);filter:drop-shadow(0 0 8px rgba(245,185,59,.8))}
+.core:hover svg{fill:var(--gold2)}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@keyframes dash{to{stroke-dashoffset:-480}}
+
+.tabs{display:flex;gap:2px;margin:0 0 8px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;padding:2px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button:first-child{margin-left:auto}.tabs button:last-child{margin-right:auto}
+.tabs button{flex:none;scroll-snap-align:center;min-height:40px;padding:0 9px;border-radius:999px;border:1px solid transparent;background:none;color:#C9D4E5;font:500 13px/1 var(--body);cursor:pointer;white-space:nowrap}
+.tabs button b{margin-right:5px;font:500 11.5px/1 var(--mono);color:var(--muted)}
+.tabs button:hover{border-color:var(--line);color:#fff}
+.tabs button[aria-selected="true"]{border-color:var(--gold);color:var(--gold2);background:rgba(245,185,59,.10)}
+.tabs button[aria-selected="true"] b{color:var(--gold)}
+.panel{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:12px;align-items:center;margin-top:4px;padding:14px;border:1px solid var(--line);border-top-color:var(--gold);border-radius:18px;background:rgba(8,17,33,.82)}
+.arrow{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--raise);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.arrow:hover{border-color:var(--gold)}
+.arrow svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.pmid{text-align:center;min-width:0}
+.pmid .hd{display:flex;gap:4px 12px;align-items:baseline;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.pmid .num{font:500 13px/1 var(--mono);color:var(--gold)}
+.pmid strong{font:600 24px/1.1 var(--display)}
+.pmid p{margin:0;color:#C9D4E5}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.acts .btn.pulse{animation:pulse .7s ease-out}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(245,185,59,.7)}100%{box-shadow:0 0 0 16px rgba(245,185,59,0)}}
+
+/* free check */
+.chk{max-width:980px;margin:22px auto 0;padding:16px 18px;border:1px solid rgba(245,185,59,.45);border-radius:18px;background:rgba(8,17,33,.82)}
+.chk h2{display:inline;margin:0 10px 0 0;font:600 19px/1.3 var(--display);color:var(--gold2)}
+.chk span{color:var(--muted);font-size:14px}
+.chk .f{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:8px;margin-top:10px}
+.chk select,.chk input{min-height:46px;padding:0 12px;border-radius:11px;border:1px solid var(--line);background:#07101F;color:var(--ink);font:400 15px var(--body);min-width:0}
+.chk input{font-family:var(--mono);font-size:14px}
+footer{max-width:1440px;margin:0 auto;padding:18px 24px 34px;color:var(--muted);font-size:13px;display:flex;gap:8px 18px;flex-wrap:wrap;justify-content:center}
+footer a{color:#C9D4E5;text-decoration:underline;text-underline-offset:3px}
+
+@media (max-width:1180px){
+  .nav{display:none}
+  .mnav{display:block;position:relative;margin-left:auto}
+  .mnav>summary{list-style:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:11px;background:var(--raise);font-weight:600;cursor:pointer}
+  .mnav>summary::-webkit-details-marker{display:none}
+  .mnav .menu{position:absolute;z-index:200;right:0;top:calc(100% + 8px);width:min(300px,86vw);padding:8px;border:1px solid var(--line);border-radius:14px;background:#0A1528;box-shadow:0 20px 50px rgba(0,0,0,.6);display:grid}
+  .mnav .menu a{padding:11px 12px;border-radius:9px;font-weight:500}
+  .mnav .menu a.pill{color:var(--gold2)}
+  .chains{margin-left:0}
+  .stage{grid-template-columns:1fr 1fr;align-items:stretch}
+  .orbitwrap{grid-column:1/-1;order:-1;max-width:760px;width:100%;margin:0 auto}
+}
+@media (max-width:640px){
+  .top{padding:10px 14px;gap:10px}
+  .brand{font-size:17px}.brand svg{width:30px;height:30px}
+  .chains{display:none}
+  .strip p{padding:7px 14px}.strip .long{display:none}.strip .short{display:inline}
+  main{padding:0 14px 30px}
+  h1{margin-top:18px}
+  .sub{font-size:15px}
+  .stage{grid-template-columns:1fr;gap:14px}
+  .it .lb{font-size:15px}
+  .panel{grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;padding:12px 8px}
+  .arrow{width:44px;height:44px}
+  .card{display:grid;grid-template-columns:96px minmax(0,1fr);gap:0 14px;align-items:start}
+  .card img{width:96px;height:96px;margin:0;grid-row:1/4;grid-column:1}
+  .card p,.card .row,.card .offer{grid-column:1/-1}
+  .card p.k,.card p.g{grid-column:2}
+  .card p.k{margin-top:8px}
+  .tabs{margin-inline:-14px;padding-inline:14px}
+  .tabs button{font-size:13.5px;padding:0 11px}
+  .pmid .hd p{flex-basis:100%}
+  .card h2{font-size:26px}
+  .chk .f{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<header class="top">
+  <a class="brand" href="https://landingpad.fun/" aria-label="Landing Pad, home">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0A0D14"/><path d="M14.5 43 A17.5 17.5 0 0 1 49.5 43" fill="none" stroke="#4C7DFF" stroke-width="7"/><rect x="9" y="43" width="46" height="7" rx="2" fill="#F5A524"/></svg>
+    <span translate="no">LANDING</span><small translate="no">PAD</small>
+  </a>
+  <nav class="nav" aria-label="Main">
+    <a class="pill" href="https://landingpad.fun/check.html">Check a token free</a>
+    <a href="https://landingpad.fun/check.html#certificate">Certificate</a>
+    <a href="https://landingpad.fun/solana.html">Launch and trade</a>
+    <a href="https://landingpad.fun/index.html#machine">How it works</a>
+    <a href="https://landingpad.fun/poef.html">PoEF</a>
+    <a href="https://landingpad.fun/index.html#lpad">LPAD coin</a>
+    <a href="https://landingpad.fun/index.html#vote">Vote</a>
+    <details class="more"><summary>More</summary>
+      <div class="menu">
+        <a href="https://landingpad.fun/governance.html">Governance</a>
+        <a href="https://landingpad.fun/index.html#road">Calendar</a>
+        <a href="https://landingpad.fun/whitepaper.html">White paper</a>
+        <a href="https://landingpad.fun/videos.html">Videos</a>
+        <a href="https://landingpad.fun/learn/index.html">Guides</a>
+        <a href="https://landingpad.fun/press.html">Press</a>
+        <a href="https://landingpad.fun/index.html#contact">Contact</a>
+      </div>
+    </details>
+  </nav>
+  <div class="chains">
+    <a class="btn" href="https://landingpad.fun/solana.html">Solana</a>
+    <a class="btn gold" href="https://landingpad.fun/app.html">Ethereum</a>
+  </div>
+  <details class="mnav"><summary>Menu</summary>
+    <div class="menu">
+      <a class="pill" href="https://landingpad.fun/check.html">Check a token free</a>
+      <a href="https://landingpad.fun/check.html#certificate">Certificate</a>
+      <a href="https://landingpad.fun/solana.html">Launch on Solana devnet</a>
+      <a href="https://landingpad.fun/app.html">Trade on Ethereum Sepolia</a>
+      <a href="https://landingpad.fun/index.html#machine">How it works</a>
+      <a href="https://landingpad.fun/poef.html">PoEF</a>
+      <a href="https://landingpad.fun/index.html#lpad">LPAD coin</a>
+      <a href="https://landingpad.fun/index.html#vote">Vote</a>
+      <a href="https://landingpad.fun/governance.html">Governance</a>
+      <a href="https://landingpad.fun/index.html#road">Calendar</a>
+      <a href="https://landingpad.fun/whitepaper.html">White paper</a>
+      <a href="https://landingpad.fun/videos.html">Videos</a>
+      <a href="https://landingpad.fun/learn/index.html">Guides</a>
+      <a href="https://landingpad.fun/index.html#contact">Contact</a>
+    </div>
+  </details>
+</header>
+
+<div class="strip"><p>
+  <span class="long"><b>Public test.</b> Test networks only: the coins and the money here have no value. The contracts have not had an independent audit. Mainnet will be deployed soon, after our internal security review.</span>
+  <span class="short"><b>Public test.</b> Test networks only. No independent audit yet. Mainnet: soon.</span>
+</p></div>
+
+<main>
+  <h1>The Future of Markets. Verifiable by Design.</h1>
+  <p class="sub">One fixed price for everyone, and a reserve nobody can withdraw.</p>
+
+  <section class="stage" aria-label="Landing Pad">
+    <article class="card">
+      <img src="skin/art/s/launch-platform.webp" alt="" width="150" height="150">
+      <p class="k">The platform</p>
+      <h2>Landing Pad</h2>
+      <p class="g">A new token economy. Built on transparent reserves.</p>
+      <p>One fixed price for everyone, and a reserve nobody can withdraw. Any holder can sell back to it at the floor price, at any time.</p>
+      <div class="row">
+        <a class="btn gold" href="https://landingpad.fun/solana.html">Open on Solana devnet</a>
+        <a class="btn" href="https://landingpad.fun/app.html">Open on Ethereum Sepolia</a>
+      </div>
+    </article>
+
+    <div class="orbitwrap">
+      <div class="orbit" id="orbit" role="group" aria-label="The eight tools. Use the left and right arrow keys to turn the circle.">
+        <svg class="rings" aria-hidden="true">
+          <defs><radialGradient id="floor"><stop offset="0" stop-color="#4C7DFF" stop-opacity=".30"/><stop offset=".6" stop-color="#4C7DFF" stop-opacity=".08"/><stop offset="1" stop-color="#4C7DFF" stop-opacity="0"/></radialGradient></defs>
+          <ellipse class="r3"/><ellipse class="r2"/><ellipse class="r1"/>
+        </svg>
+        <div class="spot" id="spot"></div>
+        <a class="core" id="core" href="https://landingpad.fun/videos.html" aria-label="Play the 90-second tour">
+          <img src="skin/art/s/lpad-coin.webp" alt="">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>
+        </a>
+      </div>
+      <div class="tabs" id="tabs" role="tablist" aria-label="Tools"></div>
+      <div class="panel">
+        <button class="arrow" id="prev" aria-label="Previous tool"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="pmid" aria-live="polite">
+          <div class="hd"><span class="num" id="pNum">01 / 08</span><strong id="pName">Check</strong><p id="pLine">Check any coin before you buy.</p></div>
+          <div class="acts" id="pActs"></div>
+        </div>
+        <button class="arrow" id="next" aria-label="Next tool"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+
+    <article class="card">
+      <img src="skin/art/s/protocol-core.webp" alt="" width="150" height="150">
+      <p class="k">The technology</p>
+      <h2 translate="no">PoEF</h2>
+      <p class="g">Proof of Economic Fairness. Don't trust the market. Check it.</p>
+      <p>A research protocol that checks a market against the rules it published and records every result, so anyone can read it.</p>
+      <div class="row">
+        <a class="btn gold" href="https://landingpad.fun/check.html#certificate">Get your PoEF certificate</a>
+        <a class="btn" href="https://landingpad.fun/poef.html">About PoEF</a>
+      </div>
+      <p class="offer">Launch offer: $374 instead of $499 for the first 100 certificates.</p>
+    </article>
+  </section>
+
+  <section class="chk" aria-label="Free token check">
+    <h2>Check any token for free</h2><span>Contract, holders, dev, bundlers, snipers and insiders, read from the chain.</span>
+    <div class="f">
+      <select id="cChain" aria-label="Chain"><option value="solana">Solana</option><option value="ethereum">Ethereum</option><option value="base">Base</option><option value="bnb">BNB Chain</option><option value="arbitrum">Arbitrum</option></select>
+      <input id="cAddr" placeholder="Paste a contract or mint address" aria-label="Token address" autocomplete="off" spellcheck="false">
+      <a class="btn gold" id="cGo" href="https://landingpad.fun/check.html">Check token</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>Preview of the new home. Same menu, same tools, same pages as on landingpad.fun.</span>
+  <a href="https://t.me/landingpadfun">Telegram</a><a href="https://x.com/landingpadfun">X</a><a href="https://www.youtube.com/@landingpadfun">YouTube</a><a href="https://www.tiktok.com/@landingpadfun">TikTok</a><a href="https://github.com/w8nwzbf9h5-svg/jisr-launchpad">GitHub</a>
+</footer>
+
+<script>
+(function () {
+  var SITE = "https://landingpad.fun/";
+  var onSite = /(^|\.)landingpad\.fun$/.test(location.hostname) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var BASE = onSite ? "" : SITE;
+  if (onSite) Array.prototype.forEach.call(document.querySelectorAll('a[href^="' + SITE + '"]'), function (a) { a.setAttribute("href", a.getAttribute("href").slice(SITE.length) || "./"); });
+
+  /* The eight tools. Every link is a page that exists on the site today. */
+  var T = [
+    { n: "Check", art: "scanner", line: "Check any coin before you buy.", links: [["Free check", "check.html"], ["Plans and prices", "check.html#tryOut"], ["Reports", "report.html"]] },
+    { n: "Certificate", art: "certificate", line: "Get your launch reviewed before anyone buys.", links: [["Apply for a certificate", "check.html#certificate"], ["What we check", "check.html#checks"]] },
+    { n: "Launch", art: "solana-launch", line: "Launch a coin with test money.", links: [["Launch on Solana devnet", "solana.html"], ["Simulator", "simulator.html"], ["Sandbox", "sandbox.html"]] },
+    { n: "Trade", art: "ethereum-launch", line: "Trade with test money.", links: [["Trade on Ethereum Sepolia", "app.html"]] },
+    { n: "Markets", art: "fair-markets", line: "Charts and prices of every coin launched here.", links: [["Open the charts", "markets.html"]] },
+    { n: "Learn", art: "guides", line: "How it works, videos and the white paper.", links: [["How it works", "index.html#machine"], ["Videos", "videos.html"], ["Guides", "learn/index.html"], ["White paper", "whitepaper.html"]] },
+    { n: "Community", art: "ballot-box", line: "Vote, roadmap, LPAD and contact.", links: [["Vote", "index.html#vote"], ["Roadmap", "index.html#road"], ["LPAD", "index.html#lpad"], ["Contact", "index.html#contact"]] },
+    { n: "Break it", art: "research", line: "Launch a test coin and try to break its floor.", links: [["Break a test coin", "simulator.html"]] }
+  ];
+  var N = T.length, orbit = document.getElementById("orbit"), core = document.getElementById("core"), spot = document.getElementById("spot");
+  var rings = orbit.querySelectorAll("ellipse"), els = [];
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
+  var pos = 0, target = 0, sel = -1, raf = 0, touched = false, W = 0, S = 0, rx = 0, ry = 0, cx = 0, cy = 0;
+  var two = function (i) { return (i < 9 ? "0" : "") + (i + 1); };
+
+  T.forEach(function (t, i) {
+    var b = document.createElement("button"); b.className = "it"; b.type = "button";
+    b.setAttribute("aria-label", two(i) + " " + t.n + ". " + t.line);
+    var im = new Image(); im.alt = ""; im.src = "skin/art/s/" + t.art + ".webp"; im.draggable = false;
+    var lb = document.createElement("span"); lb.className = "lb"; var nb = document.createElement("b"); nb.textContent = two(i); lb.appendChild(nb); lb.appendChild(document.createTextNode(t.n));
+    b.appendChild(im); b.appendChild(lb);
+    b.addEventListener("click", function () { if (swiped) return; touched = true; var s = idx(), d = ((i - s + N + N / 2) % N) - N / 2; if (d === 0) pulse(); else go(target + d); });
+    orbit.appendChild(b); els.push(b);
+  });
+
+  var tabs = document.getElementById("tabs"), tb = [];
+  T.forEach(function (t, i) { var b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "tab"); var n = document.createElement("b"); n.textContent = two(i); b.appendChild(n); b.appendChild(document.createTextNode(t.n));
+    b.addEventListener("click", function () { touched = true; var d = ((i - idx() + N + N / 2) % N) - N / 2; go(Math.round(target) + d); }); tabs.appendChild(b); tb.push(b); });
+  function idx() { return ((Math.round(target) % N) + N) % N; }
+  function layout() {
+    W = orbit.clientWidth; var mob = W < 520;
+    var wide = innerWidth > 1180, byH = wide ? (innerHeight - 470) / 2.01 : 999;
+    S = mob ? Math.max(96, Math.min(112, W * 0.29)) : Math.max(118, Math.min(180, W * 0.235, byH));
+    rx = Math.min(W * 0.43, W / 2 - S * 0.38); ry = Math.min(125, S * 0.63);
+    cx = W / 2; cy = S * 0.25 + ry + 6;
+    orbit.style.height = Math.round(cy + ry + S / 2 + 40) + "px"; orbit.style.setProperty("--s", S + "px");
+    var set = function (e, a, b) { e.setAttribute("cx", cx); e.setAttribute("cy", cy); e.setAttribute("rx", a); e.setAttribute("ry", b); };
+    set(rings[0], rx * 1.25, ry * 1.5); set(rings[1], rx * 1.12, ry * 1.2); set(rings[2], rx, ry);
+    var c = S * 0.5; core.style.width = core.style.height = c + "px"; core.style.transform = "translate(" + (cx - c / 2) + "px," + (cy - S * 0.18 - c / 2) + "px)";
+    var sw = S * 1.5, sh = S * 0.34; spot.style.width = sw + "px"; spot.style.height = sh + "px"; spot.style.transform = "translate(" + (cx - sw / 2) + "px," + (cy + ry + S * 0.4 - sh / 2) + "px)";
+    draw();
+  }
+  function draw() {
+    for (var i = 0; i < N; i++) {
+      var th = (i - pos) * 2 * Math.PI / N, d = (Math.cos(th) + 1) / 2, sc = 0.5 + 0.5 * d, e = els[i];
+      e.style.transform = "translate3d(" + (cx + rx * Math.sin(th) - S / 2).toFixed(1) + "px," + (cy + ry * Math.cos(th) - S / 2).toFixed(1) + "px,0) scale(" + sc.toFixed(3) + ")";
+      e.style.opacity = (0.42 + 0.58 * d).toFixed(2); e.style.zIndex = Math.round(d * 100);
+      e.classList.toggle("far", d < 0.8);
+    }
+    var s = idx(); if (s !== sel) { sel = s; panel(); }
+  }
+  function panel() {
+    var t = T[sel];
+    els.forEach(function (e, i) { e.classList.toggle("on", i === sel); e.setAttribute("aria-pressed", i === sel ? "true" : "false"); });
+    tb.forEach(function (b, i) { b.setAttribute("aria-selected", i === sel ? "true" : "false"); });
+    if (tabs.scrollWidth > tabs.clientWidth) tabs.scrollTo({ left: tb[sel].offsetLeft - (tabs.clientWidth - tb[sel].offsetWidth) / 2, behavior: reduce ? "auto" : "smooth" });
+    document.getElementById("pNum").textContent = two(sel) + " / " + two(N - 1);
+    document.getElementById("pName").textContent = t.n; document.getElementById("pLine").textContent = t.line;
+    var a = document.getElementById("pActs"); a.textContent = "";
+    t.links.forEach(function (l, k) { var x = document.createElement("a"); x.className = "btn" + (k ? "" : " gold"); x.href = BASE + l[1]; x.textContent = l[0]; a.appendChild(x); });
+  }
+  function pulse() { var b = document.querySelector("#pActs .btn"); if (!b) return; b.classList.remove("pulse"); void b.offsetWidth; b.classList.add("pulse"); b.focus({ preventScroll: false }); }
+  function step() { var d = target - pos; if (Math.abs(d) < 0.002) { pos = target; raf = 0; draw(); return; } pos += d * 0.14; draw(); raf = requestAnimationFrame(step); }
+  function go(t) { target = t; if (reduce) { pos = target; draw(); return; } if (!raf) raf = requestAnimationFrame(step); }
+
+  document.getElementById("prev").addEventListener("click", function () { touched = true; go(Math.round(target) - 1); });
+  document.getElementById("next").addEventListener("click", function () { touched = true; go(Math.round(target) + 1); });
+  orbit.addEventListener("keydown", function (e) { if (e.key === "ArrowLeft") { touched = true; go(Math.round(target) - 1); e.preventDefault(); } if (e.key === "ArrowRight") { touched = true; go(Math.round(target) + 1); e.preventDefault(); } });
+
+  /* swipe to turn the circle; a vertical drag still scrolls the page */
+  var x0 = 0, y0 = 0, p0 = 0, drag = false, swiped = false;
+  orbit.addEventListener("touchstart", function (e) { var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; p0 = pos; drag = false; }, { passive: true });
+  orbit.addEventListener("touchmove", function (e) { var t = e.touches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+    if (!drag && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { drag = true; touched = true; if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+    if (drag) { pos = target = p0 - dx / (rx * 0.72); draw(); } }, { passive: true });
+  orbit.addEventListener("touchend", function () { if (drag) { swiped = true; setTimeout(function () { swiped = false; }, 350); go(Math.round(pos)); } drag = false; });
+
+  /* a slow turn until the visitor takes over */
+  if (!reduce) setInterval(function () { if (!touched && !document.hidden) go(Math.round(target) + 1); }, 4200);
+  orbit.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") touched = true; });
+
+  /* free check: the button is a plain link that carries the address to the Check page */
+  var cA = document.getElementById("cAddr"), cC = document.getElementById("cChain"), cG = document.getElementById("cGo");
+  function chk() { var v = cA.value.trim(); cG.href = BASE + "check.html" + (v ? "?chain=" + encodeURIComponent(cC.value) + "&ca=" + encodeURIComponent(v) : ""); }
+  cA.addEventListener("input", chk); cC.addEventListener("change", chk);
+  cA.addEventListener("keydown", function (e) { if (e.key === "Enter") { chk(); cG.click(); } });
+
+  /* close an open menu when the visitor clicks elsewhere */
+  document.addEventListener("click", function (e) { Array.prototype.forEach.call(document.querySelectorAll("details[open]"), function (d) { if (!d.contains(e.target)) d.removeAttribute("open"); }); });
+
+  /* stars, drawn once */
+  function sky() { var c = document.getElementById("sky"), r = Math.min(2, window.devicePixelRatio || 1), w = innerWidth, h = innerHeight; c.width = w * r; c.height = h * r; var g = c.getContext("2d"); g.scale(r, r);
+    var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    for (var i = 0; i < Math.round(w * h / 5200); i++) { var a = rnd(); g.fillStyle = a > 0.9 ? "rgba(255,217,138," + (0.35 + rnd() * 0.5) + ")" : "rgba(170,200,255," + (0.15 + rnd() * 0.5) + ")"; g.beginPath(); g.arc(rnd() * w, rnd() * h, a > 0.9 ? 1.1 : 0.4 + rnd() * 0.7, 0, 6.3); g.fill(); } }
+
+  var rt = 0; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { layout(); sky(); }, 120); });
+  if (!reduce) pos = -2.5;
+  layout(); sky(); go(0); window.addEventListener("load", layout);
+})();
+</script>
+</body>
+</html>
