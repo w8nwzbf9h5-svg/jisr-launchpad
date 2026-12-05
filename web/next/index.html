@@ -19,7 +19,7 @@
 /* Addresses of the launchpad that used to live here (#board, #coin-0x…, #launch) now belong to app.html. */
 if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html" + location.hash);
 </script>
-<script src="i18n.js?v=c779d094"></script>
+<script src="i18n.js?v=376791eb"></script>
 <script src="runway.js?v=4e161fe8" defer></script>
 <script>try{if(innerWidth<700&&!localStorage.getItem("jisr.bot"))localStorage.setItem("jisr.bot","small")}catch(e){}</script>
 <script src="robot.js?v=39372c41" defer></script>
@@ -430,13 +430,21 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
   </section>
 
   <section class="sec" id="vote">
-    <h2>Our launchpad, and what is up for vote</h2>
-    <p class="say">The core below is what we are building Landing Pad on. The proposals under it are open for your vote.</p>
+    <h2>Two options</h2>
+    <p class="lede">Every coin picks one of two options at launch. The chart is the same for both. Across: money paid in. Up: the market value it gives.</p>
+    <div class="v-card">
+      <ul class="v-list">
+        <li><b>Option 1</b> <span>The pump.fun way: one curve from the first coin and no floor. At the end the coin moves to an open pool.</span></li>
+        <li><b>Option 2</b> <span>One price for everyone up to $100K, with a floor paid for in advance. Then 200 million coins on a curve that can reach about $100B.</span></li>
+      </ul>
+      <p><a class="btn primary" href="#machine">See the two options</a></p>
+    </div>
+    <p hidden class="say">The core below is what we are building Landing Pad on. The proposals under it are open for your vote.</p>
     <div class="v-card v-final" style="border-color:rgba(212,175,55,.6)">
       <h3>The final decisions for the launch</h3>
       <p>The rules on this site are the final decisions taken for launching Landing Pad. They replace earlier proposals and drafts in our posts. They change only through a real community vote by real holders of the LPAD coin, with no fewer than 1,000 holders. If such a vote passes, the proposal is changed to follow its result.</p>
     </div>
-    <div class="v-card v-core">
+    <div class="v-card v-core" hidden>
       <h3>The core: what we are building</h3>
       <ul class="v-list">
         <li><b>One fixed price to $100K, then a floor.</b> The first 800 million coins sell at one price for everyone, the creator included. Every coin sold puts the floor price into a reserve nobody can withdraw, and any holder can sell back to it at any time.</li>
@@ -458,7 +466,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
       <p class="v-cost">Today the floor, the two-phase curve and protection run on the test networks. The fee-free protected part, the brake and its share for protected holders are being built next. Nothing here is audited yet.</p>
       <video class="v-vid" src="../videos/09-plan-3-two-phase-curve.mp4" poster="../videos/09-plan-3-two-phase-curve.jpg" controls playsinline preload="none" aria-label="Video: the two-phase curve explained"></video>
     </div>
-    <form class="vote" id="vForm" novalidate>
+    <form class="vote" id="vForm" novalidate hidden>
       <fieldset class="v-card">
         <legend>Do you back this core?</legend>
         <p>Tell us whether the floor, the two-phase curve and optional protection that earns from panic selling are the right base for the launchpad.</p>
@@ -858,7 +866,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <aside class="bot" id="bot" aria-label="Guide" hidden>
   <div class="bot-say" aria-live="polite">
     <p data-for="hero">Hi, I'm your guide. Every coin here is backed by a reserve that holders can always sell back to, at the floor.</p>
-    <p data-for="model" hidden>Drag the chart. Every number is worked out by the same arithmetic the contracts run.</p>
+    <p data-for="model" hidden>Every coin picks one of two options at launch. The chart is the same for both. Across: money paid in. Up: the market value it gives.</p>
     <p data-for="road" hidden>Mainnet will be deployed soon, after we finish our internal security review. Until then, everything is test money.</p>
     <p data-for="stress" hidden>The reserve is checked after every simulated trade. Passing is not proof that there are no bugs.</p>
     <p data-for="proof" hidden>These checks are read live from Solana and Ethereum, not from our server.</p>
