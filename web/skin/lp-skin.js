@@ -23,9 +23,11 @@
   /* the copy under /next/ says so, and links back to the current site */
   function badge() { if (!/\/next\//.test(location.pathname)) return; var a = document.createElement("a"); a.className = "lps-next"; a.href = "/"; a.textContent = "New look preview \u00b7 back to the current site"; a.setAttribute("translate", "no"); document.body.appendChild(a); }
   /* inner pages: each named part opens with its own object too (certificate, checks, PoEF parts) */
-  var SUB = { certificate: "certificate", checks: "research", manifesto: "manifesto", engines: "protocol-core", sim: "simulation", testnet: "solana-launch", fairness: "fair-markets", lab: "economic-model", verify: "scanner", build: "guides" };
+  var SUB = { checks: "research", manifesto: "manifesto", engines: "protocol-core", sim: "simulation", testnet: "solana-launch", fairness: "fair-markets", lab: "economic-model", verify: "scanner", build: "guides" };
   function subs() { if (document.getElementById("lpoOrbit")) return; for (var id in SUB) { var el = document.getElementById(id); if (!el) continue; var h = /^H[1-3]$/.test(el.tagName) ? el : el.querySelector("h2,h3"); if (!h || (h.previousElementSibling && h.previousElementSibling.className === "lps-sec")) continue; var im = new Image(); im.className = "lps-sec"; im.alt = ""; im.loading = "lazy"; im.src = base + "art/" + SUB[id] + ".webp"; h.parentNode.insertBefore(im, h); } }
-  function start() { place(); setTimeout(place, 700); menus(); setTimeout(menus, 600); sections(); subs(); badge(); }
+  /* Check page: the sample certificate is shown as the framed certificate, the same object as in the orbit */
+  function certImg() { var w = document.querySelector(".cert-wrap"); if (!w || w.querySelector(".lps-cert")) return; var s = w.querySelector("svg"); if (!s) return; var im = new Image(); im.className = "lps-cert"; im.alt = ""; im.onload = function () { s.style.display = "none"; w.classList.add("lps-certed"); }; im.src = base + "art/certificate-large.webp"; w.insertBefore(im, s); }
+  function start() { place(); setTimeout(place, 700); menus(); setTimeout(menus, 600); sections(); subs(); certImg(); badge(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
   window.addEventListener("load", place); window.addEventListener("resize", place);
 })();
