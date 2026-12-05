@@ -1097,20 +1097,42 @@ async fn reinject_buys_coins_with_the_set_aside_money() {
     env.slot_step = jisr_math::HOLD_SLOTS;
     env.send(vec![], &[]).await.unwrap(); // the window passes
 
-    // what is left of the set-aside money still comes back on the sale
-    let left = env.load::<jisr::Protection>(protection).await.amount;
-    let held = env.tokens(buyer_coin).await;
-    let net = env.load::<jisr::Market>(coin.market).await.math().quote_sell(held).unwrap().net;
-    let sell_all = Instruction {
+    let sell_protected_ix = |coins_in: u64| Instruction {
         program_id: jisr::ID,
         accounts: jisr::accounts::SellProtected {
             seller: a.pubkey(), config, market: coin.market, protection, coin_vault: coin.coin_vault, stable_vault: coin.stable_vault,
             seller_coin: buyer_coin, recipient_stable: get_associated_token_address(&a.pubkey(), &stable_mint), token_program: spl_token::id(), coin_token_program: spl_token_2022::id(), coin_mint: coin.mint, hook_program: jisr_hook::ID, extra_metas: extra_metas(&coin.mint), stamp: stamp(&coin.mint, &a.pubkey()), jisr_program: jisr::ID, }.to_account_metas(None),
-        data: jisr::instruction::SellProtected { coins_in: held, min_stable_out: 0 }.data(),
+        data: jisr::instruction::SellProtected { coins_in, min_stable_out: 0 }.data(),
     };
+
+    // Review finding L-3: the count of re-injected coins survives an emptied protection account. Spend every
+    // last unit of the set-aside money on a re-inject, then sell one unit: the account must stay while the
+    // wallet still holds coins, or emptying and remaking it would start the 2.5% count again.
+    let left = env.load::<jisr::Protection>(protection).await.amount;
+    let math = env.load::<jisr::Market>(coin.market).await.math();
+    let (mut lo, mut hi) = (0u64, MAX_WALLET - 5 * M);
+    while lo < hi {
+        let mid = lo + (hi - lo + 1) / 2;
+        if math.quote_buy(mid).map(|q| q.total <= left).unwrap_or(false) { lo = mid } else { hi = mid - 1 }
+    }
+    assert_eq!(math.quote_buy(lo).unwrap().total, left, "a re-inject can use the set-aside money to the last unit");
+    let all_in = reinject_ix(a, lo, left);
+    env.send(vec![all_in], &[a]).await.unwrap();
+    let p: jisr::Protection = env.load(protection).await;
+    assert_eq!((p.amount, p.reinjected), (0, 5 * M + lo));
+    let one = sell_protected_ix(1);
+    env.send(vec![one], &[a]).await.unwrap();
+    let p: jisr::Protection = env.load(protection).await;
+    assert_eq!((p.amount, p.reinjected), (0, 5 * M + lo), "the account and its count stay while the wallet holds the coin");
+
+    // the wallet leaves: the sale pays the market's price, and the empty account goes
+    let held = env.tokens(buyer_coin).await;
+    let net = env.load::<jisr::Market>(coin.market).await.math().quote_sell(held).unwrap().net;
     let before = env.stable_of(&a.pubkey()).await;
+    let sell_all = sell_protected_ix(held);
     env.send(vec![sell_all], &[a]).await.unwrap();
-    assert_eq!(env.stable_of(&a.pubkey()).await - before, net + left);
+    assert_eq!(env.stable_of(&a.pubkey()).await - before, net);
+    assert!(env.banks.get_account(protection).await.unwrap().is_none(), "nothing left in the wallet's name: the account is closed");
     let end = env.check(&coin).await;
     assert_eq!(end.protected_total, 0);
 }

@@ -39,6 +39,7 @@ interface ILaunchpadFactoryView {
 interface ICoinMarketSell {
     function sell(uint256 coinsIn, uint256 minStableOut, address to, uint256 deadline) external returns (uint256 net);
     function reinforce() external returns (uint256 amount);
+    function stable() external view returns (address);
 }
 
 /// @title BridgeSeller
@@ -108,6 +109,7 @@ contract BridgeSeller is ReentrancyGuard {
         if (mintRecipient == bytes32(0)) revert NoRecipient();
         address market = factory.marketOf(coin);
         if (market == address(0)) revert UnknownCoin();
+        _onlyStablePair(market);
 
         // Coins somebody sent here directly would count against this contract's wallet limit and could
         // block real sellers. They are sold first and the money goes to that coin's floor reserve.
@@ -137,7 +139,14 @@ contract BridgeSeller is ReentrancyGuard {
     function flush(address coin) external nonReentrant returns (uint256 added) {
         address market = factory.marketOf(coin);
         if (market == address(0)) revert UnknownCoin();
+        _onlyStablePair(market);
         added = _flush(coin, market, block.timestamp);
+    }
+
+    /// Only coins paired with the stablecoin this contract bridges. A coin paired with another asset would
+    /// pay out that asset, which cannot be bridged here (review finding S1).
+    function _onlyStablePair(address market) private view {
+        if (ICoinMarketSell(market).stable() != address(stable)) revert UnknownCoin();
     }
 
     function _flush(address coin, address market, uint256 deadline) private returns (uint256 added) {

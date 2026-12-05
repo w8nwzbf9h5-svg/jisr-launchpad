@@ -10,6 +10,10 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 import {FeeBook, FeePlan} from "./FeeBook.sol";
 
 /// The fixed terms of a classic market.
+interface IClassicPlatform {
+    function platformWallet() external view returns (address);
+}
+
 struct ClassicTerms {
     uint256 virtualStable; // the virtual reserve the curve starts with
     uint256 feeBps; // the whole fee
@@ -62,7 +66,9 @@ contract ClassicMarket is ReentrancyGuard, FeeBook {
     IERC20 public immutable stable;
     ClassicCoin public immutable coin;
     address public immutable creator;
-    address public immutable platform;
+    /// Who names the platform wallet: the factory that made this market (asked each time, so the wallet
+    /// can be changed there), or, for a market deployed on its own, the wallet itself.
+    address public immutable platformSource;
     uint256 public immutable virtualStable; // the virtual reserve the curve starts with
     uint256 public immutable feeBps;
     uint256 public immutable creatorBps;
@@ -74,16 +80,20 @@ contract ClassicMarket is ReentrancyGuard, FeeBook {
     bool public graduated;
     /// The creator's part of the fees still held here: owed to the fee wallets and to holders. Not part of the pool.
     uint256 public feesHeld;
+    /// The platform's part of the fees that could not be paid yet. Not part of the pool.
+    uint256 public platformOwed;
 
     event Bought(address indexed buyer, uint256 stablePaid, uint256 coinsOut);
     event Sold(address indexed seller, uint256 coinsIn, uint256 stableOut);
     event Graduated(uint256 stableInPool, uint256 coinsInPool);
+    event PlatformFeesSwept(address indexed wallet, uint256 amount);
 
     error Expired();
     error Slippage();
     error ZeroAmount();
     error BadFees();
     error OnlyCoin();
+    error ShortPayment();
 
     constructor(
         IERC20 stable_,
@@ -97,7 +107,7 @@ contract ClassicMarket is ReentrancyGuard, FeeBook {
         if (t.feeBps > MAX_FEE_BPS || t.creatorBps + t.platformBps > t.feeBps || t.virtualStable == 0) revert BadFees();
         stable = stable_;
         creator = creator_;
-        platform = platform_;
+        platformSource = platform_;
         virtualStable = t.virtualStable;
         feeBps = t.feeBps;
         creatorBps = t.creatorBps;
@@ -118,7 +128,43 @@ contract ClassicMarket is ReentrancyGuard, FeeBook {
 
     /// @notice Claim your share of the fees that go to holders, in the reserve token.
     function claimRewards() external nonReentrant returns (uint256) {
-        return _claimRewards(msg.sender);
+        return _claimRewards(msg.sender, msg.sender);
+    }
+
+    /// @notice The same, paid to another address: for a holder whose own address the token refuses to pay.
+    function claimRewardsTo(address to) external nonReentrant returns (uint256) {
+        return _claimRewards(msg.sender, to);
+    }
+
+    /// @notice The wallet that receives the platform's part of the fee now. Zero if it cannot be read.
+    function platform() public view returns (address) {
+        if (platformSource.code.length == 0) return platformSource;
+        // a factory answers with the wallet; any other contract (a multi-signature wallet, say) is the wallet itself
+        (bool ok, bytes memory ret) = platformSource.staticcall{gas: 50_000}(abi.encodeCall(IClassicPlatform.platformWallet, ()));
+        if (ok && ret.length == 32) {
+            uint256 word = abi.decode(ret, (uint256));
+            if (word != 0 && word <= type(uint160).max) return address(uint160(word));
+        }
+        return platformSource;
+    }
+
+    /// @notice Pay the platform wallet what it is still owed. Anyone may call; the money goes to that wallet.
+    function sweepPlatformFees() external nonReentrant returns (uint256 amount) {
+        amount = platformOwed;
+        _payPlatform(true);
+        amount -= platformOwed;
+    }
+
+    /// The platform's part is paid with every trade. If the wallet cannot be paid (the token refuses it,
+    /// or it cannot be read) the amount stays owed here and the trade goes through (review finding H-3).
+    /// `asked`: a payout somebody asked for, outside a trade; it gets all the gas that is left.
+    function _payPlatform(bool asked) private {
+        uint256 amount = platformOwed;
+        if (amount == 0) return;
+        address wallet = platform();
+        platformOwed = 0;
+        if (asked ? _trySendAll(wallet, amount) : _trySend(wallet, amount)) emit PlatformFeesSwept(wallet, amount);
+        else platformOwed = amount;
     }
 
     /// @notice Pay every fee wallet what it is still owed. Anyone may call; the money goes to those wallets.
@@ -157,7 +203,7 @@ contract ClassicMarket is ReentrancyGuard, FeeBook {
     /// @notice Coins a buyer gets for `stableIn`, and how much of it is actually used. A buy that reaches
     ///         graduation stops there, so it may use less than was offered.
     function quoteBuy(uint256 stableIn) public view returns (uint256 coinsOut, uint256 used, bool reachesGraduation) {
-        (coinsOut, used, , reachesGraduation) = _quoteBuy(stableIn);
+        (coinsOut, used, , reachesGraduation, ) = _quoteBuy(stableIn);
     }
 
     /// @notice Stablecoin a seller gets for `coinsIn`, after the fee.
@@ -171,12 +217,15 @@ contract ClassicMarket is ReentrancyGuard, FeeBook {
     function buy(uint256 stableIn, uint256 minCoinsOut, uint256 deadline) external nonReentrant returns (uint256 coinsOut) {
         if (block.timestamp > deadline) revert Expired();
         if (stableIn == 0) revert ZeroAmount();
-        (uint256 out, uint256 used, , ) = _quoteBuy(stableIn);
+        (uint256 out, uint256 used, , , bool early) = _quoteBuy(stableIn);
         if (out == 0) revert ZeroAmount();
         if (out < minCoinsOut) revert Slippage();
         coinsOut = out;
+        if (early) _graduate();
 
+        uint256 before = stable.balanceOf(address(this));
         stable.safeTransferFrom(msg.sender, address(this), used);
+        if (stable.balanceOf(address(this)) - before < used) revert ShortPayment();
         uint256 toCreator = (used * creatorBps) / BPS;
         uint256 toPlatform = (used * platformBps) / BPS;
         // the buyer's price was worked out on the amount after the fee; what is left of the fee after the
@@ -184,13 +233,17 @@ contract ClassicMarket is ReentrancyGuard, FeeBook {
         stableSide += used - toCreator - toPlatform;
         coinSide -= out;
         _graduateIfReached();
-        // booked before the buyer's coins arrive, so this fee goes to those who already hold
         feesHeld += toCreator;
-        _bookFee(toCreator);
 
         IERC20(address(coin)).safeTransfer(msg.sender, out);
+        // Booked after the buyer's coins arrive: the buyer shares in the holders' part of this fee like
+        // every other holder, so a wallet holding a speck of dust cannot collect the holders' part of
+        // somebody else's large buy (review finding O1). Buying and selling at once still gains nothing:
+        // the fee paid is always more than the share that comes back.
+        _bookFee(toCreator);
         _paySlots(false);
-        if (toPlatform > 0) stable.safeTransfer(platform, toPlatform);
+        platformOwed += toPlatform;
+        _payPlatform(false);
         emit Bought(msg.sender, used, out);
     }
 
@@ -202,18 +255,20 @@ contract ClassicMarket is ReentrancyGuard, FeeBook {
         if (out < minStableOut) revert Slippage();
         stableOut = out;
 
-        IERC20(address(coin)).safeTransferFrom(msg.sender, address(this), coinsIn);
         uint256 toCreator = (gross * creatorBps) / BPS;
         uint256 toPlatform = (gross * platformBps) / BPS;
         uint256 fee = (gross * feeBps) / BPS;
-        stableSide = newStableSide + (fee - toCreator - toPlatform); // the pool's share of the fee stays
-        coinSide += coinsIn;
+        // booked before the seller's coins leave, for the same reason as on a buy
         feesHeld += toCreator;
         _bookFee(toCreator);
+        IERC20(address(coin)).safeTransferFrom(msg.sender, address(this), coinsIn);
+        stableSide = newStableSide + (fee - toCreator - toPlatform); // the pool's share of the fee stays
+        coinSide += coinsIn;
 
         stable.safeTransfer(msg.sender, out);
         _paySlots(false);
-        if (toPlatform > 0) stable.safeTransfer(platform, toPlatform);
+        platformOwed += toPlatform;
+        _payPlatform(false);
         emit Sold(msg.sender, coinsIn, out);
     }
 
@@ -225,11 +280,22 @@ contract ClassicMarket is ReentrancyGuard, FeeBook {
         return s * VIRTUAL_COINS >= virtualStable * c;
     }
 
-    function _quoteBuy(uint256 stableIn) private view returns (uint256 out, uint256 used, uint256 net, bool reaches) {
+    /// A buy on the market as it stands. `early`: the curve was left a few of the smallest units short of
+    /// its end, where a buy capped at those units would get no coins and every buy would be refused. Such
+    /// a buy takes the curve as complete and trades on the pool (review finding O2).
+    function _quoteBuy(uint256 stableIn) private view returns (uint256 out, uint256 used, uint256 net, bool reaches, bool early) {
+        (out, used, net, reaches) = _quoteOn(stableIn, stableSide, coinSide, graduated);
+        if (out == 0 && reaches) {
+            early = true;
+            (out, used, net, reaches) = _quoteOn(stableIn, stableSide - virtualStable, coinSide - VIRTUAL_COINS, true);
+        }
+    }
+
+    function _quoteOn(uint256 stableIn, uint256 stableSide_, uint256 coinSide_, bool graduated_) private view returns (uint256 out, uint256 used, uint256 net, bool reaches) {
         used = stableIn;
         net = stableIn - (stableIn * feeBps) / BPS;
-        uint256 k = stableSide * coinSide;
-        if (!graduated) {
+        uint256 k = stableSide_ * coinSide_;
+        if (!graduated_) {
             // the stable side at which the price equals the graduation price: s^2 = k * virtualStable / VIRTUAL_COINS
             uint256 target = Math.sqrt(Math.mulDiv(k, virtualStable, VIRTUAL_COINS), Math.Rounding.Ceil);
             if (target > stableSide && stableSide + net >= target) {
@@ -252,6 +318,10 @@ contract ClassicMarket is ReentrancyGuard, FeeBook {
 
     function _graduateIfReached() private {
         if (graduated || !_atGraduation(stableSide, coinSide)) return;
+        _graduate();
+    }
+
+    function _graduate() private {
         graduated = true;
         stableSide -= virtualStable; // from here on only money that was really paid in
         coinSide -= VIRTUAL_COINS; // and only coins that really exist

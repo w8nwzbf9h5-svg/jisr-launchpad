@@ -1,6 +1,7 @@
 // Opens the classic-curve Solana page in a browser against a local Solana node, with a stand-in for the
 // Phantom wallet, and walks through starting the program, a launch, a buy, a sale and the creator's part.
-// Run by .github/workflows/solana.yml after the program is built. Needs CASINO_PROGRAM_ID and a local node.
+// Run by .github/workflows/solana.yml after the program is built. Needs CASINO_PROGRAM_ID and a local node
+// that loaded the program with the stand-in wallet as its upgrade authority (the same key as in casino.js).
 const assert = require("assert");
 const fs = require("fs");
 const http = require("http");
@@ -121,6 +122,19 @@ const types = { ".html": "text/html", ".css": "text/css", ".js": "application/ja
     assert.equal(await page.$("[data-act=collect]"), null, "nothing is left waiting, so there is nothing to press");
     assert.notEqual(await page.$("[data-act=moveFee]"), null, "the holder of the right can hand it on");
     step("creator's part from the page: paid out, and the amount collected is shown");
+
+    // 4b. the launchpad's part waits on the coin too, and is paid out from the page; the admin sees the admin card
+    assert.equal(after.platformFees, q.platformFee);
+    const solBefore = await conn.getBalance(wallet.publicKey);
+    await click("[data-act=collectPlatform]"); await toast("The launchpad's part was paid"); await idle();
+    after = await C.getCoin(conn, programId, mint);
+    assert.deepEqual([after.platformFees, after.platformFeesPaid].map(String), ["0", String(q.platformFee)]);
+    assert.equal(BigInt(await conn.getBalance(wallet.publicKey)) - BigInt(solBefore), q.platformFee - 5000n, "paid to the platform wallet, here the same wallet, less the network fee");
+    await click("nav [data-v=board]");
+    await has("#adminCard", "Launchpad admin");
+    await click('[data-act=open]');
+    await has("#v-coin", "Curve progress");
+    step("launchpad's part from the page: paid out to the platform wallet; the admin card shows for the admin");
 
     // 5. sell everything
     await click("[data-act=tab][data-v=sell]"); await click("[data-act=sellMax]");

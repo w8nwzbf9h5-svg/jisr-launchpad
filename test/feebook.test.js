@@ -123,20 +123,23 @@ for (const [name, setup, pay] of [["Landing Pad", pad, "claimCreatorFees"], ["Cl
     it("gives the holders' share to those who hold when the fee comes in, in proportion, claimed in the pair asset", async function () {
       const x = await setup();
       const { market, coin, token } = await x.launch(x.usd.target, [[x.creator.address], [5000], 5000]);
-      await buy(market, x.a, 1000n); // nobody holds yet: this fee's holder part waits
-      const parked = await market.rewardsParked();
-      gt(parked, 0n);
-      expect(await market.rewardsOf(x.a.address)).to.equal(0n);
-      await buy(market, x.b, 1000n); // a is the only holder: a gets the parked part and this one
-      const forA = await market.rewardsOf(x.a.address);
-      near(forA, await market.rewardsEarned(), 5n);
-      expect(await market.rewardsOf(x.b.address)).to.equal(0n);
-      await buy(market, x.c, 2000n); // a and b share by coins held
+      // The trader's own coins share in the holders' part of the fee of their trade (a wallet holding a speck
+      // of dust cannot collect the holders' part of somebody else's buy: security review, finding O1).
+      await buy(market, x.a, 1000n); // a is the first holder: the holders' part of this fee goes to a's coins
+      expect(await market.rewardsParked()).to.equal(0n);
+      const first = await market.rewardsOf(x.a.address);
+      gt(first, 0n);
+      near(first, await market.rewardsEarned(), 5n);
+      await buy(market, x.b, 1000n); // a and b share this fee by the coins each holds once b has bought
       const balA = await coin.balanceOf(x.a.address), balB = await coin.balanceOf(x.b.address);
-      const gotB = await market.rewardsOf(x.b.address), gotA2 = (await market.rewardsOf(x.a.address)) - forA;
+      const gotB = await market.rewardsOf(x.b.address), gotA1 = (await market.rewardsOf(x.a.address)) - first;
       gt(gotB, 0n);
-      near(gotA2 * balB, gotB * balA, balA + balB); // the same reward per coin
-      expect(await market.rewardsOf(x.c.address)).to.equal(0n);
+      near(gotA1 * balB, gotB * balA, balA + balB); // the same reward per coin
+      await buy(market, x.c, 2000n); // all three share
+      const balC = await coin.balanceOf(x.c.address), gotC = await market.rewardsOf(x.c.address), gotB2 = (await market.rewardsOf(x.b.address)) - gotB;
+      gt(gotC, 0n);
+      near(gotB2 * balC, gotC * balB, balB + balC);
+      const forA = await market.rewardsOf(x.a.address), gotA2 = 0n;
       // the creator's own half was paid; the holders' half is held until claimed
       near(await held(x, market), (await market.rewardsEarned()) - (await market.rewardsClaimed()), 5n);
       const before = await token.balanceOf(x.a.address);

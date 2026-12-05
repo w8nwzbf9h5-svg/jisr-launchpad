@@ -217,9 +217,13 @@ for (const R of RESERVES) {
       // every later trade still works, and the amount that waits grows
       await market.connect(a).sell(coins, 0n, a.address, FAR);
       expect(await fees()).to.deep.equal([String(usd(5.9625, unit)), "0"]);
-      // once the block is lifted, the next trade pays everything that waited
+      // After a failed payout the wallet waits: trades stop trying it, so a wallet that cannot be paid costs
+      // one failed attempt and not one per trade. Once the block is lifted anyone asks for the payout, and
+      // trades pay the wallet again from then on.
       await stable.setQuirk(creator.address, 0);
       await market.connect(b).buy(coins, MAXU, FAR);
+      expect(await fees()).to.deep.equal([String(usd(8.9625, unit)), "0"]);
+      await market.connect(users[7]).claimCreatorFees();
       expect(await fees()).to.deep.equal(["0", "0"]);
       expect(await held()).to.deep.equal([String(usd(8.9625, unit)), String(usd(14.9375, unit))]);
 
@@ -457,7 +461,7 @@ describe("No admin powers", function () {
     const market = await ethers.getContractFactory("CoinMarket");
     const names = market.interface.fragments.filter((f) => f.type === "function" && !["view", "pure"].includes(f.stateMutability)).map((f) => f.name).sort();
     // buyProtected and reclaimProtection only move a buyer's own set-aside money back to that buyer; onTransferOut answers only the coin
-    expect(names).to.deep.equal(["buy", "buyProtected", "buyWithNative", "claimCreatorFees", "claimRewards", "giveFeeShare", "initialize", "moveFeeRight", "moved", "reclaimProtection", "reinforce", "reinject", "sell", "sellForNative", "sweepPlatformFees"] /* claimRewards pays a holder their own share of fees; giveFeeShare and moveFeeRight only let a fee wallet hand over its own share; moved answers only the coin */);
+    expect(names).to.deep.equal(["addCreatorFees", "buy", "buyProtected", "buyWithNative", "claimCreatorFees", "claimRewards", "claimRewardsTo", "giveFeeShare", "initialize", "moveFeeRight", "moved", "reclaimProtection", "reinforce", "reinject", "sell", "sellForNative", "sweepPlatformFees"] /* claimRewards pays a holder their own share of fees; giveFeeShare and moveFeeRight only let a fee wallet hand over its own share; moved answers only the coin */);
     const coin = await ethers.getContractFactory("Coin");
     const coinNames = coin.interface.fragments.filter((f) => f.type === "function" && !["view", "pure"].includes(f.stateMutability)).map((f) => f.name).sort();
     expect(coinNames).to.deep.equal(["approve", "initialize", "transfer", "transferFrom"]);

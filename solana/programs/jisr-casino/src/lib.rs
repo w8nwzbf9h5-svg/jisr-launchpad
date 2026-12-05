@@ -8,16 +8,18 @@
 //! same price and with no cap. (pump.fun moves the coin to its own exchange at that point; here it stays
 //! in this program.) There is no floor: the price can fall to nearly zero.
 //!
-//! The fee on every trade is 1.25%, in SOL: 0.30% the creator's part, 0.50% to the platform wallet, and
-//! 0.45% stays in the coin's pool. The creator's part waits in the curve account until it is collected,
-//! and the account shows what has been collected so far. The right to it can be handed to another wallet.
+//! The fee on every trade is 1.25%, in SOL: 0.30% the creator's part, 0.50% the platform's part, and
+//! 0.45% stays in the coin's pool. The creator's and the platform's parts wait in the curve account until
+//! they are collected, and the account shows what has been collected so far. A trade pays no outside
+//! wallet. The right to the creator's part can be handed to another wallet.
 //!
 //! Nobody can pause a coin, take its SOL or change its curve. The admin can change the platform wallet
-//! and nothing else.
+//! and hand the admin role on, and nothing else. Only the wallet that deployed the program can start it.
 //!
 //! The program id below is a placeholder: the real one is set when the program's key is made at deployment.
 
 use anchor_lang::prelude::*;
+use anchor_lang::solana_program::bpf_loader_upgradeable;
 use anchor_lang::system_program;
 use anchor_spl::associated_token::AssociatedToken;
 use anchor_spl::token_2022::spl_token_2022::instruction::AuthorityType;
@@ -45,6 +47,7 @@ pub mod jisr_casino {
     pub fn initialize(ctx: Context<Initialize>, platform_wallet: Pubkey) -> Result<()> {
         let c = &mut ctx.accounts.config;
         c.admin = ctx.accounts.admin.key();
+        c.pending_admin = Pubkey::default();
         c.platform_wallet = platform_wallet;
         c.coin_count = 0;
         c.bump = ctx.bumps.config;
@@ -52,8 +55,24 @@ pub mod jisr_casino {
     }
 
     /// The only thing the admin can change: the wallet that receives the platform's part of the fee.
+    /// That wallet is not part of any trade (see `collect_platform_fee`), so no value given here can
+    /// stop or slow a buy or a sale.
     pub fn set_platform_wallet(ctx: Context<AdminOnly>, new_wallet: Pubkey) -> Result<()> {
         ctx.accounts.config.platform_wallet = new_wallet;
+        Ok(())
+    }
+
+    /// Name the wallet that may take over the admin role. Nothing changes until that wallet accepts.
+    pub fn propose_admin(ctx: Context<AdminOnly>, new_admin: Pubkey) -> Result<()> {
+        ctx.accounts.config.pending_admin = new_admin;
+        Ok(())
+    }
+
+    /// Take over the admin role. Signed by the wallet the admin named.
+    pub fn accept_admin(ctx: Context<AcceptAdmin>) -> Result<()> {
+        let c = &mut ctx.accounts.config;
+        c.admin = ctx.accounts.new_admin.key();
+        c.pending_admin = Pubkey::default();
         Ok(())
     }
 
@@ -72,6 +91,8 @@ pub mod jisr_casino {
         curve.bump = ctx.bumps.curve;
         curve.creator_fees = 0;
         curve.creator_fees_paid = 0;
+        curve.platform_fees = 0;
+        curve.platform_fees_paid = 0;
         curve.store(&m);
 
         let bump = [curve.bump];
@@ -89,7 +110,9 @@ pub mod jisr_casino {
         // once; its update authority is then removed, so nobody can edit it.
         let mint_info = ctx.accounts.mint.to_account_info();
         let added = 4 + 32 + 32 + (4 + name.len()) + (4 + symbol.len()) + (4 + uri.len()) + 4;
-        let need = Rent::get()?.minimum_balance(mint_info.data_len() + added).saturating_sub(mint_info.lamports());
+        // Two bytes more than the metadata needs: the token program makes an account that would be exactly as
+        // long as one of its other account kinds two bytes longer, and the rent must cover that (finding O3).
+        let need = Rent::get()?.minimum_balance(mint_info.data_len() + added + 2).saturating_sub(mint_info.lamports());
         if need > 0 {
             system_program::transfer(
                 CpiContext::new(ctx.accounts.system_program.to_account_info(), system_program::Transfer { from: ctx.accounts.creator.to_account_info(), to: mint_info.clone() }),
@@ -142,8 +165,11 @@ pub mod jisr_casino {
     }
 
     /// Buy exactly `tokens` coins. `max_sol_cost` is the most the buyer agrees to pay, the fee included.
+    /// On the curve, a buy that asks for more than is left gets what is left, so the buy that completes the
+    /// curve cannot be made to fail by somebody buying one unit just before it (review finding O4).
     pub fn buy(ctx: Context<Buy>, tokens: u64, max_sol_cost: u64) -> Result<()> {
         let mut m = ctx.accounts.curve.math();
+        let tokens = if m.complete { tokens } else { tokens.min(m.real_token_reserves) };
         let q = m.quote_buy(tokens, FEE_BPS).map_err(CasinoError::from)?;
         let total = q.sol.checked_add(q.fee).ok_or(CasinoError::Overflow)?;
         require!(total <= max_sol_cost, CasinoError::Slippage);
@@ -152,20 +178,17 @@ pub mod jisr_casino {
         let kept = q.fee - to_creator - to_platform; // the pool's part of the fee
         let done = m.apply_buy(&q, kept).map_err(CasinoError::from)?;
 
-        // the SOL for the curve, the pool's part of the fee and the creator's part go into the curve account
+        // Everything the buyer pays goes into the curve account: the SOL for the curve, the pool's part of
+        // the fee, and the creator's and the platform's parts, which wait there to be collected. A trade
+        // pays no outside wallet, so no wallet can stop it (review finding H-1).
         system_program::transfer(
             CpiContext::new(ctx.accounts.system_program.to_account_info(), system_program::Transfer { from: ctx.accounts.buyer.to_account_info(), to: ctx.accounts.curve.to_account_info() }),
-            q.sol + kept + to_creator,
+            total,
         )?;
-        if to_platform > 0 {
-            system_program::transfer(
-                CpiContext::new(ctx.accounts.system_program.to_account_info(), system_program::Transfer { from: ctx.accounts.buyer.to_account_info(), to: ctx.accounts.platform_wallet.to_account_info() }),
-                to_platform,
-            )?;
-        }
         let curve = &mut ctx.accounts.curve;
         curve.store(&m);
         curve.creator_fees = curve.creator_fees.checked_add(to_creator).ok_or(CasinoError::Overflow)?;
+        curve.platform_fees = curve.platform_fees.checked_add(to_platform).ok_or(CasinoError::Overflow)?;
 
         let mint_key = curve.mint;
         let bump = [curve.bump];
@@ -207,13 +230,14 @@ pub mod jisr_casino {
         )?;
         // the curve account belongs to this program, so its SOL is moved by changing the balances
         let curve_info = ctx.accounts.curve.to_account_info();
-        **curve_info.try_borrow_mut_lamports()? -= out + to_platform;
+        // only the seller is paid; the creator's and the platform's parts stay here until collected
+        **curve_info.try_borrow_mut_lamports()? -= out;
         **ctx.accounts.seller.to_account_info().try_borrow_mut_lamports()? += out;
-        **ctx.accounts.platform_wallet.to_account_info().try_borrow_mut_lamports()? += to_platform;
 
         let curve = &mut ctx.accounts.curve;
         curve.store(&m);
         curve.creator_fees = curve.creator_fees.checked_add(to_creator).ok_or(CasinoError::Overflow)?;
+        curve.platform_fees = curve.platform_fees.checked_add(to_platform).ok_or(CasinoError::Overflow)?;
         emit!(Traded { mint: curve.mint, user: ctx.accounts.seller.key(), is_buy: false, tokens, sol: q.sol, fee: q.fee, virtual_sol_reserves: m.virtual_sol_reserves, virtual_token_reserves: m.virtual_token_reserves });
         Ok(())
     }
@@ -233,6 +257,21 @@ pub mod jisr_casino {
         Ok(())
     }
 
+    /// Pay the platform's part of the fees collected on this coin so far to the platform wallet.
+    /// Anyone may call it; the SOL can only go to the wallet named in the config.
+    pub fn collect_platform_fee(ctx: Context<CollectPlatformFee>) -> Result<()> {
+        let amount = ctx.accounts.curve.platform_fees;
+        require!(amount > 0, CasinoError::ZeroAmount);
+        let curve_info = ctx.accounts.curve.to_account_info();
+        **curve_info.try_borrow_mut_lamports()? -= amount;
+        **ctx.accounts.platform_wallet.to_account_info().try_borrow_mut_lamports()? += amount;
+        let curve = &mut ctx.accounts.curve;
+        curve.platform_fees = 0;
+        curve.platform_fees_paid = curve.platform_fees_paid.checked_add(amount).ok_or(CasinoError::Overflow)?;
+        emit!(PlatformFeeCollected { mint: curve.mint, wallet: ctx.accounts.platform_wallet.key(), amount });
+        Ok(())
+    }
+
     /// Hand the right to the creator's part of the fee, with anything not yet collected, to another wallet.
     pub fn move_fee_right(ctx: Context<MoveFeeRight>, to: Pubkey) -> Result<()> {
         let curve = &mut ctx.accounts.curve;
@@ -248,6 +287,8 @@ pub mod jisr_casino {
 #[derive(InitSpace)]
 pub struct Config {
     pub admin: Pubkey,
+    /// The wallet the admin named to take over. The default (all zeros) when nobody is named.
+    pub pending_admin: Pubkey,
     pub platform_wallet: Pubkey,
     pub coin_count: u64,
     pub bump: u8,
@@ -271,6 +312,10 @@ pub struct Curve {
     pub creator_fees: u64,
     /// The creator's part of the fees collected so far.
     pub creator_fees_paid: u64,
+    /// The platform's part of the fees, waiting in this account to be collected.
+    pub platform_fees: u64,
+    /// The platform's part of the fees collected so far.
+    pub platform_fees_paid: u64,
     pub bump: u8,
 }
 
@@ -302,7 +347,22 @@ pub struct Initialize<'info> {
     pub admin: Signer<'info>,
     #[account(init, payer = admin, space = 8 + Config::INIT_SPACE, seeds = [CONFIG_SEED], bump)]
     pub config: Account<'info, Config>,
+    /// The program's own data account, kept by the loader. Only the wallet that can still upgrade the
+    /// program, the one that deployed it, may start it: nobody can get in first (review finding H-2).
+    /// The program is made final after it has been started.
+    #[account(
+        seeds = [crate::ID.as_ref()], bump, seeds::program = bpf_loader_upgradeable::ID,
+        constraint = program_data.upgrade_authority_address == Some(admin.key()) @ CasinoError::NotDeployer
+    )]
+    pub program_data: Account<'info, ProgramData>,
     pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
+pub struct AcceptAdmin<'info> {
+    pub new_admin: Signer<'info>,
+    #[account(mut, seeds = [CONFIG_SEED], bump = config.bump, constraint = config.pending_admin == new_admin.key() @ CasinoError::NotAdmin)]
+    pub config: Account<'info, Config>,
 }
 
 #[derive(Accounts)]
@@ -337,8 +397,6 @@ pub struct Create<'info> {
 pub struct Buy<'info> {
     #[account(mut)]
     pub buyer: Signer<'info>,
-    #[account(seeds = [CONFIG_SEED], bump = config.bump)]
-    pub config: Box<Account<'info, Config>>,
     #[account(mut, seeds = [CURVE_SEED, curve.mint.as_ref()], bump = curve.bump)]
     pub curve: Box<Account<'info, Curve>>,
     #[account(address = curve.mint)]
@@ -347,9 +405,6 @@ pub struct Buy<'info> {
     pub vault: Box<InterfaceAccount<'info, TokenAccount>>,
     #[account(init_if_needed, payer = buyer, associated_token::mint = mint, associated_token::authority = buyer, associated_token::token_program = token_program)]
     pub buyer_coin: Box<InterfaceAccount<'info, TokenAccount>>,
-    /// CHECK: the platform wallet named in the config; only this address is accepted. It receives SOL.
-    #[account(mut, address = config.platform_wallet)]
-    pub platform_wallet: UncheckedAccount<'info>,
     pub token_program: Program<'info, Token2022>,
     pub associated_token_program: Program<'info, AssociatedToken>,
     pub system_program: Program<'info, System>,
@@ -359,8 +414,6 @@ pub struct Buy<'info> {
 pub struct Sell<'info> {
     #[account(mut)]
     pub seller: Signer<'info>,
-    #[account(seeds = [CONFIG_SEED], bump = config.bump)]
-    pub config: Box<Account<'info, Config>>,
     #[account(mut, seeds = [CURVE_SEED, curve.mint.as_ref()], bump = curve.bump)]
     pub curve: Box<Account<'info, Curve>>,
     #[account(address = curve.mint)]
@@ -369,9 +422,6 @@ pub struct Sell<'info> {
     pub vault: Box<InterfaceAccount<'info, TokenAccount>>,
     #[account(mut, associated_token::mint = mint, associated_token::authority = seller, associated_token::token_program = token_program)]
     pub seller_coin: Box<InterfaceAccount<'info, TokenAccount>>,
-    /// CHECK: the platform wallet named in the config; only this address is accepted. It receives SOL.
-    #[account(mut, address = config.platform_wallet)]
-    pub platform_wallet: UncheckedAccount<'info>,
     pub token_program: Program<'info, Token2022>,
 }
 
@@ -382,6 +432,17 @@ pub struct CollectCreatorFee<'info> {
     /// CHECK: the wallet that holds the right to the creator's part of the fee; only this address is accepted.
     #[account(mut, address = curve.fee_wallet)]
     pub fee_wallet: UncheckedAccount<'info>,
+}
+
+#[derive(Accounts)]
+pub struct CollectPlatformFee<'info> {
+    #[account(seeds = [CONFIG_SEED], bump = config.bump)]
+    pub config: Box<Account<'info, Config>>,
+    #[account(mut, seeds = [CURVE_SEED, curve.mint.as_ref()], bump = curve.bump)]
+    pub curve: Box<Account<'info, Curve>>,
+    /// CHECK: the platform wallet named in the config; only this address is accepted. It receives SOL.
+    #[account(mut, address = config.platform_wallet)]
+    pub platform_wallet: UncheckedAccount<'info>,
 }
 
 #[derive(Accounts)]
@@ -430,6 +491,13 @@ pub struct CreatorFeeCollected {
 }
 
 #[event]
+pub struct PlatformFeeCollected {
+    pub mint: Pubkey,
+    pub wallet: Pubkey,
+    pub amount: u64,
+}
+
+#[event]
 pub struct FeeRightMoved {
     pub mint: Pubkey,
     pub from: Pubkey,
@@ -450,6 +518,10 @@ pub enum CasinoError {
     Slippage,
     #[msg("The name needs 2 to 32 characters, the ticker 2 to 10, the link at most 200")]
     BadName,
+    #[msg("Only the wallet that deployed the program can start it")]
+    NotDeployer,
+    #[msg("Only the wallet the admin named can accept the role")]
+    NotAdmin,
 }
 
 impl From<MathError> for CasinoError {

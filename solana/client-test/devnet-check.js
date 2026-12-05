@@ -143,7 +143,8 @@ async function casino() {
   const programId = new PublicKey(process.env.CASINO_PROGRAM_ID);
   console.log("Classic-curve program " + programId.toBase58());
   let cfg = await retry(() => C.getConfig(conn, programId));
-  if (!cfg) { await send([C.initializeIx(programId, deployer.publicKey, deployer.publicKey)], deployer); cfg = await C.getConfig(conn, programId); step("program started (the devnet deployer is its admin and platform wallet)"); }
+  // the program is started by its deployment, before it is made final; nobody else can start it
+  assert(cfg, "the classic-curve program was not started by its deployment");
   const index = cfg.coinCount, mint = C.mintAddress(programId, index), coinOf = () => retry(() => C.getCoin(conn, programId, mint));
   const curveOf = (c) => [c.virtualTokens, c.virtualSol, c.realTokens, c.realSol, c.complete].map(String);
   await send(C.createIxs(programId, deployer.publicKey, index, "Classic Check", "CLSC", ""), deployer);
@@ -155,16 +156,17 @@ async function casino() {
 
   const a = await wallet("classic", 0.2);
   const tokens = C.tokensForBudget(c, C.SOL / 10n), q = C.quoteBuy(c, tokens);
-  const buy = await send(C.buyIxs(programId, a.publicKey, mint, cfg.platformWallet, tokens, q.total), a);
+  const buy = await send(C.buyIxs(programId, a.publicKey, mint, tokens, q.total), a);
   let after = await coinOf();
   assert.deepEqual(curveOf(after), curveOf(C.afterBuy(c, q)), "the curve moved as the page's arithmetic says");
   assert.equal(after.creatorFees, q.creatorFee);
+  assert.equal(after.platformFees, q.platformFee, "the platform's part waits on the coin");
   assert.equal((await retry(() => C.getBalances(conn, a.publicKey, mint))).coin, tokens);
   step("classic buy of 0.1 SOL matches the arithmetic", { tx: buy, coins: String(tokens) });
 
   c = after;
   const half = tokens / 2n, sq = C.quoteSell(c, half), solWas = BigInt(await retry(() => conn.getBalance(a.publicKey)));
-  const sell = await send(C.sellIxs(programId, a.publicKey, mint, cfg.platformWallet, half, sq.net), a);
+  const sell = await send(C.sellIxs(programId, a.publicKey, mint, half, sq.net), a);
   after = await coinOf();
   assert.deepEqual(curveOf(after), curveOf(C.afterSell(c, sq)));
   assert.equal(BigInt(await retry(() => conn.getBalance(a.publicKey))) - solWas, sq.net - 5000n, "the seller received the quoted SOL, less the network fee");
@@ -176,8 +178,18 @@ async function casino() {
   assert.equal(BigInt(await retry(() => conn.getBalance(deployer.publicKey))) - wWas, due);
   assert.deepEqual([after.creatorFees, after.creatorFeesPaid], [0n, due], "the account shows what was collected");
   const info = await retry(() => conn.getAccountInfo(after.curve)), rent = BigInt(await conn.getMinimumBalanceForRentExemption(info.data.length));
-  assert.equal(BigInt(info.lamports), rent + after.realSol + after.creatorFees, "the curve account holds exactly what it owes");
-  step("creator's part collected and shown on the account", { lamports: String(due) });
+  void info;
+  const pDue = after.platformFees, pWas = BigInt(await retry(() => conn.getBalance(cfg.platformWallet)));
+  await send(C.collectPlatformIxs(programId, mint, cfg.platformWallet), a);
+  after = await coinOf();
+  assert.equal(BigInt(await retry(() => conn.getBalance(cfg.platformWallet))) - pWas, pDue);
+  assert.deepEqual([after.platformFees, after.platformFeesPaid], [0n, pDue]);
+  const info2 = await retry(() => conn.getAccountInfo(after.curve));
+  assert.equal(BigInt(info2.lamports), rent + after.realSol + after.creatorFees + after.platformFees, "the curve account holds exactly what it owes");
+  step("creator's and platform's parts collected and shown on the account", { creator: String(due), platform: String(pDue) });
+  // a second start is refused: the program is final, so no wallet can be its deployer any more
+  await fails(send([C.initializeIx(programId, a.publicKey, a.publicKey)], a), "starting the program again");
+  step("the program cannot be started again");
 }
 
 (async () => {

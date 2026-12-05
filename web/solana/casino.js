@@ -12,6 +12,7 @@
   const { PublicKey, TransactionInstruction, SystemProgram, ComputeBudgetProgram } = web3;
   const TOKEN_2022 = new PublicKey("TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb");
   const ATA_PROGRAM = new PublicKey("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
+  const UPGRADEABLE_LOADER = new PublicKey("BPFLoaderUpgradeab1e11111111111111111111111");
   const enc = new TextEncoder(), dec = new TextDecoder();
 
   const UNIT = 1000000n, DECIMALS = 6, SOL = 1000000000n;
@@ -80,11 +81,14 @@
   const mintAddress = (programId, index) => pda([enc.encode("coin"), le8(index)], programId);
   const curveAddress = (programId, mint) => pda([enc.encode("curve"), mint.toBytes()], programId);
   const ata = (owner, mint) => pda([owner.toBytes(), TOKEN_2022.toBytes(), mint.toBytes()], ATA_PROGRAM);
+  /* The program's own data account, kept by the loader: it names the wallet that can still upgrade the program. */
+  const programDataAddress = (programId) => pda([programId.toBytes()], UPGRADEABLE_LOADER);
 
   /* ---------- reading accounts ---------- */
   const DISC = {
     initialize: [175, 175, 109, 31, 13, 152, 155, 237], set_platform_wallet: [148, 153, 158, 72, 12, 69, 43, 12], create: [24, 30, 200, 40, 5, 28, 7, 119],
     buy: [102, 6, 61, 18, 1, 218, 235, 234], sell: [51, 230, 133, 164, 1, 127, 131, 173], collect_creator_fee: [20, 22, 86, 123, 198, 28, 219, 132], move_fee_right: [216, 240, 2, 131, 151, 6, 203, 227],
+    collect_platform_fee: [151, 88, 172, 250, 117, 185, 59, 209], propose_admin: [121, 214, 199, 212, 87, 39, 117, 234], accept_admin: [112, 42, 45, 90, 116, 181, 13, 170],
     Config: [155, 12, 170, 224, 30, 250, 204, 130], Curve: [191, 180, 249, 66, 180, 71, 51, 182]
   };
   function reader(data, name) {
@@ -99,13 +103,15 @@
   }
   function decodeConfig(data) {
     const r = reader(data, "Config");
-    return { admin: r.key(), platformWallet: r.key(), coinCount: r.u64(), bump: r.u8() };
+    const c = { admin: r.key(), pendingAdmin: r.key(), platformWallet: r.key(), coinCount: r.u64(), bump: r.u8() };
+    if (c.pendingAdmin.equals(PublicKey.default)) c.pendingAdmin = null; // nobody is named
+    return c;
   }
   function decodeCurve(data) {
     const r = reader(data, "Curve");
     return {
       mint: r.key(), creator: r.key(), feeWallet: r.key(), index: r.u64(), virtualTokens: r.u64(), virtualSol: r.u64(), realTokens: r.u64(), realSol: r.u64(),
-      complete: r.u8() !== 0, creatorFees: r.u64(), creatorFeesPaid: r.u64(), bump: r.u8()
+      complete: r.u8() !== 0, creatorFees: r.u64(), creatorFeesPaid: r.u64(), platformFees: r.u64(), platformFeesPaid: r.u64(), bump: r.u8()
     };
   }
   /* The coin's name, ticker and link, kept in its own mint (Token-2022 metadata, extension type 19). */
@@ -166,8 +172,12 @@
   const text = (s) => { const b = enc.encode(s), l = new Uint8Array(4); new DataView(l.buffer).setUint32(0, b.length, true); return bytes([l, b]); };
   const ix = (programId, name, keys, args) => new TransactionInstruction({ programId, keys, data: bytes([Uint8Array.from(DISC[name])].concat(args || [])) });
 
+  /* Start the program. Only the wallet that deployed it (its upgrade authority) can, and only once. */
   const initializeIx = (programId, admin, platformWallet) =>
-    ix(programId, "initialize", [meta(admin, true, true), meta(configAddress(programId), true), meta(SystemProgram.programId)], [platformWallet.toBytes()]);
+    ix(programId, "initialize", [meta(admin, true, true), meta(configAddress(programId), true), meta(programDataAddress(programId)), meta(SystemProgram.programId)], [platformWallet.toBytes()]);
+  /* The admin role is handed on in two steps: the admin names a wallet, and that wallet accepts. */
+  const proposeAdminIx = (programId, admin, newAdmin) => ix(programId, "propose_admin", [meta(admin, false, true), meta(configAddress(programId), true)], [newAdmin.toBytes()]);
+  const acceptAdminIx = (programId, newAdmin) => ix(programId, "accept_admin", [meta(newAdmin, false, true), meta(configAddress(programId), true)]);
   const setPlatformWalletIx = (programId, admin, wallet) => ix(programId, "set_platform_wallet", [meta(admin, false, true), meta(configAddress(programId), true)], [wallet.toBytes()]);
   /* Launch coin number `index` (the config's coin count). The creator gets no coins. */
   function createIxs(programId, creator, index, name, symbol, uri) {
@@ -180,22 +190,25 @@
       ], [text(name), text(symbol), text(uri || "")])
     ];
   }
-  /* Buy exactly `tokens`; `maxSolCost` is the most lamports the buyer agrees to pay, the fee included. */
-  function buyIxs(programId, buyer, mint, platformWallet, tokens, maxSolCost) {
+  /* Buy exactly `tokens`; `maxSolCost` is the most lamports the buyer agrees to pay, the fee included.
+     Everything goes into the coin's curve account: a trade pays no outside wallet. */
+  function buyIxs(programId, buyer, mint, tokens, maxSolCost) {
     const curve = curveAddress(programId, mint);
     return [ix(programId, "buy", [
-      meta(buyer, true, true), meta(configAddress(programId)), meta(curve, true), meta(mint), meta(ata(curve, mint), true), meta(ata(buyer, mint), true),
-      meta(platformWallet, true), meta(TOKEN_2022), meta(ATA_PROGRAM), meta(SystemProgram.programId)
+      meta(buyer, true, true), meta(curve, true), meta(mint), meta(ata(curve, mint), true), meta(ata(buyer, mint), true),
+      meta(TOKEN_2022), meta(ATA_PROGRAM), meta(SystemProgram.programId)
     ], [le8(tokens), le8(maxSolCost)])];
   }
   /* Sell `tokens`; `minSolOutput` is the least lamports the seller agrees to receive, after the fee. */
-  function sellIxs(programId, seller, mint, platformWallet, tokens, minSolOutput) {
+  function sellIxs(programId, seller, mint, tokens, minSolOutput) {
     const curve = curveAddress(programId, mint);
     return [ix(programId, "sell", [
-      meta(seller, true, true), meta(configAddress(programId)), meta(curve, true), meta(mint), meta(ata(curve, mint), true), meta(ata(seller, mint), true),
-      meta(platformWallet, true), meta(TOKEN_2022)
+      meta(seller, true, true), meta(curve, true), meta(mint), meta(ata(curve, mint), true), meta(ata(seller, mint), true), meta(TOKEN_2022)
     ], [le8(tokens), le8(minSolOutput)])];
   }
+  /* Pay the platform's part collected on one coin so far to the platform wallet in the config. Anyone may send it. */
+  const collectPlatformIxs = (programId, mint, platformWallet) =>
+    [ix(programId, "collect_platform_fee", [meta(configAddress(programId)), meta(curveAddress(programId, mint), true), meta(platformWallet, true)])];
   /* Pay the creator's part collected so far to the wallet that holds the right to it. Anyone may send it. */
   const collectIxs = (programId, mint, feeWallet) => [ix(programId, "collect_creator_fee", [meta(curveAddress(programId, mint), true), meta(feeWallet, true)])];
   /* Hand the right to the creator's part to another wallet. Signed by the wallet that holds it now. */
@@ -204,7 +217,7 @@
   return {
     TOKEN_2022, ATA_PROGRAM, UNIT, DECIMALS, SOL, TOTAL_SUPPLY, CURVE_SUPPLY, START_VIRTUAL_TOKENS, START_VIRTUAL_SOL, BPS, FEE_BPS, CREATOR_BPS, PLATFORM_BPS, MAX_URI,
     newCurve, price, marketCap, solForTokens, tokensForSol, tokensForBudget, quoteBuy, quoteSell, afterBuy, afterSell, curvePct,
-    configAddress, mintAddress, curveAddress, ata, decodeConfig, decodeCurve, decodeName, tokenAmount, getConfig, getCoins, getCoin, getBalances,
-    initializeIx, setPlatformWalletIx, createIxs, buyIxs, sellIxs, collectIxs, moveFeeRightIxs
+    configAddress, mintAddress, curveAddress, programDataAddress, ata, decodeConfig, decodeCurve, decodeName, tokenAmount, getConfig, getCoins, getCoin, getBalances,
+    initializeIx, proposeAdminIx, acceptAdminIx, setPlatformWalletIx, createIxs, buyIxs, sellIxs, collectIxs, collectPlatformIxs, moveFeeRightIxs
   };
 });

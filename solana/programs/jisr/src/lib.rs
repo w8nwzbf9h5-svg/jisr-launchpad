@@ -62,7 +62,8 @@ pub mod jisr {
     use super::*;
 
     /// One-time setup. Records the stablecoin, the platform wallet and the admin.
-    /// Send this in the same transaction that deploys the program, so nobody else can call it first.
+    /// Anyone may send it, once. The deployment script sends it right after deploying, reads the settings
+    /// back, and only then makes the program final; if somebody else got in first it takes the program down.
     pub fn initialize(ctx: Context<Initialize>, platform_wallet: Pubkey) -> Result<()> {
         // u64 amounts: above 9 decimals the reserves would overflow at ordinary sizes (internal review, finding 8)
         require!(ctx.accounts.stable_mint.decimals <= 9, JisrError::UnsupportedStablecoin);
@@ -486,8 +487,11 @@ pub mod jisr {
         m.release_protection(back).map_err(JisrError::from)?;
         ctx.accounts.market.store(&m);
         ctx.accounts.protection.amount -= back;
-        // nothing left in the seller's name: the account goes, and its rent goes back to the seller
-        let closed = ctx.accounts.protection.amount == 0;
+        // Nothing left in the seller's name: the account goes, and its rent goes back to the seller. An account
+        // that has re-injected stays until the wallet holds none of the coin, so its count of re-injected coins
+        // (2.5% of supply at most) cannot be started again by emptying and remaking it (review finding L-3).
+        let coins_left = ctx.accounts.seller_coin.amount.saturating_sub(coins_in);
+        let closed = ctx.accounts.protection.amount == 0 && (ctx.accounts.protection.reinjected == 0 || coins_left == 0);
 
         let coin_mint = ctx.accounts.market.coin_mint;
         let bump = [ctx.accounts.market.bump];

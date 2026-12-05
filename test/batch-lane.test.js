@@ -62,9 +62,16 @@ describe("Fair lane (batches)", function () {
     await lane.connect(a).withdrawCoins(coin.target, a.address, 0);
     expect(await coin.balanceOf(a.address)).to.equal(8n * M);
     await lane.connect(c).withdrawStable(c.address);
-    // the fee on the 8M matched inside the batch: platform and creator parts owed, reserve part in the market
+    // the fee on the 8M matched inside the batch: the platform part owed here, the creator's part booked in the
+    // market by the coin's own fee plan (review finding M-2), the reserve part in the market
     expect(await lane.platformOwed() > 0n).to.equal(true);
-    expect(await lane.stableOwed(creator.address) > 0n).to.equal(true);
+    expect(await lane.stableOwed(creator.address)).to.equal(0n);
+    const slot = await market.feeSlots(0);
+    expect(slot.wallet).to.equal(creator.address);
+    expect(slot.owed > 0n).to.equal(true);
+    const creatorBefore = await stable.balanceOf(creator.address);
+    await market.claimCreatorFees();
+    expect((await stable.balanceOf(creator.address)) - creatorBefore).to.equal(slot.owed);
     const before = await stable.balanceOf(platform.address);
     await lane.sweepPlatform();
     expect(await stable.balanceOf(platform.address) > before).to.equal(true);

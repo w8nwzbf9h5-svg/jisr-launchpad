@@ -292,7 +292,11 @@ contract BatchLane is ReentrancyGuard {
             toCreator = Math.mulDiv(amount, c, total);
             toPlatform = Math.mulDiv(amount, pl, total);
         }
-        stableOwed[m.creator()] += toCreator;
+        // the creator's part follows the coin's own fee plan (fee wallets and holders), as on a direct trade
+        if (toCreator > 0) {
+            stable.forceApprove(address(m), toCreator);
+            m.addCreatorFees(toCreator);
+        }
         platformOwed += toPlatform;
         uint256 toReserve = amount - toCreator - toPlatform;
         if (toReserve > 0) {

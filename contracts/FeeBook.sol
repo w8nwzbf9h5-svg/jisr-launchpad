@@ -33,12 +33,14 @@ abstract contract FeeBook {
     uint256 private constant ACC = 1e30;
     /// Rewards wait until at least one whole coin is held by wallets, so a speck of dust cannot take them.
     uint256 private constant MIN_REWARD_COINS = 1e18;
-    /// Gas given to each fee payout made as part of a trade. A plain token transfer needs far less.
-    uint256 private constant PAYOUT_GAS = 200_000;
+    /// Gas given to each fee payout made as part of a trade. A plain token transfer needs less; a wallet
+    /// that cannot be paid within it stays owed, so no fee wallet can make a trade expensive or stop it.
+    uint256 private constant PAYOUT_GAS = 120_000;
 
     struct FeeSlot {
         address wallet; // who is paid
         uint16 share; // of the creator's part of the fee, in hundredths of a percent
+        bool waiting; // a payout made with a trade failed: trades stop trying until somebody asks for the payout
         uint256 owed; // recorded and not yet paid
         uint256 paid; // paid to this slot so far
     }
@@ -87,7 +89,18 @@ abstract contract FeeBook {
     /// @notice What `holder` could claim now.
     function rewardsOf(address holder) public view returns (uint256) {
         if (!_earns(holder)) return rewardOwed[holder];
-        return rewardOwed[holder] + Math.mulDiv(_coinBalance(holder), rewardPerCoin, ACC) - rewardDebt[holder];
+        return rewardOwed[holder] + _pending(_coinBalance(holder), rewardPerCoin, rewardDebt[holder]);
+    }
+
+    /// What `coins` have earned since `debt` was written. The share is rounded down and the debt was
+    /// rounded up, so all holders together can never be given more than came in (review finding M-1).
+    function _pending(uint256 coins, uint256 rpc, uint256 debt) private pure returns (uint256) {
+        uint256 now_ = Math.mulDiv(coins, rpc, ACC);
+        return now_ > debt ? now_ - debt : 0;
+    }
+
+    function _debt(uint256 coins, uint256 rpc) private pure returns (uint256) {
+        return Math.mulDiv(coins, rpc, ACC, Math.Rounding.Ceil);
     }
 
     // ------------------------------------------------------------------ the owners of a share
@@ -99,6 +112,7 @@ abstract contract FeeBook {
         if (to == address(0)) revert BadFeePlan();
         emit FeeRightMoved(slot, s.wallet, to);
         s.wallet = to;
+        s.waiting = false;
     }
 
     /// @notice Give `share` of a slot's share away for good: to another wallet, or to the holders when
@@ -115,7 +129,7 @@ abstract contract FeeBook {
             uint256 i;
             for (; i < n; i++) if (feeSlots[i].wallet == to) break;
             if (i < n) feeSlots[i].share += share;
-            else if (n < MAX_FEE_SLOTS) feeSlots.push(FeeSlot(to, share, 0, 0));
+            else if (n < MAX_FEE_SLOTS) feeSlots.push(FeeSlot(to, share, false, 0, 0));
             else revert BadFeePlan();
         }
         emit FeeShareGiven(slot, to, share);
@@ -131,7 +145,7 @@ abstract contract FeeBook {
             if (plan.wallets[i] == address(0) || plan.shares[i] == 0) revert BadFeePlan();
             for (uint256 j; j < i; j++) if (plan.wallets[j] == plan.wallets[i]) revert BadFeePlan();
             sum += plan.shares[i];
-            feeSlots.push(FeeSlot(plan.wallets[i], plan.shares[i], 0, 0));
+            feeSlots.push(FeeSlot(plan.wallets[i], plan.shares[i], false, 0, 0));
         }
         if (sum != FULL) revert BadFeePlan();
         holdersShare = plan.holdersShare;
@@ -171,22 +185,25 @@ abstract contract FeeBook {
         if (from == to || value == 0) return;
         uint256 rpc = rewardPerCoin;
         if (_earns(from)) {
-            rewardOwed[from] += Math.mulDiv(fromBefore, rpc, ACC) - rewardDebt[from];
-            rewardDebt[from] = Math.mulDiv(fromBefore - value, rpc, ACC);
+            rewardOwed[from] += _pending(fromBefore, rpc, rewardDebt[from]);
+            rewardDebt[from] = _debt(fromBefore - value, rpc);
             rewardCoins -= value;
         }
         if (_earns(to)) {
-            rewardOwed[to] += Math.mulDiv(toBefore, rpc, ACC) - rewardDebt[to];
-            rewardDebt[to] = Math.mulDiv(toBefore + value, rpc, ACC);
+            rewardOwed[to] += _pending(toBefore, rpc, rewardDebt[to]);
+            rewardDebt[to] = _debt(toBefore + value, rpc);
             rewardCoins += value;
         }
     }
 
-    function _claimRewards(address holder) internal returns (uint256 amount) {
+    /// Pay `holder` everything it has earned, to `to`.
+    function _claimRewards(address holder, address to) internal returns (uint256 amount) {
+        if (to == address(0)) revert BadFeePlan();
         if (_earns(holder)) {
-            uint256 now_ = Math.mulDiv(_coinBalance(holder), rewardPerCoin, ACC);
-            rewardOwed[holder] += now_ - rewardDebt[holder];
-            rewardDebt[holder] = now_;
+            uint256 coins = _coinBalance(holder);
+            uint256 rpc = rewardPerCoin;
+            rewardOwed[holder] += _pending(coins, rpc, rewardDebt[holder]);
+            rewardDebt[holder] = _debt(coins, rpc);
         }
         amount = rewardOwed[holder];
         if (amount == 0) return 0;
@@ -194,28 +211,37 @@ abstract contract FeeBook {
         rewardPaid[holder] += amount;
         rewardsClaimed += amount;
         _feeLeft(amount);
-        _sendStrict(holder, amount);
+        _sendStrict(to, amount);
         emit RewardPaid(holder, amount);
     }
 
-    /// Pay every slot what it is owed. With `strict` a payout that fails reverts; without it, it stays owed.
+    /// Pay every slot what it is owed. A payout that fails stays owed and never stops the others. After a
+    /// failure the slot waits: trades stop trying it, so a wallet that cannot be paid costs one failed
+    /// attempt and not one per trade (review finding M-3). With `strict` (a payout somebody asked for,
+    /// outside a trade) every slot is tried, each with all the gas that is left, and the call reverts
+    /// only if something was owed and nothing at all could be paid.
     function _paySlots(bool strict) internal returns (uint256 total) {
         uint256 n = feeSlots.length;
+        bool failed;
         for (uint256 i; i < n; i++) {
             FeeSlot storage s = feeSlots[i];
             uint256 amount = s.owed;
-            if (amount == 0) continue;
+            if (amount == 0 || (s.waiting && !strict)) continue;
+            address wallet = s.wallet;
             s.owed = 0;
-            if (strict) _sendStrict(s.wallet, amount);
-            else if (!_trySend(s.wallet, amount)) {
-                s.owed = amount;
+            if (!_trySendGas(wallet, amount, strict ? gasleft() : PAYOUT_GAS)) {
+                s.owed += amount;
+                s.waiting = true;
+                failed = true;
                 continue;
             }
+            if (s.waiting) s.waiting = false;
             s.paid += amount;
             total += amount;
             _feeLeft(amount);
-            emit FeePaid(i, s.wallet, amount);
+            emit FeePaid(i, wallet, amount);
         }
+        if (strict && failed && total == 0) revert PayoutFailed();
     }
 
     function _sendStrict(address to, uint256 amount) private {
@@ -226,6 +252,11 @@ abstract contract FeeBook {
     /// not revert, and it returned either nothing (as USDT does) or `true`.
     function _trySend(address to, uint256 amount) internal returns (bool) {
         return _trySendGas(to, amount, PAYOUT_GAS);
+    }
+
+    /// The same with all the gas that is left: for a payout somebody asked for, outside a trade.
+    function _trySendAll(address to, uint256 amount) internal returns (bool) {
+        return _trySendGas(to, amount, gasleft());
     }
 
     function _trySendGas(address to, uint256 amount, uint256 gas_) private returns (bool) {

@@ -116,8 +116,12 @@ jobs:
         if: env.CASINO_DEPLOY == 'yes'
         working-directory: solana
         run: |
-          solana program deploy target/deploy/jisr_casino.so --program-id target/deploy/jisr_casino-keypair.json -k /tmp/deployer.json -u devnet --final --max-sign-attempts 60
-          solana program show "$CASINO_ID" -u devnet -k /tmp/deployer.json || true
+          # deploy, start (only the deployer can), then make final: the same script as the real network.
+          # On devnet the public deployer key stays the admin and the platform wallet.
+          cd ..
+          npm install --no-save --no-package-lock --no-audit --no-fund @solana/web3.js@1
+          RPC_URL=https://api.devnet.solana.com DEPLOYER_KEY=/tmp/deployer.json CASINO_KEY="$PWD/solana/target/deploy/jisr_casino-keypair.json" CASINO_SO="$PWD/solana/target/deploy/jisr_casino.so" \
+            PLATFORM_WALLET="$DEPLOYER" ADMIN_WALLET="$DEPLOYER" bash scripts/solana-casino-deploy.sh
           echo "CASINO_DONE=yes" >> "$GITHUB_ENV"
       - name: Report
         if: success()

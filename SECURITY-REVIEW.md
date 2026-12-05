@@ -7,10 +7,63 @@
 
 | | |
 |---|---|
-| Latest review | 3 December 2026 (second round, after the fee redesign) |
+| Latest review | 6 December 2026 (round 4: the two options, pair assets, fee sharing, re-inject) |
 | First round | 28 November 2026 |
 | Commit reviewed | `7ffb852` plus the fuzzing tests added in this round |
 | Code in scope | about 1,300 lines (comments, blank lines and tests not counted) |
+
+## Round 4 (5 to 6 December 2026): the two options, pair assets, fee sharing, re-inject
+
+Scope, all of it code written after round 3: `contracts/FeeBook.sol`, the changes in `CoinMarket.sol`, `Coin.sol`
+and `LaunchpadFactory.sol` (pair assets, fee plan, holders' rewards, re-inject), `ClassicMarket.sol` and
+`ClassicFactory.sol` (option 1, the classic curve), the lane change in `BatchLane.sol`; on Solana the `reinject`
+instruction of `programs/jisr`, the whole of `programs/jisr-casino` (option 1), and their maths in `jisr-math`.
+
+Method: two reviewers working separately, each reading every line in scope. One looked at accounting and money
+flows, the other at access control, reentrancy, denial of service and deployment. Each wrote tests that reproduce
+what they found. Every finding below was then fixed and its reproduction turned into a regression test
+(`test/review.test.js`, and the casino and re-inject tests under `solana/programs/*/tests`). Both reviewers
+were AI. This is not an outside audit.
+
+| # | Severity | Finding | What was done |
+|---|---|---|---|
+| H-1 | High | Solana classic curve: every buy and sale paid the platform wallet directly, so a platform wallet that cannot be written to, or holds no SOL, stopped all trading | The platform's part now waits in the coin's own account and is collected separately (`collect_platform_fee`). A trade pays no outside wallet |
+| H-2 | High | Solana classic curve: the first caller of `initialize` became admin for good | Only the wallet that deployed the program (its upgrade authority) can start it; the admin role is handed on in two steps; a deployment script starts the program before making it final, and is rehearsed on every change |
+| H-3 | High | EVM classic curve: a platform wallet the pair token refuses to pay stopped every buy and sale, for good | Paid by try-send; what cannot be paid waits (`platformOwed`, `sweepPlatformFees`); the owner can change the wallet on the factory |
+| M-1 | Medium | Holders' rewards: rounding let holders claim more than was earned, which could make every trade revert once an unpaid fee wallet became payable | The debt is rounded up and a claim cannot go below zero: all holders together can never be given more than came in |
+| M-2 | Medium | The batch lane paid the creator's part of matched trades to the creator, whatever the coin's fee plan said | The lane sends it through the market, which splits it by the plan (`addCreatorFees`) |
+| M-3 | Medium | A fee wallet that burns its payout gas added about 200,000 gas per wallet to every trade | 120,000 gas per payout, and after one failure trades stop trying that wallet until somebody asks for the payout |
+| O1 | Medium | A wallet holding a speck of dust took the whole holders' part of the next large trade | The trader's own coins share in the holders' part of the fee of their trade, on buys and on sales |
+| O2 | Low | Classic curve with a very low-priced pair asset: a state a few units short of the end refused every buy | Such a buy takes the curve as complete and trades on the pool |
+| L-1 | Low | One fee wallet that cannot be paid blocked the asked-for payout of all the others | Each wallet is tried; the call fails only if nothing at all could be paid |
+| L-2 | Low | A pair asset could be listed with a virtual reserve the market's arithmetic cannot carry | Capped at 1e36 |
+| L-3 | Low | Solana re-inject: the 2.5% count started again when a protection account was emptied and remade | The account stays while the wallet holds the coin |
+| L-4 | Low | A holder the pair token refuses to pay could not receive their rewards | `claimRewardsTo(address)` |
+| L-6 | Low | The classic market did not check what a buy really paid in | Checked, as on the Landing Pad market |
+| O3 | Low | Solana classic curve: a launch failed when name, ticker and link were 37 bytes together | The rent covers the two bytes the token program adds in that case |
+| O4 | Low | Solana classic curve: the buy that completes the curve could be made to fail by a one-unit buy before it | A buy on the curve that asks for more than is left gets what is left |
+| N1, N2 | Low | In the fix for H-3: a contract wallet named directly as platform wallet, and the asked-for payout capped at trade gas | The wallet is read safely; the asked-for payout gets all the gas |
+| S1 | Low | The bridge helper accepted coins paired with another asset | Refused |
+
+Known and accepted, not fixed:
+
+- **Launch order on the Solana classic curve (L-5, O5).** A coin's address comes from a counter, so two launches
+  sent at the same moment cannot both land; the second must be sent again. No money is at risk. The Landing Pad
+  program on Solana has the same pattern.
+- **Wallet limit and re-inject on Solana (O6).** On Solana a wallet can hold 2.5% of supply bought plainly and
+  another 2.5% bought by re-inject; on the EVM networks re-injected coins count toward the one 2.5% limit.
+- **Rewards of contracts that cannot claim.** Coins held by a contract with no way to call `claimRewards` earn
+  rewards that stay in the market.
+- **Pair assets are trusted.** A token that takes a fee on transfer is refused; a token that can be paused, frozen by
+  its issuer or changes balances by itself can freeze or break the markets paired with it, and only those. Only
+  plain tokens should be listed.
+- **Owner powers.** The Landing Pad factory owner can change the platform wallet, set the fee up to the 2% cap, and
+  list or close pair assets. The classic factory owner can change the platform wallet and list or close pair
+  assets. Neither can touch a reserve, pause a coin or change a live market. On Solana each admin can change the
+  platform wallet (and, on the Landing Pad program, the fee up to 2%) and hand the role on.
+
+Not covered in this round: the fair lane on Solana (`lane.rs`, round 3), the bridge helper beyond S1, the web pages
+beyond the transaction builders, fuzzing of the new code, and any run against real USDC or a real cluster.
 
 ## Round 3 (3 December 2026): the fair lane, test build
 

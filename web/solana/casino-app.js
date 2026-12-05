@@ -39,7 +39,8 @@
   const PROGRAM_ERRORS = {
     6000: "Enter an amount greater than zero.", 6001: "The curve does not have that many coins left.", 6002: "The pool does not hold that much.",
     6003: "The amount is too large.", 6004: "The price moved past the limit. Check the new quote and try again.",
-    6005: "The name needs 2 to 32 characters, the ticker 2 to 10, and the link at most 200."
+    6005: "The name needs 2 to 32 characters, the ticker 2 to 10, and the link at most 200.",
+    6006: "Only the wallet that deployed the program can start it.", 6007: "Only the wallet the admin named can accept the role."
   };
   function explain(e) {
     const t = String((e && (e.message || e)) || "");
@@ -133,11 +134,12 @@
     if (!S.loaded) { el.innerHTML = '<div class="empty">Reading ' + esc(C.name) + "…</div>"; return; }
     if (S.loadError) { el.innerHTML = '<div class="card"><h2>Could not read the network</h2><p class="note">' + esc(S.loadError) + '</p><button class="btn" data-act="refresh">Try again</button></div>'; return; }
     el.innerHTML = '<div class="card"><h2>Start the classic curve on ' + esc(C.name) + "</h2>" +
-      '<p class="note">The program is deployed and has not been started. Starting it takes one transaction. The wallet that sends it becomes the admin, whose only power is to name the wallet that receives the 0.50% platform part of the fee.</p>' +
-      (TEST ? '<button class="btn primary" data-act="init">Start with your wallet</button>' : '<p class="note">On the real network this is done at deployment.</p>') + "</div>";
+      '<p class="note">The program is deployed and has not been started. Only the wallet that deployed it can start it, in one transaction. That wallet becomes the admin, whose only powers are to name the wallet that receives the 0.50% platform part of the fee and to hand the admin role on.</p>' +
+      (TEST ? '<button class="btn primary" data-act="init">Start with the deployer wallet</button>' : '<p class="note">On the real network this is done at deployment.</p>') + "</div>";
   }
   function renderBoard() {
     const el = $("#rows");
+    renderAdmin();
     if (!S.coins.length) { el.innerHTML = '<div class="empty">No coins yet on the classic curve. <button class="linkbtn" data-act="nav" data-v="launch">Launch the first one.</button></div>'; return; }
     el.innerHTML = S.coins.map((m) =>
       '<button class="row" data-act="open" data-v="' + esc(m.mint.toBase58()) + '">' + ava(m) +
@@ -170,6 +172,11 @@
           '<div class="kv"><span>Goes to</span><b class="num">' + short(m.feeWallet.toBase58()) + (moved ? " (handed on by the creator)" : " (the creator)") + "</b></div>" +
           (mine ? '<div class="kv"><span>You hold the right to it</span><b><button class="chip sm" data-act="moveFee">Hand it to another wallet</button></b></div>' : "") +
           '<p class="hint">0.30% of every trade. Anyone can press “Pay it out”; the SOL goes only to the wallet shown here.</p></div></div>' +
+        '<div class="card"><span class="label">Launchpad\'s part of the fee</span><div class="wallbox">' +
+          '<div class="kv"><span>Waiting to be collected</span><b class="num">' + fSol(m.platformFees) + (m.platformFees > 0n ? ' <button class="chip sm" data-act="collectPlatform">Pay it out</button>' : "") + "</b></div>" +
+          '<div class="kv"><span>Collected so far</span><b class="num">' + fSol(m.platformFeesPaid) + "</b></div>" +
+          '<div class="kv"><span>Goes to</span><b class="num">' + short(S.cfg.platformWallet.toBase58()) + " (the platform wallet)</b></div>" +
+          '<p class="hint">0.50% of every trade. It waits on the coin, so a trade pays no outside wallet and no wallet can stop one.</p></div></div>' +
       '</div><div class="side"><div class="card" id="trade"></div></div></div>';
     renderTrade();
   }
@@ -219,14 +226,14 @@
   async function doBuy() {
     await run("Confirm the purchase in your wallet…", async () => {
       await refresh(); const p = plan(); if (!p.ok || p.kind !== "buy") return;
-      await send(K.buyIxs(S.programId, S.wallet, S.m.mint, S.cfg.platformWallet, p.coins, p.q.total + p.q.total * SLIP_BPS / 10000n));
+      await send(K.buyIxs(S.programId, S.wallet, S.m.mint, p.coins, p.q.total + p.q.total * SLIP_BPS / 10000n));
       S.buyAmt = ""; toast("Bought " + fTok(p.coins) + " $" + S.m.symbol + ".");
     });
   }
   async function doSell() {
     await run("Confirm the sale in your wallet…", async () => {
       await refresh(); const p = plan(); if (!p.ok || p.kind !== "sell") return;
-      await send(K.sellIxs(S.programId, S.wallet, S.m.mint, S.cfg.platformWallet, p.coins, p.q.net - p.q.net * SLIP_BPS / 10000n));
+      await send(K.sellIxs(S.programId, S.wallet, S.m.mint, p.coins, p.q.net - p.q.net * SLIP_BPS / 10000n));
       S.sellAmt = ""; toast("Sold " + fTok(p.coins) + " $" + S.m.symbol + " for about " + fSol(p.q.net) + ".");
     });
   }
@@ -252,6 +259,41 @@
     let key; try { key = new web3.PublicKey(to.trim()); } catch (_) { toast("That is not a Solana address."); return; }
     if (!web3.PublicKey.isOnCurve(key.toBytes())) { toast("Enter a wallet address, not a token account or a program."); return; }
     await run("Confirm in your wallet…", async () => { await send(K.moveFeeRightIxs(S.programId, S.m.mint, S.wallet, key)); toast("The right to the creator's part now belongs to " + short(key.toBase58()) + "."); });
+  }
+  /* The admin's card: shown only to the admin and to the wallet the admin named. */
+  function renderAdmin() {
+    const el = $("#adminCard"); if (!el) return;
+    const c = S.cfg, me = S.wallet;
+    const isAdmin = me && c && c.admin.equals(me), isNext = me && c && c.pendingAdmin && c.pendingAdmin.equals(me);
+    if (!isAdmin && !isNext) { el.hidden = true; el.innerHTML = ""; return; }
+    const waiting = S.coins.reduce((n, x) => n + x.platformFees, 0n);
+    el.hidden = false;
+    el.innerHTML = '<span class="label">Launchpad admin</span>' +
+      (isNext ? '<p class="note">The admin named this wallet to take over the admin role.</p><button class="btn primary" data-act="acceptAdmin">Accept the admin role</button>' : "") +
+      (isAdmin ? '<div class="kv"><span>Platform wallet</span><b class="num">' + short(c.platformWallet.toBase58()) + "</b></div>" +
+        '<div class="kv"><span>Launchpad\'s part waiting on the listed coins</span><b class="num">' + fSol(waiting) + "</b></div>" +
+        (c.pendingAdmin ? '<div class="kv"><span>Named to take over</span><b class="num">' + short(c.pendingAdmin.toBase58()) + "</b></div>" : "") +
+        '<div class="chips" style="margin-top:8px">' + (waiting > 0n ? '<button class="chip sm" data-act="collectAll">Pay it all to the platform wallet</button>' : "") +
+        '<button class="chip sm" data-act="setPlatform">Change the platform wallet</button><button class="chip sm" data-act="proposeAdmin">Hand the admin role on</button></div>' +
+        '<p class="hint">The admin can change the platform wallet and hand this role on. Nothing else: no coin can be paused, and no SOL can be taken.</p>' : "");
+  }
+  async function doCollectAll() {
+    await run("Confirm in your wallet…", async () => {
+      const due = S.coins.filter((x) => x.platformFees > 0n).slice(0, 12); // what fits in one transaction
+      if (!due.length) return;
+      await send(due.flatMap((x) => K.collectPlatformIxs(S.programId, x.mint, S.cfg.platformWallet)));
+      toast("The launchpad's part of " + due.length + " coin" + (due.length > 1 ? "s" : "") + " was paid to the platform wallet.");
+    });
+  }
+  async function doAdmin(what) {
+    const to = window.prompt(what === "platform" ? "The wallet that will receive the launchpad's 0.50% from now on:" : "The wallet that will take over the admin role. It must accept on this page:");
+    if (!to) return;
+    let key; try { key = new web3.PublicKey(to.trim()); } catch (_) { toast("That is not a Solana address."); return; }
+    if (!web3.PublicKey.isOnCurve(key.toBytes())) { toast("Enter a wallet address, not a token account or a program."); return; }
+    await run("Confirm in your wallet…", async () => {
+      await send([what === "platform" ? K.setPlatformWalletIx(S.programId, S.wallet, key) : K.proposeAdminIx(S.programId, S.wallet, key)]);
+      toast(what === "platform" ? "The platform wallet is now " + short(key.toBase58()) + "." : short(key.toBase58()) + " can now accept the admin role on this page.");
+    });
   }
   /* Devnet only: the public deployer key left over from the deployment hands a little SOL to a wallet that has none. */
   const LOW_SOL = 50000000n, HELP_LAMPORTS = 200000000;
@@ -308,6 +350,11 @@
     else if (a === "sell") doSell();
     else if (a === "launch") doLaunch();
     else if (a === "collect") run("Confirm in your wallet…", async () => { await send(K.collectIxs(S.programId, S.m.mint, S.m.feeWallet)); toast("The creator's part was paid to " + short(S.m.feeWallet.toBase58()) + "."); });
+    else if (a === "collectPlatform") run("Confirm in your wallet…", async () => { await send(K.collectPlatformIxs(S.programId, S.m.mint, S.cfg.platformWallet)); toast("The launchpad's part was paid to the platform wallet."); });
+    else if (a === "collectAll") doCollectAll();
+    else if (a === "acceptAdmin") run("Confirm in your wallet…", async () => { await send([K.acceptAdminIx(S.programId, S.wallet)]); toast("You are the admin now."); });
+    else if (a === "setPlatform") doAdmin("platform");
+    else if (a === "proposeAdmin") doAdmin("admin");
     else if (a === "moveFee") doMoveFee();
     else if (a === "solFaucet") doSolFaucet();
     else if (a === "init") run("Confirm in your wallet to start the program…", async () => { await send([K.initializeIx(S.programId, S.wallet, S.wallet)]); toast("The classic curve is started."); });

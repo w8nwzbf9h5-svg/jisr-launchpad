@@ -55,7 +55,7 @@
     "error BadName()", "error BadPair()", "error BadFeePlan()"
   ];
   const FEEBOOK_ABI = [
-    "function feeSlotCount() view returns (uint256)", "function feeSlots(uint256) view returns (address wallet, uint16 share, uint256 owed, uint256 paid)", "function holdersShare() view returns (uint16)",
+    "function feeSlotCount() view returns (uint256)", "function feeSlots(uint256) view returns (address wallet, uint16 share, bool waiting, uint256 owed, uint256 paid)", "function holdersShare() view returns (uint16)",
     "function rewardsEarned() view returns (uint256)", "function rewardsClaimed() view returns (uint256)", "function rewardsOf(address) view returns (uint256)", "function rewardPaid(address) view returns (uint256)",
     "function claimRewards() returns (uint256)", "function moveFeeRight(uint256 slot, address to)", "function giveFeeShare(uint256 slot, address to, uint16 share)",
     "function claimCreatorFees() returns (uint256)", "function payFees() returns (uint256)",
@@ -583,12 +583,18 @@
     return m;
   }
   /* The factory, among those this page lists, that launched a coin. Null if none did. */
+  /* One fee slot. Markets made before the security review answer with four fields (no `waiting`). */
+  const FEESLOT_OLD = new ethers.Interface(["function feeSlots(uint256) view returns (address wallet, uint16 share, uint256 owed, uint256 paid)"]);
+  async function feeSlotOf(fb, i) {
+    const data = await S.ro.call({ to: fb.target, data: fb.interface.encodeFunctionData("feeSlots", [i]) });
+    return (data.length > 2 + 64 * 4 ? fb.interface : FEESLOT_OLD).decodeFunctionResult("feeSlots", data);
+  }
   async function readFeeBook(m) {
     try {
       const fb = new ethers.Contract(m.marketAddr, FEEBOOK_ABI, S.ro);
       const n = Number(await fb.feeSlotCount());
       const [slots, holders, earned, claimed, mine, minePaid] = await Promise.all([
-        Promise.all(Array.from({ length: n }, (_, i) => fb.feeSlots(i))), fb.holdersShare(), fb.rewardsEarned(), fb.rewardsClaimed(),
+        Promise.all(Array.from({ length: n }, (_, i) => feeSlotOf(fb, i))), fb.holdersShare(), fb.rewardsEarned(), fb.rewardsClaimed(),
         S.account ? fb.rewardsOf(S.account) : 0n, S.account ? fb.rewardPaid(S.account) : 0n]);
       let moves = [];
       try {

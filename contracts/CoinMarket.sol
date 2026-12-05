@@ -224,6 +224,7 @@ contract CoinMarket is Initializable, ReentrancyGuard, FeeBook {
 
         _applyBuy(q, received - total);
         coin.safeTransfer(msg.sender, coinsOut);
+        _bookFee(q.creatorFee); // the trader's own coins share in the holders' part of this fee (review finding O1)
         if (msg.sender == creator) creatorBought += coinsOut;
         emit Bought(msg.sender, coinsOut, total, false);
         _payFees();
@@ -255,6 +256,7 @@ contract CoinMarket is Initializable, ReentrancyGuard, FeeBook {
 
         _applyBuy(q, 0);
         coin.safeTransfer(msg.sender, coinsOut);
+        _bookFee(q.creatorFee); // the trader's own coins share in the holders' part of this fee (review finding O1)
         if (msg.sender == creator) creatorBought += coinsOut;
         emit Bought(msg.sender, coinsOut, total, false);
         _payFees();
@@ -294,6 +296,7 @@ contract CoinMarket is Initializable, ReentrancyGuard, FeeBook {
         }
         _applyBuy(q, received - total);
         coin.safeTransfer(msg.sender, coinsOut);
+        _bookFee(q.creatorFee); // the trader's own coins share in the holders' part of this fee (review finding O1)
         if (msg.sender == creator) creatorBought += coinsOut;
         emit Bought(msg.sender, coinsOut, total, false);
         _payFees();
@@ -324,6 +327,7 @@ contract CoinMarket is Initializable, ReentrancyGuard, FeeBook {
 
         _applyBuy(q, received - total);
         coin.safeTransfer(msg.sender, coinsOut);
+        _bookFee(q.creatorFee); // the trader's own coins share in the holders' part of this fee (review finding O1)
         if (msg.sender == creator) creatorBought += coinsOut;
 
         uint256 refund = address(this).balance - nativeBefore;
@@ -352,6 +356,7 @@ contract CoinMarket is Initializable, ReentrancyGuard, FeeBook {
         uint256 back = _releaseProtection(msg.sender, coinsIn, to);
         net += back;
         if (net < minStableOut) revert Slippage();
+        _bookFee(q.creatorFee); // before the coins leave: the seller's coins share in the holders' part of this fee
         coin.safeTransferFrom(msg.sender, address(this), coinsIn);
         _applySell(q);
         stable.safeTransfer(to, net);
@@ -370,6 +375,7 @@ contract CoinMarket is Initializable, ReentrancyGuard, FeeBook {
         _creatorSells(coinsIn);
         uint256 out = q.net + _releaseProtection(msg.sender, coinsIn, to);
 
+        _bookFee(q.creatorFee); // before the coins leave: the seller's coins share in the holders' part of this fee
         coin.safeTransferFrom(msg.sender, address(this), coinsIn);
         _applySell(q);
 
@@ -395,7 +401,24 @@ contract CoinMarket is Initializable, ReentrancyGuard, FeeBook {
 
     /// @notice Claim your share of the fees that go to holders, in the reserve token.
     function claimRewards() external nonReentrant returns (uint256) {
-        return _claimRewards(msg.sender);
+        return _claimRewards(msg.sender, msg.sender);
+    }
+
+    /// @notice The same, paid to another address: for a holder whose own address the token refuses to pay.
+    function claimRewardsTo(address to) external nonReentrant returns (uint256) {
+        return _claimRewards(msg.sender, to);
+    }
+
+    /// @notice Add `amount` of the reserve token to the creator's part of the fees. It is split by this
+    ///         coin's fee plan (wallets and holders) exactly like the fee of a trade. The batch lane sends
+    ///         the creator's part of the trades it matches through here; anyone else may give too.
+    function addCreatorFees(uint256 amount) external nonReentrant {
+        if (amount == 0) revert ZeroAmount();
+        uint256 before = stable.balanceOf(address(this));
+        stable.safeTransferFrom(msg.sender, address(this), amount);
+        if (stable.balanceOf(address(this)) - before < amount) revert ShortPayment();
+        creatorFees += amount;
+        _bookFee(amount);
     }
 
     function _feeToken() internal view override returns (IERC20) {
@@ -624,8 +647,7 @@ contract CoinMarket is Initializable, ReentrancyGuard, FeeBook {
         curveOut += q.fromCurve;
         floorReserve += q.floorPart + q.communityFee + surplus;
         premiumReserve += q.premiumPart;
-        creatorFees += q.creatorFee;
-        _bookFee(q.creatorFee);
+        creatorFees += q.creatorFee; // split by the fee plan once the buyer's coins have arrived (see _bookFee calls)
         platformFees += q.platformFee;
         if (!graduated && floorOut == SALE_SUPPLY) {
             graduated = true;
@@ -639,8 +661,7 @@ contract CoinMarket is Initializable, ReentrancyGuard, FeeBook {
         floorOut -= q.fromFloor;
         floorReserve = floorReserve - q.floorPart + q.communityFee;
         premiumReserve -= q.premiumPart;
-        creatorFees += q.creatorFee;
-        _bookFee(q.creatorFee);
+        creatorFees += q.creatorFee; // split by the fee plan before the seller's coins left (see _bookFee calls)
         platformFees += q.platformFee;
         _raiseFloor();
     }

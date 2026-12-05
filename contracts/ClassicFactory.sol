@@ -25,10 +25,13 @@ contract ClassicFactory is Ownable2Step {
     uint256 public constant FEE_BPS = 125;
     uint256 public constant CREATOR_BPS = 30;
     uint256 public constant PLATFORM_BPS = 50;
+    /// The largest virtual reserve a market's arithmetic can carry (review finding L-2).
+    uint256 public constant MAX_VIRTUAL = 1e36;
 
     /// The first listed asset: the one `createCoin` uses.
     address public immutable stable;
-    address public immutable platformWallet;
+    /// Receives the platform's part of the fee of every classic market. Markets ask for it at each trade.
+    address public platformWallet;
     /// The virtual reserve of the first asset, in its base units (4,500 dollars with a dollar stablecoin).
     uint256 public immutable virtualStable;
 
@@ -50,6 +53,7 @@ contract ClassicFactory is Ownable2Step {
     event CoinCreated(address indexed creator, address indexed coin, address indexed market, string name, string symbol, string metadataURI);
     event PairListed(address indexed token, uint256 virtualReserve);
     event PairOpened(address indexed token, bool open);
+    event PlatformWalletChanged(address indexed wallet);
 
     error ZeroAddress();
     error BadName();
@@ -58,7 +62,7 @@ contract ClassicFactory is Ownable2Step {
 
     constructor(address stable_, address platformWallet_, uint256 virtualStable_, address owner_) Ownable(owner_) {
         if (stable_ == address(0) || platformWallet_ == address(0)) revert ZeroAddress();
-        if (virtualStable_ < 1e3 || virtualStable_ > 1e40) revert BadStart();
+        if (virtualStable_ < 1e3 || virtualStable_ > MAX_VIRTUAL) revert BadStart();
         IERC20Metadata(stable_).decimals(); // reverts if this is not a token
         stable = stable_;
         platformWallet = platformWallet_;
@@ -68,12 +72,19 @@ contract ClassicFactory is Ownable2Step {
         emit PairListed(stable_, virtualStable_);
     }
 
+    /// @notice Change the wallet that receives the platform's part of the fee, on every classic market.
+    function setPlatformWallet(address wallet) external onlyOwner {
+        if (wallet == address(0)) revert ZeroAddress();
+        platformWallet = wallet;
+        emit PlatformWalletChanged(wallet);
+    }
+
     /// @notice List an asset coins can be paired with. `virtualReserve` sets where its curves start: a new
     ///         coin is worth about virtualReserve / 1.073 and its curve ends near virtualReserve / 0.073.
     ///         Only plain tokens belong here: no fee on transfer, no changing balances.
     function addPair(address token, uint256 virtualReserve) external onlyOwner {
         if (token == address(0) || pairs[token].listed) revert BadPair();
-        if (virtualReserve < 1e3 || virtualReserve > 1e40) revert BadStart();
+        if (virtualReserve < 1e3 || virtualReserve > MAX_VIRTUAL) revert BadStart();
         IERC20Metadata(token).decimals();
         pairs[token] = Pair(virtualReserve, true, true);
         pairList.push(token);
@@ -123,7 +134,7 @@ contract ClassicFactory is Ownable2Step {
         _checkName(name, symbol, metadataURI_);
         market = address(
             new ClassicMarket(
-                IERC20(pair), name, symbol, msg.sender, platformWallet, ClassicTerms(pairs[pair].virtualReserve, FEE_BPS, CREATOR_BPS, PLATFORM_BPS), plan
+                IERC20(pair), name, symbol, msg.sender, address(this), ClassicTerms(pairs[pair].virtualReserve, FEE_BPS, CREATOR_BPS, PLATFORM_BPS), plan
             )
         );
         coin = address(ClassicMarket(market).coin());
