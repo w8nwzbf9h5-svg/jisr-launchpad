@@ -778,7 +778,19 @@
      buys are ordinary coins: they count toward the wallet limit and are not protected. Shown only on a
      market whose contract has the function. */
   const REINJECT_SEL = "5330f81c", reinjHas = {};
-  async function hasReinject(addr) { if (!(addr in reinjHas)) { try { reinjHas[addr] = (await S.ro.getCode(addr)).toLowerCase().includes(REINJECT_SEL); } catch (e) { return false; } } return reinjHas[addr]; }
+  /* A market is a minimal proxy (EIP-1167) of the factory's template: the proxy's own code is 45 bytes and names
+     the template, so the function is looked for in the template's code. */
+  async function hasReinject(addr) {
+    if (!(addr in reinjHas)) {
+      try {
+        let code = (await S.ro.getCode(addr)).toLowerCase();
+        const px = /^0x363d3d373d3d3d363d73([0-9a-f]{40})5af43d82803e903d91602b57fd5bf3$/.exec(code);
+        if (px) code = (await S.ro.getCode("0x" + px[1])).toLowerCase();
+        reinjHas[addr] = code.includes(REINJECT_SEL);
+      } catch (e) { return false; }
+    }
+    return reinjHas[addr];
+  }
   function reinjectPlan(m, pct) {
     const budget = m.kept * BigInt(pct) / 100n, room = MAX_WALLET + (m.uncapped || 0n) - (m.held || 0n);
     const coins = room > 0n ? coinsUpTo(m, budget, room, 0) : 0n;
