@@ -198,7 +198,7 @@ PoEF 是 Landing Pad 面向可验证市场的研究协议。它由两部分组�
 Sepolia 上的测试部署：
 
 - 平台工厂合约：`0x3b827C4cf2FFC7a60F71068Ad8bE9d847d8f7Eef`
-- Solana devnet: `FAnT9DSqQvJ67bzez6zxzwFfCWD9TUjh6EXRJgRT2NyP`
+- Solana devnet: `7CSD4gugam5yDiRoPmTBh4qj3RCmKYW5QL5zRL7eYu3Z`
 - 网站：https://landingpad.fun/
 - 代码：https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 

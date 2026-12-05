@@ -198,7 +198,7 @@ No mercado de teste da Sepolia, o lote 8 passou em sete motores; Accountability 
 Implantação de teste na Sepolia:
 
 - Fábrica da plataforma: `0x3b827C4cf2FFC7a60F71068Ad8bE9d847d8f7Eef`
-- Solana devnet: `FAnT9DSqQvJ67bzez6zxzwFfCWD9TUjh6EXRJgRT2NyP`
+- Solana devnet: `7CSD4gugam5yDiRoPmTBh4qj3RCmKYW5QL5zRL7eYu3Z`
 - Site: https://landingpad.fun/
 - Código: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 

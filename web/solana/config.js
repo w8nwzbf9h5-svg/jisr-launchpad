@@ -5,7 +5,7 @@
 //            after the deployment job (.github/workflows/solana-mainnet.yml) has run.
 //
 // The page opens the real network once it has a program there, and until then the newest devnet build
-// (devnet7: both options, with re-inject). solana.html?net=devnet5 or ?net=mainnet chooses one by hand;
+// (devnet8: both options, with re-inject). solana.html?net=devnet5 or ?net=mainnet chooses one by hand;
 // the older devnet builds stay reachable the same way.
 //
 // rpcUrl is the endpoint the page reads from and sends through. The public endpoints are rate-limited;
@@ -59,12 +59,21 @@
       metadataBase: "https://landingpad.fun/meta",
       feeHelperSeed: "064291e20f163c014a27b8e346d730d9d73d4d8c55365839b7b563c6f602c19f"
     },
-    // Deployment 17 (2026-12-05): deployment 16 plus re-inject (money set aside by a protected buy can buy coins at the
-    // current price). The classic-curve program (option 1, the pump.fun curve, paid in SOL) is deployed beside it:
-    // casinoProgramId, used by solana-classic.html. Test build, not yet reviewed.
+    // Deployment 17 (2026-12-05): deployment 16 plus re-inject. Superseded the next day by deployment 18, which
+    // fixes what the security review found. Its classic-curve program is not listed: it is the build from before the review.
     devnet7: {
+      name: "Solana devnet · build before the review", rpcUrl: "https://api.devnet.solana.com", readCache: true, explorer: "https://explorer.solana.com", clusterParam: "?cluster=devnet",
+      programId: "FAnT9DSqQvJ67bzez6zxzwFfCWD9TUjh6EXRJgRT2NyP", hookProgramId: "HKZU9Qvzgp6ZjBVCFWrNeQiFZjDppoVuyQA42C23q9rj",
+      test: true, feeBps: 125, protection: true, curveVersion: 3, stamps: true, settableFees: true, lane: true, reinject: true,
+      metadataBase: "https://landingpad.fun/meta",
+      feeHelperSeed: "064291e20f163c014a27b8e346d730d9d73d4d8c55365839b7b563c6f602c19f"
+    },
+    // Deployment 18 (2026-12-06): the build after the internal security review of the new code (SECURITY-REVIEW.md,
+    // round 4), every finding fixed. Both options: this program (option 2, with re-inject) and the classic-curve
+    // program (option 1, the pump.fun curve, paid in SOL), casinoProgramId, used by solana-classic.html.
+    devnet8: {
       name: "Solana devnet · newest test build", rpcUrl: "https://api.devnet.solana.com", readCache: true, explorer: "https://explorer.solana.com", clusterParam: "?cluster=devnet",
-      programId: "FAnT9DSqQvJ67bzez6zxzwFfCWD9TUjh6EXRJgRT2NyP", hookProgramId: "HKZU9Qvzgp6ZjBVCFWrNeQiFZjDppoVuyQA42C23q9rj", casinoProgramId: "LfTPWrCCk3iyXr9YsPu2a8YoUSJcxHVwiKb6dWQB73a",
+      programId: "7CSD4gugam5yDiRoPmTBh4qj3RCmKYW5QL5zRL7eYu3Z", hookProgramId: "J2LoUwGVbn7ZBqqc9gRKk1VUEqQpsvgSvdsqrDHADo9H", casinoProgramId: "AoPUGYpiZSU9K1VmdhvPtPF89MPoW1Ge38m14ELck15",
       test: true, feeBps: 125, protection: true, curveVersion: 3, stamps: true, settableFees: true, lane: true, reinject: true,
       metadataBase: "https://landingpad.fun/meta",
       feeHelperSeed: "064291e20f163c014a27b8e346d730d9d73d4d8c55365839b7b563c6f602c19f"
@@ -81,9 +90,9 @@
   };
   let asked = "";
   try { asked = new URLSearchParams(location.search).get("net") || ""; } catch (_) { asked = ""; }
-  const key = networks[asked] ? asked : networks.mainnet.programId ? "mainnet" : "devnet7";
-  const other = key === "mainnet" ? "devnet7" : "mainnet";
-  const peers = { devnet: { key: "devnet5", label: "Try the newest build (Token-2022, plan 3 curve)" }, devnet3: { key: "devnet5", label: "Try the newest build (Token-2022)" }, devnet4: { key: "devnet5", label: "Try the newest build" }, devnet5: { key: "devnet7", label: "Try the newest test build (re-inject, fair lane)" }, devnet6: { key: "devnet7", label: "Try the newest test build (re-inject)" }, devnet7: { key: "devnet5", label: "Open the build that matches release 1" } };
+  const key = networks[asked] ? asked : networks.mainnet.programId ? "mainnet" : "devnet8";
+  const other = key === "mainnet" ? "devnet8" : "mainnet";
+  const peers = { devnet: { key: "devnet5", label: "Try the newest build (Token-2022, plan 3 curve)" }, devnet3: { key: "devnet5", label: "Try the newest build (Token-2022)" }, devnet4: { key: "devnet5", label: "Try the newest build" }, devnet5: { key: "devnet8", label: "Try the newest test build (re-inject, fair lane)" }, devnet6: { key: "devnet8", label: "Try the newest test build (re-inject)" }, devnet7: { key: "devnet8", label: "Open the newest test build" }, devnet8: { key: "devnet5", label: "Open the build that matches release 1" } };
   const peer = peers[key] && networks[peers[key].key].programId ? peers[key] : null;
   // every program on the same cluster as the chosen network, the chosen one first: the charts and the coin count cover them all
   const programs = Object.keys(networks).filter((k) => networks[k].programId && networks[k].rpcUrl === networks[key].rpcUrl).sort((a, b) => (b === key) - (a === key))

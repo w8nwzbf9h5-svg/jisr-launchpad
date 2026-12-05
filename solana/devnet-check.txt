@@ -1,3 +1,4 @@
 # One line per check: <Landing Pad program> <transfer-check program> <classic-curve program, or ->
 # Adding a line starts .github/workflows/devnet-check.yml on the last line.
 FAnT9DSqQvJ67bzez6zxzwFfCWD9TUjh6EXRJgRT2NyP HKZU9Qvzgp6ZjBVCFWrNeQiFZjDppoVuyQA42C23q9rj LfTPWrCCk3iyXr9YsPu2a8YoUSJcxHVwiKb6dWQB73a
+7CSD4gugam5yDiRoPmTBh4qj3RCmKYW5QL5zRL7eYu3Z J2LoUwGVbn7ZBqqc9gRKk1VUEqQpsvgSvdsqrDHADo9H AoPUGYpiZSU9K1VmdhvPtPF89MPoW1Ge38m14ELck15
