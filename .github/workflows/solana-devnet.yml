@@ -1,4 +1,7 @@
-# Deploys the Solana program to devnet (the public test network). Test money only.
+# Deploys the Solana programs to devnet (the public test network). Test money only.
+# Three programs: the Landing Pad program (floor, curve, protection, re-inject), its transfer check, and the
+# casino program (the pump.fun curve). The casino program is left out, with a note in the summary, when the
+# deployer has devnet SOL for the first two only.
 #
 #   - The deployment is paid from the devnet deployer address (scripts/devnet-deployer.js). Its key is
 #     public on purpose and used on devnet only, so anyone can fund it with free devnet SOL from
@@ -51,7 +54,9 @@ jobs:
           echo "DEPLOYER=$(node ../scripts/devnet-deployer.js /tmp/deployer.json)" >> "$GITHUB_ENV"
           solana-keygen new --no-bip39-passphrase --silent --force -o target/deploy/jisr-keypair.json
           solana-keygen new --no-bip39-passphrase --silent --force -o target/deploy/jisr_hook-keypair.json
+          solana-keygen new --no-bip39-passphrase --silent --force -o target/deploy/jisr_casino-keypair.json
           anchor keys sync
+          echo "CASINO_ID=$(solana address -k target/deploy/jisr_casino-keypair.json)" >> "$GITHUB_ENV"
           echo "PROGRAM_ID=$(solana address -k target/deploy/jisr-keypair.json)" >> "$GITHUB_ENV"
           echo "HOOK_ID=$(solana address -k target/deploy/jisr_hook-keypair.json)" >> "$GITHUB_ENV"
           grep -n "declare_id" programs/jisr/src/lib.rs
@@ -59,9 +64,10 @@ jobs:
         working-directory: solana
         run: |
           anchor build
-          ls -la target/deploy/jisr.so target/deploy/jisr_hook.so
+          ls -la target/deploy/jisr.so target/deploy/jisr_hook.so target/deploy/jisr_casino.so
           test "$(grep -oP 'declare_id!\("\K[^"]+' programs/jisr/src/lib.rs)" = "$PROGRAM_ID"
           test "$(grep -oP 'declare_id!\("\K[^"]+' programs/jisr-hook/src/lib.rs)" = "$HOOK_ID"
+          test "$(grep -oP 'declare_id!\("\K[^"]+' programs/jisr-casino/src/lib.rs)" = "$CASINO_ID"
       - name: Check the deployer has enough devnet SOL
         env:
           PRIVATE_RPC: ${{ secrets.SOLANA_DEVNET_RPC }}
@@ -73,9 +79,14 @@ jobs:
           hsize=$(stat -c %s solana/target/deploy/jisr_hook.so)
           hrent=$(solana rent $((hsize + 45)) --lamports -u devnet | grep -i exempt | grep -oE '[0-9]+' | head -1)
           need=$((2 * rent + 2 * hrent + 30000000))
+          csize=$(stat -c %s solana/target/deploy/jisr_casino.so)
+          crent=$(solana rent $((csize + 45)) --lamports -u devnet | grep -i exempt | grep -oE '[0-9]+' | head -1)
+          # the uploads run one after another, so the held half comes back before the next one starts
+          all=$((rent + hrent + 2 * crent + 40000000))
+          if [ "$all" -lt "$need" ]; then all=$need; fi
           bal=$(solana balance "$DEPLOYER" -u devnet --lamports | awk '{print $1}')
-          echo "Deployer $DEPLOYER holds ${bal:-0} lamports; the deployment needs $need."
-          if [ "${bal:-0}" -lt "$need" ]; then
+          echo "Deployer $DEPLOYER holds ${bal:-0} lamports; the first two programs need $need, all three need $all."
+          if [ "${bal:-0}" -lt "$all" ]; then
             # the public faucet usually refuses requests from shared machines, but it costs nothing to ask once
             solana airdrop 2 "$DEPLOYER" -u devnet || true
             # the project's own devnet endpoint (a secret) may still give where the public one refuses
@@ -87,6 +98,12 @@ jobs:
             echo "::error::The deployer address $DEPLOYER holds ${bal:-0} lamports and needs $need. Fund it at https://faucet.solana.com (devnet), then run this again."
             exit 1
           fi
+          if [ "${bal:-0}" -lt "$all" ]; then
+            echo "::warning::The deployer holds ${bal:-0} lamports: enough for the Landing Pad program, not for the casino program too ($all). The casino program is left out of this run."
+            echo "CASINO_DEPLOY=no" >> "$GITHUB_ENV"
+          else
+            echo "CASINO_DEPLOY=yes" >> "$GITHUB_ENV"
+          fi
       - name: Deploy, final
         working-directory: solana
         run: |
@@ -95,6 +112,13 @@ jobs:
           solana program deploy target/deploy/jisr.so --program-id target/deploy/jisr-keypair.json -k /tmp/deployer.json -u devnet --final --max-sign-attempts 60
           # (showing the program needs a key file to be named too, even though it signs nothing)
           solana program show "$PROGRAM_ID" -u devnet -k /tmp/deployer.json || true
+      - name: Deploy the casino program, final
+        if: env.CASINO_DEPLOY == 'yes'
+        working-directory: solana
+        run: |
+          solana program deploy target/deploy/jisr_casino.so --program-id target/deploy/jisr_casino-keypair.json -k /tmp/deployer.json -u devnet --final --max-sign-attempts 60
+          solana program show "$CASINO_ID" -u devnet -k /tmp/deployer.json || true
+          echo "CASINO_DONE=yes" >> "$GITHUB_ENV"
       - name: Report
         if: success()
         run: |
@@ -105,6 +129,8 @@ jobs:
           cp solana/target/idl/jisr.json /tmp/out/jisr.json
           cp solana/programs/jisr/src/lib.rs /tmp/out/lib.rs
           cp solana/Anchor.toml /tmp/out/Anchor.toml
+          cp solana/target/idl/jisr_casino.json /tmp/out/jisr_casino.json
+          if [ "$CASINO_DONE" = "yes" ]; then echo "$CASINO_ID" > /tmp/out/casino-program-id.txt; fi
           {
             echo "### Jisr is deployed on Solana devnet"
             echo ""
@@ -112,8 +138,15 @@ jobs:
             echo ""
             echo "Transfer-check program (Token-2022 hook): \`$HOOK_ID\`"
             echo ""
+            if [ "$CASINO_DONE" = "yes" ]; then
+              echo "Casino program (pump.fun curve): \`$CASINO_ID\`"
+            else
+              echo "Casino program: not deployed in this run (the deployer needs more devnet SOL)."
+            fi
+            echo ""
             echo "Deployed as final: it cannot be upgraded or changed."
           } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$CASINO_DONE" = "yes" ]; then echo "JISR_CASINO_ID=$CASINO_ID"; else echo "JISR_CASINO_ID=not deployed"; fi
           echo "JISR_PROGRAM_ID=$PROGRAM_ID"
           echo "JISR_HOOK_ID=$HOOK_ID"
       - uses: actions/upload-artifact@v4
@@ -123,4 +156,4 @@ jobs:
           path: /tmp/out
       - name: Remove the keys
         if: always()
-        run: rm -f /tmp/deployer.json solana/target/deploy/jisr-keypair.json solana/target/deploy/jisr_hook-keypair.json
+        run: rm -f /tmp/deployer.json solana/target/deploy/jisr-keypair.json solana/target/deploy/jisr_hook-keypair.json solana/target/deploy/jisr_casino-keypair.json

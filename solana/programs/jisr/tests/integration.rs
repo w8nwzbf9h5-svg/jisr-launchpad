@@ -1017,3 +1017,100 @@ async fn the_fair_lane_sells_the_difference_refunds_limits_and_keeps_larger_orde
     env.lane_withdraw(&coin, &wallets[0]).await.unwrap();
     assert_eq!(env.stable_of(&wallets[0].pubkey()).await, w0 + 100 * USD);
 }
+
+/// Re-inject: money set aside by a protected buy pays for a new buy at the current price, with the
+/// normal fee. No stablecoin moves: the money is already in the vault and only changes its label.
+#[tokio::test]
+async fn reinject_buys_coins_with_the_set_aside_money() {
+    let mut env = Env::new().await;
+    let admin = env.user(0).await;
+    let platform = env.user(0).await;
+    let creator = env.user(0).await;
+    env.initialize(&admin, platform.pubkey()).await;
+    let coin = env.create_coin(&creator, "Karak Chai", "KARAK").await.unwrap();
+    let mut users = vec![];
+    for _ in 0..34 {
+        users.push(env.user(100_000).await);
+    }
+    for u in users.iter().take(32) {
+        env.buy(&coin, u, MAX_WALLET, u64::MAX).await.unwrap();
+    }
+    let (a, b) = (&users[32], &users[33]);
+    let (config, stable_mint) = (env.config, env.stable_mint);
+    let reinject_ix = |who: &Keypair, coins_out: u64, max_protected_in: u64| Instruction {
+        program_id: jisr::ID,
+        accounts: jisr::accounts::Reinject {
+            buyer: who.pubkey(), config, market: coin.market, protection: protection_address(&coin, &who.pubkey()), coin_vault: coin.coin_vault,
+            buyer_coin: coin_ata(&who.pubkey(), &coin.mint), coin_token_program: spl_token_2022::id(), coin_mint: coin.mint, hook_program: jisr_hook::ID, extra_metas: extra_metas(&coin.mint),
+            system_program: solana_sdk::system_program::id(), stamp: stamp(&coin.mint, &who.pubkey()), vault_stamp: stamp(&coin.mint, &coin.market), jisr_program: jisr::ID,
+        }.to_account_metas(None),
+        data: jisr::instruction::Reinject { coins_out, max_protected_in }.data(),
+    };
+
+    // a protected buy at 70% sets money aside in the buyer's name
+    let buyer_coin = coin_ata(&a.pubkey(), &coin.mint);
+    let protection = protection_address(&coin, &a.pubkey());
+    let create_ata = spl_associated_token_account::instruction::create_associated_token_account(&env.payer.pubkey(), &a.pubkey(), &coin.mint, &spl_token_2022::id());
+    let protected_buy = Instruction {
+        program_id: jisr::ID,
+        accounts: jisr::accounts::BuyProtected {
+            buyer: a.pubkey(), config, market: coin.market, protection, coin_vault: coin.coin_vault, stable_vault: coin.stable_vault,
+            buyer_stable: get_associated_token_address(&a.pubkey(), &stable_mint), buyer_coin, token_program: spl_token::id(), system_program: solana_sdk::system_program::id(), coin_token_program: spl_token_2022::id(), coin_mint: coin.mint, hook_program: jisr_hook::ID, extra_metas: extra_metas(&coin.mint), stamp: stamp(&coin.mint, &a.pubkey()), jisr_program: jisr::ID, vault_stamp: stamp(&coin.mint, &coin.market), }.to_account_metas(None),
+        data: jisr::instruction::BuyProtected { coins_out: 4 * M, protect_bps: 7_000, max_stable_in: u64::MAX }.data(),
+    };
+    env.send(vec![create_ata, protected_buy], &[a]).await.unwrap();
+    let set_aside = env.load::<jisr::Protection>(protection).await.amount;
+    assert!(set_aside > 0);
+
+    // a wallet with nothing set aside cannot re-inject
+    env.buy(&coin, b, M, u64::MAX).await.unwrap();
+    let none = reinject_ix(b, M, u64::MAX);
+    assert!(env.send(vec![none], &[b]).await.is_err(), "no protection account, no re-inject");
+
+    let m = env.check(&coin).await;
+    let q = m.math().quote_buy(4 * M).unwrap();
+    assert!(q.total <= set_aside, "70% set aside covers a buy of the same size");
+    let too_big = reinject_ix(a, 16 * M, u64::MAX);
+    assert!(env.send(vec![too_big], &[a]).await.is_err(), "not more than the money set aside");
+    let limited = reinject_ix(a, 4 * M, q.total - 1);
+    assert!(env.send(vec![limited], &[a]).await.is_err(), "the buyer's limit is kept");
+
+    let (wallet_before, vault_before, coins_before) = (env.stable_of(&a.pubkey()).await, env.tokens(coin.stable_vault).await, env.tokens(buyer_coin).await);
+    let ix = reinject_ix(a, 4 * M, q.total);
+    env.send(vec![ix], &[a]).await.unwrap();
+    assert_eq!(env.tokens(buyer_coin).await - coins_before, 4 * M, "the coins arrive");
+    assert_eq!(env.stable_of(&a.pubkey()).await, wallet_before, "nothing leaves the buyer's wallet");
+    assert_eq!(env.tokens(coin.stable_vault).await, vault_before, "no money enters or leaves the vault");
+    let p: jisr::Protection = env.load(protection).await;
+    assert_eq!(p.amount, set_aside - q.total, "the set-aside money paid the price and the fee");
+    assert_eq!(p.reinjected, 4 * M);
+    let after = env.check(&coin).await;
+    assert_eq!(after.protected_total, m.protected_total - q.total);
+    assert_eq!(after.curve_out, m.curve_out + 4 * M, "recorded like any other buy");
+    assert_eq!(after.creator_fees - m.creator_fees, q.creator_fee, "with the normal fee");
+
+    // the hold window applies as after any buy: no sale in the same slot
+    env.slot_step = 0;
+    let again = reinject_ix(a, M, u64::MAX);
+    env.send(vec![again], &[a]).await.unwrap();
+    assert!(env.sell(&coin, a, M).await.is_err(), "no sale in the slot of a re-inject");
+    env.slot_step = jisr_math::HOLD_SLOTS;
+    env.send(vec![], &[]).await.unwrap(); // the window passes
+
+    // what is left of the set-aside money still comes back on the sale
+    let left = env.load::<jisr::Protection>(protection).await.amount;
+    let held = env.tokens(buyer_coin).await;
+    let net = env.load::<jisr::Market>(coin.market).await.math().quote_sell(held).unwrap().net;
+    let sell_all = Instruction {
+        program_id: jisr::ID,
+        accounts: jisr::accounts::SellProtected {
+            seller: a.pubkey(), config, market: coin.market, protection, coin_vault: coin.coin_vault, stable_vault: coin.stable_vault,
+            seller_coin: buyer_coin, recipient_stable: get_associated_token_address(&a.pubkey(), &stable_mint), token_program: spl_token::id(), coin_token_program: spl_token_2022::id(), coin_mint: coin.mint, hook_program: jisr_hook::ID, extra_metas: extra_metas(&coin.mint), stamp: stamp(&coin.mint, &a.pubkey()), jisr_program: jisr::ID, }.to_account_metas(None),
+        data: jisr::instruction::SellProtected { coins_in: held, min_stable_out: 0 }.data(),
+    };
+    let before = env.stable_of(&a.pubkey()).await;
+    env.send(vec![sell_all], &[a]).await.unwrap();
+    assert_eq!(env.stable_of(&a.pubkey()).await - before, net + left);
+    let end = env.check(&coin).await;
+    assert_eq!(end.protected_total, 0);
+}

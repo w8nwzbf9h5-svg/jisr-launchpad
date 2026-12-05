@@ -2413,6 +2413,9 @@ dependencies = [
  "anchor-lang",
  "anchor-spl",
  "jisr-math",
+ "solana-program-test",
+ "solana-sdk",
+ "tokio",
 ]
 
 [[package]]

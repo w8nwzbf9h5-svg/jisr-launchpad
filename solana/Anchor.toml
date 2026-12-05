@@ -8,10 +8,12 @@ skip-lint = false
 [programs.localnet]
 jisr = "5cbX2QdxMq948ySWxF6yHruKFtpp5Kf8WGA1wb3BaKC8"
 jisr_hook = "HookJisr11111111111111111111111111111111111"
+jisr_casino = "xvf4671AjfEHnktg43cke5HgRHSn79akeYCp4kf95Rv"
 
 [programs.devnet]
 jisr = "5cbX2QdxMq948ySWxF6yHruKFtpp5Kf8WGA1wb3BaKC8"
 jisr_hook = "HookJisr11111111111111111111111111111111111"
+jisr_casino = "xvf4671AjfEHnktg43cke5HgRHSn79akeYCp4kf95Rv"
 
 [provider]
 cluster = "localnet"
