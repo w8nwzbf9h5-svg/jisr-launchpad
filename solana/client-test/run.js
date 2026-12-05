@@ -308,7 +308,8 @@ function raise(n) {
     m = await market(coin);
     const pa = await J.getProtectionAccount(conn, programId, coin, carol.publicKey), rq = J.quoteBuy(m, M), was = await bal(carol, coin);
     assert(pa.amount >= rq.total, "the set-aside money covers the re-inject");
-    assert.equal(J.reinjectCoins(m, rq.total, pa.reinjected), M, "the page finds the coins a set-aside budget buys");
+    const most = J.reinjectCoins(m, rq.total, pa.reinjected);
+    assert(most >= M && J.quoteBuy(m, most).total <= rq.total && J.quoteBuy(m, most + 1n).total > rq.total, "the page finds the most coins a set-aside budget buys");
     await fails(send(J.reinjectIxs(programId, carol.publicKey, coin, M, rq.total - 1n), carol), "a re-inject past the buyer's limit");
     await fails(send(J.reinjectIxs(programId, bob.publicKey, coin, M, rq.total), bob), "a re-inject by a wallet with nothing set aside");
     await send(J.reinjectIxs(programId, carol.publicKey, coin, M, rq.total), carol);
