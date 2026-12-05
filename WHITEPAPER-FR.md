@@ -86,7 +86,7 @@ Chaque jeton choisit l'une des deux options au lancement. Le graphique est le m�
 
 - Pas de plancher : le prix peut tomber à zéro.
 - Démarre vers $4K et finit vers $60K, après environ $13K versés.
-- Contrat écrit et testé. Pas encore sur un réseau.
+- Disponible dès maintenant sur le réseau de test Sepolia.
 
 **Option 2: Landing Pad.** Un seul prix pour tous jusqu'à $100K, avec un plancher payé d'avance. Puis 200 millions de jetons sur une courbe qui peut atteindre environ $100B.
 
