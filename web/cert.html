@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoEF certificate record | Landing Pad</title>
+<meta name="description" content="The public record of a PoEF certificate: what was reviewed, every check with its result, the score, the dates and the on-chain anchor.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="skin/lp-skin.css"><script defer src="skin/lp-skin.js"></script>
+<style>
+/* The record a certificate's QR code opens. One column, read top to bottom: status, what it is about, the score, every check, the anchor. */
+body{background:#050B16;color:#EEF3FA}
+.cr{width:min(980px,calc(100% - 32px));margin:0 auto;padding:26px 0 60px}
+.cr h1{margin:0 0 6px;font:700 clamp(26px,4vw,40px)/1.1 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em}
+.cr .lede{margin:0 0 18px;color:#93A3BD;max-width:68ch}
+.cr-card{border:1px solid #1F3A6B;border-radius:18px;background:linear-gradient(180deg,rgba(16,32,60,.78),rgba(8,17,33,.78));padding:18px;margin:0 0 14px}
+.cr-top{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.cr-status{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;font:700 13px/1 "IBM Plex Mono",monospace;letter-spacing:.06em;border:1px solid}
+.st-valid{color:#39D9A0;border-color:#39D9A0;background:rgba(57,217,160,.08)}
+.st-sample{color:#FFD98A;border-color:#F5B93B;background:rgba(245,185,59,.08)}
+.st-revoked{color:#FF7A8C;border-color:#FF5C7A;background:rgba(255,92,122,.08)}
+.st-recheck_overdue{color:#FFC46B;border-color:#F5A524;background:rgba(245,165,36,.08)}
+.cr-num{font:500 14px/1 "IBM Plex Mono",monospace;color:#C9D4E5}
+.cr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:14px 0 0}
+.cr-grid div{min-width:0}
+.cr-grid dt{font-size:12.5px;color:#93A3BD;margin:0 0 2px}
+.cr-grid dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.cr-grid dd.mono{font:500 13.5px/1.4 "IBM Plex Mono",monospace}
+.cr-score{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.cr-pct{font:700 54px/1 "Space Grotesk",system-ui,sans-serif;color:#FFD98A}
+.cr-grade{display:grid;place-items:center;width:56px;height:56px;border-radius:14px;border:1px solid #F5B93B;font:700 28px/1 "Space Grotesk",system-ui,sans-serif;color:#FFD98A}
+.cr-score p{margin:0;color:#C9D4E5}
+.cr h2{margin:0 0 10px;font:600 20px/1.2 "Space Grotesk",system-ui,sans-serif}
+.cr-check{display:grid;grid-template-columns:86px minmax(0,1fr);gap:4px 14px;padding:12px 0;border-top:1px solid rgba(31,58,107,.7)}
+.cr-check:first-of-type{border-top:0}
+.cr-res{align-self:start;justify-self:start;padding:5px 9px;border-radius:8px;font:600 12px/1 "IBM Plex Mono",monospace;border:1px solid}
+.r-pass{color:#39D9A0;border-color:rgba(57,217,160,.6)}.r-caution{color:#FFC46B;border-color:rgba(245,165,36,.6)}.r-fail{color:#FF7A8C;border-color:rgba(255,92,122,.6)}
+.cr-check b{display:block}
+.cr-check p{margin:2px 0 0;color:#C9D4E5;font-size:14.5px}
+.cr-check a,.cr a{color:#FFD98A}
+.cr-mono{font:500 13px/1.5 "IBM Plex Mono",monospace;overflow-wrap:anywhere;color:#C9D4E5}
+.cr-hist{margin:0;padding-inline-start:18px;color:#C9D4E5;font-size:14.5px}
+.cr-note{color:#93A3BD;font-size:13.5px}
+.cr-find{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
+.cr-find input{min-height:44px;padding:0 12px;border-radius:11px;border:1px solid #1F3A6B;background:#07101F;color:#EEF3FA;font:500 14px "IBM Plex Mono",monospace;min-width:0}
+.cr-btn{min-height:44px;padding:0 16px;border-radius:11px;border:1px solid #F5B93B;background:linear-gradient(180deg,#FFD071,#F5B93B);color:#07101F;font:600 14.5px Inter,system-ui,sans-serif;cursor:pointer}
+@media (max-width:640px){.cr-grid{grid-template-columns:1fr}.cr-check{grid-template-columns:1fr}.cr-pct{font-size:44px}}
+</style>
+</head>
+<body>
+<script src="site-header.js"></script>
+<main class="cr">
+  <h1>PoEF certificate record</h1>
+  <p class="lede">This is the public record a certificate's QR code opens. It says what was reviewed, shows every check with its result, and names the transaction that anchors the record on chain.</p>
+  <div id="out"><div class="cr-card"><p class="cr-note" id="wait">Reading the record…</p></div></div>
+  <div class="cr-card">
+    <h2>Look up a record</h2>
+    <p class="cr-note">Type the record number printed on a certificate, for example LPC-AB12CD34.</p>
+    <form class="cr-find" id="find"><input id="fid" placeholder="LPC-XXXXXXXX" autocomplete="off" spellcheck="false" aria-label="Record number"><button class="cr-btn" type="submit">Open record</button></form>
+  </div>
+</main>
+<script>
+(function () {
+  var out = document.getElementById("out"), q = new URLSearchParams(location.search), id = (q.get("id") || "").trim();
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var day = function (s) { var d = new Date(s); return isNaN(d) ? esc(s) : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }); };
+  var CHAIN = { solana: ["Solana mainnet", "https://solscan.io/tx/", "https://solscan.io/token/"], "solana-devnet": ["Solana devnet", "https://solscan.io/tx/", "https://solscan.io/token/"], ethereum: ["Ethereum", "https://etherscan.io/tx/", "https://etherscan.io/address/"], base: ["Base", "https://basescan.org/tx/", "https://basescan.org/address/"], bnb: ["BNB Chain", "https://bscscan.com/tx/", "https://bscscan.com/address/"], arbitrum: ["Arbitrum", "https://arbiscan.io/tx/", "https://arbiscan.io/address/"] };
+  var STATUS = { valid: "VALID", sample: "SAMPLE: NOT A REAL CERTIFICATE", revoked: "REVOKED", recheck_overdue: "RECHECK OVERDUE" };
+  document.getElementById("find").addEventListener("submit", function (e) { e.preventDefault(); var v = document.getElementById("fid").value.trim().toUpperCase(); if (v) location.href = "cert.html?id=" + encodeURIComponent(v); });
+  if (!id) { out.innerHTML = '<div class="cr-card"><p class="cr-note">No record number in the address. Scan a certificate\'s QR code, or type its record number below. <a href="cert.html?id=LP-0000-SAMPLE">See the sample record</a>.</p></div>'; return; }
+  fetch("/poef-api/v1/cert/record/" + encodeURIComponent(id)).then(function (r) { return r.json().then(function (b) { return [r.status, b]; }); }).then(function (x) {
+    var c = x[0], r = x[1];
+    if (c !== 200) { out.innerHTML = '<div class="cr-card"><span class="cr-status st-revoked">NO SUCH RECORD</span><p style="margin:12px 0 0">No certificate has the record number <b class="cr-mono">' + esc(id) + "</b>. A certificate that cannot be found here is not a PoEF certificate.</p></div>"; return; }
+    var ch = CHAIN[r.chain] || [r.chain, "", ""], s = r.score || {}, h = "";
+    h += '<div class="cr-card"><div class="cr-top"><span class="cr-status st-' + esc(r.status) + '">' + (STATUS[r.status] || esc(r.status)) + '</span><span class="cr-num">Record ' + esc(r.record) + "</span></div>";
+    if (r.revoked) h += '<p style="margin:12px 0 0"><b>Revoked on ' + day(r.revoked.at) + ".</b> " + esc(r.revoked.reason) + "</p>";
+    if (r.status === "recheck_overdue") h += '<p style="margin:12px 0 0">The three-month recheck is overdue, so this certificate is not current.</p>';
+    h += '<dl class="cr-grid"><div><dt>Project</dt><dd>' + esc(r.project) + (r.ticker ? " · " + esc(r.ticker) : "") + "</dd></div><div><dt>Chain</dt><dd>" + esc(ch[0]) + '</dd></div><div><dt>Contract</dt><dd class="mono">' + (ch[2] && !r.sample ? '<a href="' + ch[2] + esc(r.address) + '" target="_blank" rel="noopener">' + esc(r.address) + "</a>" : esc(r.address)) + "</dd></div><div><dt>Rule set</dt><dd>PoEF rule set " + esc(r.rule_set) + "</dd></div><div><dt>Reviewed</dt><dd>" + day(r.reviewed_at) + "</dd></div><div><dt>Next recheck</dt><dd>" + day(r.recheck_due) + "</dd></div></dl></div>";
+    h += '<div class="cr-card"><h2>Score</h2><div class="cr-score"><span class="cr-pct">' + esc(s.percent) + '%</span><span class="cr-grade">' + esc(s.grade) + "</span><p><b>" + esc(s.passed) + " of " + esc(s.total) + " checks passed</b>" + (s.cautions ? ", " + esc(s.cautions) + " with a caution" : "") + (s.failed ? ", " + esc(s.failed) + " failed" : "") + '.<br><span class="cr-note">A pass counts in full, a caution counts as half. A certificate is not issued while any check fails.</span></p></div></div>';
+    h += '<div class="cr-card"><h2>What was checked</h2>' + (r.checks || []).map(function (k) { return '<div class="cr-check"><span class="cr-res r-' + esc(k.result) + '">' + esc(String(k.result).toUpperCase()) + "</span><div><b>" + esc(k.title) + "</b><p>" + esc(k.detail || "") + (k.evidence && /^https:\/\//.test(k.evidence) ? ' <a href="' + esc(k.evidence) + '" target="_blank" rel="noopener">Evidence</a>' : "") + "</p></div></div>"; }).join("") + "</div>";
+    h += '<div class="cr-card"><h2>On chain</h2>' + (r.anchor ? "<p>The hash of this record is held in this transaction on " + esc((CHAIN[r.anchor.chain] || [r.anchor.chain])[0]) + ':</p><p class="cr-mono"><a href="' + ((CHAIN[r.anchor.chain] || ["", ""])[1]) + esc(r.anchor.tx) + '" target="_blank" rel="noopener">' + esc(r.anchor.tx) + "</a></p>" : '<p class="cr-note">' + esc(r.anchor_note || "Not anchored on chain yet.") + "</p>") + (r.record_hash ? '<p class="cr-note">Record hash (SHA-256)</p><p class="cr-mono">' + esc(r.record_hash) + "</p>" : "") + "</div>";
+    if (r.history && r.history.length) h += '<div class="cr-card"><h2>History</h2><ul class="cr-hist">' + r.history.map(function (e) { return "<li>" + day(e.at) + ": " + esc(e.event) + "</li>"; }).join("") + "</ul></div>";
+    h += '<p class="cr-note">' + esc(r.notice || "") + "</p>";
+    out.innerHTML = h; document.title = "PoEF certificate " + r.record + " | Landing Pad";
+  }).catch(function () { out.innerHTML = '<div class="cr-card"><p>The record could not be read just now. Try again in a minute.</p></div>'; });
+})();
+</script>
+</body>
+</html>
