@@ -19,7 +19,7 @@
     conn: null, programId: null, cfg: null, dec: 6, stableReady: false,
     provider: null, wallet: null, sol: 0n, stable: 0n,
     view: "board", markets: [], cur: null, m: null, held: 0n,
-    tab: "buy", protect: 0, kept: 0n, buyAmt: "", sellAmt: "", busy: false, loaded: false, loadError: "",
+    tab: "buy", protect: 0, kept: 0n, reinjected: 0n, reinjPct: 50, buyAmt: "", sellAmt: "", busy: false, loaded: false, loadError: "",
     mode: "instant", laneTol: 200, lane: [], laneOwed: null
   };
 
@@ -139,13 +139,24 @@
         S.markets.forEach((m) => { m.meta = J.unpackMeta(m.uri); });
         S.m = S.cur ? S.markets.find((m) => m.coinMint.toBase58() === S.cur) || null : null;
         if (S.cur && !S.m) { const one = await J.getMarket(S.conn, S.programId, new web3.PublicKey(S.cur)); if (one) { one.meta = J.unpackMeta(one.uri); S.m = one; } }
+        // a coin link from before the newest build: the coin lives in an earlier program on this network, so open it there
+        if (S.cur && !S.m && !S.lookedElsewhere && C.programs) {
+          S.lookedElsewhere = true;
+          try {
+            const mint = new web3.PublicKey(S.cur), others = C.programs.filter((pr) => pr.programId !== C.programId);
+            const infos = await S.conn.getMultipleAccountsInfo(others.map((pr) => J.marketAddress(new web3.PublicKey(pr.programId), mint)));
+            const at = infos.findIndex((info, i) => info && info.owner.toBase58() === others[i].programId);
+            if (at >= 0) { location.replace("solana.html?net=" + encodeURIComponent(others[at].key) + "#coin/" + S.cur); return; }
+          } catch (_) { /* not an address, or the network did not answer: the page says the coin was not found */ }
+        }
       } else {
         S.stableReady = !!J.decodeMint(await S.conn.getAccountInfo(testMint));
       }
       if (S.wallet) {
         S.sol = BigInt(await S.conn.getBalance(S.wallet));
         if (S.cfg) { const b = await J.getBalances(S.conn, S.wallet, S.cfg.stableMint, S.m ? S.m.coinMint : null); S.stable = b.stable; S.held = b.coin;
-          S.kept = C.protection && S.m ? await J.getProtection(S.conn, S.programId, S.m.coinMint, S.wallet).catch(() => 0n) : 0n; }
+          const pr = C.protection && S.m ? await J.getProtectionAccount(S.conn, S.programId, S.m.coinMint, S.wallet).catch(() => null) : null;
+          S.kept = pr ? pr.amount : 0n; S.reinjected = pr ? pr.reinjected : 0n; }
       }
     } catch (e) { S.loadError = explain(e); }
     S.loaded = true;
@@ -169,6 +180,9 @@
       (C.peer ? ' <a class="linkbtn" href="solana.html?net=' + esc(C.peer.key) + '">' + esc(C.peer.label) + "</a>" : "") +
       "";
     $("#specPay").textContent = TEST ? "Test dollars" : CUR;
+    // the option switch keeps the chosen network
+    const netQuery = new URLSearchParams(location.search).get("net") ? "?net=" + encodeURIComponent(C.key) : "";
+    document.querySelectorAll("a[data-classic]").forEach((a) => { a.href = "solana-classic.html" + netQuery; });
     for (const v of ["board", "coin", "launch", "setup"]) $("#v-" + v).hidden = v !== shown();
     document.querySelectorAll("nav [data-act=nav]").forEach((b) => b.setAttribute("aria-current", b.dataset.v === S.view ? "page" : "false"));
     if (shown() === "setup") renderSetup();
@@ -262,7 +276,7 @@
           '<div class="kv"><span>For the creator</span><b class="num">' + fUsd(m.creatorFees) + (m.creatorFees > 0n ? ' <button class="chip sm" data-act="payCreator">Pay the creator</button>' : "") + "</b></div>" +
           '<div class="kv"><span>For the launchpad</span><b class="num">' + fUsd(m.platformFees) + (m.platformFees > 0n ? ' <button class="chip sm" data-act="payPlatform">Pay the launchpad</button>' : "") + "</b></div>" +
           '<p class="hint">Fees are paid out automatically with every trade made on this page. A fee waits here only when its wallet could not receive it at that moment; then anyone can press Pay, and the money goes only to the creator and to the launchpad\'s wallet.</p></div></div>' +
-      '</div><div class="side"><div class="card" id="trade"></div>' + (C.lane ? '<div class="card" id="laneCard"></div>' : "") + "</div></div>";
+      '</div><div class="side"><div class="card" id="trade"></div>' + (C.reinject ? '<div class="card" id="reinjCard" hidden></div>' : "") + (C.lane ? '<div class="card" id="laneCard"></div>' : "") + "</div></div>";
     renderTrade();
     renderLane().catch(() => {});
     renderFair(m, null);
@@ -339,7 +353,41 @@
         : (S.kept > 0n && S.held === 0n ? '<div class="flag">' + fUsd(S.kept) + ' is still kept in your name on this coin. <button class="linkbtn" data-act="reclaim">Take it back</button></div>' : "") +
           '<div class="field"><label for="sellAmt">You sell</label><div class="amt-in"><input id="sellAmt" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(S.sellAmt) + '"><span>$' + esc(m.symbol) + '</span></div><div class="hint">You hold ' + fTok(S.held) + ' <button class="linkbtn" data-act="sellMax">Sell all</button></div></div>') +
       '<div id="quote" class="quote"></div><button class="btn ' + (buy ? "primary" : "sell") + ' wide" id="goBtn" data-act="' + (buy ? "buy" : "sell") + '">' + (buy ? "Buy" : "Sell") + " $" + esc(m.symbol) + "</button>";
-    renderQuote();
+    renderQuote(); renderReinject();
+  }
+  /* Re-inject (builds that have it): buy with the money set aside in your name. A normal buy at the current
+     price with the normal fee; the coins it buys are not protected. */
+  function reinjectPlan() {
+    const m = S.m, budget = S.kept * BigInt(S.reinjPct) / 100n, room = J.MAX_WALLET - S.reinjected;
+    const coins = room > 0n ? J.reinjectCoins(m, budget, S.reinjected) : 0n;
+    if (coins <= 0n) return { coins: 0n, room };
+    const q = J.quoteBuy(m, coins); return { coins, q, room, left: S.kept - q.total };
+  }
+  function renderReinject() {
+    const el = $("#reinjCard"), m = S.m; if (!el) return;
+    if (!m || !S.wallet || !(S.kept > 0n)) { el.hidden = true; el.innerHTML = ""; return; }
+    const r = reinjectPlan();
+    el.hidden = false;
+    el.innerHTML = '<span class="label">Re-inject</span>' +
+      '<div class="kv"><span>Set aside in your name</span><b class="num">' + fUsd(S.kept) + "</b></div>" +
+      '<p class="sub">Put part of it back into this coin as a normal buy at the current price.</p>' +
+      '<div class="chips" role="group" aria-label="How much to re-inject">' + [25, 50, 100].map((v) => '<button class="chip" data-act="reinjPct" data-v="' + v + '" aria-pressed="' + (S.reinjPct === v) + '">' + v + "%</button>").join("") + "</div>" +
+      (r.coins > 0n
+        ? '<div class="kv"><span>Coins you receive</span><b class="num">' + fTok(r.coins) + " $" + esc(m.symbol) + "</b></div>" +
+          '<div class="kv"><span>Paid from your set-aside money, fee included</span><b class="num">' + fUsd(r.q.total) + "</b></div>" +
+          '<div class="kv"><span>Fee (' + (J.feeBps() / 100).toFixed(2) + '%)</span><b class="num">' + fUsd(r.q.creatorFee + r.q.platformFee + r.q.communityFee) + "</b></div>" +
+          '<div class="kv"><span>Still set aside after this</span><b class="num">' + fUsd(r.left) + "</b></div>" +
+          '<div class="flag">These coins are not protected. If others sell before you, you can lose what they cost above the floor. Re-inject buys at most 2.5% of the supply for one wallet on a coin.</div>' +
+          '<button class="btn primary wide" data-act="reinject"' + (S.busy ? " disabled" : "") + ">Re-inject " + fUsd(r.q.total) + "</button>"
+        : '<div class="warn">' + (r.room <= 0n ? "This wallet has already re-injected 2.5% of the supply on this coin, the most allowed." : "That amount is too small to buy a coin.") + "</div>");
+  }
+  async function doReinject() {
+    await run("Confirm the re-inject in your wallet…", async () => {
+      await refresh(); const r = reinjectPlan(); if (!(r.coins > 0n)) return;
+      let most = r.q.total + r.q.total * SLIP_BPS / 10000n; if (most > S.kept) most = S.kept;
+      await send(J.reinjectIxs(S.programId, S.wallet, mk(), r.coins, most).concat(await payouts(r.q)));
+      toast("Re-injected: " + fTok(r.coins) + " $" + S.m.symbol + " bought with your set-aside money.");
+    });
   }
   /* The plan for the amount typed: what will be sent, and the lines to show. */
   function plan() {
@@ -704,6 +752,8 @@
     else if (a === "buy") doBuy();
     else if (a === "sell") doSell();
     else if (a === "protect") { S.protect = Number(v); renderTrade(); }
+    else if (a === "reinjPct") { S.reinjPct = Number(v); renderReinject(); }
+    else if (a === "reinject") doReinject();
     else if (a === "mode") { S.mode = v; renderTrade(); }
     else if (a === "laneTol") { S.laneTol = Number(v); renderTrade(); }
     else if (a === "laneSettle") doLaneSettle(v);
@@ -734,7 +784,7 @@
     if (ev.target.id === "buyAmt") { S.buyAmt = ev.target.value; renderQuote(); }
     else if (ev.target.id === "sellAmt") { S.sellAmt = ev.target.value; renderQuote(); }
   });
-  window.addEventListener("hashchange", () => { const was = S.cur; route(); if (S.cur !== was) { S.m = null; S.held = 0n; } render(); if (S.programId) refresh(); });
+  window.addEventListener("hashchange", () => { const was = S.cur; route(); if (S.cur !== was) { S.m = null; S.held = 0n; S.lookedElsewhere = false; } render(); if (S.programId) refresh(); });
 
   route();
   if (C.programId) {
