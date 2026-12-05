@@ -36,8 +36,12 @@
   function pulse() { var b = panes[sel] && panes[sel].querySelector(".btn"); if (!b) return; b.classList.remove("pulse"); void b.offsetWidth; b.classList.add("pulse"); b.focus(); }
   function step() { var d = target - pos; if (Math.abs(d) < 0.002) { pos = target; raf = 0; draw(); return; } pos += d * 0.14; draw(); raf = requestAnimationFrame(step); }
   function go(t) { target = t; if (reduce) { pos = target; draw(); return; } if (!raf) raf = requestAnimationFrame(step); }
-  els.forEach(function (e, i) { e.addEventListener("click", function () { if (swiped) return; touched = true; var d = near(i); if (d === 0) pulse(); else go(Math.round(target) + d); }); });
-  tb.forEach(function (b, i) { b.addEventListener("click", function () { touched = true; go(Math.round(target) + near(i)); }); });
+  /* after a choice the panel with that tool's links is brought into view and lit, so the choice visibly opens something */
+  var panel = document.querySelector(".lpo-panel");
+  function reveal() { var r = panel.getBoundingClientRect(); if (r.bottom > innerHeight - 8 || r.top < 0) panel.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" }); panel.classList.remove("lpo-flash"); void panel.offsetWidth; panel.classList.add("lpo-flash"); }
+  /* the object in front opens its first page; any other object comes to the front and shows its links */
+  els.forEach(function (e, i) { e.addEventListener("click", function () { if (swiped) return; touched = true; var d = near(i); if (d === 0) { var a = panes[sel] && panes[sel].querySelector("a.btn"); if (a) a.click(); } else { go(Math.round(target) + d); reveal(); } }); });
+  tb.forEach(function (b, i) { b.addEventListener("click", function () { touched = true; go(Math.round(target) + near(i)); reveal(); }); });
   document.getElementById("lpoPrev").addEventListener("click", function () { touched = true; go(Math.round(target) - 1); });
   document.getElementById("lpoNext").addEventListener("click", function () { touched = true; go(Math.round(target) + 1); });
   orbit.addEventListener("keydown", function (e) { var k = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0; if (k) { touched = true; go(Math.round(target) + k); e.preventDefault(); } });

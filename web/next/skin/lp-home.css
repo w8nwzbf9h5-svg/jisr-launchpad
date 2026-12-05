@@ -73,3 +73,8 @@
   .lpo-arrow{width:44px;height:44px}
 }
 @media (prefers-reduced-motion:reduce){.lpo-art,.lpo-it img,.lpo-rings .r1{animation:none}}
+.lpo-panel{scroll-margin:16px}
+.lpo-flash{animation:lpoFlash .9s ease-out}
+@keyframes lpoFlash{0%{box-shadow:0 0 0 0 rgba(245,185,59,.65);border-color:#F5B93B}100%{box-shadow:0 0 0 18px rgba(245,185,59,0)}}
+.lpo-it.on{cursor:pointer}
+@media (prefers-reduced-motion:reduce){.lpo-flash{animation:none}}
