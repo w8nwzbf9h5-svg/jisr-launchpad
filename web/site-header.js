@@ -14,12 +14,9 @@
     ["Launch and trade", [["solana.html", "Open on Solana devnet"], ["app.html", "Open on Ethereum Sepolia"], ["sandbox.html", "No-wallet test"], ["#try", "Try it"], ["markets.html", "Charts"]]],
     ["How it works", [["#stress", "Stress test"], ["#proof", "Live checks"], ["#tested", "How it was tested"], ["videos.html", "Videos"], ["learn/", "Learn"]]],
     ["PoEF", [["poef.html", "Overview"], ["poef.html#manifesto", "Manifesto"], ["poef.html#engines", "Engines"], ["poef.html#sim", "Simulation"], ["poef.html#testnet", "Testnet"], ["poef.html#fairness", "Fairness"], ["poef.html#lab", "Quant Lab"], ["poef.html#build", "Developers"], ["check.html", "Token check"]]],
-    ["LPAD coin", [["#promo", "LPAD coin"], ["#machine", "Two options"], ["#road", "The road to mainnet"], ["#lifecycle", "How a coin lives"], ["#today", "What exists today"], ["#airdrop", "Airdrop"]]],
+    ["LPAD coin", [["#promo", "LPAD coin"], ["#machine", "The model"], ["#plans", "Two options"], ["#road", "The road to mainnet"], ["#lifecycle", "How a coin lives"], ["#today", "What exists today"], ["#airdrop", "Airdrop"]]],
     ["Vote", "#vote"],
-    ["Governance", "governance.html"],
-    ["Calendar", "#econ"],
-    ["Contact", "#contact"],
-    ["White paper", "whitepaper.html"]
+    ["More", [["governance.html", "Governance"], ["#econ", "Calendar"], ["whitepaper.html", "White paper"], ["press.html", "Press"], ["#contact", "Contact"]]]
   ];
   const url = (h) => (h.startsWith("#") ? base + h : new URL(h, base).href);
   const current = (h) => h && !h.startsWith("#") && !h.includes("#") && here.startsWith(url(h)) && (h !== "learn/" || here.includes("/learn/"));
