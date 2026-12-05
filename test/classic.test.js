@@ -10,10 +10,10 @@ async function reverts(p, name) { try { await p; } catch (e) { expect(String(e.m
 async function setup() {
   const [deployer, platform, creator, ...users] = await ethers.getSigners();
   const stable = await (await ethers.getContractFactory("MockStable")).deploy("Mock USD", "mUSD", 6);
-  const market = await (await ethers.getContractFactory("ClassicMarket")).deploy(stable.target, "Classic Cat", "CCAT", creator.address, platform.address, 4500n * U, 125, 30, 50);
+  const market = await (await ethers.getContractFactory("ClassicMarket")).deploy(stable.target, "Classic Cat", "CCAT", creator.address, platform.address, [4500n * U, 125, 30, 50], [[creator.address], [10000], 0]);
   const coin = await ethers.getContractAt("ClassicCoin", await market.coin());
   for (const u of users.slice(0, 8)) { await stable.mint(u.address, 10_000_000n * U); await stable.connect(u).approve(market.target, ethers.MaxUint256); await coin.connect(u).approve(market.target, ethers.MaxUint256); }
-  const books = async () => { expect(await stable.balanceOf(market.target)).to.equal(await market.realStable()); };
+  const books = async () => { expect(await stable.balanceOf(market.target)).to.equal((await market.realStable()) + (await market.feesHeld())); };
   return { stable, market, coin, users, creator, platform, books };
 }
 const cap = async (market) => (await market.price()) * 1_000_000_000n / E18; // market value in stablecoin units (6 decimals)
@@ -95,8 +95,8 @@ describe("Classic curve option (no floor)", function () {
     await market.connect(a).buy(100n * U, out, FAR);
     await reverts(market.connect(a).sell(out, 100n * U, FAR), "Slippage");
     const F = await ethers.getContractFactory("ClassicMarket");
-    await reverts(F.deploy(stable.target, "X", "X", creator.address, platform.address, 4500n * U, 201, 30, 50), "BadFees");
-    await reverts(F.deploy(stable.target, "X", "X", creator.address, platform.address, 4500n * U, 125, 100, 50), "BadFees");
+    await reverts(F.deploy(stable.target, "X", "X", creator.address, platform.address, [4500n * U, 201, 30, 50], [[creator.address], [10000], 0]), "BadFees");
+    await reverts(F.deploy(stable.target, "X", "X", creator.address, platform.address, [4500n * U, 125, 100, 50], [[creator.address], [10000], 0]), "BadFees");
   });
 });
 
@@ -104,7 +104,7 @@ describe("Classic factory", function () {
   async function fac() {
     const [deployer, platform, creator, buyer] = await ethers.getSigners();
     const stable = await (await ethers.getContractFactory("MockStable")).deploy("Mock USD", "mUSD", 6);
-    const factory = await (await ethers.getContractFactory("ClassicFactory")).deploy(stable.target, platform.address, 4500n * U);
+    const factory = await (await ethers.getContractFactory("ClassicFactory")).deploy(stable.target, platform.address, 4500n * U, deployer.address);
     return { stable, factory, platform, creator, buyer };
   }
   it("launches a coin with its own market, on fixed terms, and lists it", async function () {
@@ -136,8 +136,8 @@ describe("Classic factory", function () {
     await reverts(factory.createCoin("A", "OK", ""), "BadName");
     await reverts(factory.createCoin("Fine name", "TOOLONGTICKER", ""), "BadName");
     const F = await ethers.getContractFactory("ClassicFactory");
-    await reverts(F.deploy(ethers.ZeroAddress, platform.address, 4500n * U), "ZeroAddress");
-    await reverts(F.deploy(stable.target, platform.address, 0), "BadStart");
+    await reverts(F.deploy(ethers.ZeroAddress, platform.address, 4500n * U, platform.address), "ZeroAddress");
+    await reverts(F.deploy(stable.target, platform.address, 0, platform.address), "BadStart");
   });
   it("is small enough to deploy", async function () {
     const { factory } = await fac();

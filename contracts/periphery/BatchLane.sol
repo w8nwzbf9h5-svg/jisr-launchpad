@@ -115,7 +115,7 @@ contract BatchLane is ReentrancyGuard {
 
     function _checkTrader(address market) private view {
         address coin = address(CoinMarket(payable(market)).coin());
-        if (factory.marketOf(coin) != market) revert UnknownMarket();
+        if (factory.marketOf(coin) != market || address(CoinMarket(payable(market)).stable()) != address(stable)) revert UnknownMarket();
         if (msg.sender == CoinMarket(payable(market)).creator()) revert CreatorNotAllowed();
     }
 
@@ -166,7 +166,7 @@ contract BatchLane is ReentrancyGuard {
         b.settled = true;
         CoinMarket m = CoinMarket(payable(market));
         address coin = address(m.coin());
-        if (factory.marketOf(coin) != market) revert UnknownMarket();
+        if (factory.marketOf(coin) != market || address(CoinMarket(payable(market)).stable()) != address(stable)) revert UnknownMarket();
 
         bool[] memory outB = new bool[](b.buys.length);
         bool[] memory outS = new bool[](b.sells.length);

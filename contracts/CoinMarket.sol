@@ -7,6 +7,7 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {Initializable} from "@openzeppelin/contracts/proxy/utils/Initializable.sol";
+import {FeeBook, FeePlan} from "./FeeBook.sol";
 
 interface ISwapRouter {
     function swapETHForExactTokens(uint256 amountOut, address[] calldata path, address to, uint256 deadline)
@@ -51,7 +52,7 @@ interface IFeeSource {
 ///         1% fee, (c) to the launchpad's platform wallet, as the 2% fee. The two fees are paid out
 ///         by every trade, as its last step.
 /// @dev Deployed as an EIP-1167 minimal proxy of one template. A minimal proxy cannot be upgraded.
-contract CoinMarket is Initializable, ReentrancyGuard {
+contract CoinMarket is Initializable, ReentrancyGuard, FeeBook {
     using SafeERC20 for IERC20;
 
     uint256 public constant SALE_SUPPLY = 800_000_000e18; // sold at the floor price
@@ -99,7 +100,8 @@ contract CoinMarket is Initializable, ReentrancyGuard {
     uint256 public curveOut; // coins outstanding from the curve, 0..CURVE_MAX
     uint256 public floorReserve; // backs every outstanding coin at the floor price
     uint256 public premiumReserve; // backs the premium paid on curve coins
-    uint256 public creatorFees; // owed to the creator
+    uint256 public creatorFees; // the creator's part of the fees still held here: owed to the fee wallets and to holders
+    address public lane; // the factory's batch lane for this reserve token, if any: its coins earn no rewards
     uint256 public platformFees; // owed to the platform wallet
     bool public graduated; // the sale has sold out at least once
 
@@ -157,6 +159,7 @@ contract CoinMarket is Initializable, ReentrancyGuard {
     event PlatformFeesSwept(address indexed platformWallet, uint256 amount);
     event Reinforced(uint256 amount);
     event Protected(address indexed buyer, uint256 amount);
+    event Reinjected(address indexed buyer, uint256 coins, uint256 protectedSpent);
     event ProtectionReturned(address indexed holder, address indexed to, uint256 amount);
 
     error ZeroAmount();
@@ -169,6 +172,7 @@ contract CoinMarket is Initializable, ReentrancyGuard {
     error OnlyRouter();
     error NativeNotSupported();
     error BadProtection();
+    error NotEnoughProtected();
     error OnlyCoin();
     error CreatorLocked();
 
@@ -182,7 +186,9 @@ contract CoinMarket is Initializable, ReentrancyGuard {
         address router_,
         address wrappedNative_,
         address creator_,
-        uint256 salePrice_
+        uint256 salePrice_,
+        address lane_,
+        FeePlan calldata plan
     ) external initializer {
         coin = IERC20(coin_);
         stable = IERC20(stable_);
@@ -193,6 +199,8 @@ contract CoinMarket is Initializable, ReentrancyGuard {
         salePrice = salePrice_;
         floorPrice = salePrice_;
         launchedAt = block.timestamp;
+        lane = lane_;
+        _setFeePlan(plan);
     }
 
     // ------------------------------------------------------------------ buying
@@ -215,6 +223,37 @@ contract CoinMarket is Initializable, ReentrancyGuard {
         if (received < total) revert ShortPayment();
 
         _applyBuy(q, received - total);
+        coin.safeTransfer(msg.sender, coinsOut);
+        if (msg.sender == creator) creatorBought += coinsOut;
+        emit Bought(msg.sender, coinsOut, total, false);
+        _payFees();
+    }
+
+    /// @notice Re-inject: buy exactly `coinsOut` coins with money this wallet set aside earlier. It is a
+    ///         normal buy at the current price, with the normal fee, paid from the wallet's set-aside
+    ///         balance instead of a transfer. The coins bought this way are ordinary coins: they count
+    ///         toward the wallet limit and carry no protection. What is left set aside stays in the
+    ///         wallet's name and still comes back, with no fee, when the wallet sells.
+    /// @param maxProtectedIn the most of the set-aside balance the buyer agrees to spend, fees included
+    function reinject(uint256 coinsOut, uint256 maxProtectedIn, uint256 deadline)
+        external
+        nonReentrant
+        returns (uint256 total)
+    {
+        if (block.timestamp > deadline) revert Expired();
+        BuyQuote memory q = _quoteBuy(coinsOut);
+        total = q.total;
+        if (total > maxProtectedIn) revert Slippage();
+        uint256 kept = protectedOf[msg.sender];
+        if (total > kept) revert NotEnoughProtected();
+
+        // the money is already held here in the wallet's name: it moves from the set-aside total to
+        // the reserves and the fees, so what the contract holds still equals what it owes
+        protectedOf[msg.sender] = kept - total;
+        protectedTotal -= total;
+        emit Reinjected(msg.sender, coinsOut, total);
+
+        _applyBuy(q, 0);
         coin.safeTransfer(msg.sender, coinsOut);
         if (msg.sender == creator) creatorBought += coinsOut;
         emit Bought(msg.sender, coinsOut, total, false);
@@ -345,11 +384,34 @@ contract CoinMarket is Initializable, ReentrancyGuard {
         _payFees();
     }
 
-    /// @notice Called by the coin when a wallet moves coins to another wallet (not to this market).
-    ///         The coins moved stop counting as bought with protection.
-    function onTransferOut(address from, uint256 value, uint256 balanceBefore) external {
+    /// @notice Called by the coin on every move of coins, with the two balances before the move.
+    ///         Coins a wallet sends to another wallet stop counting as bought with protection, and the
+    ///         holders' rewards follow the coins.
+    function moved(address from, address to, uint256 value, uint256 fromBefore, uint256 toBefore) external {
         if (msg.sender != address(coin)) revert OnlyCoin();
-        _lowerUncapped(from, value, balanceBefore);
+        if (from != address(this) && to != address(this)) _lowerUncapped(from, value, fromBefore);
+        _coinMoved(from, to, value, fromBefore, toBefore);
+    }
+
+    /// @notice Claim your share of the fees that go to holders, in the reserve token.
+    function claimRewards() external nonReentrant returns (uint256) {
+        return _claimRewards(msg.sender);
+    }
+
+    function _feeToken() internal view override returns (IERC20) {
+        return stable;
+    }
+
+    function _feeLeft(uint256 amount) internal override {
+        creatorFees -= amount;
+    }
+
+    function _coinBalance(address holder) internal view override returns (uint256) {
+        return coin.balanceOf(holder);
+    }
+
+    function _earns(address holder) internal view override returns (bool) {
+        return holder != address(this) && holder != lane && holder != address(0);
     }
 
     /// The share of a wallet's uncapped coins that leave it with `value` of its `held` coins.
@@ -379,10 +441,7 @@ contract CoinMarket is Initializable, ReentrancyGuard {
 
     /// @notice Pay the creator the 1% fees still held here. Anyone may call; the money goes to the creator.
     function claimCreatorFees() external nonReentrant returns (uint256 amount) {
-        amount = creatorFees;
-        creatorFees = 0;
-        stable.safeTransfer(creator, amount);
-        emit CreatorFeesClaimed(creator, amount);
+        amount = _paySlots(true);
     }
 
     /// @notice Pay the launchpad the 2% fees still held here. Anyone may call; the money goes to the
@@ -566,6 +625,7 @@ contract CoinMarket is Initializable, ReentrancyGuard {
         floorReserve += q.floorPart + q.communityFee + surplus;
         premiumReserve += q.premiumPart;
         creatorFees += q.creatorFee;
+        _bookFee(q.creatorFee);
         platformFees += q.platformFee;
         if (!graduated && floorOut == SALE_SUPPLY) {
             graduated = true;
@@ -580,12 +640,10 @@ contract CoinMarket is Initializable, ReentrancyGuard {
         floorReserve = floorReserve - q.floorPart + q.communityFee;
         premiumReserve -= q.premiumPart;
         creatorFees += q.creatorFee;
+        _bookFee(q.creatorFee);
         platformFees += q.platformFee;
         _raiseFloor();
     }
-
-    /// Gas given to each fee payout made as part of a trade. A plain token transfer needs far less.
-    uint256 private constant PAYOUT_GAS = 200_000;
 
     /// Pay out the fees collected so far, as the last step of every trade: the creator's 1% to the
     /// creator, the launchpad's 2% to the platform wallet. Nobody has to call anything.
@@ -595,28 +653,14 @@ contract CoinMarket is Initializable, ReentrancyGuard {
     /// PAYOUT_GAS, the amount stays recorded in this contract and is paid by the next trade, or by
     /// claimCreatorFees / sweepPlatformFees, which anyone may call.
     function _payFees() private {
-        uint256 amount = creatorFees;
-        if (amount != 0) {
-            creatorFees = 0;
-            if (_trySend(creator, amount)) emit CreatorFeesClaimed(creator, amount);
-            else creatorFees = amount;
-        }
-        amount = platformFees;
+        _paySlots(false);
+        uint256 amount = platformFees;
         if (amount != 0) {
             address wallet = IPlatformWallet(factory).platformWallet();
             platformFees = 0;
             if (_trySend(wallet, amount)) emit PlatformFeesSwept(wallet, amount);
             else platformFees = amount;
         }
-    }
-
-    /// Transfer stablecoins without ever reverting. True only if the token reported success: it did
-    /// not revert, and it returned either nothing (as USDT does) or `true`.
-    function _trySend(address to, uint256 amount) private returns (bool) {
-        (bool ok, bytes memory ret) = address(stable).call{gas: PAYOUT_GAS}(abi.encodeCall(IERC20.transfer, (to, amount)));
-        if (!ok) return false;
-        if (ret.length == 0) return true;
-        return ret.length >= 32 && abi.decode(ret, (uint256)) == 1;
     }
 
     /// Raise the floor price to what the floor reserve can pay for every outstanding coin.

@@ -148,7 +148,53 @@ describe("Optional protection (draft)", function () {
     await market.connect(a).sell(await coin.balanceOf(a.address), 0, a.address, FAR);
     expect(await market.uncappedOf(a.address)).to.equal(0n);
     expect(await market.protectedOf(a.address)).to.equal(0n);
-    await reverts(market.connect(a).onTransferOut(a.address, 1n, 1n), "OnlyCoin");
+    await reverts(market.connect(a).moved(a.address, a.address, 1n, 1n, 1n), "OnlyCoin");
+    expect(await stable.balanceOf(market.target)).to.equal(await held(ctx));
+  });
+  it("re-inject: buys with set-aside money at the normal fee, keeps the rest protected, and the books still balance", async function () {
+    const ctx = await setup(), { market, users, stable, coin } = ctx, [a, b] = users.slice(40);
+    await market.connect(a).buyProtected(2n * M, 5000, MAXU, FAR);
+    const kept0 = await market.protectedOf(a.address), coins0 = await coin.balanceOf(a.address), bal0 = await stable.balanceOf(a.address);
+    await market.connect(b).buy(3n * M, MAXU, FAR); // the price moves up before the re-inject
+    const q = await market.quoteBuy(1n * M), curve0 = await market.curveOut();
+    gt(kept0, q.total);
+    await market.connect(a).reinject(1n * M, q.total, FAR);
+    expect(await market.protectedOf(a.address)).to.equal(kept0 - q.total);       // paid from the set-aside money, fee included
+    expect(await stable.balanceOf(a.address)).to.equal(bal0);                    // nothing left the wallet
+    expect(await coin.balanceOf(a.address)).to.equal(coins0 + 1n * M);
+    expect(await market.curveOut()).to.equal(curve0 + 1n * M);                   // a real buy: it moves the curve
+    expect(await market.uncappedOf(a.address)).to.equal(coins0);                 // the new coins are ordinary, capped coins
+    expect(await stable.balanceOf(market.target)).to.equal(await held(ctx));     // holds exactly what it owes
+    // selling everything returns what is still set aside, with no fee
+    const left = await market.protectedOf(a.address), before = await stable.balanceOf(a.address);
+    gt(left, 0n);
+    await market.connect(a).sell(coins0 + 1n * M, 0, a.address, FAR);
+    gt((await stable.balanceOf(a.address)) - before, left);
+    expect(await market.protectedOf(a.address)).to.equal(0n);
+    expect(await stable.balanceOf(market.target)).to.equal(await held(ctx));
+  });
+
+  it("re-inject: refuses more than is set aside, a price above the limit, and a wallet with nothing set aside", async function () {
+    const ctx = await setup(), { market, users } = ctx, [a, b] = users.slice(40);
+    await market.connect(a).buyProtected(1n * M, 3000, MAXU, FAR);
+    const kept = await market.protectedOf(a.address), big = await market.quoteBuy(5n * M);
+    gt(big.total, kept);
+    await reverts(market.connect(a).reinject(5n * M, MAXU, FAR), "NotEnoughProtected");
+    const small = await market.quoteBuy(M / 10n);
+    await reverts(market.connect(a).reinject(M / 10n, small.total - 1n, FAR), "Slippage");
+    await reverts(market.connect(b).reinject(M / 10n, MAXU, FAR), "NotEnoughProtected");
+    await reverts(market.connect(a).reinject(M / 10n, MAXU, 1n), "Expired");
+    expect(await market.protectedOf(a.address)).to.equal(kept);
+  });
+
+  it("re-inject: the coins it buys count toward the 2.5% wallet limit", async function () {
+    const ctx = await setup(), { market, users, stable } = ctx, [a] = users.slice(40);
+    await market.connect(a).buyProtected(40n * M, 7000, MAXU, FAR); // 4% of supply, allowed because it is protected
+    const q = await market.quoteBuy(26n * M);
+    gt(await market.protectedOf(a.address), q.total);
+    let refused = false; try { await market.connect(a).reinject(26n * M, MAXU, FAR); } catch (e) { refused = true; }
+    expect(refused).to.equal(true);                                               // 2.6% in ordinary coins: over the limit
+    await market.connect(a).reinject(24n * M, MAXU, FAR);                         // 2.4%: within it
     expect(await stable.balanceOf(market.target)).to.equal(await held(ctx));
   });
 });

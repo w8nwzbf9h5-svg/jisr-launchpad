@@ -39,15 +39,22 @@ function waitFor(child, text, ms) {
     const padFactory = new ethers.Contract(dep.factory, art("LaunchpadFactory").abi, provider);
     // the classic factory, deployed the way the deploy page does it: same reserve token and platform wallet
     const CF = new ethers.ContractFactory(art("ClassicFactory").abi, art("ClassicFactory").bytecode, deployer);
-    const classic = await CF.deploy(dep.stable, await padFactory.platformWallet(), 4500n * UNIT); await classic.waitForDeployment();
+    const classic = await CF.deploy(dep.stable, await padFactory.platformWallet(), 4500n * UNIT, accounts[0]); await classic.waitForDeployment();
+    // a test stock token, listed as a second pair asset on both factories
+    const MS = require(path.join(ROOT, "artifacts/contracts/mocks/MockStable.sol/MockStable.json"));
+    const stock = await new ethers.ContractFactory(MS.abi, MS.bytecode, deployer).deploy("Mock Tesla Stock", "mTSLA", 18); await stock.waitForDeployment();
+    await (await padFactory.connect(deployer).addPair(stock.target, 400n * E18)).wait();
+    await (await classic.connect(deployer).addPair(stock.target, 18n * E18)).wait();
     const d = JSON.parse(fs.readFileSync(DEPLOYMENTS, "utf8").split("window.JISR_DEPLOYMENTS = ")[1].replace(/;\s*$/, ""));
     d["31337"].classic = classic.target;
+    d["31337"].pairs = [dep.stable, stock.target]; d["31337"].classicPairs = [dep.stable, stock.target];
     // two earlier factories stand in for old test versions: they must not show in the menus
     d["31337"].extraFactories = [dep.factory];
     fs.writeFileSync(DEPLOYMENTS, "window.JISR_DEPLOYMENTS = " + JSON.stringify(d, null, 2) + ";\n");
     const web = spawn(process.execPath, ["scripts/serve.js"], { cwd: ROOT }); kids.push(web);
     await waitFor(web, "Web app on", 15000);
     await (await stable.connect(userS).mint(user, 100_000n * UNIT)).wait();
+    await (await stock.connect(userS).mint(user, 1_000n * E18)).wait();
 
     browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || "/usr/bin/google-chrome", headless: true, args: ["--no-sandbox", "--disable-gpu"] });
     const page = await browser.newPage();
@@ -78,10 +85,10 @@ function waitFor(child, text, ms) {
     await page.goto(APP + "#launch", { waitUntil: "networkidle0" });
     await sleep(1500);
     const opts = await page.$$eval("#lNet option", (o) => o.map((x) => x.textContent));
-    assert.equal(opts.length, 2, "the launch menu should offer two options: " + JSON.stringify(opts));
+    assert.equal(opts.length, 4, "the launch menu should offer two options, each with two pair assets: " + JSON.stringify(opts));
     assert(opts.some((t) => /Landing Pad/.test(t)) && opts.some((t) => /Classic curve/.test(t)), JSON.stringify(opts));
-    assert.equal((await page.$$eval("#netSel option", (o) => o.length)), 2);
-    step("the menus offer two options only: " + opts.join(" | "));
+    assert.equal((await page.$$eval("#netSel option", (o) => o.length)), 4);
+    step("the menus offer the two options only, with their pair assets: " + opts.join(" | "));
 
     // 2. Landing Pad is chosen by default, with its terms
     assert(/Landing Pad coin/i.test(await text("#lTerms")) && /800,000,000/.test(await text("#lTerms")));
@@ -148,10 +155,52 @@ function waitFor(child, text, ms) {
     assert.equal(await page.$eval('[data-hero="pad"]', (h) => h.hidden), false);
     step("the board lists the classic coin; switching to Landing Pad lists its coins");
 
+    // 8. A classic coin paired with the test stock, with a fee plan: half to holders, a fifth to a charity
+    const charity = ethers.getAddress(accounts[11]);
+    await click('[data-act=nav][data-v="launch"]'); await idle();
+    const stockKey = (await page.$$eval("#lNet option", (o) => o.map((x) => [x.value, x.textContent]))).find((x) => /Classic curve/.test(x[1]) && /mTSLA/.test(x[1]));
+    assert(stockKey, "the launch menu should name the stock pair: " + JSON.stringify(await page.$$eval("#lNet option", (o) => o.map((x) => x.textContent))));
+    await page.select("#lNet", stockKey[0]);
+    await page.waitForFunction(() => /priced in mTSLA/.test(document.querySelector("#lNetHint").textContent), { timeout: 20000 });
+    await idle();
+    assert.equal(await page.$eval("#fpBox", (b) => b.hidden), false);
+    await type("#lName", "Stock Cat"); await type("#lTicker", "SCAT");
+    await type("#fpHolders", "50"); await type("#fpW1", charity); await type("#fpS1", "20");
+    assert(/You keep 30%/.test(await text("#fpMine")), await text("#fpMine"));
+    await click("#launchBtn");
+    await toast("is live on");
+    await idle();
+    const sCoin = await classic.coinsOfPair(stock.target, 0), sMarket = new ethers.Contract(await classic.marketOf(sCoin), art("ClassicMarket").abi, provider);
+    assert.equal(await sMarket.stable(), stock.target);
+    assert.equal(await sMarket.holdersShare(), 5000n);
+    const slots = [await sMarket.feeSlots(0), await sMarket.feeSlots(1)];
+    assert.deepEqual(slots.map((x) => [x.wallet, Number(x.share)]), [[user, 3000], [charity, 2000]]);
+    await page.waitForSelector("#feeBook", { timeout: 20000 });
+    step("a classic coin paired with the stock token launches with its fee plan: " + (await text("#feeBook")).slice(0, 170));
+
+    // 9. Two buys in the stock token: the second pays the first holder a reward, claimed from the page
+    for (const amt of ["1", "1"]) {
+      await type("#buyAmt", amt); await quote("You receive");
+      await click("#goBtn"); await toast("Bought "); await idle();
+    }
+    const owed = await sMarket.rewardsOf(user);
+    assert(owed > 0n, "the holder should have a reward to claim");
+    assert((await stock.balanceOf(charity)) > 0n, "the charity wallet is paid in the stock token");
+    const sb = await stock.balanceOf(user);
+    await page.waitForFunction(() => { const b = document.querySelector('[data-act="feeClaim"]'); return b && !b.disabled; }, { timeout: 20000 });
+    await click('[data-act="feeClaim"]');
+    await toast("holder rewards are in your wallet");
+    await idle();
+    assert.equal((await stock.balanceOf(user)) - sb, owed);
+    assert.equal(await sMarket.rewardPaid(user), owed);
+    step("holder rewards are claimed from the page in the stock token: " + ethers.formatEther(owed) + " mTSLA; card: " + (await text("#feeBook")).slice(0, 200));
+
     assert.deepEqual(pageErrors, [], "no script errors on the page");
     step("no script errors");
+    await page.$eval("#feeBook", (e) => e.scrollIntoView({ block: "center" })); await sleep(300);
+    await page.screenshot({ path: "/tmp/fee_card.png" });
     await page.goto(APP + "#launch", { waitUntil: "networkidle0" }); await sleep(1200);
-    await page.screenshot({ path: "/tmp/launch_two_options.png" });
+    await page.screenshot({ path: "/tmp/launch_two_options.png", fullPage: true });
   } catch (e) {
     failed = true; console.error("FAILED: " + (e && e.stack || e));
     try { if (browser) { const p = (await browser.pages()).pop(); await p.screenshot({ path: "/tmp/classic_fail.png" }); console.error("toast: " + await p.$eval("#toast", (el) => el.textContent).catch(() => "")); } } catch (_) {}

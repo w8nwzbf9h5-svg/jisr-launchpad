@@ -40,6 +40,7 @@
     $("aNewNet").hidden = !S.signer || n.listed;
     $("aTestKit").disabled = !ready || !n.test;
     $("aTestKitStock").disabled = !ready || !n.test;
+    $("aFullKit").disabled = !ready || !n.test;
     $("aCheck").disabled = !ready;
     $("aDeploy").disabled = !ready || !S.checked || (!n.test && !$("aAck").checked);
     $("aLoad").disabled = !on;
@@ -89,7 +90,7 @@
   }
 
   /* Gas to offer when neither the wallet nor the public endpoint can estimate it (measured use plus a margin). */
-  const GAS = { MockStable: 800000n, MockRouter: 1200000n, LaunchpadFactory: 4800000n, BridgeSeller: 1500000n, ClassicFactory: 3500000n };
+  const GAS = { MockStable: 800000n, MockRouter: 1200000n, LaunchpadFactory: 11500000n, BridgeSeller: 1500000n, ClassicFactory: 5500000n };
   /* `onAddress` is told the new contract's address as soon as it is known (before the network confirms), so a
      caller can remember it and not pay for the same contract twice if this page stops waiting too early. */
   async function deployContract(name, args, label, onAddress) {
@@ -128,13 +129,13 @@
     $("aFactory").value = factory;
     $("aResult").hidden = false;
     // remember the result on this device, so a page reload does not lose the address
-    try { localStorage.setItem("jisr.lastDeploy", JSON.stringify({ chainId: S.chainId, factory, testKit: !!testKit })); } catch (_) {}
+    try { localStorage.setItem("jisr.lastDeploy", JSON.stringify({ chainId: S.chainId, factory, testKit: !!testKit, kit: S.kit || null })); } catch (_) {}
     writeSnippet();
   }
   function restoreResult() {
     try {
       const d = JSON.parse(localStorage.getItem("jisr.lastDeploy") || "null");
-      if (d && d.chainId === S.chainId && ethers.isAddress(d.factory || "")) { showResult(d.factory, !!d.testKit); return true; }
+      if (d && d.chainId === S.chainId && ethers.isAddress(d.factory || "")) { if (d.kit) S.kit = d.kit; showResult(d.factory, !!d.testKit); return true; }
     } catch (_) {}
     return false;
   }
@@ -146,6 +147,11 @@
     $("aReplaceWrap").hidden = !hasOther;
     if (!S.factoryOut) {
       // only a helper was deployed: the factories already linked stay exactly as they are
+    } else if (S.kit) {
+      // the full kit of the two options becomes the main one; the factory linked before stays listed for its coins
+      entry.factory = S.factoryOut;
+      const olds = [prev.factory].concat(prev.extraFactories || []).filter((f) => ethers.isAddress(f || "") && f.toLowerCase() !== S.factoryOut.toLowerCase());
+      entry.extraFactories = olds.filter((f, i) => olds.findIndex((g) => g.toLowerCase() === f.toLowerCase()) === i);
     } else if (hasOther && !$("aReplace").checked) {
       // keep the factory already linked and add this one beside it, as another currency on the same network
       entry.extraFactories = (prev.extraFactories || []).filter((f) => f.toLowerCase() !== S.factoryOut.toLowerCase()).concat([S.factoryOut]);
@@ -155,6 +161,7 @@
     }
     if (!n.listed) { entry.name = n.name; entry.native = n.native; if (n.test) entry.test = true; }
     if (S.testKit) entry.faucet = true;
+    if (S.kit) { entry.classic = S.kit.classic; entry.pairs = S.kit.pairs; entry.classicPairs = S.kit.pairs; }
     if (S.bridgeOut) entry.bridges = Object.assign({}, prev.bridges, { [S.bridgeOut.factory]: S.bridgeOut.seller });
     const rpc = val("aRpc");
     if (/^https?:\/\//.test(rpc)) entry.rpcUrl = rpc;
@@ -173,12 +180,54 @@
       const f = new ethers.Contract(linked.factory, ART().LaunchpadFactory.abi, S.provider);
       const [stable, platform] = await Promise.all([f.stable(), f.platformWallet()]);
       const dec = Number(await new ethers.Contract(stable, ERC20, S.provider).decimals());
-      const c = await deployContract("ClassicFactory", [stable, platform, 4500n * 10n ** BigInt(dec)], "مصنع المنحنى الكلاسيكي");
+      const c = await deployContract("ClassicFactory", [stable, platform, 4500n * 10n ** BigInt(dec), S.account], "مصنع المنحنى الكلاسيكي");
       const txt = '"classic": "' + c.target + '"';
       $("aClassicOut").textContent = "العنوان: " + c.target + " (شبكة " + S.chainId + ")";
       $("aClassicTxt").value = "chain " + S.chainId + "\n" + txt; $("aClassicTxt").hidden = false; $("aClassicCopy").hidden = false;
       try { localStorage.setItem("jisr.classic:" + S.chainId, c.target); } catch (_) {}
       status("تم نشر مصنع المنحنى الكلاسيكي. انسخ النص وأرسله.", "good");
+    });
+  }
+  /* The whole test kit for the two options, in one go: the test dollar, the swap helper and the Landing Pad
+     factory (as the button above), then the classic factory, a test stock token, and that token listed as a
+     second pair asset on both factories. Steps already done are remembered on this device, so a retry after
+     a failure does not pay for them again. */
+  async function fullKit() {
+    await guarded("نشر العدّة الكاملة للخيارين…", async () => {
+      if (!net().test) throw new Error("العدّة التجريبية لا تُنشر على شبكة حقيقية.");
+      const key = "jisr.fullkit:" + S.chainId + ":" + S.account;
+      let done = {};
+      try { done = JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (_) {}
+      const keep = () => { try { localStorage.setItem(key, JSON.stringify(done)); } catch (_) {} };
+      const have = async (a) => ethers.isAddress(a || "") && (await W.hasCode(S.chainId, a));
+      const step = async (name, label, contract, args) => {
+        if (await have(done[name])) return ethers.getAddress(done[name]);
+        if (await have(done[name + "Try"])) { done[name] = done[name + "Try"]; keep(); return ethers.getAddress(done[name]); }
+        const c = await deployContract(contract, args(), label, (a) => { done[name + "Try"] = a; keep(); });
+        done[name] = c.target; keep(); return c.target;
+      };
+      const unit = 10n ** 6n;
+      const usd = await step("usd", "1 من 7: الدولار التجريبي", "MockStable", () => ["Mock USD", "mUSD", 6]);
+      const router = await step("router", "2 من 7: محوّل العملات التجريبي", "MockRouter", () => [ethers.Wallet.createRandom().address, usd, (net().native === "BNB" ? 650n : 3200n) * unit]);
+      const pad = await step("pad", "3 من 7: مصنع Landing Pad", "LaunchpadFactory", () => [usd, router, S.account, S.account, 100000n * unit]);
+      const classic = await step("classic", "4 من 7: مصنع المنحنى الكلاسيكي", "ClassicFactory", () => [usd, S.account, 4500n * unit, S.account]);
+      const stock = await step("stock", "5 من 7: سهم تجريبي mTSLA", "MockStable", () => ["Mock Tesla Stock", "mTSLA", 18]);
+      const listed = async (factory, abi) => (await new ethers.Contract(factory, abi, S.provider).pairs(stock)).listed;
+      const PAIRS = ["function pairs(address) view returns (uint256 start, bool listed, bool open)", "function addPair(address token, uint256 start)"];
+      const add = async (factory, start, label) => {
+        if (await listed(factory, PAIRS)) return;
+        status(label + ": وقّع من المحفظة…");
+        const data = new ethers.Interface(PAIRS).encodeFunctionData("addPair", [stock, start]);
+        const hash = await W.rawSend(S.chainId, S.account, { to: factory, data }, 200000n, 20);
+        status(label + ": بانتظار الشبكة…");
+        const rc = await W.waitReceipt(S.chainId, hash);
+        if (!rc || Number(rc.status) !== 1) throw new Error(label + ": لم تنجح العملية. اضغط الزر مرة أخرى للمتابعة من حيث توقفت.");
+      };
+      await add(pad, 400n * 10n ** 18n, "6 من 7: إدراج السهم في Landing Pad");
+      await add(classic, 18n * 10n ** 18n, "7 من 7: إدراج السهم في المنحنى الكلاسيكي");
+      S.kit = { classic, pairs: [usd, stock] };
+      showResult(pad, true);
+      status("تم نشر العدّة الكاملة للخيارين. انسخ النص من الخطوة 4 وأرسله.", "good");
     });
   }
   async function deployBridge() {
@@ -312,6 +361,7 @@
   $("aReconnect").addEventListener("click", reconnect);
   $("aBrDeploy").addEventListener("click", deployBridge);
   $("aClassic").addEventListener("click", deployClassic);
+  $("aFullKit").addEventListener("click", fullKit);
   $("aClassicCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("aClassicTxt").value); status("تم نسخ النص.", "good"); } catch (_) { $("aClassicTxt").focus(); $("aClassicTxt").select(); } });
   $("aTestKit").addEventListener("click", () => testKit("usd"));
   $("aTestKitStock").addEventListener("click", () => testKit("stock"));

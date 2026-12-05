@@ -8,6 +8,7 @@ import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IER
 import {Coin} from "./Coin.sol";
 import {CoinMarket} from "./CoinMarket.sol";
 import {BatchLane} from "./periphery/BatchLane.sol";
+import {FeePlan} from "./FeeBook.sol";
 
 interface IWrappedNativeSource {
     function WETH() external view returns (address);
@@ -65,8 +66,24 @@ contract LaunchpadFactory is Ownable2Step {
     address[] public coins;
     mapping(address coin => address market) public marketOf;
 
+    /// The assets a coin can be paired with. A coin is priced, reserved and paid in its pair asset: a
+    /// dollar stablecoin, a tokenized stock, another coin. The owner lists an asset with the value of the
+    /// whole supply at the sale price in that asset; the creator picks one at launch. Listing or closing an
+    /// asset changes nothing for coins already launched.
+    struct Pair {
+        uint256 saleMarketCap; // of the whole supply at the sale price, in the asset's base units
+        bool listed;
+        bool open; // new coins may be launched with it
+    }
+
+    mapping(address token => Pair) public pairs;
+    address[] public pairList;
+    mapping(address token => address[]) public coinsOfPair;
+
     event CoinCreated(address indexed creator, address indexed coin, address indexed market, string name, string symbol, string metadataURI);
     event PlatformWalletChanged(address indexed previousWallet, address indexed newWallet);
+    event PairListed(address indexed token, uint256 saleMarketCap);
+    event PairOpened(address indexed token, bool open);
     event FeesChanged(uint256 creatorBps, uint256 platformBps, uint256 reserveBps);
     event PromotionSet(uint256 creatorBps, uint256 platformBps, uint256 reserveBps, uint256 ends);
 
@@ -75,6 +92,7 @@ contract LaunchpadFactory is Ownable2Step {
     error BadMarketCap();
     error FeeTooHigh();
     error BadPromotion();
+    error BadPair();
 
     /// @param stable_ the reserve token
     /// @param router_ a Uniswap V2 style router with native/reserve-token liquidity, or address(0) for none
@@ -96,6 +114,36 @@ contract LaunchpadFactory is Ownable2Step {
         coinTemplate = address(new Coin());
         marketTemplate = address(new CoinMarket());
         batchLane = address(new BatchLane(stable_));
+        pairs[stable_] = Pair(saleMarketCap_, true, true);
+        pairList.push(stable_);
+        emit PairListed(stable_, saleMarketCap_);
+    }
+
+    /// @notice List an asset coins can be paired with. `saleMarketCap_` is what the whole supply is worth at
+    ///         the sale price, in that asset's base units (for a stock token with 18 decimals and 400
+    ///         shares: 400e18). Only plain tokens belong here: no fee on transfer, no changing balances.
+    function addPair(address token, uint256 saleMarketCap_) external onlyOwner {
+        if (token == address(0) || pairs[token].listed) revert BadPair();
+        if (saleMarketCap_ < 1e6 || saleMarketCap_ > 1e40) revert BadMarketCap();
+        IERC20Metadata(token).decimals(); // reverts if this is not a token
+        pairs[token] = Pair(saleMarketCap_, true, true);
+        pairList.push(token);
+        emit PairListed(token, saleMarketCap_);
+    }
+
+    /// @notice Open or close a listed asset for new launches. Coins already launched are not touched.
+    function setPairOpen(address token, bool open) external onlyOwner {
+        if (!pairs[token].listed) revert BadPair();
+        pairs[token].open = open;
+        emit PairOpened(token, open);
+    }
+
+    function pairCount() external view returns (uint256) {
+        return pairList.length;
+    }
+
+    function coinCountOf(address token) external view returns (uint256) {
+        return coinsOfPair[token].length;
     }
 
     /// @notice Launch a coin. The caller becomes its creator and receives the creator's part of the fee (0.30% at launch).
@@ -104,16 +152,43 @@ contract LaunchpadFactory is Ownable2Step {
         external
         returns (address coin, address market)
     {
-        uint256 n = bytes(name).length;
-        uint256 s = bytes(symbol).length;
-        if (n < 2 || n > 32 || s < 2 || s > 10 || bytes(metadataURI).length > 16_384) revert BadName();
+        FeePlan memory plan = FeePlan(new address[](1), new uint16[](1), 0);
+        plan.wallets[0] = msg.sender;
+        plan.shares[0] = 10_000;
+        return _create(name, symbol, metadataURI, stable, plan);
+    }
+
+    /// @notice Launch a coin paired with a listed asset, with a plan for the creator's part of the fee:
+    ///         up to five wallets (the creator, a charity, a team) and the coin's holders, in shares that
+    ///         add up to 100% (10,000). Holders claim their part in the pair asset.
+    function createCoinWith(
+        string calldata name,
+        string calldata symbol,
+        string calldata metadataURI,
+        address pair,
+        FeePlan calldata plan
+    ) external returns (address coin, address market) {
+        return _create(name, symbol, metadataURI, pair, plan);
+    }
+
+    function _create(
+        string calldata name,
+        string calldata symbol,
+        string calldata metadataURI,
+        address pair,
+        FeePlan memory plan
+    ) private returns (address coin, address market) {
+        if (!pairs[pair].open) revert BadPair();
+        _checkName(name, symbol, metadataURI);
 
         coin = Clones.clone(coinTemplate);
         market = Clones.clone(marketTemplate);
-        CoinMarket(payable(market)).initialize(coin, stable, router, wrappedNative, msg.sender, salePrice);
-        Coin(coin).initialize(name, symbol, metadataURI, market);
+        // the swap route for paying in the network's own currency and the batch lane exist for the first asset only
+        address lane = _openMarket(coin, market, pair, plan);
+        Coin(coin).initialize(name, symbol, metadataURI, market, lane);
 
         coins.push(coin);
+        coinsOfPair[pair].push(coin);
         marketOf[coin] = market;
         emit CoinCreated(msg.sender, coin, market, name, symbol, metadataURI);
     }
@@ -145,6 +220,20 @@ contract LaunchpadFactory is Ownable2Step {
     function currentFees() external view returns (uint256 creatorBps, uint256 platformBps, uint256 reserveBps) {
         Fees memory f = block.timestamp < promotionEnds ? promotionFees : baseFees;
         return (f.creatorBps, f.platformBps, f.reserveBps);
+    }
+
+    function _checkName(string calldata name, string calldata symbol, string calldata metadataURI) private pure {
+        uint256 n = bytes(name).length;
+        uint256 s = bytes(symbol).length;
+        if (n < 2 || n > 32 || s < 2 || s > 10 || bytes(metadataURI).length > 16_384) revert BadName();
+    }
+
+    function _openMarket(address coin, address market, address pair, FeePlan memory plan) private returns (address lane) {
+        bool first = pair == stable;
+        lane = first ? batchLane : address(0);
+        CoinMarket(payable(market)).initialize(
+            coin, pair, first ? router : address(0), first ? wrappedNative : address(0), msg.sender, pairs[pair].saleMarketCap * 1e9, lane, plan
+        );
     }
 
     function coinCount() external view returns (uint256) {

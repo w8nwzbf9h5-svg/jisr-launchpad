@@ -172,7 +172,7 @@ for (const R of RESERVES) {
       // a $1,000 buy: $3 to the creator and $5 to the launchpad, in the same transaction
       const rc = await (await market.connect(users[0]).buy(coins, MAXU, FAR)).wait();
       const names = rc.logs.map((l) => { try { return market.interface.parseLog(l).name; } catch { return null; } }).filter(Boolean);
-      expect(names).to.deep.equal(["Bought", "CreatorFeesClaimed", "PlatformFeesSwept"]);
+      expect(names).to.deep.equal(["Bought", "FeePaid", "PlatformFeesSwept"]);
       expect(await stable.balanceOf(creator.address)).to.equal(3n * unit);
       expect(await stable.balanceOf(platform.address)).to.equal(5n * unit);
       expect([await market.creatorFees(), await market.platformFees()]).to.deep.equal([0n, 0n]);
@@ -213,7 +213,7 @@ for (const R of RESERVES) {
       expect(await coin.balanceOf(a.address)).to.equal(coins);
       expect(await fees()).to.deep.equal([String(3n * unit), "0"]); // the creator's $3 waits; the launchpad was paid
       expect(await held()).to.deep.equal(["0", String(5n * unit)]);
-      await reverts(market.claimCreatorFees(), "ReceiverBlocked"); // the manual payout cannot go through either
+      await reverts(market.claimCreatorFees(), "PayoutFailed"); // the manual payout cannot go through either
       // every later trade still works, and the amount that waits grows
       await market.connect(a).sell(coins, 0n, a.address, FAR);
       expect(await fees()).to.deep.equal([String(usd(5.9625, unit)), "0"]);
@@ -457,23 +457,23 @@ describe("No admin powers", function () {
     const market = await ethers.getContractFactory("CoinMarket");
     const names = market.interface.fragments.filter((f) => f.type === "function" && !["view", "pure"].includes(f.stateMutability)).map((f) => f.name).sort();
     // buyProtected and reclaimProtection only move a buyer's own set-aside money back to that buyer; onTransferOut answers only the coin
-    expect(names).to.deep.equal(["buy", "buyProtected", "buyWithNative", "claimCreatorFees", "initialize", "onTransferOut", "reclaimProtection", "reinforce", "sell", "sellForNative", "sweepPlatformFees"]);
+    expect(names).to.deep.equal(["buy", "buyProtected", "buyWithNative", "claimCreatorFees", "claimRewards", "giveFeeShare", "initialize", "moveFeeRight", "moved", "reclaimProtection", "reinforce", "reinject", "sell", "sellForNative", "sweepPlatformFees"] /* claimRewards pays a holder their own share of fees; giveFeeShare and moveFeeRight only let a fee wallet hand over its own share; moved answers only the coin */);
     const coin = await ethers.getContractFactory("Coin");
     const coinNames = coin.interface.fragments.filter((f) => f.type === "function" && !["view", "pure"].includes(f.stateMutability)).map((f) => f.name).sort();
     expect(coinNames).to.deep.equal(["approve", "initialize", "transfer", "transferFrom"]);
     const factory = await ethers.getContractFactory("LaunchpadFactory");
     const factoryNames = factory.interface.fragments.filter((f) => f.type === "function" && !["view", "pure"].includes(f.stateMutability)).map((f) => f.name).sort();
-    expect(factoryNames).to.deep.equal(["acceptOwnership", "createCoin", "renounceOwnership", "setFees", "setPlatformWallet", "setPromotion", "transferOwnership"] /* setFees and setPromotion: the fee, never above 2% (see fees.test.js) */);
+    expect(factoryNames).to.deep.equal(["acceptOwnership", "addPair", "createCoin", "createCoinWith", "renounceOwnership", "setFees", "setPairOpen", "setPlatformWallet", "setPromotion", "transferOwnership"] /* addPair and setPairOpen: which assets new coins can be paired with; setFees and setPromotion: the fee, never above 2% (see fees.test.js) */);
   });
 
   it("cannot be initialized twice, and the templates cannot be initialized at all", async function () {
     const { market, coin, factory, users } = await setup(6);
     const a = users[0].address;
-    await reverts(market.initialize(a, a, a, a, a, 1n), "InvalidInitialization");
-    await reverts(coin.initialize("x", "y", "z", a), "InvalidInitialization");
+    await reverts(market.initialize(a, a, a, a, a, 1n, a, [[a], [10000], 0]), "InvalidInitialization");
+    await reverts(coin.initialize("x", "y", "z", a, a), "InvalidInitialization");
     const marketTemplate = await ethers.getContractAt("CoinMarket", await factory.marketTemplate());
-    await reverts(marketTemplate.initialize(a, a, a, a, a, 1n), "InvalidInitialization");
+    await reverts(marketTemplate.initialize(a, a, a, a, a, 1n, a, [[a], [10000], 0]), "InvalidInitialization");
     const coinTemplate = await ethers.getContractAt("Coin", await factory.coinTemplate());
-    await reverts(coinTemplate.initialize("x", "y", "z", a), "InvalidInitialization");
+    await reverts(coinTemplate.initialize("x", "y", "z", a, a), "InvalidInitialization");
   });
 });
