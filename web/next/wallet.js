@@ -39,7 +39,35 @@ window.JISR_WALLET = (function () {
   /* On a phone, an ordinary browser has no wallet. This address opens the same page inside the
      MetaMask app's own browser (or the app's download page if it is not installed). */
   const onPhone = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
-  const openInWalletUrl = () => "https://link.metamask.io/dapp/" + location.host + location.pathname + location.search + location.hash;
+  const openInWalletUrl = (which) => which === "phantom"
+    ? "https://phantom.app/ul/browse/" + encodeURIComponent(location.href) + "?ref=" + encodeURIComponent(location.origin)
+    : "https://link.metamask.io/dapp/" + location.host + location.pathname + location.search + location.hash;
+  /* Phantom's own browser always offers its Ethereum side here, even where window.ethereum is taken or absent. */
+  try { if (!window.ethereum && window.phantom && window.phantom.ethereum) window.ethereum = window.phantom.ethereum; } catch (_) {}
+  const isPhantom = () => !!(window.ethereum && window.ethereum.isPhantom);
+  /* On a phone with no wallet in the browser: let the visitor pick the wallet app that opens this page.
+     note is one optional line shown under the choices. Returns nothing; picking a wallet leaves the page. */
+  function chooseWallet(note) {
+    if (document.getElementById("jwPick")) return;
+    const box = document.createElement("div");
+    box.id = "jwPick"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Choose a wallet");
+    box.style.cssText = "position:fixed;inset:0;z-index:200;background:rgba(5,8,14,.72);display:flex;align-items:flex-end;justify-content:center";
+    const row = (id, name, sub) => '<button data-w="' + id + '" style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:start;padding:14px 16px;border-radius:12px;border:1px solid #26344B;background:#131C2B;color:#EEF2F7;font:600 16px/1.3 inherit"><span>' + name + '</span><span style="font-weight:400;font-size:13px;color:#9AA7B8">' + sub + "</span></button>";
+    box.innerHTML = '<div style="width:100%;max-width:460px;background:#0E1522;border:1px solid #26344B;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:10px">' +
+      '<b style="font-size:17px;color:#EEF2F7">Open this page in your wallet</b>' +
+      row("phantom", "Phantom", "Opens this page inside the Phantom app") +
+      row("metamask", "MetaMask", "Opens this page inside the MetaMask app") +
+      (note ? '<p style="margin:2px 0 0;font-size:13px;line-height:1.45;color:#9AA7B8">' + note + "</p>" : "") +
+      '<button data-w="" style="padding:12px;border-radius:12px;border:0;background:none;color:#9AA7B8;font:600 15px inherit">Cancel</button></div>';
+    box.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-w]");
+      if (!b && e.target !== box) return;
+      const w = b ? b.getAttribute("data-w") : "";
+      box.remove();
+      if (w) location.href = openInWalletUrl(w);
+    });
+    document.body.appendChild(box);
+  }
 
   const readers = {};
   /* A public read-only endpoint for the network, used when the wallet's own endpoint cannot answer. */
@@ -100,5 +128,5 @@ window.JISR_WALLET = (function () {
   }
   const signer = (provider, account) => new Signer(provider, account);
 
-  return { PROXY, detail, rejected, notPermitted, reconnect, onPhone, openInWalletUrl, reader, read, rawSend, waitReceipt, hasCode, signer };
+  return { PROXY, detail, rejected, notPermitted, reconnect, onPhone, openInWalletUrl, chooseWallet, isPhantom, reader, read, rawSend, waitReceipt, hasCode, signer };
 })();

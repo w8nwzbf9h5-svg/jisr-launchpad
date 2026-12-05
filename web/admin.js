@@ -59,7 +59,7 @@
 
   async function connect() {
     if (!window.ethereum) {
-      if (W.onPhone()) { status("جاري فتح الصفحة داخل تطبيق MetaMask…"); location.href = W.openInWalletUrl(); return; }
+      if (W.onPhone()) { W.chooseWallet(""); return; }
       status("لا توجد محفظة. افتح هذه الصفحة من متصفح المحفظة، أو ثبّت إضافة محفظة.", "bad"); return;
     }
     await guarded("جاري ربط المحفظة…", async () => {

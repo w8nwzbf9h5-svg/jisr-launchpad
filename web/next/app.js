@@ -417,7 +417,7 @@
           if (S.cfg.explorer) add.blockExplorerUrls = [S.cfg.explorer];
           try { await S.wallet.send("wallet_addEthereumChain", [add]); added = true; } catch (_) {}
         }
-        if (!added) { S.signer = null; toast("Switch your wallet to " + S.cfg.name + " to trade here."); return; }
+        if (!added) { S.signer = null; toast(window.JISR_WALLET.isPhantom() && S.chainId === "11155111" ? "Phantom is not on " + S.cfg.name + ". In Phantom open Settings, Developer Settings, turn on Testnet Mode and choose Ethereum Sepolia, then connect again." : "Switch your wallet to " + S.cfg.name + " to trade here.", 12000); return; }
       }
       S.wallet = new ethers.BrowserProvider(window.ethereum);
     }
@@ -425,7 +425,7 @@
   }
   async function connect() {
     if (!window.ethereum) {
-      if (window.JISR_WALLET.onPhone()) { toast("Opening this page in the MetaMask app…"); location.href = window.JISR_WALLET.openInWalletUrl(); return; }
+      if (window.JISR_WALLET.onPhone()) { window.JISR_WALLET.chooseWallet(S.chainId === "11155111" ? "Test network: in Phantom, first turn on Testnet Mode (Settings, Developer Settings) and choose Ethereum Sepolia." : ""); return; }
       toast("No wallet found. Open this page in a wallet's browser, or install a wallet extension."); return;
     }
     try {
