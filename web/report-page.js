@@ -129,7 +129,7 @@
     const box = $("trialbox"), r = await api("/orders/trial");
     if (r.status !== 200) return;
     if (r.body.available && !getSess()) {
-      box.innerHTML = '<p style="margin:4px 0 10px"><b class="ok">Your first full report today is free.</b> <span class="muted small">One a day for each wallet, shown on this site only. Connect a wallet at least ' + ((r.body.rule && r.body.rule.min_age_days) || 7) + " days old with " + ((r.body.rule && r.body.rule.min_transactions) || 10) + '+ transactions; signing costs nothing.</span></p><button class="btn" style="margin-bottom:8px">Connect wallet for my free report</button>';
+      box.innerHTML = '<p style="margin:4px 0 10px"><b class="ok">Your first full report today is free.</b> <span class="muted small">One a day for each wallet, shown on this site only. Connect any wallet, a new one works too; signing costs nothing and moves no funds.</span></p><button class="btn" style="margin-bottom:8px">Connect wallet for my free report</button>';
       box.querySelector("button").addEventListener("click", async (e) => { e.target.disabled = true; try { await connectWallet(); trialOffer(ca); } catch (err) { box.insertAdjacentHTML("beforeend", '<p class="err small">' + esc(err.message || "The wallet did not sign.") + "</p>"); e.target.disabled = false; } });
     } else if (r.body.available) {
       box.innerHTML = '<p style="margin:4px 0 10px"><b class="ok">Your first full report today is free.</b> <span class="muted small">One a day for each wallet, shown on this site only.</span></p><button class="btn" data-trial="1" style="margin-bottom:8px">Open my free full report</button>';
