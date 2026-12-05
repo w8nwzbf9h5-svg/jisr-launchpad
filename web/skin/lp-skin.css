@@ -45,3 +45,5 @@ main h2{scroll-margin-top:96px}
 .welcome .w-later,.welcome a{color:#FFD98A}
 .welcome .w-x{color:#C9D4E5!important}
 @media (max-width:700px){.welcome .w-check,.welcome .w-poef,.welcome .w-cert,.welcome .w-coin{background-size:46px auto!important;padding-inline-end:62px!important}}
+.welcome .w-poef{background-size:48px auto!important;padding-inline-end:64px!important}
+.welcome .w-coin{background-image:none!important;padding-inline-end:14px!important}
