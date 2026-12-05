@@ -95,6 +95,8 @@ Chaque jeton choisit l'une des deux options au lancement. Le graphique est le m�
 - Réinjecter : remettez plus tard l'argent protégé dans le jeton, avec les frais habituels. Disponible dès maintenant sur le réseau de test Sepolia.
 - Ce qui est payé au-dessus du plancher peut être perdu.
 
+Dans les deux options : associez le jeton à un stablecoin en dollars, à un jeton d'action ou à un autre jeton, et partagez la part des frais du créateur avec d'autres portefeuilles et avec les détenteurs, jusqu'à 100 %. Les détenteurs réclament leurs récompenses dans l'actif associé.
+
 | Valeur de marché | Monnaies de la courbe vendues | Argent versé, environ |
 |---|---|---|
 | 100 millions $ | 100 millions | 0,4 million $ |

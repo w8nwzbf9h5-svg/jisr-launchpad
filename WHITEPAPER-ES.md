@@ -95,6 +95,8 @@ Cada moneda elige una de dos opciones al lanzarse. El gráfico es el mismo para 
 - Reinyectar: vuelve a poner el dinero protegido en la moneda más tarde, con la comisión normal. Ya disponible en la red de pruebas Sepolia.
 - Lo que se paga por encima del suelo se puede perder.
 
+En las dos opciones: empareja la moneda con una stablecoin en dólares, un token de acciones u otra moneda, y reparte la parte de la comisión del creador con otras billeteras y con los holders, hasta el 100%. Los holders reclaman sus recompensas en el activo emparejado.
+
 | Valor de mercado | Monedas de la curva vendidas | Dinero pagado, aprox. |
 |---|---|---|
 | 100 millones $ | 100 millones | 0,4 millones $ |

@@ -255,14 +255,17 @@
     const out = [];
     if (!ethers || !W) return out;
     for (const id of Object.keys(CFG.chains)) {
-      const ch = CFG.chains[id], facs = [ch.factory].concat(ch.extraFactories || []).filter((f) => ethers.isAddress(f || ""));
+      const ch = CFG.chains[id], facs = [ch.factory].filter((f) => ethers.isAddress(f || "")); // earlier test factories are not listed
       if (!facs.length) continue;
       const p = W.reader(id);
       if (!p) continue;
       evm[id] = evm[id] || { p, times: {} };
       for (const fac of facs) {
         try {
-          const F = new ethers.Contract(fac, FACTORY, p), [count, stableAddr] = await Promise.all([F.coinCount(), F.stable()]);
+          const F = new ethers.Contract(fac, FACTORY, p), stableAddr = await F.stable();
+          // a factory with several pair assets: this page lists the coins paired with its first asset
+          const byPair = Array.isArray(ch.pairs) ? new ethers.Contract(fac, ["function coinCountOf(address) view returns (uint256)", "function coinsOfPair(address, uint256) view returns (address)"], p) : null;
+          const count = byPair ? await byPair.coinCountOf(stableAddr) : await F.coinCount();
           const T = new ethers.Contract(stableAddr, TOKEN, p), [sym, dec] = await Promise.all([T.symbol(), T.decimals()]);
           const unit = Math.pow(10, Number(dec)), n = Number(count), idx = [];
           // the curve of this factory's coins, from its market contract; the list in deployments.js if that does not answer
@@ -273,7 +276,7 @@
           } catch (_) { /* keep the listed value */ }
           for (let i = n - 1; i >= 0 && idx.length < LIST_SIZE; i--) idx.push(i);
           const rows = await Promise.all(idx.map(async (i) => {
-            const coinAddr = await F.coins(i), marketAddr = await F.marketOf(coinAddr);
+            const coinAddr = byPair ? await byPair.coinsOfPair(stableAddr, i) : await F.coins(i), marketAddr = await F.marketOf(coinAddr);
             const C = new ethers.Contract(coinAddr, COIN, p), M = new ethers.Contract(marketAddr, MARKET, p);
             const v = await Promise.all([C.name(), C.symbol(), C.metadataURI().catch(() => ""), M.creator(), M.salePrice(), M.floorPrice(), M.floorOut(), M.curveOut(), M.floorReserve(), M.premiumReserve(), M.graduated(), M.currentPrice(), M.floorLiability()]);
             const per = (x) => Number(x) / 1e18 / unit, coins = (x) => Number(x) / 1e18;

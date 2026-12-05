@@ -95,6 +95,8 @@ Her coin çıkarılırken iki seçenekten birini seçer. Grafik ikisi için ayn�
 - Yeniden yatırma: korunan parayı sonradan normal ücretle coine geri koyun. Artık Sepolia test ağında kullanılabilir.
 - Tabanın üstünde ödenen para kaybedilebilir.
 
+Her iki seçenekte de: coini bir dolar stablecoini, bir hisse tokenı ya da başka bir coin ile eşleştirin ve yaratıcının ücret payını başka cüzdanlarla ve sahiplerle paylaşın, %100'e kadar. Sahipler ödüllerini eşleştirilen varlıkta talep eder.
+
 | Piyasa değeri | Satılan eğri coini | Yatırılan para, yaklaşık |
 |---|---|---|
 | 100 milyon $ | 100 milyon | 0,4 milyon $ |

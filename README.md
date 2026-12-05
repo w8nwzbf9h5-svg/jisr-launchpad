@@ -38,31 +38,38 @@ Worked example: $1,000 buys 9,500,000 coins; selling them straight back returns 
 - **[White paper](https://landingpad.fun/whitepaper.html)**, with figures, in ten languages:
   [English](WHITEPAPER.md) · [العربية](WHITEPAPER-AR.md) · [中文](WHITEPAPER-ZH.md) · [Español](WHITEPAPER-ES.md) · [हिन्दी](WHITEPAPER-HI.md) · [Français](WHITEPAPER-FR.md) · [Русский](WHITEPAPER-RU.md) · [Português](WHITEPAPER-PT.md) · [Türkçe](WHITEPAPER-TR.md) · [Bahasa Indonesia](WHITEPAPER-ID.md)
 
-## Three plans on the test networks
+## Two options at launch
 
-| Plan | What changes | Where to try it |
+Every coin picks one of two options when it is launched.
+
+| Option | What it is | Contracts |
 |---|---|---|
-| 1 | The coin as described above. | Earlier test deployments. |
-| 2 | Optional protection: before a buy above the sale, keep 0%, 30%, 50% or 70% of the money in your own name. It buys no coins, does not move the price and comes back with no fee when you sell. A protected buy has no 2.5% wallet limit. | Sepolia and Solana devnet (the default test pages). |
-| 3 | A two-phase curve: fast for the first 100M curve coins, to about $100M; then a constant-product pool about $10M deep on the last 100M coins, so the price moves slowly, up to about $112B. | The "to $100B" option on the Sepolia page, and [Solana devnet, plan 3](https://landingpad.fun/solana.html?net=devnet3). |
+| 1. Classic curve | The pump.fun way: one curve from the first coin and no floor. It starts near a $4.2K market cap and ends near $61.6K after about $12.8K paid in, then goes on as an open pool with no cap. | [`ClassicFactory.sol`](contracts/ClassicFactory.sol), [`ClassicMarket.sol`](contracts/ClassicMarket.sol) |
+| 2. Landing Pad | One price for everyone to a $100K market cap with a floor paid for in advance, then 200 million coins on a two-phase curve with room to grow to about $100B. Optional protection on buys above the floor (0%, 30%, 50% or 70% set aside in the buyer's name), and re-inject: put that money back into the coin later, with the normal fee. | [`LaunchpadFactory.sol`](contracts/LaunchpadFactory.sol), [`CoinMarket.sol`](contracts/CoinMarket.sol) |
 
-The [no-wallet simulator](https://landingpad.fun/sandbox.html) runs plans 2 and 3 in the browser, and
+On both options:
+
+- **Pair asset.** A coin is priced, traded and paid in one asset chosen at launch from the assets the factory lists: a dollar stablecoin, a tokenized stock, another coin.
+- **Fee plan.** The fee is 1.25% of every trade. The creator's part (0.30%) is split at launch between up to five wallets and the coin's holders, from 0 to 100%. A share can later be handed over or given away, never taken back. The contract records what each wallet was paid and what still waits ([`FeeBook.sol`](contracts/FeeBook.sol)).
+- **Holder rewards.** The holders' part goes to the coins held in wallets when each fee comes in, and is claimed in the pair asset.
+
+The [no-wallet simulator](https://landingpad.fun/sandbox.html) runs the Landing Pad option in the browser, and
 [`scripts/attack-sim.js`](scripts/attack-sim.js) runs pump-and-dump scenarios against the contracts.
 
 ## Where it runs today
 
 | Network | Address | State |
 |---|---|---|
-| Solana devnet, plan 2 | program `GA9iZ7pTKbZCb15WzjpmoBu45zGEPUxRWFJD3zAKSk5W` | Final: its upgrade authority is removed |
-| Solana devnet, plan 3 | program `DLADaheHNKzh8fnXX7893u8r6c3qAcByLqVEahbBJ4JZ` | Final: its upgrade authority is removed |
-| Ethereum Sepolia, plan 2 | factory `0xB9d7b3021fe6B6ba389aFbdB01533b5c08B79AD6` | Protected buys with no wallet limit |
-| Ethereum Sepolia, plan 3 | factory `0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19` | Plan 2 with the two-phase curve |
+| Ethereum Sepolia, Landing Pad | factory `0x3b827C4cf2FFC7a60F71068Ad8bE9d847d8f7Eef` | Pair assets: test dollar (mUSD) and a test stock (mTSLA) |
+| Ethereum Sepolia, Classic curve | factory `0xf6eefa26A407240584bBba7DE070d79316393dB0` | Pair assets: test dollar (mUSD) and a test stock (mTSLA) |
+| Solana devnet, Landing Pad | program `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww` | Earlier build: one currency, no re-inject yet |
+| Solana, casino (classic) option | [`solana/programs/jisr-casino`](solana/programs/jisr-casino) | Written with pump.fun's curve numbers; not deployed |
 
 ## Status
 
 | | |
 |---|---|
-| Ethereum-family contracts | Built. 95 contract tests and 26 browser test steps. |
+| Ethereum-family contracts | Built. 121 contract tests, and browser tests that launch, buy, sell, re-inject and claim rewards on a local chain. |
 | Solana program | Built. Tested on every change against a local node and the real Metaplex program. |
 | Selling to another network | Built with Circle's CCTP. Tested against stand-ins, not yet on Circle's live test bridge. |
 | Independent security audit | **Not done.** |
