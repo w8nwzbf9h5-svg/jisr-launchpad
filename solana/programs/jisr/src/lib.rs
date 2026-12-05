@@ -409,6 +409,55 @@ pub mod jisr {
         Ok(())
     }
 
+    /// Re-inject: buy `coins_out` coins with money set aside in the buyer's name by earlier protected
+    /// buys. It is an ordinary buy at the current price with the normal fee, paid from the set-aside
+    /// money that already sits in the vault, so no stablecoin moves. `max_protected_in` is the most of
+    /// that money the buyer agrees to spend. The coins are not protected: over the life of one
+    /// protection account at most 2.5% of supply can be bought this way.
+    pub fn reinject(ctx: Context<Reinject>, coins_out: u64, max_protected_in: u64) -> Result<()> {
+        let mut m = ctx.accounts.market.math();
+        m.fees = ctx.accounts.config.fees_now()?;
+        let q = m.quote_buy(coins_out).map_err(JisrError::from)?;
+        require!(q.total <= max_protected_in, JisrError::Slippage);
+        require!(q.total <= ctx.accounts.protection.amount, JisrError::NotEnoughProtected);
+        let reinjected = ctx.accounts.protection.reinjected.checked_add(coins_out).ok_or(JisrError::Overflow)?;
+        require!(reinjected <= MAX_WALLET, JisrError::WalletLimit);
+        let held_after = ctx.accounts.buyer_coin.amount.checked_add(coins_out).ok_or(JisrError::Overflow)?;
+        creator_bought(&mut ctx.accounts.market, &ctx.accounts.buyer.key(), held_after, coins_out)?;
+        ctx.accounts.stamp.slot = Clock::get()?.slot;
+
+        let floor_before = m.floor_price;
+        let graduated_now = m.apply_reinject(&q).map_err(JisrError::from)?;
+        ctx.accounts.market.store(&m);
+        let p = &mut ctx.accounts.protection;
+        p.amount -= q.total;
+        p.reinjected = reinjected;
+
+        let coin_mint = ctx.accounts.market.coin_mint;
+        let bump = [ctx.accounts.market.bump];
+        let seeds: &[&[u8]] = &[MARKET_SEED, coin_mint.as_ref(), &bump];
+        move_coins(
+            &ctx.accounts.coin_token_program,
+            ctx.accounts.coin_vault.to_account_info(),
+            ctx.accounts.coin_mint.to_account_info(),
+            ctx.accounts.buyer_coin.to_account_info(),
+            ctx.accounts.market.to_account_info(),
+            &[ctx.accounts.hook_program.to_account_info(), ctx.accounts.extra_metas.to_account_info(), ctx.accounts.coin_vault.to_account_info(), ctx.accounts.market.to_account_info(), ctx.accounts.jisr_program.to_account_info(), ctx.accounts.vault_stamp.to_account_info()],
+            coins_out,
+            &[seeds],
+        )?;
+
+        emit!(Reinjected { market: ctx.accounts.market.key(), buyer: ctx.accounts.buyer.key(), coins: coins_out, protected_spent: q.total });
+        emit!(Bought { market: ctx.accounts.market.key(), buyer: ctx.accounts.buyer.key(), coins: coins_out, stable_paid: q.total });
+        if graduated_now {
+            emit!(Graduated { market: ctx.accounts.market.key(), floor_reserve: m.floor_reserve });
+        }
+        if m.floor_price > floor_before {
+            emit!(FloorRaised { market: ctx.accounts.market.key(), floor_price: m.floor_price });
+        }
+        Ok(())
+    }
+
     /// Sell `coins_in` coins and receive, with the sale, the same share of the money set aside in the
     /// seller's name as the share of their coins they sell (draft proposal).
     pub fn sell_protected(ctx: Context<SellProtected>, coins_in: u64, min_stable_out: u64) -> Result<()> {
@@ -707,6 +756,8 @@ pub struct Protection {
     pub market: Pubkey,
     pub amount: u64,
     pub bump: u8,
+    /// Coins bought by re-inject while this account has lived: 2.5% of supply at most.
+    pub reinjected: u64,
 }
 
 impl Market {
@@ -916,6 +967,41 @@ pub struct BuyProtected<'info> {
 }
 
 #[derive(Accounts)]
+pub struct Reinject<'info> {
+    #[account(mut)]
+    pub buyer: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump)]
+    pub config: Box<Account<'info, Config>>,
+    #[account(mut, seeds = [MARKET_SEED, market.coin_mint.as_ref()], bump = market.bump)]
+    pub market: Box<Account<'info, Market>>,
+    /// The buyer's set-aside money on this coin: it must already exist, and it pays for the buy.
+    #[account(mut, seeds = [PROTECT_SEED, market.key().as_ref(), buyer.key().as_ref()], bump = protection.bump)]
+    pub protection: Box<Account<'info, Protection>>,
+    #[account(mut, associated_token::mint = market.coin_mint, associated_token::authority = market, associated_token::token_program = coin_token_program)]
+    pub coin_vault: Box<InterfaceAccount<'info, CoinAccount>>,
+    #[account(mut, associated_token::mint = market.coin_mint, associated_token::authority = buyer, associated_token::token_program = coin_token_program)]
+    pub buyer_coin: Box<InterfaceAccount<'info, CoinAccount>>,
+    pub coin_token_program: Program<'info, Token2022>,
+    #[account(address = market.coin_mint)]
+    pub coin_mint: Box<InterfaceAccount<'info, CoinMint>>,
+    /// CHECK: the transfer-check program; only this address is accepted.
+    #[account(address = jisr_hook::ID)]
+    pub hook_program: UncheckedAccount<'info>,
+    /// CHECK: the coin's list of extra accounts for the transfer check.
+    #[account(seeds = [EXTRA_METAS_SEED, market.coin_mint.as_ref()], bump, seeds::program = jisr_hook::ID)]
+    pub extra_metas: UncheckedAccount<'info>,
+    pub system_program: Program<'info, System>,
+    #[account(init_if_needed, payer = buyer, space = 8 + Stamp::INIT_SPACE, seeds = [STAMP_SEED, market.coin_mint.as_ref(), buyer.key().as_ref()], bump)]
+    pub stamp: Box<Account<'info, Stamp>>,
+    /// CHECK: the market's own stamp address, which never exists; the transfer check names it for coins leaving the vault.
+    #[account(seeds = [STAMP_SEED, market.coin_mint.as_ref(), market.key().as_ref()], bump)]
+    pub vault_stamp: UncheckedAccount<'info>,
+    /// CHECK: this program, named by the transfer check as the owner of the stamps.
+    #[account(address = crate::ID)]
+    pub jisr_program: UncheckedAccount<'info>,
+}
+
+#[derive(Accounts)]
 pub struct SellProtected<'info> {
     /// Receives the rent of the protection account when it is emptied and closed.
     #[account(mut)]
@@ -1017,6 +1103,14 @@ pub struct Protected {
     pub market: Pubkey,
     pub buyer: Pubkey,
     pub amount: u64,
+}
+
+#[event]
+pub struct Reinjected {
+    pub market: Pubkey,
+    pub buyer: Pubkey,
+    pub coins: u64,
+    pub protected_spent: u64,
 }
 
 #[event]
@@ -1136,6 +1230,8 @@ pub enum JisrError {
     AlreadyClaimed,
     #[msg("This order is not yours")]
     NotYourOrder,
+    #[msg("A re-inject cannot cost more than the money set aside in your name")]
+    NotEnoughProtected,
 }
 
 
@@ -1148,6 +1244,7 @@ impl From<MathError> for JisrError {
             MathError::NotOutstanding => JisrError::NotOutstanding,
             MathError::Overflow => JisrError::Overflow,
             MathError::BadProtection => JisrError::BadProtection,
+            MathError::NotEnoughProtected => JisrError::NotEnoughProtected,
         }
     }
 }
