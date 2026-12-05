@@ -63,5 +63,5 @@ main h2{scroll-margin-top:96px}
 @media (max-height:820px){.welcome .w-check,.welcome .w-poef,.welcome .w-cert{background-size:40px auto!important;padding-inline-end:54px!important}.welcome .w-cert{background-size:52px auto!important}}
 @media (max-height:800px) and (min-width:1101px){.welcome .w-poef,.welcome .w-social{display:none!important}}
 /* Check page: the framed certificate */
-.lps-cert{display:block;width:100%;max-width:940px;height:auto;margin:0 auto;filter:drop-shadow(0 0 60px rgba(76,125,255,.38))}
+.lps-cert{display:block;width:100%;max-width:760px;height:auto;margin:14px auto 22px;filter:drop-shadow(0 0 60px rgba(76,125,255,.38))}
 .cert-wrap.lps-certed{background:none!important;border:0!important;padding:0!important;box-shadow:none!important}

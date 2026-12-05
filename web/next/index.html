@@ -19,7 +19,7 @@
 /* Addresses of the launchpad that used to live here (#board, #coin-0x…, #launch) now belong to app.html. */
 if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html" + location.hash);
 </script>
-<script src="i18n.js?v=2cb755f9"></script>
+<script src="i18n.js?v=c779d094"></script>
 <script src="runway.js?v=4e161fe8" defer></script>
 <script>try{if(innerWidth<700&&!localStorage.getItem("jisr.bot"))localStorage.setItem("jisr.bot","small")}catch(e){}</script>
 <script src="robot.js?v=39372c41" defer></script>
@@ -34,8 +34,8 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <link rel="canonical" href="https://landingpad.fun/">
 <meta property="og:url" content="https://landingpad.fun/">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "Landing Pad", "url": "https://landingpad.fun/", "logo": "https://landingpad.fun/press/landing-pad-icon-512.png", "sameAs": ["https://x.com/landingpadfun", "https://t.me/landingpadfun", "https://www.youtube.com/@landingpadfun", "https://www.tiktok.com/@landingpadfun", "https://github.com/w8nwzbf9h5-svg/jisr-launchpad"]}, {"@context": "https://schema.org", "@type": "WebSite", "name": "Landing Pad", "url": "https://landingpad.fun/", "description": "Landing Pad sells each coin at one fixed price and keeps the money in a reserve nobody can withdraw. Operate the model yourself and read the proof live from the chain. Public test on Solana devnet and Ethereum Sepolia."}]</script>
-<link rel="stylesheet" href="skin/lp-skin.css?v=f9386046"><script defer src="skin/lp-skin.js?v=f9386046"></script>
-<link rel="stylesheet" href="skin/lp-home.css?v=f9386046"><script defer src="skin/lp-home.js?v=f9386046"></script>
+<link rel="stylesheet" href="skin/lp-skin.css?v=32021106"><script defer src="skin/lp-skin.js?v=32021106"></script>
+<link rel="stylesheet" href="skin/lp-home.css?v=32021106"><script defer src="skin/lp-home.js?v=32021106"></script>
 </head>
 <body class="home">
 
@@ -76,7 +76,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
       <div class="mg"><button type="button" class="mg-b" aria-expanded="false" aria-haspopup="true">LPAD coin</button><div class="mg-m">
         <a href="#promo">LPAD coin</a>
         <a href="#machine">The model</a>
-        <a href="#plans">Three plans</a>
+        <a href="#plans">Two options</a>
         <a href="#road">The road to mainnet</a>
         <a href="#lifecycle">How a coin lives</a>
         <a href="#today">What exists today</a>
@@ -247,7 +247,36 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
       </div>
     </div>
 
-    <div class="machine" id="machine">
+    <div class="lpt" id="machine">
+      <h2>Two ways to launch a coin</h2>
+      <p class="lpt-lede">Every coin picks one of two options at launch. The chart is the same for both. Across: money paid in. Up: the market value it gives.</p>
+      <div class="lpt-grid">
+        <article class="lpt-card">
+          <p class="lpt-n">Option 1</p>
+          <h3>Classic curve</h3>
+          <p class="lpt-sum">The pump.fun way: one curve from the first coin and no floor. At the end the coin moves to an open pool.</p>
+          <div class="lpt-chart" data-opt="1" translate="no"></div>
+          <ul>
+            <li>No floor: the price can fall to zero.</li>
+            <li>Starts near $4K and ends near $60K, after about $13K paid in.</li>
+            <li>Not built yet. Its final numbers are set when the contract is written.</li>
+          </ul>
+        </article>
+        <article class="lpt-card lpt-ours">
+          <p class="lpt-n">Option 2</p>
+          <h3 translate="no">Landing Pad</h3>
+          <p class="lpt-sum">One price for everyone up to $100K, with a floor paid for in advance. Then 200 million coins on a curve that can reach about $100B.</p>
+          <div class="lpt-chart" data-opt="2" translate="no"></div>
+          <ul>
+            <li>The floor: any holder can sell back at the floor price, at any time.</li>
+            <li>Protection is your choice: set aside 0%, 30%, 50% or 70% of a buy above the floor.</li>
+            <li>Re-inject: put protected money back into the coin later, with the normal fee. Being built.</li>
+            <li>What is paid above the floor can be lost.</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+    <div class="machine" id="machineOld" hidden>
       <div class="m-main">
       <h2>The model, running</h2>
       <p class="sub">Drag across the chart. Every number below is worked out by the same arithmetic the contracts run.</p>
@@ -292,8 +321,13 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
   </section>
 
   <section class="sec" id="plans" aria-labelledby="plT">
-    <div class="machine plans">
-      <h2 id="plT">Three plans, side by side</h2>
+    <div class="lpt">
+      <h2 id="plT">Two options</h2>
+      <p class="lpt-lede">Every coin picks one of two options at launch. The chart is the same for both. Across: money paid in. Up: the market value it gives.</p>
+      <p><a class="btn primary" href="#machine">See the two options</a></p>
+    </div>
+    <div class="machine plans" hidden>
+      <h2>Three plans, side by side</h2>
       <p class="sub">Plan 1 is Landing Pad as it runs today. Plan 2 adds protection: part of each buy above the $100K threshold is kept in your name and comes back when you sell. Plan 3 adds a curve in two phases: fast to about $100M, then slow, up to about $100B. The core we are building combines them: plan 3's curve with plan 2's optional protection, which earns a share of the panic-selling brake (see <a href="#vote">Vote</a>).</p>
       <div class="pl-ctl">
         <div class="m-buy pl-ask"><div class="ask"><label for="plAmt">You put in</label><span class="amt">$<input id="plAmt" inputmode="decimal" autocomplete="off" value="1000" aria-label="Amount in dollars"></span></div></div>
