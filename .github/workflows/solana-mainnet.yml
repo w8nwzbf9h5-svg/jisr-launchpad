@@ -1,19 +1,22 @@
-# Deploys the Solana program to the REAL Solana network. Real money.
+# Deploys the two Solana programs to the REAL Solana network. Real money.
+# The Landing Pad program (option 2: floor, curve, protection, re-inject) with its transfer check, and the
+# classic-curve program (option 1: the pump.fun curve, paid in SOL).
 #
 # It never runs by itself. Somebody with write access to this repository has to start it from the
 # Actions tab and type the confirmation sentence. It changes nothing in the repository.
 #
 # Before the first run, add these under Settings > Secrets and variables > Actions:
 #   SOLANA_MAINNET_DEPLOYER   optional. Without it the run makes a one-time wallet, shows its address in the run's
-#                             summary, waits up to 40 minutes for about 5.2 SOL, and at the end sends whatever is left
+#                             summary, waits up to 40 minutes for about 5.5 SOL, and at the end sends whatever is left
 #                             in it to the admin wallet. With it:
 #                             the private key of a NEW wallet made only for this deployment, holding
-#                             about 5.2 SOL. Either 64 numbers in square brackets, or the word Phantom
+#                             about 5.5 SOL. Either 64 numbers in square brackets, or the word Phantom
 #                             shows under "Export private key". Do not use a wallet that holds anything else.
 #   SOLANA_MAINNET_RPC        optional: the address of your own Solana RPC provider. Without it the
 #                             public endpoint is used, which is slow and may refuse a deployment.
 #
-# What the job does (scripts/solana-deploy.sh, rehearsed against a local node on every change):
+# What the job does (scripts/solana-deploy.sh and scripts/solana-casino-deploy.sh, both rehearsed against a
+# local node on every change), for each of the two programs:
 #   1. builds the program for a new address and runs its tests;
 #   2. deploys it, still changeable;
 #   3. starts it: records the stablecoin and the platform wallet, and reads the settings back;
@@ -22,7 +25,7 @@
 # If step 3 does not read back exactly our settings, the program is taken down, its SOL returns to the
 # deployer wallet, and nothing is made final.
 #
-# About 2.5 SOL stays with the program for good (rent). The rest returns to the deployer wallet.
+# About 3.6 SOL stays with the programs for good (rent). The rest returns to the deployer wallet.
 # After the admin wallet has accepted, the deployer key has no power left: empty that wallet and delete the secret.
 name: Deploy Solana program to MAINNET (real money)
 
@@ -33,10 +36,10 @@ on:
         description: 'Type exactly: deploy to mainnet'
         required: true
       admin_wallet:
-        description: "Admin wallet (yours). It can change the platform wallet and nothing else."
+        description: "Admin wallet (yours). It can change the platform wallet, set the fee up to 2% on the Landing Pad program, and hand the role on."
         required: true
       platform_wallet:
-        description: "Platform wallet. It receives the launchpad's 2% fee."
+        description: "Platform wallet. It receives the launchpad's part of the fee (0.50% of every trade)."
         required: true
       stable_mint:
         description: "Stablecoin mint. The default is USDC on Solana."
@@ -71,11 +74,11 @@ jobs:
         run: |
           if [ "$CONFIRM" != "deploy to mainnet" ]; then echo "::error::The confirmation sentence was not typed exactly. Nothing was done."; exit 1; fi
           if [ "$GITHUB_REF" != "refs/heads/main" ]; then echo "::error::Run this from the main branch."; exit 1; fi
-      # Release 1: the code of the internal security review (SECURITY-REVIEW.md). Newer code on main, such as the
-      # fair lane, goes to the real network only after its own review.
+      # Release 2: the code of the internal security review, round 4 (SECURITY-REVIEW.md), with every finding
+      # fixed and tested. Newer code on main goes to the real network only after its own review.
       - uses: actions/checkout@v4
         with:
-          ref: eaf232523d7e8a847375863eed84912ce3b0115a
+          ref: ab1766bf0c455b54888043eda47815eea0660910
       - uses: actions/cache@v4
         with:
           path: |
@@ -107,29 +110,39 @@ jobs:
             solana-keygen new --no-bip39-passphrase --silent --force -o /tmp/deployer.json
             echo "DEPLOYER=$(solana address -k /tmp/deployer.json)" >> "$GITHUB_ENV"
             echo "ONE_TIME_DEPLOYER=1" >> "$GITHUB_ENV"
-            echo "::notice title=Send SOL here::One-time deployer wallet $(solana address -k /tmp/deployer.json). Send about 5.2 SOL; the run waits up to 40 minutes."
-            echo "### Send about 5.2 SOL to the one-time deployer wallet: \`$(solana address -k /tmp/deployer.json)\`" >> "$GITHUB_STEP_SUMMARY"
+            echo "::notice title=Send SOL here::One-time deployer wallet $(solana address -k /tmp/deployer.json). Send about 5.5 SOL; the run waits up to 40 minutes."
+            echo "### Send about 5.5 SOL to the one-time deployer wallet: \`$(solana address -k /tmp/deployer.json)\`" >> "$GITHUB_STEP_SUMMARY"
             echo "The run waits up to 40 minutes for it. What is left at the end goes back to the admin wallet." >> "$GITHUB_STEP_SUMMARY"
           fi
           cd solana
           mkdir -p target/deploy
           solana-keygen new --no-bip39-passphrase --silent --force -o target/deploy/jisr-keypair.json
           solana-keygen new --no-bip39-passphrase --silent --force -o target/deploy/jisr_hook-keypair.json
+          solana-keygen new --no-bip39-passphrase --silent --force -o target/deploy/jisr_casino-keypair.json
           anchor keys sync
           echo "PROGRAM_ID=$(solana address -k target/deploy/jisr-keypair.json)" >> "$GITHUB_ENV"
-      - name: Build the program for this address and run its tests
+          echo "CASINO_ID=$(solana address -k target/deploy/jisr_casino-keypair.json)" >> "$GITHUB_ENV"
+      - name: Build the programs for these addresses and run their tests
         working-directory: solana
         run: |
           anchor build
           test "$(grep -oP 'declare_id!\("\K[^"]+' programs/jisr/src/lib.rs | head -1)" = "$PROGRAM_ID"
+          test "$(grep -oP 'declare_id!\("\K[^"]+' programs/jisr-casino/src/lib.rs | head -1)" = "$CASINO_ID"
           bash ../scripts/solana-fetch-metaplex.sh
           cargo test -p jisr --release
-          ls -la target/deploy/jisr.so target/deploy/jisr_hook.so
+          cargo test -p jisr-casino --release
+          cargo test -p jisr-math --release
+          ls -la target/deploy/jisr.so target/deploy/jisr_hook.so target/deploy/jisr_casino.so
       - name: Check the deployer wallet holds enough SOL
         run: |
           # the program's rent twice (once for good, once held during the upload and returned) plus 0.05 SOL for fees
           need=$(node -e 'const web3=require("@solana/web3.js"),fs=require("fs");new web3.Connection(process.env.RPC_URL).getMinimumBalanceForRentExemption(fs.statSync(process.argv[1]).size+45).then((r)=>console.log(2*r+50000000))' solana/target/deploy/jisr.so)
           need=$((need + $(node -e 'const web3=require("@solana/web3.js"),fs=require("fs");new web3.Connection(process.env.RPC_URL).getMinimumBalanceForRentExemption(fs.statSync(process.argv[1]).size+45).then((r)=>console.log(2*r))' solana/target/deploy/jisr_hook.so)))
+          # the classic-curve program is uploaded after the first two are in place: by then one rent of each of
+          # those is spent for good, and the upload needs its own rent twice
+          rent() { node -e 'const web3=require("@solana/web3.js"),fs=require("fs");new web3.Connection(process.env.RPC_URL).getMinimumBalanceForRentExemption(fs.statSync(process.argv[1]).size+45).then((r)=>console.log(r))' "$1"; }
+          all=$(( $(rent solana/target/deploy/jisr.so) + $(rent solana/target/deploy/jisr_hook.so) + 2 * $(rent solana/target/deploy/jisr_casino.so) + 100000000 ))
+          if [ "$all" -gt "$need" ]; then need=$all; fi
           bal=$(solana balance "$DEPLOYER" -u "$RPC_URL" --lamports | awk '{print $1}')
           if [ -n "${ONE_TIME_DEPLOYER:-}" ]; then
             echo "Waiting for $need lamports at the one-time deployer wallet $DEPLOYER (up to 40 minutes)."
@@ -147,27 +160,35 @@ jobs:
       - name: Deploy, start, hand the admin role on, make final
         run: |
           DEPLOYER_KEY=/tmp/deployer.json PROGRAM_KEY="$PWD/solana/target/deploy/jisr-keypair.json" PROGRAM_SO="$PWD/solana/target/deploy/jisr.so" HOOK_KEY="$PWD/solana/target/deploy/jisr_hook-keypair.json" HOOK_SO="$PWD/solana/target/deploy/jisr_hook.so" bash scripts/solana-deploy.sh
+          echo "PROGRAM_DONE=yes" >> "$GITHUB_ENV"
+      - name: Deploy the classic-curve program, start it, name the admin, make final
+        run: |
+          DEPLOYER_KEY=/tmp/deployer.json CASINO_KEY="$PWD/solana/target/deploy/jisr_casino-keypair.json" CASINO_SO="$PWD/solana/target/deploy/jisr_casino.so" bash scripts/solana-casino-deploy.sh
+          echo "CASINO_DONE=yes" >> "$GITHUB_ENV"
       - name: Report
-        if: success()
+        if: always() && env.PROGRAM_DONE == 'yes'
         run: |
           mkdir -p /tmp/out
           echo "$PROGRAM_ID" > /tmp/out/program-id.txt
+          if [ "$CASINO_DONE" = "yes" ]; then echo "$CASINO_ID" > /tmp/out/casino-program-id.txt; cp solana/target/idl/jisr_casino.json solana/target/deploy/jisr_casino.so /tmp/out/; fi
           cp solana/target/idl/jisr.json solana/programs/jisr/src/lib.rs solana/Anchor.toml solana/target/deploy/jisr.so /tmp/out/
           git rev-parse HEAD > /tmp/out/commit.txt
           {
-            echo "### Jisr is deployed on Solana (real network)"
+            echo "### Landing Pad is deployed on Solana (real network)"
             echo ""
-            echo "Program address: \`$PROGRAM_ID\`"
+            echo "Landing Pad program (option 2): \`$PROGRAM_ID\`"
+            if [ "$CASINO_DONE" = "yes" ]; then echo "Classic-curve program (option 1): \`$CASINO_ID\`"; else echo "Classic-curve program (option 1): NOT deployed in this run. See the log; it can be deployed by a later run."; fi
             echo ""
             echo "- It is final: it has no upgrade authority and cannot be changed."
             echo "- Stablecoin: \`$STABLE_MINT\`. Platform wallet: \`$PLATFORM_WALLET\`."
-            echo "- Next: open the Solana page with the admin wallet \`$ADMIN_WALLET\` and press **Accept the admin role**."
+            echo "- Next: open the Solana page, and the classic-curve page, with the admin wallet \`$ADMIN_WALLET\` and press **Accept the admin role** on each."
             echo "- Then empty the deployer wallet \`$DEPLOYER\` and delete the secret SOLANA_MAINNET_DEPLOYER."
-            echo "- Put the program address in \`web/solana/config.js\` (mainnet.programId) to switch the page on."
+            echo "- Put the program addresses in \`web/solana/config.js\` (mainnet.programId, mainnet.casinoProgramId) to switch the pages on."
           } >> "$GITHUB_STEP_SUMMARY"
           echo "JISR_PROGRAM_ID=$PROGRAM_ID"
+          if [ "$CASINO_DONE" = "yes" ]; then echo "JISR_CASINO_ID=$CASINO_ID"; fi
       - uses: actions/upload-artifact@v4
-        if: success()
+        if: always() && env.PROGRAM_DONE == 'yes'
         with:
           name: jisr-mainnet-deployment
           path: /tmp/out
@@ -182,4 +203,4 @@ jobs:
           fi
       - name: Remove the keys
         if: always()
-        run: rm -f /tmp/deployer.json solana/target/deploy/jisr-keypair.json solana/target/deploy/jisr_hook-keypair.json
+        run: rm -f /tmp/deployer.json solana/target/deploy/jisr-keypair.json solana/target/deploy/jisr_hook-keypair.json solana/target/deploy/jisr_casino-keypair.json

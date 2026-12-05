@@ -7,12 +7,13 @@ The technical package for the security review is [AUDIT.md](AUDIT.md).
 
 | Item | State |
 |---|---|
-| EVM contracts | Built. 47 contract tests and 26 browser tests pass. Live on Sepolia (test network), current build: fees are paid out with every trade. |
-| Solana program | Built. Tested in GitHub Actions on every change. Live on devnet (test network), current build, deployed as final. |
+| EVM contracts (both options, pair assets, fee sharing, re-inject) | Built. 135 contract tests and the browser tests pass. The build from before the security review is live on Sepolia; the reviewed build has to be deployed there again from the deploy page. |
+| Solana programs (Landing Pad with re-inject; classic curve) | Built, tested in GitHub Actions on every change, and live on devnet as final programs (deployment 18, the reviewed build). |
+| Internal security review of the new code | Done, two reviewers, every finding fixed: [SECURITY-REVIEW.md](SECURITY-REVIEW.md), round 4. |
 | Cross-network sale (Circle CCTP) | Built and tested against stand-ins. Not yet run on Circle's live test bridge. |
 | Real-network deployment, EVM | Done from the deploy page with your own wallet. Ready. |
-| Real-network deployment, Solana | A job you start by hand. The same script is rehearsed on a local node on every change. Ready. |
-| Independent security audit | **Not done.** |
+| Real-network deployment, Solana | A job you start by hand, for both programs. The same scripts are rehearsed on a local node on every change. Ready. |
+| Independent security audit | **Not done.** The owner decided to go live without one for now. |
 | Anything on a real network | **Nothing yet.** |
 
 ## 1. Before real money
@@ -58,7 +59,10 @@ The detailed Arabic walk-through is in [DEPLOY-AR.md](DEPLOY-AR.md).
 The program is deployed by a job in this repository that you start by hand. It needs a wallet key,
 so it uses a **new wallet made only for this**, which is emptied afterwards.
 
-**Cost:** about 5.2 SOL in the deployer wallet. About 2.5 SOL stays with the program for good. The rest comes back.
+**Cost:** about 5.5 SOL in the deployer wallet. About 3.6 SOL stays with the two programs for good. The rest comes back.
+The job deploys both programs: Landing Pad (option 2) and the classic curve (option 1). Without the secret below it
+makes a one-time wallet, shows its address in the run's summary and waits 40 minutes for the SOL; what is left at the
+end goes to your admin wallet. That is the simplest way, and no private key is pasted anywhere.
 
 1. In Phantom, create a new wallet. Send it 5.2 SOL. Use it for nothing else.
 2. In Phantom: Settings, Manage Accounts, that wallet, **Show Private Key**. Copy it.
@@ -79,6 +83,8 @@ so it uses a **new wallet made only for this**, which is emptied afterwards.
    a coin launched without it has no picture in wallets, for good.
 7. Put the program's address in `web/solana/config.js` (`mainnet.programId`) and the RPC address in `mainnet.rpcUrl`.
 8. Open the Solana page with your admin wallet. The **Launchpad admin** card offers **Accept the admin role**. Accept.
+   Do the same on the classic-curve page (`solana-classic.html`): each program has its own admin role. Accept both
+   before the deployer wallet is thrown away: until then the deployer key is the admin.
 9. Send what is left in the deployer wallet back to yourself, and delete the secret
    `SOLANA_MAINNET_DEPLOYER` on GitHub. After step 8 that key has no power over anything.
 
