@@ -86,13 +86,13 @@ Her coin çıkarılırken iki seçenekten birini seçer. Grafik ikisi için ayn�
 
 - Taban yok: fiyat sıfıra düşebilir.
 - Yaklaşık $4K'da başlar ve yaklaşık $13K ödendikten sonra $60K civarında biter.
-- Artık Sepolia test ağında kullanılabilir.
+- Artık Sepolia test ağında ve Solana devnet'te kullanılabilir.
 
 **Seçenek 2: Landing Pad.** $100K'ya kadar herkese tek fiyat, peşin ödenmiş bir tabanla. Sonra yaklaşık $100B'ye ulaşabilen bir eğride 200 milyon coin.
 
 - Taban: her sahip istediği zaman taban fiyatından geri satabilir.
 - Koruma sizin seçiminiz: tabanın üstündeki bir alımın %0, %30, %50 veya %70'ini ayırın.
-- Yeniden yatırma: korunan parayı sonradan normal ücretle coine geri koyun. Artık Sepolia test ağında kullanılabilir.
+- Yeniden yatırma: korunan parayı sonradan normal ücretle coine geri koyun. Artık Sepolia test ağında ve Solana devnet'te kullanılabilir.
 - Tabanın üstünde ödenen para kaybedilebilir.
 
 Her iki seçenekte de: coini bir dolar stablecoini, bir hisse tokenı ya da başka bir coin ile eşleştirin ve yaratıcının ücret payını başka cüzdanlarla ve sahiplerle paylaşın, %100'e kadar. Sahipler ödüllerini eşleştirilen varlıkta talep eder.
@@ -197,8 +197,8 @@ Sepolia test piyasasında 8 numaralı toplu işlem yedi motordan geçti; Account
 
 Sepolia'daki test kurulumu:
 
-- Platform fabrikası: `0xcF174Aa3d919675136490a23a8910E5FBeD13f7d`
-- Solana devnet: `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww`
+- Platform fabrikası: `0x3b827C4cf2FFC7a60F71068Ad8bE9d847d8f7Eef`
+- Solana devnet: `FAnT9DSqQvJ67bzez6zxzwFfCWD9TUjh6EXRJgRT2NyP`
 - Site: https://landingpad.fun/
 - Kod: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 

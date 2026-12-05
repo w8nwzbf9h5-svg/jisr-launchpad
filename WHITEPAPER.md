@@ -86,13 +86,13 @@ Every coin picks one of two options at launch. The chart is the same for both. A
 
 - No floor: the price can fall to zero.
 - Starts near $4K and ends near $60K, after about $13K paid in.
-- Live on the Sepolia test network.
+- Live on the Sepolia test network and on Solana devnet.
 
 **Option 2: Landing Pad.** One price for everyone up to $100K, with a floor paid for in advance. Then 200 million coins on a curve that can reach about $100B.
 
 - The floor: any holder can sell back at the floor price, at any time.
 - Protection is your choice: set aside 0%, 30%, 50% or 70% of a buy above the floor.
-- Re-inject: put protected money back into the coin later, with the normal fee. Live on the Sepolia test network.
+- Re-inject: put protected money back into the coin later, with the normal fee. Live on the Sepolia test network and on Solana devnet.
 - What is paid above the floor can be lost.
 
 On both options: pair the coin with a dollar stablecoin, a stock token or another coin, and share the creator's part of the fee with other wallets and with holders, up to 100%. Holders claim their rewards in the pair asset.
@@ -197,8 +197,8 @@ On the Sepolia test market, batch 8 passed seven engines; Accountability did not
 
 Test deployment on Sepolia:
 
-- Launchpad factory: `0xcF174Aa3d919675136490a23a8910E5FBeD13f7d`
-- Solana devnet: `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww`
+- Launchpad factory: `0x3b827C4cf2FFC7a60F71068Ad8bE9d847d8f7Eef`
+- Solana devnet: `FAnT9DSqQvJ67bzez6zxzwFfCWD9TUjh6EXRJgRT2NyP`
 - Site: https://landingpad.fun/
 - Code: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 

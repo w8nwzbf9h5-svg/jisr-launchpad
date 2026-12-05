@@ -86,13 +86,13 @@ Landing Pad 取消了早期的低价代币，并在每个代币下面放入真�
 
 - 没有底价：价格可能跌到零。
 - 起点约 $4K，终点约 $60K，约投入 $13K 之后。
-- 已在 Sepolia 测试网上线。
+- 已在 Sepolia 测试网和 Solana devnet 上线。
 
 **选项 2: Landing Pad.** $100K 之前人人同价，底价已预先付清。之后 2 亿枚币在曲线上出售，最高可达约 $100B。
 
 - 底价：任何持有者都可以随时按底价卖回。
 - 保护由你选择：在底价之上的买入中留出 0%、30%、50% 或 70%。
-- 再投入：之后把受保护的资金重新投入这枚币，收取正常费用。已在 Sepolia 测试网上线。
+- 再投入：之后把受保护的资金重新投入这枚币，收取正常费用。已在 Sepolia 测试网和 Solana devnet 上线。
 - 高于底价支付的部分可能会亏掉。
 
 两个选项都可以：把代币与美元稳定币、股票代币或另一种代币配对，并把创建者的费用份额分给其他钱包和持有者，最高 100%。持有者以配对资产领取奖励。
@@ -197,8 +197,8 @@ PoEF 是 Landing Pad 面向可验证市场的研究协议。它由两部分组�
 
 Sepolia 上的测试部署：
 
-- 平台工厂合约：`0xcF174Aa3d919675136490a23a8910E5FBeD13f7d`
-- Solana devnet: `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww`
+- 平台工厂合约：`0x3b827C4cf2FFC7a60F71068Ad8bE9d847d8f7Eef`
+- Solana devnet: `FAnT9DSqQvJ67bzez6zxzwFfCWD9TUjh6EXRJgRT2NyP`
 - 网站：https://landingpad.fun/
 - 代码：https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 

@@ -86,13 +86,13 @@ Chaque jeton choisit l'une des deux options au lancement. Le graphique est le m�
 
 - Pas de plancher : le prix peut tomber à zéro.
 - Démarre vers $4K et finit vers $60K, après environ $13K versés.
-- Disponible dès maintenant sur le réseau de test Sepolia.
+- Disponible dès maintenant sur le réseau de test Sepolia et sur Solana devnet.
 
 **Option 2: Landing Pad.** Un seul prix pour tous jusqu'à $100K, avec un plancher payé d'avance. Puis 200 millions de jetons sur une courbe qui peut atteindre environ $100B.
 
 - Le plancher : tout détenteur peut revendre au prix plancher, à tout moment.
 - La protection est votre choix : mettez de côté 0 %, 30 %, 50 % ou 70 % d'un achat au-dessus du plancher.
-- Réinjecter : remettez plus tard l'argent protégé dans le jeton, avec les frais habituels. Disponible dès maintenant sur le réseau de test Sepolia.
+- Réinjecter : remettez plus tard l'argent protégé dans le jeton, avec les frais habituels. Disponible dès maintenant sur le réseau de test Sepolia et sur Solana devnet.
 - Ce qui est payé au-dessus du plancher peut être perdu.
 
 Dans les deux options : associez le jeton à un stablecoin en dollars, à un jeton d'action ou à un autre jeton, et partagez la part des frais du créateur avec d'autres portefeuilles et avec les détenteurs, jusqu'à 100 %. Les détenteurs réclament leurs récompenses dans l'actif associé.
@@ -197,8 +197,8 @@ Sur le marché de test Sepolia, le lot 8 a passé sept moteurs ; Accountability 
 
 Déploiement de test sur Sepolia :
 
-- Fabrique de la plateforme : `0xcF174Aa3d919675136490a23a8910E5FBeD13f7d`
-- Solana devnet: `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww`
+- Fabrique de la plateforme : `0x3b827C4cf2FFC7a60F71068Ad8bE9d847d8f7Eef`
+- Solana devnet: `FAnT9DSqQvJ67bzez6zxzwFfCWD9TUjh6EXRJgRT2NyP`
 - Site : https://landingpad.fun/
 - Code : https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 
