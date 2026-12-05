@@ -76,6 +76,8 @@ pub enum MathError {
     Overflow,
     /// Protection must be 0%, 30%, 50% or 70%.
     BadProtection,
+    /// A re-inject costs more than the money set aside.
+    NotEnoughProtected,
 }
 
 /// What a holder gets back from `kept` set aside in their name on selling `coins_in` of the `held`
@@ -298,6 +300,18 @@ impl Market {
         next.protected_total = next.protected_total.checked_add(kept).ok_or(MathError::Overflow)?;
         let r = next.apply_buy_inner(q)?;
         next.accounted()?; // everything the vault holds must fit in one u64 (R-18)
+        *self = next;
+        Ok(r)
+    }
+
+    /// Re-inject: a buy paid with money that is already set aside in the vault. The set-aside total goes
+    /// down by what the buy costs, fee included, and the trade is recorded like any other buy. No money
+    /// enters or leaves the vault, so everything it holds stays accounted for.
+    pub fn apply_reinject(&mut self, q: &BuyQuote) -> Result<bool, MathError> {
+        let mut next = *self;
+        next.protected_total = next.protected_total.checked_sub(q.total).ok_or(MathError::NotEnoughProtected)?;
+        let r = next.apply_buy_inner(q)?;
+        next.accounted()?;
         *self = next;
         Ok(r)
     }
@@ -892,6 +906,35 @@ mod protection_tests {
         let (q, kept) = fresh.quote_buy_protected(1_000_000 * COIN, 7_000).unwrap();
         assert_eq!(kept, 0);
         assert_eq!(q, fresh.quote_buy(1_000_000 * COIN).unwrap());
+    }
+
+    #[test]
+    fn reinject_buys_with_set_aside_money_and_keeps_the_books() {
+        let mut m = graduated();
+        let (q, kept) = m.quote_buy_protected(2_000_000 * COIN, 5_000).unwrap();
+        m.apply_buy_protected(&q, kept).unwrap();
+        let held = m.accounted().unwrap();
+        // re-inject part of it: priced and charged like any buy, paid from the set-aside money
+        let r = m.quote_buy(500_000 * COIN).unwrap();
+        assert!(r.total < kept);
+        let mut plain = m;
+        plain.apply_buy(&r).unwrap();
+        let fees_before = m.creator_fees + m.platform_fees;
+        m.apply_reinject(&r).unwrap();
+        assert_eq!(m.protected_total, kept - r.total);
+        assert_eq!(m.accounted().unwrap(), held); // no money entered or left the vault
+        assert_eq!((m.curve_out, m.premium_reserve, m.floor_reserve), (plain.curve_out, plain.premium_reserve, plain.floor_reserve));
+        assert_eq!(m.creator_fees + m.platform_fees, fees_before + r.creator_fee + r.platform_fee); // the normal fee
+        // more than is set aside is refused, and nothing changes
+        let big = m.quote_buy(50_000_000 * COIN).unwrap();
+        assert!(big.total > m.protected_total);
+        let snap = m;
+        assert_eq!(m.apply_reinject(&big), Err(MathError::NotEnoughProtected));
+        assert_eq!(m, snap);
+        // all of what is left can be re-injected down to the last unit the price allows
+        let rest = m.quote_buy(100_000 * COIN).unwrap();
+        m.apply_reinject(&rest).unwrap();
+        assert_eq!(m.accounted().unwrap(), held);
     }
 
     #[test]
