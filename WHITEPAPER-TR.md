@@ -86,7 +86,7 @@ Her coin çıkarılırken iki seçenekten birini seçer. Grafik ikisi için ayn�
 
 - Taban yok: fiyat sıfıra düşebilir.
 - Yaklaşık $4K'da başlar ve yaklaşık $13K ödendikten sonra $60K civarında biter.
-- Sözleşme yazıldı ve test edildi. Henüz bir ağda değil.
+- Artık Sepolia test ağında kullanılabilir.
 
 **Seçenek 2: Landing Pad.** $100K'ya kadar herkese tek fiyat, peşin ödenmiş bir tabanla. Sonra yaklaşık $100B'ye ulaşabilen bir eğride 200 milyon coin.
 

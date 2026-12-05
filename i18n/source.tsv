@@ -126,7 +126,7 @@ z2w3rc	Classic curve
 1e3gary	The pump.fun way: one curve from the first coin and no floor. At the end the coin moves to an open pool.
 oxhjdk	No floor: the price can fall to zero.
 r1wa22	Starts near $4K and ends near $60K, after about $13K paid in.
-wak8y9	Contract written and tested. Not on a network yet.
+tdupku	Live on the Sepolia test network.
 nmx7wq	Option 2
 yzu78v	One price for everyone up to $100K, with a floor paid for in advance. Then 200 million coins on a curve that can reach about $100B.
 ryqei0	The floor: any holder can sell back at the floor price, at any time.

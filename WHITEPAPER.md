@@ -86,7 +86,7 @@ Every coin picks one of two options at launch. The chart is the same for both. A
 
 - No floor: the price can fall to zero.
 - Starts near $4K and ends near $60K, after about $13K paid in.
-- Contract written and tested. Not on a network yet.
+- Live on the Sepolia test network.
 
 **Option 2: Landing Pad.** One price for everyone up to $100K, with a floor paid for in advance. Then 200 million coins on a curve that can reach about $100B.
 

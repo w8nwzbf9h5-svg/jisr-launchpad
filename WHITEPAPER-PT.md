@@ -86,7 +86,7 @@ Cada moeda escolhe uma de duas opções no lançamento. O gráfico é o mesmo pa
 
 - Sem piso: o preço pode cair a zero.
 - Começa perto de $4K e termina perto de $60K, após cerca de $13K pagos.
-- Contrato escrito e testado. Ainda não está em nenhuma rede.
+- Já disponível na rede de testes Sepolia.
 
 **Opção 2: Landing Pad.** Um preço para todos até $100K, com um piso pago antecipadamente. Depois, 200 milhões de moedas em uma curva que pode chegar a cerca de $100B.
 

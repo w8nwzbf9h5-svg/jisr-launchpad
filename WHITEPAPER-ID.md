@@ -86,7 +86,7 @@ Setiap koin memilih satu dari dua pilihan saat diluncurkan. Grafiknya sama untuk
 
 - Tanpa batas bawah: harga bisa jatuh ke nol.
 - Mulai di sekitar $4K dan berakhir di sekitar $60K, setelah sekitar $13K dibayarkan.
-- Kontrak sudah ditulis dan diuji. Belum ada di jaringan mana pun.
+- Sudah tersedia di jaringan uji Sepolia.
 
 **Pilihan 2: Landing Pad.** Satu harga untuk semua hingga $100K, dengan batas bawah yang dibayar di muka. Lalu 200 juta koin di kurva yang bisa mencapai sekitar $100B.
 
