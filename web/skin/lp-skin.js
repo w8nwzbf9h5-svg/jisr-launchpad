@@ -14,7 +14,15 @@
     else if (room >= 170) { img.style.maxWidth = Math.min(room, 380) + "px"; left = c.right + 16; } /* in the margin, right of the column */
     else { img.style.display = "none"; return; }                                    /* never over the title */
     img.style.top = Math.max(0, r.top + window.scrollY - 40) + "px"; img.style.left = Math.max(0, left) + "px"; }
-  function start() { place(); setTimeout(place, 700); }
+  /* menus: each group opens with its own object beside the links */
+  var MENU = ["solana-launch", "guides", "protocol-core", "lpad-coin", "manifesto"];
+  function menus() { var ms = document.querySelectorAll(".top nav .mg-m, .lp-nav .lp-gm"); for (var i = 0; i < ms.length && i < MENU.length; i++) { ms[i].classList.add("lps-m"); ms[i].style.setProperty("--lps-art", 'url("' + base + "art/s/" + MENU[i] + '.webp")'); } }
+  /* home page sections */
+  var SEC = { plans: "economic-model", road: "calendar", vote: "ballot-box", stress: "simulation", proof: "scanner", lifecycle: "launch-platform", today: "research", "try": "solana-launch", airdrop: "lpad-coin", contact: "contact-plane", numbers: "fair-markets", tested: "governance-gavel", econ: "calendar", promo: "lpad-coin" };
+  function sections() { if (!document.getElementById("lpoOrbit")) return; for (var id in SEC) { var s = document.getElementById(id), h = s && s.querySelector("h2"); if (!h || s.querySelector(".lps-sec")) continue; var im = new Image(); im.className = "lps-sec"; im.alt = ""; im.loading = "lazy"; im.src = base + "art/" + SEC[id] + ".webp"; h.parentNode.insertBefore(im, h); } }
+  /* the copy under /next/ says so, and links back to the current site */
+  function badge() { if (!/\/next\//.test(location.pathname)) return; var a = document.createElement("a"); a.className = "lps-next"; a.href = "/"; a.textContent = "New look preview \u00b7 back to the current site"; a.setAttribute("translate", "no"); document.body.appendChild(a); }
+  function start() { place(); setTimeout(place, 700); menus(); setTimeout(menus, 600); sections(); badge(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
   window.addEventListener("load", place); window.addEventListener("resize", place);
 })();
