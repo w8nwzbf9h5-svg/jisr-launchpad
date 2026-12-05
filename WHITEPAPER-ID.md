@@ -86,13 +86,13 @@ Setiap koin memilih satu dari dua pilihan saat diluncurkan. Grafiknya sama untuk
 
 - Tanpa batas bawah: harga bisa jatuh ke nol.
 - Mulai di sekitar $4K dan berakhir di sekitar $60K, setelah sekitar $13K dibayarkan.
-- Sudah tersedia di jaringan uji Sepolia.
+- Sudah tersedia di jaringan uji Sepolia dan di Solana devnet.
 
 **Pilihan 2: Landing Pad.** Satu harga untuk semua hingga $100K, dengan batas bawah yang dibayar di muka. Lalu 200 juta koin di kurva yang bisa mencapai sekitar $100B.
 
 - Batas bawah: setiap pemegang bisa menjual kembali pada harga batas bawah, kapan saja.
 - Perlindungan adalah pilihan Anda: sisihkan 0%, 30%, 50% atau 70% dari pembelian di atas batas bawah.
-- Suntik ulang: masukkan kembali uang yang dilindungi ke koin nanti, dengan biaya normal. Sudah tersedia di jaringan uji Sepolia.
+- Suntik ulang: masukkan kembali uang yang dilindungi ke koin nanti, dengan biaya normal. Sudah tersedia di jaringan uji Sepolia dan di Solana devnet.
 - Yang dibayar di atas batas bawah bisa hilang.
 
 Di kedua opsi: pasangkan koin dengan stablecoin dolar, token saham, atau koin lain, dan bagikan bagian biaya kreator ke dompet lain dan ke para holder, hingga 100%. Holder mengklaim hadiahnya dalam aset pasangan.
@@ -197,8 +197,8 @@ Di pasar uji Sepolia, batch 8 lolos tujuh mesin; Accountability tidak berlaku, k
 
 Pemasangan uji di Sepolia:
 
-- Pabrik platform: `0xcF174Aa3d919675136490a23a8910E5FBeD13f7d`
-- Solana devnet: `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww`
+- Pabrik platform: `0x3b827C4cf2FFC7a60F71068Ad8bE9d847d8f7Eef`
+- Solana devnet: `FAnT9DSqQvJ67bzez6zxzwFfCWD9TUjh6EXRJgRT2NyP`
 - Situs: https://landingpad.fun/
 - Kode: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 

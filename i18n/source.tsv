@@ -151,12 +151,12 @@ z2w3rc	Classic curve
 1e3gary	The pump.fun way: one curve from the first coin and no floor. At the end the coin moves to an open pool.
 oxhjdk	No floor: the price can fall to zero.
 r1wa22	Starts near $4K and ends near $60K, after about $13K paid in.
-tdupku	Live on the Sepolia test network.
+ju546	Live on the Sepolia test network and on Solana devnet.
 nmx7wq	Option 2
 yzu78v	One price for everyone up to $100K, with a floor paid for in advance. Then 200 million coins on a curve that can reach about $100B.
 ryqei0	The floor: any holder can sell back at the floor price, at any time.
 1cwj3aa	Protection is your choice: set aside 0%, 30%, 50% or 70% of a buy above the floor.
-13hf4kr	Re-inject: put protected money back into the coin later, with the normal fee. Live on the Sepolia test network.
+8e04kt	Re-inject: put protected money back into the coin later, with the normal fee. Live on the Sepolia test network and on Solana devnet.
 erlm5c	What is paid above the floor can be lost.
 u3t22y	On both options: pair the coin with a dollar stablecoin, a stock token or another coin, and share the creator's part of the fee with other wallets and with holders, up to 100%. Holders claim their rewards in the pair asset.
 13lecv0	The model, running

@@ -86,13 +86,13 @@ Cada moeda escolhe uma de duas opções no lançamento. O gráfico é o mesmo pa
 
 - Sem piso: o preço pode cair a zero.
 - Começa perto de $4K e termina perto de $60K, após cerca de $13K pagos.
-- Já disponível na rede de testes Sepolia.
+- Já disponível na rede de testes Sepolia e na Solana devnet.
 
 **Opção 2: Landing Pad.** Um preço para todos até $100K, com um piso pago antecipadamente. Depois, 200 milhões de moedas em uma curva que pode chegar a cerca de $100B.
 
 - O piso: qualquer detentor pode vender de volta ao preço do piso, a qualquer momento.
 - A proteção é escolha sua: reserve 0%, 30%, 50% ou 70% de uma compra acima do piso.
-- Reinjetar: coloque o dinheiro protegido de volta na moeda depois, com a taxa normal. Já disponível na rede de testes Sepolia.
+- Reinjetar: coloque o dinheiro protegido de volta na moeda depois, com a taxa normal. Já disponível na rede de testes Sepolia e na Solana devnet.
 - O que é pago acima do piso pode ser perdido.
 
 Nas duas opções: emparelhe a moeda com uma stablecoin em dólar, um token de ação ou outra moeda, e divida a parte da taxa do criador com outras carteiras e com os holders, até 100%. Os holders resgatam as recompensas no ativo emparelhado.
@@ -197,8 +197,8 @@ No mercado de teste da Sepolia, o lote 8 passou em sete motores; Accountability 
 
 Implantação de teste na Sepolia:
 
-- Fábrica da plataforma: `0xcF174Aa3d919675136490a23a8910E5FBeD13f7d`
-- Solana devnet: `9Ns5zaDEQDESF2r1ZkxGTxUkicviLHaQvToqnXQYzzww`
+- Fábrica da plataforma: `0x3b827C4cf2FFC7a60F71068Ad8bE9d847d8f7Eef`
+- Solana devnet: `FAnT9DSqQvJ67bzez6zxzwFfCWD9TUjh6EXRJgRT2NyP`
 - Site: https://landingpad.fun/
 - Código: https://github.com/w8nwzbf9h5-svg/jisr-launchpad
 
