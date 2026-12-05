@@ -50,6 +50,7 @@
     // optional protection (draft proposal): only on markets whose network config sets "protection"
     "function buyProtected(uint256 coinsOut, uint256 protectBps, uint256 maxStableIn, uint256 deadline) returns (uint256, uint256)",
     "function protectedOf(address) view returns (uint256)",
+    "function reinject(uint256 coinsOut, uint256 maxProtectedIn, uint256 deadline) returns (uint256)",
     "function uncappedOf(address) view returns (uint256)",
     "function protectionReturnFor(address holder, uint256 coinsIn) view returns (uint256)",
     "function reclaimProtection(address to) returns (uint256)",
@@ -759,7 +760,54 @@
     if (!S.account) { btn.textContent = "Connect wallet"; btn.dataset.act = "connect"; btn.disabled = false; }
     else if (!S.signer) { btn.textContent = "Switch wallet to " + S.cfg.name; btn.dataset.act = "connect"; btn.disabled = false; }
     else btn.disabled = !r.ok || S.busy;
+    reinjectCard().catch(() => {});
   }
+
+  /* ---------- re-inject: buy with the money set aside in your name ----------
+     A normal buy at the current price, with the normal fee, paid from the set-aside balance. The coins it
+     buys are ordinary coins: they count toward the wallet limit and are not protected. Shown only on a
+     market whose contract has the function. */
+  const REINJECT_SEL = "5330f81c", reinjHas = {};
+  async function hasReinject(addr) { if (!(addr in reinjHas)) { try { reinjHas[addr] = (await S.ro.getCode(addr)).toLowerCase().includes(REINJECT_SEL); } catch (e) { return false; } } return reinjHas[addr]; }
+  function reinjectPlan(m, pct) {
+    const budget = m.kept * BigInt(pct) / 100n, room = MAX_WALLET + (m.uncapped || 0n) - (m.held || 0n);
+    const coins = room > 0n ? coinsUpTo(m, budget, room, 0) : 0n;
+    if (coins <= 0n) return { coins: 0n, room };
+    const q = quoteBuy(m, coins); return { coins, q, room, left: m.kept - q.total };
+  }
+  async function reinjectCard() {
+    const host = $("#quote"), m = S.m; let box = $("#reinj");
+    if (!host || !m || !S.account || !S.cfg.protection || !(m.kept > 0n) || !(await hasReinject(m.marketAddr))) { if (box) box.remove(); return; }
+    if (!box) { box = document.createElement("div"); box.id = "reinj"; box.className = "quote num"; box.style.marginTop = "12px"; host.parentNode.insertBefore(box, host.nextSibling); }
+    const pct = S.reinjPct || 50, r = reinjectPlan(m, pct);
+    const pick = [25, 50, 100].map(v => '<button type="button" class="btn' + (v === pct ? " primary" : "") + '" data-reinj-pct="' + v + '">' + v + "%</button>").join(" ");
+    box.innerHTML = '<div class="kv"><span>Set aside in your name</span><b>' + fUsd(m.kept) + "</b></div>" +
+      '<div class="sub">Re-inject: put part of it back into this coin as a normal buy at the current price.</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">' + pick + "</div>" +
+      (r.coins > 0n
+        ? '<div class="kv"><span>Coins you receive</span><b>' + fTok(r.coins) + " " + esc(m.symbol) + "</b></div>" +
+          '<div class="kv"><span>Paid from your set-aside money, fee included</span><b>' + fUsd(r.q.total) + "</b></div>" +
+          '<div class="kv"><span>Fee (' + (Number(feeOf(m).fee) / 100).toFixed(2) + '%)</span><b>' + fUsd(r.q.creatorFee + r.q.platformFee + r.q.communityFee) + "</b></div>" +
+          '<div class="kv"><span>Still set aside after this</span><b>' + fUsd(r.left) + "</b></div>" +
+          '<div class="flag">These coins are not protected. If others sell before you, you can lose what they cost above the floor. They count toward the 2.5% wallet limit.</div>' +
+          '<button type="button" class="btn primary" data-reinj-go="1"' + (S.busy || !S.signer ? " disabled" : "") + ">Re-inject " + fUsd(r.q.total) + "</button>"
+        : '<div class="warn">' + (r.room <= 0n ? "This wallet is at the 2.5% limit for ordinary coins, so nothing can be re-injected now." : "That amount is too small to buy a coin.") + "</div>");
+  }
+  async function reinjectGo() {
+    const m = S.m; if (!m || S.busy) return; const r = reinjectPlan(m, S.reinjPct || 50); if (!(r.coins > 0n)) return;
+    S.busy = true;
+    try {
+      const mk = new ethers.Contract(m.marketAddr, MARKET_ABI, S.signer), most = slipUp(r.q.total) > m.kept ? m.kept : slipUp(r.q.total);
+      toast("Confirm the re-inject in your wallet…", 60000);
+      const tx = await mk.reinject(r.coins, most, deadline());
+      toast("Re-injecting… waiting for the network.", 60000); await tx.wait();
+      toast("Re-injected: " + fTok(r.coins) + " " + m.symbol + " bought with your set-aside money.");
+    } catch (e) { toast(explain(e), 9000); }
+    S.busy = false; await refresh();
+  }
+  document.addEventListener("click", e => {
+    const t = e.target.closest && e.target.closest("[data-reinj-pct],[data-reinj-go]"); if (!t) return;
+    if (t.dataset.reinjPct) { S.reinjPct = Number(t.dataset.reinjPct); reinjectCard().catch(() => {}); } else reinjectGo();
+  });
 
   /* ---------- transactions ---------- */
   /* ---------- selling here, receiving on another network (Circle CCTP) ---------- */
