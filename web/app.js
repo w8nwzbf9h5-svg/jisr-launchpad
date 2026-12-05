@@ -4,6 +4,8 @@
   "use strict";
   const { ethers } = window;
   const CFG = window.JISR_CONFIG;
+  // Text helper: the site translator when it is loaded, plain {name} filling otherwise
+  const tr = (window.JISR_I18N && window.JISR_I18N.t) || ((text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) : text));
 
   const E18 = 10n ** 18n, SCALE = 10n ** 36n, BPS = 10000n;
   const TOTAL = 1_000_000_000n * E18, SALE = 800_000_000n * E18, CURVE = 200_000_000n * E18, CURVE_MAX = 190_000_000n * E18;
@@ -12,6 +14,7 @@
   const FEE0 = 500n, CREATOR0 = 100n, PLATFORM0 = 200n;
   const FEE_CACHE = {};
   const feeOf = (m) => (m && m.fee) || { fee: FEE0, creator: CREATOR0, platform: PLATFORM0 };
+  const pctOf = (bps) => (Number(bps) / 100).toString();
 
   const FACTORY_ABI = [
     "function coinCount() view returns (uint256)",
@@ -617,8 +620,8 @@
           '<p class="note">The contract that holds this reserve has no owner and no withdrawal function. <span class="addr">' + esc(m.marketAddr) + "</span></p></div></div>" +
         '<div class="card" id="poefCard"><span class="label">Independent check, PoEF</span>' + poefHtml(m) + "</div>" +
         '<div class="card"><span class="label">Fees waiting</span>' +
-          '<div class="kv"><span>Creator, 1%</span><b class="num">' + fUsd(m.creatorFees) + "</b></div>" +
-          '<div class="kv"><span>Launchpad, 2%</span><b class="num">' + fUsd(m.platformFees) + "</b></div>" +
+          '<div class="kv"><span>Creator, ' + pctOf(feeOf(m).creator) + '%</span><b class="num">' + fUsd(m.creatorFees) + "</b></div>" +
+          '<div class="kv"><span>Launchpad, ' + pctOf(feeOf(m).platform) + '%</span><b class="num">' + fUsd(m.platformFees) + "</b></div>" +
           '<div class="chips" style="margin-top:8px"><button class="chip sm" data-act="claimCreator"' + (m.creatorFees === 0n ? " disabled" : "") + '>Pay the creator</button><button class="chip sm" data-act="sweepPlatform"' + (m.platformFees === 0n ? " disabled" : "") + ">Pay the launchpad</button></div>" +
           '<p class="note">Every trade pays the fees out automatically. A fee waits here only when its wallet could not receive it at that moment; then anyone can press Pay, and the money can only go to the creator and to the launchpad wallet.</p></div>' +
         '<div class="card"><span class="label">Latest trades</span><div class="trades">' +
