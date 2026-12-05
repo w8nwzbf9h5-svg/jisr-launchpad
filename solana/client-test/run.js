@@ -303,6 +303,25 @@ function raise(n) {
     step("transfer check: wallet-to-wallet transfers stop at 2.5%, enforced by the Token-2022 hook");
   }
 
+  // re-inject: the money set aside in carol's name buys coins at the current price; no stablecoin moves
+  {
+    m = await market(coin);
+    const pa = await J.getProtectionAccount(conn, programId, coin, carol.publicKey), rq = J.quoteBuy(m, M), was = await bal(carol, coin);
+    assert(pa.amount >= rq.total, "the set-aside money covers the re-inject");
+    assert.equal(J.reinjectCoins(m, rq.total, pa.reinjected), M, "the page finds the coins a set-aside budget buys");
+    await fails(send(J.reinjectIxs(programId, carol.publicKey, coin, M, rq.total - 1n), carol), "a re-inject past the buyer's limit");
+    await fails(send(J.reinjectIxs(programId, bob.publicKey, coin, M, rq.total), bob), "a re-inject by a wallet with nothing set aside");
+    await send(J.reinjectIxs(programId, carol.publicKey, coin, M, rq.total), carol);
+    const now = await bal(carol, coin), pb = await J.getProtectionAccount(conn, programId, coin, carol.publicKey), after2 = await market(coin);
+    assert.equal(now.coin - was.coin, M, "the re-injected coins arrive");
+    assert.equal(now.stable, was.stable, "a re-inject takes nothing from the wallet");
+    assert.equal(pa.amount - pb.amount, rq.total, "the set-aside money paid the price and the fee");
+    assert.equal(pb.reinjected, M, "the account counts the coins bought by re-inject");
+    assert.equal(m.protectedTotal - after2.protectedTotal, rq.total);
+    assert.equal(after2.curveOut - m.curveOut, M, "recorded like any other buy");
+    step("re-inject: set-aside money buys coins at the current price with the normal fee, and no stablecoin moves");
+  }
+
   // launch rules: the creator's own wallet may buy, but sells and moves nothing in the first 30 days
   if (J.hookProgram()) {
     await dollars(creator, 200000n * U);

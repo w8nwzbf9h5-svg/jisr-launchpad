@@ -221,6 +221,40 @@ const types = { ".html": "text/html", ".css": "text/css", ".js": "application/ja
     assert.deepEqual(errors, [], "the page threw errors: " + errors.join(" | "));
     step("admin card: bad addresses refused, the role moves only when the named wallet accepts, the platform wallet changes");
 
+    // 8b. re-inject from the page: on a coin somebody else launched, this wallet buys the whole sale and a little of
+    // the curve with 30% set aside (sent from this script), then opens the coin and re-injects from the card
+    J.setCurveVersion(3);
+    const maker = web3.Keypair.generate();
+    await fund(maker.publicKey, 2);
+    const count = (await J.getConfig(conn, programId)).coinCount;
+    const made = J.createCoinIxs(programId, maker.publicKey, cfg.stableMint, count, "Refill", "RFL", J.packMeta({ description: "Re-inject page test." }), J.metadataUri("https://meta.example", J.marketAddress(programId, J.coinMintAddress(programId, count))));
+    await fund(wallet.publicKey, 1);
+    await sendAs(maker, made.ixs);
+    await sendAs(wallet, J.testDollarFaucetIxs(wallet.publicKey, wallet.publicKey, 200000n * 1000000n), [J.TEST_DOLLAR.faucetKey()]);
+    const firstBuy = J.SALE_SUPPLY + 1000000n * J.COIN, pq = J.quoteBuyProtected(await J.getMarket(conn, programId, made.coinMint), firstBuy, 3000);
+    await sendAs(wallet, J.buyProtectedIxs(programId, wallet.publicKey, cfg.stableMint, made.coinMint, firstBuy, 3000, pq.total));
+    const setAside = await J.getProtectionAccount(conn, programId, made.coinMint, wallet.publicKey);
+    assert.deepEqual([setAside.amount, setAside.reinjected].map(String), [String(pq.kept), "0"]);
+    settings.reinject = true;
+    await page.goto("about:blank");
+    await page.goto("http://localhost:4196/solana.html#coin/" + made.coinMint.toBase58(), { waitUntil: "networkidle2" });
+    await has("#v-coin", "Refill");
+    await click("[data-act=connect]");
+    await has("#reinjCard", "Set aside in your name");
+    await click('[data-act=reinjPct][data-v="25"]');
+    await has("#reinjCard", "25.00M");
+    await has("#reinjCard", "not protected");
+    const dollarsWas = (await J.getBalances(conn, wallet.publicKey, cfg.stableMint, made.coinMint)).stable;
+    await click("[data-act=reinject]"); await toast("Re-injected: 25.00M"); await idle();
+    const spent = await J.getProtectionAccount(conn, programId, made.coinMint, wallet.publicKey), nowBal = await J.getBalances(conn, wallet.publicKey, cfg.stableMint, made.coinMint);
+    assert.equal(spent.reinjected, J.MAX_WALLET, "the card bought 2.5% of the supply, the most re-inject allows");
+    assert(spent.amount < setAside.amount && spent.amount > 0n, "paid from the set-aside money");
+    assert.equal(nowBal.stable, dollarsWas, "nothing left the wallet");
+    assert.equal(nowBal.coin, firstBuy + J.MAX_WALLET);
+    await has("#reinjCard", "already re-injected 2.5%");
+    assert.deepEqual(errors, [], "the page threw errors: " + errors.join(" | "));
+    step("re-inject from the page: the card buys coins with the set-aside money, nothing leaves the wallet, and it stops at 2.5% of the supply");
+
     // 9. the same page set for the real network: no test money, no free SOL, no setup buttons
     Object.assign(settings, { name: "Solana", test: false });
     await page.goto("about:blank");

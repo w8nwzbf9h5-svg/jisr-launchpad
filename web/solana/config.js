@@ -4,8 +4,9 @@
 //   mainnet  the real network. It is switched on by putting the program's address in programId below,
 //            after the deployment job (.github/workflows/solana-mainnet.yml) has run.
 //
-// The page opens the real network once it has a program there, and devnet until then.
-// solana.html?net=devnet or ?net=mainnet chooses one by hand.
+// The page opens the real network once it has a program there, and until then the newest devnet build
+// (devnet7: both options, with re-inject). solana.html?net=devnet5 or ?net=mainnet chooses one by hand;
+// the older devnet builds stay reachable the same way.
 //
 // rpcUrl is the endpoint the page reads from and sends through. The public endpoints are rate-limited;
 // for the real network use your own provider's address.
@@ -58,6 +59,16 @@
       metadataBase: "https://landingpad.fun/meta",
       feeHelperSeed: "064291e20f163c014a27b8e346d730d9d73d4d8c55365839b7b563c6f602c19f"
     },
+    // Deployment 17 (2026-12-05): deployment 16 plus re-inject (money set aside by a protected buy can buy coins at the
+    // current price). The classic-curve program (option 1, the pump.fun curve, paid in SOL) is deployed beside it:
+    // casinoProgramId, used by solana-classic.html. Test build, not yet reviewed.
+    devnet7: {
+      name: "Solana devnet · newest test build", rpcUrl: "https://api.devnet.solana.com", readCache: true, explorer: "https://explorer.solana.com", clusterParam: "?cluster=devnet",
+      programId: "FAnT9DSqQvJ67bzez6zxzwFfCWD9TUjh6EXRJgRT2NyP", hookProgramId: "HKZU9Qvzgp6ZjBVCFWrNeQiFZjDppoVuyQA42C23q9rj", casinoProgramId: "LfTPWrCCk3iyXr9YsPu2a8YoUSJcxHVwiKb6dWQB73a",
+      test: true, feeBps: 125, protection: true, curveVersion: 3, stamps: true, settableFees: true, lane: true, reinject: true,
+      metadataBase: "https://landingpad.fun/meta",
+      feeHelperSeed: "064291e20f163c014a27b8e346d730d9d73d4d8c55365839b7b563c6f602c19f"
+    },
     mainnet: {
       name: "Solana", rpcUrl: "https://api.mainnet-beta.solana.com", explorer: "https://explorer.solana.com", clusterParam: "",
       // Release 1, deployed by .github/workflows/solana-mainnet.yml: fill in programId and hookProgramId from that run.
@@ -70,12 +81,14 @@
   };
   let asked = "";
   try { asked = new URLSearchParams(location.search).get("net") || ""; } catch (_) { asked = ""; }
-  const key = networks[asked] ? asked : networks.mainnet.programId ? "mainnet" : "devnet";
-  const other = key === "mainnet" ? "devnet" : "mainnet";
-  const peers = { devnet: { key: "devnet5", label: "Try the newest build (Token-2022, plan 3 curve)" }, devnet3: { key: "devnet5", label: "Try the newest build (Token-2022)" }, devnet4: { key: "devnet5", label: "Try the newest build" }, devnet5: { key: "devnet6", label: "Try the fair lane (batch trading)" }, devnet6: { key: "devnet5", label: "Back to the newest build" } };
+  const key = networks[asked] ? asked : networks.mainnet.programId ? "mainnet" : "devnet7";
+  const other = key === "mainnet" ? "devnet7" : "mainnet";
+  const peers = { devnet: { key: "devnet5", label: "Try the newest build (Token-2022, plan 3 curve)" }, devnet3: { key: "devnet5", label: "Try the newest build (Token-2022)" }, devnet4: { key: "devnet5", label: "Try the newest build" }, devnet5: { key: "devnet7", label: "Try the newest test build (re-inject, fair lane)" }, devnet6: { key: "devnet7", label: "Try the newest test build (re-inject)" }, devnet7: { key: "devnet5", label: "Open the build that matches release 1" } };
   const peer = peers[key] && networks[peers[key].key].programId ? peers[key] : null;
   // every program on the same cluster as the chosen network, the chosen one first: the charts and the coin count cover them all
   const programs = Object.keys(networks).filter((k) => networks[k].programId && networks[k].rpcUrl === networks[key].rpcUrl).sort((a, b) => (b === key) - (a === key))
     .map((k) => ({ key: k, name: networks[k].name, programId: networks[k].programId, curveVersion: networks[k].curveVersion === 3 ? 3 : 1, feeBps: networks[k].feeBps || 500, hookProgramId: networks[k].hookProgramId || "" }));
-  window.JISR_SOLANA = Object.assign({ key, peer, programs, other: networks[other].programId || asked ? { key: other, name: networks[other].name } : null }, networks[key]);
+  // the classic-curve program is separate from the Landing Pad program: every network on a cluster shares the one deployed there
+  const casino = networks[key].casinoProgramId || (Object.keys(networks).map((k) => networks[k]).find((n) => n.casinoProgramId && n.rpcUrl === networks[key].rpcUrl) || {}).casinoProgramId || "";
+  window.JISR_SOLANA = Object.assign({ key, peer, programs, casinoProgramId: casino, other: networks[other].programId || asked ? { key: other, name: networks[other].name } : null }, networks[key], casino ? { casinoProgramId: casino } : {});
 })();

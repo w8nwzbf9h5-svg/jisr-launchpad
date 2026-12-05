@@ -1,0 +1,75 @@
+# A short check of a fresh deployment on Solana devnet: re-inject on the Landing Pad program and a launch,
+# a buy, a sale and a fee collection on the classic-curve program, each compared with the pages' own
+# arithmetic (solana/client-test/devnet-check.js). Test money only, paid by the public devnet deployer.
+# Start it from the Actions tab, or by adding a line to solana/devnet-check.txt:
+#   <program address> <transfer-check program address> <classic-curve program address or ->
+name: Devnet check of a deployment
+
+on:
+  push:
+    branches: [main]
+    paths: ["solana/devnet-check.txt"]
+  workflow_dispatch:
+    inputs:
+      program_id:
+        description: "Landing Pad program address on devnet (empty to skip)"
+        default: ""
+      hook_program_id:
+        description: "Transfer-check program address"
+        default: ""
+      casino_program_id:
+        description: "Classic-curve program address on devnet (empty to skip)"
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devnet-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Check the deployment
+        env:
+          IN_PROGRAM: ${{ inputs.program_id }}
+          IN_HOOK: ${{ inputs.hook_program_id }}
+          IN_CASINO: ${{ inputs.casino_program_id }}
+          OUT: devnet-check.json
+          RPC_URL: ${{ secrets.SOLANA_DEVNET_RPC }}
+          GAP_MS: ${{ secrets.SOLANA_DEVNET_RPC != '' && '40' || '250' }}
+        run: |
+          [ -n "$RPC_URL" ] || unset RPC_URL
+          if [ -n "$IN_PROGRAM$IN_CASINO" ]; then
+            PROGRAM_ID="$IN_PROGRAM"; HOOK_PROGRAM_ID="$IN_HOOK"; CASINO_PROGRAM_ID="$IN_CASINO"
+          else
+            # the last line of the file that is not empty and not a comment
+            read -r PROGRAM_ID HOOK_PROGRAM_ID CASINO_PROGRAM_ID _ <<< "$(grep -v '^#' solana/devnet-check.txt | grep -v '^[[:space:]]*$' | tail -1)"
+          fi
+          [ "$PROGRAM_ID" = "-" ] && PROGRAM_ID=""
+          [ "$CASINO_PROGRAM_ID" = "-" ] && CASINO_PROGRAM_ID=""
+          export PROGRAM_ID HOOK_PROGRAM_ID CASINO_PROGRAM_ID
+          echo "Landing Pad program: ${PROGRAM_ID:-skipped}; classic-curve program: ${CASINO_PROGRAM_ID:-skipped}"
+          node scripts/devnet-deployer.js /tmp/deployer.json
+          DEPLOYER_KEY=/tmp/deployer.json node solana/client-test/devnet-check.js
+      - name: Summary
+        if: always()
+        run: |
+          if [ -f devnet-check.json ]; then
+            { echo "### Devnet check"; echo ""; echo '```json'; cat devnet-check.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          rm -f /tmp/deployer.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: devnet-check
+          path: devnet-check.json
+          if-no-files-found: ignore

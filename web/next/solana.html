@@ -23,6 +23,7 @@
 .photo-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .photo-row .ava img{width:100%;height:100%;object-fit:cover}
 .photo-link{margin-top:8px}
+.lopts a.lopt{text-decoration:none}
 .netlabel{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap}
 </style>
 <meta name="description" content="Launch and trade test coins on Solana devnet with Landing Pad: one fixed price, a reserve-backed floor, sell back at any time. Public test with test money.">
@@ -62,6 +63,10 @@
     <h1>Launch a coin with a floor that is <em>covered 100%.</em></h1>
     <p>Every coin is sold at one fixed price, and the money stays in a reserve that nobody can withdraw. Any holder can sell back at the floor price at any time.</p>
     <div class="cta"><button class="btn primary" data-act="nav" data-v="launch">Launch a coin</button><a class="btn" href="whitepaper.html">How it works</a></div>
+  <div class="lopts" role="group" aria-label="Launch option">
+    <a class="lopt" href="solana-classic.html" data-classic><small>Option 1</small><b>Classic curve</b><span>The pump.fun way: one curve from the first coin, paid in SOL, no floor, then an open pool.</span></a>
+    <a class="lopt on" href="solana.html" data-pad aria-current="page"><small>Option 2</small><b>Landing Pad</b><span>One price to $100K with a floor, then a curve to about $100B. Optional protection and re-inject.</span></a>
+  </div>
     <div class="spec">
       <div><span class="label">Sale price</span><strong>Fixed, $100K market cap</strong><small>Same price for everyone. No early discount.</small></div>
       <div><span class="label">Trading fee</span><strong>1.25% per trade</strong><small>Creator 0.30 · floor reserve 0.45 · launchpad 0.50. Test markets made before 3 December charge 5%.</small></div>
@@ -86,6 +91,10 @@
   <div class="page">
     <h1>Launch a coin</h1>
     <p>Every coin launches on the same terms, so buyers know what they are getting. You choose the name, the picture and the links. Launching sends one transaction from your wallet.</p>
+  <div class="lopts" role="group" aria-label="Launch option">
+    <a class="lopt" href="solana-classic.html" data-classic><small>Option 1</small><b>Classic curve</b><span>The pump.fun way: one curve from the first coin, paid in SOL, no floor, then an open pool.</span></a>
+    <a class="lopt on" href="solana.html" data-pad aria-current="page"><small>Option 2</small><b>Landing Pad</b><span>One price to $100K with a floor, then a curve to about $100B. Optional protection and re-inject.</span></a>
+  </div>
     <div class="lgrid">
       <div class="form card">
         <div class="field"><label for="lName">Coin name</label><input type="text" id="lName" maxlength="32" placeholder="Desert Rocket" autocomplete="off"></div>
@@ -126,11 +135,11 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="../vendor/solana-web3.iife.min.js?v=ecfdbe55"></script>
-<script src="../solana/config.js?v=d67e5190"></script>
-<script src="../solana/jisr-solana.js?v=0352570d"></script>
+<script src="../solana/config.js?v=15b0c0f9"></script>
+<script src="../solana/jisr-solana.js?v=44a9b0c6"></script>
 <script src="../solana/fairness.js?v=05b48264"></script>
 <script src="../solana/risk.js?v=90d36345"></script>
-<script src="../solana/app.js?v=69b9ac52"></script>
+<script src="../solana/app.js?v=ba98414d"></script>
 <script src="visits.js?v=04b65a9c" defer></script>
 <script src="mc.js" defer></script>
 <p id="rights-notice" style="margin:0;padding:14px 20px;font:13px/1.5 system-ui,sans-serif;color:#9fb2c8;background:#08111e;border-top:1px solid #1f3350;text-align:center">© 2026 Landing Pad. All rights reserved. This site and the PoEF study (its text, method descriptions, figures, data and results) are proprietary, protected works. No licence is granted. Copying, republishing, reusing or building on any part of them without prior written permission is prohibited, and whoever does so bears legal responsibility.</p>

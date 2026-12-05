@@ -91,7 +91,7 @@
               usd: /usd/i.test(stableName) || SOL.test !== false, unit: stableName, sale, floor, sold, graduated: m.graduated, price: Number(J.currentPrice(m)) / scale,
               reserve: Number(m.floorReserve + m.premiumReserve) / unit, owed: sold * floor, creator: m.creator.toBase58(), coinAddr: mint, marketAddr: m.address.toBase58(),
               curve: pr.curveVersion, stable, dec,
-              trade: "solana.html" + (pr.key && pr.key !== "devnet" ? "?net=" + pr.key : "") + "#coin/" + mint, addrUrl: (a) => ex("address", a), txUrl: (t) => ex("tx", t), created: null
+              trade: "solana.html" + (pr.key ? "?net=" + pr.key : "") + "#coin/" + mint, addrUrl: (a) => ex("address", a), txUrl: (t) => ex("tx", t), created: null
             });
           });
         } finally { if (J.setFees) J.setFees(SOL.feeBps || 500); if (J.setCurveVersion) J.setCurveVersion(SOL.curveVersion); if (J.setHookProgram) J.setHookProgram(SOL.hookProgramId || null); }

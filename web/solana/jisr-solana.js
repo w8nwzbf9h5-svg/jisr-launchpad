@@ -170,6 +170,12 @@
     if (!info || !info.owner.equals(programId)) return 0n;
     try { return decodeProtection(info.data).amount; } catch (_) { return 0n; }
   }
+  /* The same account in full: the money set aside and the coins already bought with it by re-inject. */
+  async function getProtectionAccount(conn, programId, coinMint, owner) {
+    const info = await conn.getAccountInfo(protectionAddress(programId, marketAddress(programId, coinMint), owner));
+    if (!info || !info.owner.equals(programId)) return { amount: 0n, reinjected: 0n };
+    try { const p = decodeProtection(info.data); return { amount: p.amount, reinjected: p.reinjected }; } catch (_) { return { amount: 0n, reinjected: 0n }; }
+  }
   const ata = (owner, mint, tokenProgram) => pda([owner.toBytes(), (tokenProgram || TOKEN_PROGRAM).toBytes(), mint.toBytes()], ATA_PROGRAM);
   /* A wallet's account for a coin (Token-2022 when the program has the transfer hook). */
   const coinAta = (owner, coinMint) => ata(owner, coinMint, coinTokenProgram());
@@ -182,7 +188,7 @@
     propose_admin: [121, 214, 199, 212, 87, 39, 117, 234], set_fees: [137, 178, 49, 58, 0, 245, 242, 190], set_promotion: [143, 85, 122, 50, 110, 153, 239, 102], accept_admin: [112, 42, 45, 90, 116, 181, 13, 170],
     create_coin: [208, 85, 34, 37, 235, 182, 111, 78], buy: [102, 6, 61, 18, 1, 218, 235, 234], sell: [51, 230, 133, 164, 1, 127, 131, 173],
     claim_creator_fees: [0, 23, 125, 234, 156, 118, 134, 89], sweep_platform_fees: [190, 168, 25, 182, 75, 123, 135, 189], reinforce: [254, 170, 163, 213, 240, 38, 189, 205],
-    buy_protected: [7, 97, 46, 240, 88, 144, 191, 88], sell_protected: [33, 1, 6, 27, 110, 5, 98, 127], reclaim_protection: [64, 14, 172, 171, 78, 11, 194, 60],
+    buy_protected: [7, 97, 46, 240, 88, 144, 191, 88], sell_protected: [33, 1, 6, 27, 110, 5, 98, 127], reclaim_protection: [64, 14, 172, 171, 78, 11, 194, 60], reinject: [227, 120, 98, 144, 13, 97, 94, 130],
     lane_order_buy: [168, 113, 167, 60, 92, 47, 83, 21], lane_order_sell: [129, 135, 103, 77, 130, 206, 103, 241], lane_settle: [78, 127, 137, 197, 254, 5, 93, 107],
     lane_claim: [171, 20, 65, 194, 193, 230, 184, 209], lane_withdraw: [248, 15, 101, 53, 162, 173, 44, 48],
     LaneBatch: [39, 39, 177, 119, 4, 84, 144, 121], LaneAccount: [157, 252, 80, 14, 250, 113, 49, 121],
@@ -228,7 +234,10 @@
   }
   function decodeProtection(data) {
     const r = reader(data, "Protection");
-    return { owner: r.key(), market: r.key(), amount: r.u64(), bump: r.u8() };
+    const p = { owner: r.key(), market: r.key(), amount: r.u64(), bump: r.u8() };
+    // coins bought by re-inject so far (builds that have re-inject); older accounts end before it
+    p.reinjected = r.left() >= 8 ? r.u64() : 0n;
+    return p;
   }
   /* Token account: the amount is the 8 bytes at offset 64. A missing account holds nothing. */
   const tokenAmount = (info) => info && info.data && info.data.length >= 72 ? new DataView(info.data.buffer, info.data.byteOffset, info.data.byteLength).getBigUint64(64, true) : 0n;
@@ -409,6 +418,21 @@
       ].concat(hookKeys(coinMint), [meta(TOKEN_PROGRAM)], stampKeys(programId, coinMint, seller, false)), [le8(coinsIn), le8(minStableOut)])
     ];
   }
+  /* Re-inject: buy `coinsOut` coins with money already set aside in the buyer's name. A normal buy at the current
+     price with the normal fee; no stablecoin moves. `maxProtectedIn` is the most set-aside money to spend. */
+  function reinjectIxs(programId, buyer, coinMint, coinsOut, maxProtectedIn) {
+    const market = marketAddress(programId, coinMint);
+    return [
+      ensureCoinAtaIx(buyer, buyer, coinMint),
+      ix(programId, "reinject", [
+        meta(buyer, true, true), meta(configAddress(programId)), meta(market, true), meta(protectionAddress(programId, market, buyer), true),
+        meta(coinAta(market, coinMint), true), meta(coinAta(buyer, coinMint), true)
+      ].concat(hookKeys(coinMint), [meta(SystemProgram.programId)], stampKeys(programId, coinMint, buyer, true)), [le8(coinsOut), le8(maxProtectedIn)])
+    ];
+  }
+  /* The most coins a re-inject of `budget` buys: a plain buy, and at most 2.5% of supply over the life of the
+     protection account (`reinjected` is what was bought this way before). */
+  const reinjectCoins = (m, budget, reinjected) => coinsForBudgetUpTo(m, budget, MAX_WALLET - (reinjected || 0n), 0);
   /* Plan 2: take back everything set aside, once the wallet holds none of the coin. */
   function reclaimProtectionIxs(programId, owner, stableMint, coinMint) {
     const market = marketAddress(programId, coinMint);
@@ -602,7 +626,7 @@
   return {
     TOKEN_PROGRAM, TOKEN_2022, ATA_PROGRAM, METADATA_PROGRAM, setHookProgram, setStamps, stampAddress, hookProgram, coinTokenProgram, coinAta, extraMetasAddress, ensureCoinAtaIx, coinTransferIx, decodeTokenMetadata, getCoinMetadata, MAX_METADATA_URI, COIN, COIN_DECIMALS, TOTAL_SUPPLY, SALE_SUPPLY, CURVE_SUPPLY, CURVE_MAX, MAX_WALLET, PRICE_SCALE, MAX_URI_BYTES: 400,
     quoteBuy, quoteBuyProtected, protectionReturn, buyImpact, safeParts, quoteSell, coinsForBudget, currentPrice, marketCap, outstanding,
-    configAddress, coinMintAddress, marketAddress, protectionAddress, getProtection, decodeProtection, metadataAddress, metadataUri, ata,
+    configAddress, coinMintAddress, marketAddress, protectionAddress, getProtection, getProtectionAccount, reinjectIxs, reinjectCoins, decodeProtection, metadataAddress, metadataUri, ata,
     decodeConfig, decodeMarket, decodeMint, decodeMetadata, tokenAmount, getConfig, getMarkets, getMarket, getBalances,
     LANE_WINDOW, LANE_MAX, laneBatchAddress, laneVaultAddress, laneAccountAddress, laneBatchNow, decodeLaneBatch, decodeLaneAccount, laneDisplaced, laneOrderBuyIxs, laneOrderSellIxs, laneSettleIxs, laneClaimIxs, laneWithdrawIxs,
     ensureAtaIx, initializeIx, setPlatformWalletIx, setFeesIx, setPromotionIx, proposeAdminIx, acceptAdminIx, createCoinIxs, buyIxs, sellIxs, buyProtectedIxs, sellProtectedIxs, reclaimProtectionIxs, claimCreatorFeesIxs, sweepPlatformFeesIxs, readyPayoutIxs, reinforceIx,

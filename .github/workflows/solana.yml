@@ -65,19 +65,25 @@ jobs:
           PROGRAM_ID=$(grep -oP 'declare_id!\("\K[^"]+' solana/programs/jisr/src/lib.rs)
           HOOK_PROGRAM_ID=$(grep -oP 'declare_id!\("\K[^"]+' solana/programs/jisr-hook/src/lib.rs)
           export HOOK_PROGRAM_ID
+          CASINO_PROGRAM_ID=$(grep -oP 'declare_id!\("\K[^"]+' solana/programs/jisr-casino/src/lib.rs)
+          export CASINO_PROGRAM_ID
           fresh_node() {
             pkill -f solana-test-validator || true
             sleep 3
             solana-test-validator --reset --quiet --ledger /tmp/jisr-ledger --bpf-program "$PROGRAM_ID" solana/target/deploy/jisr.so --bpf-program "$HOOK_PROGRAM_ID" solana/target/deploy/jisr_hook.so \
+              --bpf-program "$CASINO_PROGRAM_ID" solana/target/deploy/jisr_casino.so \
               --bpf-program metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s solana/programs/jisr/tests/fixtures/mpl_token_metadata.so > /tmp/validator.log 2>&1 &
           }
           npm install --no-save --no-package-lock --no-audit --no-fund @solana/web3.js@1
           node metadata-service/test.mjs
           node rpc-cache/test.mjs
           fresh_node
+          # the classic-curve program first: its test is short
+          node solana/client-test/casino.js || { echo "--- node log ---"; tail -40 /tmp/validator.log; exit 1; }
           PROGRAM_ID="$PROGRAM_ID" node solana/client-test/run.js || { echo "--- node log ---"; tail -40 /tmp/validator.log; exit 1; }
           fresh_node
           PROGRAM_ID="$PROGRAM_ID" node solana/client-test/page.js || { echo "--- node log ---"; tail -40 /tmp/validator.log; exit 1; }
+          node solana/client-test/casino-page.js || { echo "--- node log ---"; tail -40 /tmp/validator.log; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: jisr-solana-program
