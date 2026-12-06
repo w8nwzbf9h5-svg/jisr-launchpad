@@ -899,3 +899,12 @@ nav a.nav-check:hover{background:rgba(212,175,55,.12)}
 .welcome .w-cert{margin-top:12px}.w-cert .w-offer-price strong{color:#35C69A}
 /* short screens (about 720px high): the welcome window keeps everything in view in every language */
 @media (max-height:760px) and (min-width:1101px){.welcome .w-poef{display:none}.welcome .w-social{display:none}.welcome .w-c3{margin-top:28px}}
+
+/* ECRE, a POEF Technology solution: its own tab in the top menu and a card in the welcome window */
+nav a.nav-ecre{display:inline-flex;align-items:center;gap:6px;color:#FF9AA2;border:1px solid rgba(255,45,61,.55);border-radius:999px;padding:4px 12px;white-space:nowrap}
+nav a.nav-ecre:hover{background:rgba(255,45,61,.12);color:#FFC2C7}
+nav a.nav-ecre img{flex:none}
+.welcome .w-ecre{display:flex;gap:12px;align-items:center;margin:12px 0 0;padding:11px 14px;border:1px solid rgba(255,45,61,.55);border-radius:14px;background:rgba(255,45,61,.07);color:var(--ink);text-decoration:none;font-size:13.5px;line-height:1.5}
+.welcome .w-ecre:hover{background:rgba(255,45,61,.13)}
+.welcome .w-ecre img{flex:none}
+.welcome .w-ecre b{display:block;color:#FF9AA2;font-size:14.5px}

@@ -16,6 +16,7 @@
     ["PoEF", [["poef.html", "Overview"], ["poef.html#manifesto", "Manifesto"], ["poef.html#engines", "Engines"], ["poef.html#sim", "Simulation"], ["poef.html#testnet", "Testnet"], ["poef.html#fairness", "Fairness"], ["poef.html#lab", "Quant Lab"], ["poef.html#build", "Developers"], ["check.html", "Token check"]]],
     ["LPAD coin", [["#promo", "LPAD coin"], ["#machine", "The model"], ["#plans", "Two options"], ["#road", "The road to mainnet"], ["#lifecycle", "How a coin lives"], ["#today", "What exists today"], ["#airdrop", "Airdrop"]]],
     ["Vote", "#vote"],
+    ["ECRE", "ecre.html"],
     ["More", [["governance.html", "Governance"], ["#econ", "Calendar"], ["whitepaper.html", "White paper"], ["press.html", "Press"], ["ecre.html", "ECRE by POEF Technology"], ["#contact", "Contact"]]]
   ];
   const url = (h) => (h.startsWith("#") ? base + h : new URL(h, base).href);
@@ -44,6 +45,7 @@
 .lp-nav>a,.lp-gb{color:#B6BEC9;text-decoration:none;white-space:nowrap;padding:8px 6px;background:none;border:0;font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px;border-radius:6px}
 .lp-nav>a:first-child,.lp-g:first-child .lp-gb{margin-inline-start:-6px}
 .lp-nav>a:hover,.lp-gb:hover,.lp-g.lp-open>.lp-gb{color:#E4E8ED}.lp-nav>a.on,.lp-gb.on{color:#F1D67A}
+.lp-nav>a[href$="ecre.html"]{color:#FF9AA2;border:1px solid rgba(255,45,61,.55);border-radius:999px;padding:4px 12px;margin:4px 0}.lp-nav>a[href$="ecre.html"]:hover{background:rgba(255,45,61,.12)}
 .lp-nav>a:focus-visible,.lp-gb:focus-visible,.lp-gm a:focus-visible{outline:2px solid #F1D67A;outline-offset:-2px}
 .lp-gb::after{content:"";width:6px;height:6px;border-inline-end:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translateY(-2px);opacity:.7}
 .lp-g{position:relative;display:flex}
