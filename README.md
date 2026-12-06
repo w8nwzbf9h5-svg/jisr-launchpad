@@ -60,8 +60,8 @@ The [no-wallet simulator](https://landingpad.fun/sandbox.html) runs the Landing 
 
 | Network | Address | State |
 |---|---|---|
-| Ethereum Sepolia, Landing Pad | factory `0x3b827C4cf2FFC7a60F71068Ad8bE9d847d8f7Eef` | Pair assets: test dollar (mUSD) and a test stock (mTSLA) |
-| Ethereum Sepolia, Classic curve | factory `0xf6eefa26A407240584bBba7DE070d79316393dB0` | Pair assets: test dollar (mUSD) and a test stock (mTSLA) |
+| Ethereum Sepolia, Landing Pad | factory `0xA840608c8fb179D674B1698F2F74BA143d38946E` | Pair assets: test dollar (mUSD) and a test stock (mTSLA) |
+| Ethereum Sepolia, Classic curve | factory `0x08e836D39EECca057C6ecc852EE702244C243C15` | Pair assets: test dollar (mUSD) and a test stock (mTSLA) |
 | Solana devnet, Landing Pad | program `7CSD4gugam5yDiRoPmTBh4qj3RCmKYW5QL5zRL7eYu3Z` | Test dollar, protection, re-inject, fair lane. Pair assets, fee sharing and holder rewards are not on Solana yet |
 | Solana devnet, Classic curve | program `AoPUGYpiZSU9K1VmdhvPtPF89MPoW1Ge38m14ELck15` ([source](solana/programs/jisr-casino)) | pump.fun's curve numbers, paid in SOL; the creator's part of the fee is collected on the coin and can be handed to another wallet |
 

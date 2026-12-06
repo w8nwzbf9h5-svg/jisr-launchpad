@@ -197,7 +197,7 @@ Sepolia टेस्ट बाज़ार पर बैच 8 ने सात �
 
 Sepolia पर टेस्ट डिप्लॉयमेंट:
 
-- प्लेटफ़ॉर्म फ़ैक्टरी: `0x3b827C4cf2FFC7a60F71068Ad8bE9d847d8f7Eef`
+- प्लेटफ़ॉर्म फ़ैक्टरी: `0xA840608c8fb179D674B1698F2F74BA143d38946E`
 - Solana devnet: `7CSD4gugam5yDiRoPmTBh4qj3RCmKYW5QL5zRL7eYu3Z`
 - साइट: https://landingpad.fun/
 - कोड: https://github.com/w8nwzbf9h5-svg/jisr-launchpad

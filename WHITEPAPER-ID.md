@@ -197,7 +197,7 @@ Di pasar uji Sepolia, batch 8 lolos tujuh mesin; Accountability tidak berlaku, k
 
 Pemasangan uji di Sepolia:
 
-- Pabrik platform: `0x3b827C4cf2FFC7a60F71068Ad8bE9d847d8f7Eef`
+- Pabrik platform: `0xA840608c8fb179D674B1698F2F74BA143d38946E`
 - Solana devnet: `7CSD4gugam5yDiRoPmTBh4qj3RCmKYW5QL5zRL7eYu3Z`
 - Situs: https://landingpad.fun/
 - Kode: https://github.com/w8nwzbf9h5-svg/jisr-launchpad

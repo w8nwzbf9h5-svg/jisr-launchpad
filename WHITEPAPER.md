@@ -197,7 +197,7 @@ On the Sepolia test market, batch 8 passed seven engines; Accountability did not
 
 Test deployment on Sepolia:
 
-- Launchpad factory: `0x3b827C4cf2FFC7a60F71068Ad8bE9d847d8f7Eef`
+- Launchpad factory: `0xA840608c8fb179D674B1698F2F74BA143d38946E`
 - Solana devnet: `7CSD4gugam5yDiRoPmTBh4qj3RCmKYW5QL5zRL7eYu3Z`
 - Site: https://landingpad.fun/
 - Code: https://github.com/w8nwzbf9h5-svg/jisr-launchpad

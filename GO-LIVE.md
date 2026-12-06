@@ -7,7 +7,7 @@ The technical package for the security review is [AUDIT.md](AUDIT.md).
 
 | Item | State |
 |---|---|
-| EVM contracts (both options, pair assets, fee sharing, re-inject) | Built. 135 contract tests and the browser tests pass. The build from before the security review is live on Sepolia; the reviewed build has to be deployed there again from the deploy page. |
+| EVM contracts (both options, pair assets, fee sharing, re-inject) | Built. 135 contract tests and the browser tests pass. The reviewed build (security review round 4) is live on Sepolia since 6 Dec 2026: Landing Pad factory `0xA840608c8fb179D674B1698F2F74BA143d38946E`, classic-curve factory `0x08e836D39EECca057C6ecc852EE702244C243C15`. Coins of the earlier Landing Pad factories stay listed; the earlier classic-curve factory and its test coins are no longer shown. |
 | Solana programs (Landing Pad with re-inject; classic curve) | Built, tested in GitHub Actions on every change, and live on devnet as final programs (deployment 18, the reviewed build). |
 | Internal security review of the new code | Done, two reviewers, every finding fixed: [SECURITY-REVIEW.md](SECURITY-REVIEW.md), round 4. |
 | Cross-network sale (Circle CCTP) | Built and tested against stand-ins. Not yet run on Circle's live test bridge. |
