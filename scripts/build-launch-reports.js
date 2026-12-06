@@ -25,7 +25,7 @@ function settings(net) {
 (async () => {
   fs.mkdirSync(outDir, { recursive: true });
   let done = 0, skipped = 0;
-  for (const net of ["devnet4", "devnet3", "devnet", "mainnet"]) {
+  for (const net of ["devnet8", "mainnet"]) {
     const c = settings(net);
     if (!c || !c.programId) continue;
     const priv = net === "mainnet" ? process.env.SOLANA_MAINNET_RPC : process.env.SOLANA_DEVNET_RPC;

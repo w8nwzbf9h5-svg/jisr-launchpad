@@ -40,7 +40,7 @@ async function retry(what, fn) {
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.mkdirSync(outDir, { recursive: true });
   let total = 0;
-  for (const net of ["devnet", "devnet3", "devnet4", "mainnet"]) {
+  for (const net of ["devnet8", "mainnet"]) {
     const c = settings(net);
     if (!c || !c.programId || !c.metadataBase) { console.log(net + ": no program or no metadata address; skipped"); continue; }
     const conn = new web3.Connection(c.rpcUrl, { commitment: "confirmed", disableRetryOnRateLimit: true }), programId = new web3.PublicKey(c.programId);

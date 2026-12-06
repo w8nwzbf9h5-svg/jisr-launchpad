@@ -268,7 +268,7 @@ function waitFor(child, text, ms) {
     for (const code of ["zh", "es", "hi", "fr", "ru", "pt", "tr", "id"]) {
       await page.select("#langSel", code);
       assert.equal(await page.$eval("#paper-" + code, (el) => el.hidden), false);
-      assert((await text("#paper-" + code)).includes("0xd0fb3Fc72Bb98FeE8C1c52c94DdF0DEF6bd52f19"), code + " carries the same facts");
+      assert((await text("#paper-" + code)).includes("0xA840608c8fb179D674B1698F2F74BA143d38946E"), code + " carries the same facts");
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true, code + " fits a phone screen");
     }
     await page.select("#langSel", "ar");
