@@ -130,7 +130,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: env.ONE_TIME_DEPLOYER == '1'
         with:
-          name: one-time-deployer-address
+          # the address is in the file's name too: names can be read from outside while the run is going
+          name: send-sol-to-${{ env.DEPLOYER }}
           path: /tmp/addr
       - name: Build the programs for these addresses and run their tests
         working-directory: solana
@@ -159,7 +160,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: env.ONE_TIME_DEPLOYER == '1'
         with:
-          name: sol-needed
+          name: needs-${{ env.NEED }}-lamports
           path: /tmp/need
       - name: Check the deployer wallet holds enough SOL
         run: |
