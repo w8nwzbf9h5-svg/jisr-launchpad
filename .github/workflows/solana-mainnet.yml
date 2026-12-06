@@ -122,6 +122,16 @@ jobs:
           anchor keys sync
           echo "PROGRAM_ID=$(solana address -k target/deploy/jisr-keypair.json)" >> "$GITHUB_ENV"
           echo "CASINO_ID=$(solana address -k target/deploy/jisr_casino-keypair.json)" >> "$GITHUB_ENV"
+      # The notice and the run summary only show once the job has ended, and the log needs a GitHub sign-in.
+      # A file saved here can be read while the run is still going, so the address to fund is known at once.
+      - name: Write the one-time wallet address to a file
+        if: env.ONE_TIME_DEPLOYER == '1'
+        run: mkdir -p /tmp/addr && echo "$DEPLOYER" > /tmp/addr/send-sol-to-this-address.txt
+      - uses: actions/upload-artifact@v4
+        if: env.ONE_TIME_DEPLOYER == '1'
+        with:
+          name: one-time-deployer-address
+          path: /tmp/addr
       - name: Build the programs for these addresses and run their tests
         working-directory: solana
         run: |
@@ -133,7 +143,7 @@ jobs:
           cargo test -p jisr-casino --release
           cargo test -p jisr-math --release
           ls -la target/deploy/jisr.so target/deploy/jisr_hook.so target/deploy/jisr_casino.so
-      - name: Check the deployer wallet holds enough SOL
+      - name: Work out how much SOL the deployment needs
         run: |
           # the program's rent twice (once for good, once held during the upload and returned) plus 0.05 SOL for fees
           need=$(node -e 'const web3=require("@solana/web3.js"),fs=require("fs");new web3.Connection(process.env.RPC_URL).getMinimumBalanceForRentExemption(fs.statSync(process.argv[1]).size+45).then((r)=>console.log(2*r+50000000))' solana/target/deploy/jisr.so)
@@ -143,6 +153,17 @@ jobs:
           rent() { node -e 'const web3=require("@solana/web3.js"),fs=require("fs");new web3.Connection(process.env.RPC_URL).getMinimumBalanceForRentExemption(fs.statSync(process.argv[1]).size+45).then((r)=>console.log(r))' "$1"; }
           all=$(( $(rent solana/target/deploy/jisr.so) + $(rent solana/target/deploy/jisr_hook.so) + 2 * $(rent solana/target/deploy/jisr_casino.so) + 100000000 ))
           if [ "$all" -gt "$need" ]; then need=$all; fi
+          echo "NEED=$need" >> "$GITHUB_ENV"
+          mkdir -p /tmp/need && echo "$need" > /tmp/need/lamports-needed.txt
+          echo "The deployment needs $need lamports at $DEPLOYER."
+      - uses: actions/upload-artifact@v4
+        if: env.ONE_TIME_DEPLOYER == '1'
+        with:
+          name: sol-needed
+          path: /tmp/need
+      - name: Check the deployer wallet holds enough SOL
+        run: |
+          need="$NEED"
           bal=$(solana balance "$DEPLOYER" -u "$RPC_URL" --lamports | awk '{print $1}')
           if [ -n "${ONE_TIME_DEPLOYER:-}" ]; then
             echo "Waiting for $need lamports at the one-time deployer wallet $DEPLOYER (up to 40 minutes)."
