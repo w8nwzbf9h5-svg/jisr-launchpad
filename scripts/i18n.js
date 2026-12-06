@@ -14,7 +14,7 @@ const { spawn } = require("child_process");
 const ROOT = path.join(__dirname, "..");
 const DIR = path.join(ROOT, "i18n"), OUT = path.join(ROOT, "web", "lang");
 const LANGS = ["ar", "zh", "es", "hi", "fr", "ru", "pt", "id", "tr"];
-const PAGES = [{ page: "index.html", scripts: ["home.js"] }];
+const PAGES = [{ page: "index.html", scripts: ["home.js"] }, { page: "ecre.html", scripts: [] }];
 
 const norm = (s) => String(s).replace(/\s+/g, " ").trim();
 function code(s) {

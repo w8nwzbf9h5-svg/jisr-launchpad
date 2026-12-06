@@ -768,3 +768,75 @@ tdupku Já disponível na rede de testes Sepolia.
 u3t22y Nas duas opções: emparelhe a moeda com uma stablecoin em dólar, um token de ação ou outra moeda, e divida a parte da taxa do criador com outras carteiras e com os holders, até 100%. Os holders resgatam as recompensas no ativo emparelhado.
 ju546 Já disponível na rede de testes Sepolia e na Solana devnet.
 8e04kt Reinjetar: coloque o dinheiro protegido de volta na moeda depois, com a taxa normal. Já disponível na rede de testes Sepolia e na Solana devnet.
+1p7c269 ECRE da POEF Technology
+92ggd9 Também da POEF Technology: <1>ECRE</1>, proteção pós-quântica para arquivos e chaves. É software de segurança, não uma moeda.
+1qibf2j ECRE da POEF Technology: proteção pós-quântica para arquivos e chaves
+13bja2k LANDING
+oscnmy pad
+1rrd22k Todas as páginas
+m5jbzq Verificar um token
+e0xj33 <1/>Voltar para o Landing Pad
+cdet6c Uma solução tecnológica da <1/>
+4w2y1z Proteja os dados de hoje contra os computadores quânticos de amanhã.
+1thggqj O ECRE criptografa e assina arquivos com criptografia pós-quântica padronizada e dá aos donos de carteiras uma chave de recuperação que pode impedir um roubo antes que ele se conclua.
+143hdg1 Visite o site oficial, ecreqc.com
+1f844a Ver preços
+tg1kfd Proteja um arquivo no seu navegador
+1fac2gy O ECRE é software de segurança, não uma moeda nem um token. Ele não é vendido nem negociado no Landing Pad. Os planos são comprados apenas no site oficial.
+bpi8np O problema: roubado hoje, aberto depois
+mfbxi1 Coletar agora, decifrar depois
+1an1mk4 Um atacante pode copiar hoje arquivos criptografados e guardá-los até que um computador quântico consiga abri-los. Contratos, registros médicos e jurídicos, chaves e backups muitas vezes precisam continuar privados por dez anos ou mais.
+1dwvz28 O prazo está definido
+ym5tny O NIST publicou os primeiros padrões pós-quânticos (FIPS 203, 204 e 205) em agosto de 2024. Seu plano de transição torna obsoletos os algoritmos vulneráveis à computação quântica depois de 2030 e os proíbe depois de 2035.
+14w57y8 Chaves roubadas movem valor na hora
+349dv2 Em uma carteira, uma única chave de assinatura roubada basta para mover fundos para sempre. Os donos precisam de um jeito de cancelar um roubo em andamento e trocar suas chaves.
+1wctpuu Como o ECRE protege
+1c3066j O ECRE nunca depende de uma única hipótese matemática: a criptografia clássica e a pós-quântica trabalham juntas, então um algoritmo quebrado não quebra o sistema.
+dbn75k Criptografia híbrida
+ic4seo Cada arquivo é criptografado ao mesmo tempo com uma troca de chaves clássica (X25519) e com o padrão ML-KEM do NIST (FIPS 203). O arquivo continua confidencial enquanto um dos dois resistir.
+1deeff1 Duas famílias de assinatura
+2p2jjz O perfil padrão assina com ML-DSA (FIPS 204) e SLH-DSA (FIPS 205), e as duas precisam ser válidas. Um perfil mais rápido usa só ML-DSA para trabalhos de grande volume.
+29w5pv Recuperação que vence o roubo
+6q4y4d Cada gasto espera um prazo definido. Nesse prazo, uma chave de recuperação separada pode cancelar gastos pendentes e trocar as chaves. A regra de prioridade é verificada por modelo em TLA+.
+1q73g3s Os produtos
+1oyu5z5 Um núcleo verificado, cinco produtos. Cada um mostra seu status real.
+xexuqq Beta pública
+yfn7s5 Criptografia, assinatura e integridade pós-quânticas para documentos, contratos e arquivos.
+yzxosr Proteger um arquivo
+1pwnqty Beta privada
+1szmgbt O motor criptográfico como biblioteca e ferramenta de linha de comando para integradores.
+14b3h98 Página para desenvolvedores
+17nby57 Encontra as chaves, certificados e configurações que precisam de atualização pós-quântica e planeja a mudança.
+1dq6lqp Verificar seus arquivos
+96que Liquidação adiada e recuperação de chaves depois do roubo de uma chave de gasto.
+1k1wth4 Impedir um roubo numa demonstração
+1y6b7ic Um registro assinado com criptografia pós-quântica de transações e eventos de recuperação, em um nó de teste sem valor real.
+xm8szh Verificar o registro
+s8x5ls Quatro passos, uma identidade
+19rc65y Crie uma identidade
+1182hzm Gere as chaves em um cofre protegido por senha ou em um módulo de segurança de hardware.
+15jbnkg Verifique seus contatos
+1nir86o Compare as impressões digitais e depois fixe-as. Só remetentes fixados são aceitos.
+1shaibg Criptografe e assine
+1ovx07x Um arquivo é criptografado para o destinatário e assinado em um só passo.
+1n8qbsd Verifique e recupere
+1uvnwox O destinatário confere as assinaturas antes de ler. Em carteiras, a chave de recuperação pode cancelar e trocar as chaves.
+1kjuwt4 O que está verificado e o que ainda não
+mocm06 Verificado
+gndh0u Construído apenas com algoritmos padronizados de bibliotecas consagradas.
+1flg2ns Prova simbólica do protocolo de arquivos com o provador Tamarin.
+1var1qq Verificação por modelo da regra de prioridade de recuperação em TLA+.
+x0idh1 Auditoria de segurança interna segundo padrões NIST, OWASP e CWE, com o relatório publicado.
+jar724 Ainda não
+2pkhpe Ainda não há auditoria independente de terceiros. Ela está planejada.
+yvog5f Ainda não há certificações.
+iuvy2z Recovery e Ledger funcionam em uma rede de teste sem valor real.
+1eq9851 O ECRE é software comercial de código fechado. Os clientes o usam sob licença.
+1i47bgv Para quem é
+15lq6o1 Bancos, órgãos de governo e custodiantes de ativos digitais cujos registros precisam continuar confidenciais por décadas, desenvolvedores que integram o ECRE em seus sistemas e qualquer pessoa que queira proteger um arquivo com criptografia pós-quântica hoje.
+2o880s Saiba mais no site oficial
+1cqrp99 Preços, teste grátis, white paper, Central de confiança e contatos estão todos em ecreqc.com.
+yyc4je Ir para ecreqc.com
+11s0ggy Central de confiança
+13tfwjv Contato: <1/>
+1osk0z4 O ECRE é um produto da <1/> e é separado da plataforma de lançamento Landing Pad. É software comercial licenciado por meio de ecreqc.com, onde são publicados seus termos, seus limites e o status atual de cada produto.

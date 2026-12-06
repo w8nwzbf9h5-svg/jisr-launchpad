@@ -768,3 +768,75 @@ tdupku Artık Sepolia test ağında kullanılabilir.
 u3t22y Her iki seçenekte de: coini bir dolar stablecoini, bir hisse tokenı ya da başka bir coin ile eşleştirin ve yaratıcının ücret payını başka cüzdanlarla ve sahiplerle paylaşın, %100'e kadar. Sahipler ödüllerini eşleştirilen varlıkta talep eder.
 ju546 Artık Sepolia test ağında ve Solana devnet'te kullanılabilir.
 8e04kt Yeniden yatırma: korunan parayı sonradan normal ücretle coine geri koyun. Artık Sepolia test ağında ve Solana devnet'te kullanılabilir.
+1p7c269 POEF Technology'den ECRE
+92ggd9 POEF Technology'den ayrıca: <1>ECRE</1>, dosyalar ve anahtarlar için kuantum sonrası koruma. Bir güvenlik yazılımıdır, coin değildir.
+1qibf2j POEF Technology'den ECRE: dosyalar ve anahtarlar için kuantum sonrası koruma
+13bja2k LANDING
+oscnmy pad
+1rrd22k Tüm sayfalar
+m5jbzq Token kontrolü
+e0xj33 <1/>Landing Pad'e dön
+cdet6c <1/> tarafından sunulan bir teknoloji çözümü
+4w2y1z Bugünün verilerini yarının kuantum bilgisayarlarından koruyun.
+1thggqj ECRE dosyaları standartlaşmış kuantum sonrası kriptografiyle şifreler ve imzalar; cüzdan sahiplerine de bir hırsızlığı tamamlanmadan durdurabilen bir kurtarma anahtarı verir.
+143hdg1 Resmi siteyi ziyaret edin: ecreqc.com
+1f844a Fiyatları gör
+tg1kfd Tarayıcınızda bir dosyayı koruyun
+1fac2gy ECRE bir güvenlik yazılımıdır; coin ya da token değildir. Landing Pad'de satılmaz ve işlem görmez. Planlar yalnızca resmi siteden satın alınır.
+bpi8np Sorun: bugün çalınır, sonra açılır
+mfbxi1 Şimdi topla, sonra çöz
+1an1mk4 Bir saldırgan şifreli dosyaları bugün kopyalayıp bir kuantum bilgisayar onları açabilene kadar saklayabilir. Sözleşmeler, tıbbi ve hukuki kayıtlar, anahtarlar ve yedekler çoğu zaman on yıl veya daha uzun süre gizli kalmalıdır.
+1dwvz28 Son tarih belli
+ym5tny NIST ilk kuantum sonrası standartları (FIPS 203, 204 ve 205) Ağustos 2024'te yayımladı. Geçiş planı, kuantuma karşı savunmasız algoritmaları 2030'dan sonra kullanımdan kaldırıyor ve 2035'ten sonra yasaklıyor.
+14w57y8 Çalınan anahtarlar değeri anında taşır
+349dv2 Bir cüzdanda tek bir çalınmış imza anahtarı, fonları kalıcı olarak taşımaya yeter. Sahiplerin devam eden bir hırsızlığı iptal edip anahtarlarını değiştirecek bir yola ihtiyacı var.
+1wctpuu ECRE nasıl korur
+1c3066j ECRE asla tek bir matematiksel varsayıma dayanmaz: klasik ve kuantum sonrası kriptografi birlikte çalışır, böylece kırılan bir algoritma sistemi kırmaz.
+dbn75k Hibrit şifreleme
+ic4seo Her dosya aynı anda klasik bir anahtar değişimi (X25519) ve NIST ML-KEM standardı (FIPS 203) ile şifrelenir. İkisinden biri dayandığı sürece dosya gizli kalır.
+1deeff1 İki imza ailesi
+2p2jjz Varsayılan profil ML-DSA (FIPS 204) ve SLH-DSA (FIPS 205) ile imzalar ve ikisinin de doğrulanması gerekir. Daha hızlı bir profil, yüksek hacimli işler için yalnızca ML-DSA kullanır.
+29w5pv Hırsızlığı geçen kurtarma
+6q4y4d Her harcama belirli bir gecikme süresi bekler. Bu süre içinde ayrı bir kurtarma anahtarı bekleyen harcamaları iptal edebilir ve anahtarları değiştirebilir. Öncelik kuralı TLA+ ile model denetiminden geçmiştir.
+1q73g3s Ürünler
+1oyu5z5 Doğrulanmış tek çekirdek, beş ürün. Her biri gerçek durumunu gösterir.
+xexuqq Genel beta
+yfn7s5 Belgeler, sözleşmeler ve arşivler için kuantum sonrası şifreleme, imza ve bütünlük.
+yzxosr Bir dosyayı koru
+1pwnqty Kapalı beta
+1szmgbt Entegratörler için kütüphane ve komut satırı aracı olarak kriptografi motoru.
+14b3h98 Geliştirici sayfası
+17nby57 Kuantum sonrası yükseltme gereken anahtarları, sertifikaları ve ayarları bulur ve geçişi planlar.
+1dq6lqp Dosyalarınızı kontrol edin
+96que Bir harcama anahtarı çalındıktan sonra gecikmeli kesinleşme ve anahtar kurtarma.
+1k1wth4 Bir demoda hırsızlığı durdur
+1y6b7ic İşlemlerin ve kurtarma olaylarının kuantum sonrası imzalı kaydı; gerçek değeri olmayan bir test düğümünde.
+xm8szh Kaydı kontrol et
+s8x5ls Dört adım, tek kimlik
+19rc65y Bir kimlik oluşturun
+1182hzm Anahtarları parola korumalı bir kasada veya donanım güvenlik modülünde üretin.
+15jbnkg Kişilerinizi doğrulayın
+1nir86o Parmak izlerini karşılaştırın, sonra sabitleyin. Yalnızca sabitlenmiş gönderenler kabul edilir.
+1shaibg Şifreleyin ve imzalayın
+1ovx07x Bir dosya alıcı için şifrelenir ve tek adımda imzalanır.
+1n8qbsd Doğrulayın ve kurtarın
+1uvnwox Alıcı okumadan önce imzaları kontrol eder. Cüzdanlarda kurtarma anahtarı iptal edebilir ve anahtarları değiştirebilir.
+1kjuwt4 Neler kontrol edildi, neler henüz edilmedi
+mocm06 Kontrol edildi
+gndh0u Yalnızca güvenilir kütüphanelerdeki standart algoritmalar üzerine kurulu.
+1flg2ns Tamarin ispatlayıcısıyla dosya protokolünün sembolik ispatı.
+1var1qq Kurtarma öncelik kuralının TLA+ ile model denetimi.
+x0idh1 NIST, OWASP ve CWE standartlarına göre iç güvenlik denetimi; rapor yayımlandı.
+jar724 Henüz değil
+2pkhpe Henüz bağımsız üçüncü taraf denetimi yok. Planlanıyor.
+yvog5f Henüz sertifika yok.
+iuvy2z Recovery ve Ledger, gerçek değeri olmayan bir test ağında çalışır.
+1eq9851 ECRE kapalı kaynaklı ticari bir yazılımdır. Müşteriler onu lisansla kullanır.
+1i47bgv Kimler için
+15lq6o1 Kayıtlarının on yıllarca gizli kalması gereken bankalar, kamu kurumları ve dijital varlık saklayıcıları; ECRE'yi kendi sistemlerine ekleyen geliştiriciler; ve bugün bir dosyayı kuantum sonrası kriptografiyle korumak isteyen herkes.
+2o880s Resmi sitede daha fazlasını öğrenin
+1cqrp99 Fiyatlar, ücretsiz deneme, white paper, Güven Merkezi ve iletişim bilgileri ecreqc.com'da.
+yyc4je ecreqc.com'a git
+11s0ggy Güven Merkezi
+13tfwjv İletişim: <1/>
+1osk0z4 ECRE, <1/> ürünüdür ve Landing Pad başlatma platformundan ayrıdır. ecreqc.com üzerinden lisanslanan ticari bir yazılımdır; koşulları, sınırları ve her ürünün güncel durumu orada yayımlanır.

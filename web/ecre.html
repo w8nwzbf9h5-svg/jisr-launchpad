@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECRE by POEF Technology: post-quantum protection for files and keys</title>
+<meta name="description" content="ECRE is a POEF Technology solution that protects files and keys against future quantum computers with standardized post-quantum cryptography. Learn what it does, then visit the official site, ecreqc.com.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://landingpad.fun/ecre">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Landing Pad">
+<meta property="og:title" content="ECRE by POEF Technology: post-quantum protection for files and keys">
+<meta property="og:description" content="Protect today's data from tomorrow's quantum computers. ECRE is security software, not a coin. Official site: ecreqc.com.">
+<meta property="og:image" content="https://landingpad.fun/og.png">
+<meta property="og:url" content="https://landingpad.fun/ecre">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@landingpadfun">
+<script src="i18n.js?v=38d9db90"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#080B10;--surface:#11151F;--line:#242B3B;--ink:#EAEEF6;--muted:#8C95A9;--now:#D4AF37;--ecre:#FF2D3D;--ecre-bg:#08080A}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.65 "Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html[lang=ar] body{font-family:"IBM Plex Sans Arabic","Inter",system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:22px 18px 64px}
+a{color:var(--now)}
+.back{display:inline-flex;align-items:center;gap:8px;margin:0 0 18px;font-weight:600;text-decoration:none}
+.lang-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.lang-pick{background:#11151F;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:500 14px Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em}
+h1{font-size:clamp(28px,5.6vw,44px);line-height:1.15;margin:0 0 14px;font-weight:700}
+h2{font-size:clamp(22px,3.4vw,28px);margin:56px 0 12px;font-weight:700}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 14px}
+.hero{background:radial-gradient(120% 140% at 100% 0,rgba(255,45,61,.16),transparent 55%),var(--ecre-bg);border:1px solid #2A1216;border-radius:18px;padding:clamp(22px,4vw,44px)}
+.by{display:flex;align-items:center;gap:12px;margin:0 0 18px}
+.by img{flex:none}
+.by b{display:block;font:700 22px/1.1 "Space Grotesk",system-ui,sans-serif;letter-spacing:.04em;color:#fff;direction:ltr}
+.by small{display:block;color:var(--muted);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.kick{display:inline-block;margin:0 0 14px;padding:4px 10px;border:1px solid rgba(255,45,61,.55);border-radius:999px;color:#FFB3B9;font-size:13px;font-weight:600}
+.lede{color:#C3C9D6;font-size:18px;max-width:44em}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:10px;border:1px solid var(--line);background:#151A26;color:var(--ink);text-decoration:none;font-weight:600}
+.btn:hover{border-color:#3A4458}
+.btn.red{background:var(--ecre);border-color:var(--ecre);color:#08080A}
+.btn.red:hover{background:#FF4A58}
+.btn:focus-visible,a:focus-visible{outline:2px solid #FFB3B9;outline-offset:2px}
+.note{margin:22px 0 0;padding:14px 16px;border:1px solid var(--line);border-inline-start:3px solid var(--now);border-radius:10px;background:var(--surface);color:#C3C9D6;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card p{color:#AAB2C4;font-size:15px;margin:0 0 10px}
+.card a{font-weight:600;font-size:15px}
+.tag{display:inline-block;margin:0 0 10px;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:700;letter-spacing:.02em}
+.tag.pb{background:rgba(0,225,179,.12);color:#5FF0CC;border:1px solid rgba(0,225,179,.35)}
+.tag.prb{background:rgba(76,125,255,.12);color:#9DB6FF;border:1px solid rgba(76,125,255,.35)}
+.tag.tn{background:rgba(245,165,36,.12);color:#F7C46B;border:1px solid rgba(245,165,36,.35)}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;counter-reset:s}
+.steps .card{position:relative;padding-top:44px}
+.steps .card::before{counter-increment:s;content:counter(s);position:absolute;top:14px;inset-inline-start:18px;width:24px;height:24px;border-radius:50%;background:var(--ecre);color:#08080A;font:700 13px/24px Inter,sans-serif;text-align:center}
+ul.list{margin:0;padding-inline-start:20px}ul.list li{margin:0 0 8px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.mono{font-family:"IBM Plex Mono",monospace;font-size:14px}
+.end{margin-top:56px;text-align:center}
+.end .cta{justify-content:center}
+.small{color:var(--muted);font-size:14px;margin-top:40px;border-top:1px solid var(--line);padding-top:18px}
+</style>
+<link rel="stylesheet" href="skin/lp-skin.css"><script defer src="skin/lp-skin.js"></script>
+</head>
+<body>
+<script src="site-header.js?v=1278b836"></script>
+<main>
+<div class="lang-row">
+  <a class="back" href="./"><img src="favicon.svg" width="24" height="24" alt="">Back to Landing Pad</a>
+  <span data-lang-pick></span>
+</div>
+
+<section class="hero" aria-labelledby="t">
+  <div class="by" translate="no"><img src="img/ecre-mark.svg" width="44" height="44" alt="ECRE"><span><b>ECRE</b><small>Exposure-Closed Recovery Escrow</small></span></div>
+  <p class="kick">A technology solution by <span translate="no">POEF Technology</span></p>
+  <h1 id="t">Protect today's data from tomorrow's quantum computers.</h1>
+  <p class="lede">ECRE encrypts and signs files with standardized post-quantum cryptography, and gives wallet owners a recovery key that can stop a theft before it settles.</p>
+  <div class="cta">
+    <a class="btn red" href="https://ecreqc.com/" target="_blank" rel="noopener">Visit the official site, ecreqc.com</a>
+    <a class="btn" href="https://ecreqc.com/packages/" target="_blank" rel="noopener">See prices</a>
+    <a class="btn" href="https://ecreqc.com/vault/" target="_blank" rel="noopener">Protect a file in your browser</a>
+  </div>
+  <p class="note">ECRE is security software, not a coin or a token. It is not sold or traded on Landing Pad. Plans are bought only on the official site.</p>
+</section>
+
+<h2>The problem: stolen now, opened later</h2>
+<div class="two">
+  <div class="card"><h3>Harvest now, decrypt later</h3><p>An attacker can copy encrypted files today and keep them until a quantum computer can open them. Contracts, medical and legal records, keys and backups often need to stay private for ten years or more.</p></div>
+  <div class="card"><h3>The deadline is set</h3><p>NIST published the first post-quantum standards (FIPS 203, 204 and 205) in August 2024. Its transition plan deprecates quantum-vulnerable algorithms after 2030 and disallows them after 2035.</p></div>
+  <div class="card"><h3>Stolen keys move value instantly</h3><p>With a wallet, one stolen signing key is enough to move funds for good. Owners need a way to cancel a theft in progress and replace their keys.</p></div>
+</div>
+
+<h2>How ECRE protects</h2>
+<p>ECRE never relies on a single mathematical assumption: classical and post-quantum cryptography work together, so one broken algorithm does not break the system.</p>
+<div class="two">
+  <div class="card"><h3>Hybrid encryption</h3><p>Each file is encrypted with a classical key exchange (X25519) and the NIST ML-KEM standard (FIPS 203) at the same time. The file stays confidential as long as either one holds.</p></div>
+  <div class="card"><h3>Two signature families</h3><p>The default profile signs with ML-DSA (FIPS 204) and SLH-DSA (FIPS 205), and both must verify. A faster profile uses ML-DSA alone for high-volume work.</p></div>
+  <div class="card"><h3>Recovery that beats theft</h3><p>Spending waits for a set delay. During that window a separate recovery key can cancel pending spends and rotate keys. The priority rule is model-checked in TLA+.</p></div>
+</div>
+
+<h2>The products</h2>
+<p>One verified core, five products. Each one shows its real status.</p>
+<div class="grid">
+  <div class="card"><span class="tag pb">Public Beta</span><h3 translate="no">ECRE Vault</h3><p>Post-quantum encryption, signing and integrity for documents, contracts and archives.</p><a href="https://ecreqc.com/vault/" target="_blank" rel="noopener">Protect a file</a></div>
+  <div class="card"><span class="tag prb">Private Beta</span><h3 translate="no">ECRE Core + SDK</h3><p>The cryptographic engine as a library and command-line tool for integrators.</p><a href="https://ecreqc.com/developers/" target="_blank" rel="noopener">Developer page</a></div>
+  <div class="card"><span class="tag pb">Public Beta</span><h3 translate="no">ECRE Migrate</h3><p>Finds the keys, certificates and settings that need a post-quantum upgrade, and plans the move.</p><a href="https://ecreqc.com/migrate/" target="_blank" rel="noopener">Check your files</a></div>
+  <div class="card"><span class="tag tn">Testnet</span><h3 translate="no">ECRE Recovery</h3><p>Delayed settlement and key recovery after a spending key is stolen.</p><a href="https://ecreqc.com/recovery/" target="_blank" rel="noopener">Stop a theft in a demo</a></div>
+  <div class="card"><span class="tag tn">Testnet</span><h3 translate="no">ECRE Ledger</h3><p>A post-quantum signed record of transactions and recovery events, on a test node with no real value.</p><a href="https://ecreqc.com/ledger-check/" target="_blank" rel="noopener">Check the ledger</a></div>
+</div>
+
+<h2>Four steps, one identity</h2>
+<div class="steps">
+  <div class="card"><h3>Create an identity</h3><p>Generate keys into a password vault or a hardware security module.</p></div>
+  <div class="card"><h3>Verify your contacts</h3><p>Compare fingerprints, then pin them. Only pinned senders are accepted.</p></div>
+  <div class="card"><h3>Encrypt and sign</h3><p>A file is encrypted to the recipient and signed in one step.</p></div>
+  <div class="card"><h3>Verify and recover</h3><p>The recipient checks the signatures before reading. For wallets, the recovery key can cancel and rotate.</p></div>
+</div>
+
+<h2>What is checked, and what is not yet</h2>
+<div class="two">
+  <div class="card"><h3>Checked</h3><ul class="list">
+    <li>Built only on standardized algorithms from vetted libraries.</li>
+    <li>Symbolic proof of the file protocol with the Tamarin prover.</li>
+    <li>Model checking of the recovery priority rule in TLA+.</li>
+    <li>Internal security audit against NIST, OWASP and CWE standards, with the report published.</li>
+  </ul></div>
+  <div class="card"><h3>Not yet</h3><ul class="list">
+    <li>No independent third-party audit yet. It is planned.</li>
+    <li>No certifications yet.</li>
+    <li>Recovery and Ledger run on a test network with no real value.</li>
+    <li>ECRE is closed-source commercial software. Customers use it under licence.</li>
+  </ul></div>
+</div>
+
+<h2>Who it is for</h2>
+<p>Banks, government bodies and digital asset custodians whose records must stay confidential for decades, developers who build ECRE into their own systems, and anyone who wants to protect a file with post-quantum cryptography today.</p>
+
+<section class="end" aria-labelledby="go">
+  <h2 id="go">Learn more on the official site</h2>
+  <p>Prices, the free trial, the white paper, the Trust Center and contact details are all on ecreqc.com.</p>
+  <div class="cta">
+    <a class="btn red" href="https://ecreqc.com/" target="_blank" rel="noopener">Go to ecreqc.com</a>
+    <a class="btn" href="https://ecreqc.com/packages/" target="_blank" rel="noopener">See prices</a>
+    <a class="btn" href="https://ecreqc.com/trust/" target="_blank" rel="noopener">Trust Center</a>
+  </div>
+  <p style="margin-top:16px">Contact: <a href="mailto:contact@ecreqc.com" translate="no">contact@ecreqc.com</a></p>
+</section>
+
+<p class="small">ECRE is a product of <span translate="no">POEF Technology</span> and is separate from the Landing Pad launchpad. It is commercial software licensed through ecreqc.com, where its terms, limits and the current status of each product are published.</p>
+</main>
+</body>
+</html>
