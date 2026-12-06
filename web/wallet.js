@@ -85,6 +85,20 @@ window.JISR_WALLET = (function () {
     catch (e) { const r = reader(chainId); if (!r) throw e; return await r.send(method, params || []); }
   }
 
+  /* Test networks only: the network fee to offer. Their base fee is close to nothing, so a wallet's own
+     suggestion sits a hair above it, and when blocks fill up and the fee climbs the transaction waits for
+     hours. This offers twice the current base fee plus a tip of 0.1 gwei, still a tiny amount of test money.
+     Real networks are left to the wallet. Returns null when there is nothing to set. */
+  async function testFees(chainId) {
+    const c = CFG.chains[chainId];
+    if (!c || !c.test) return null;
+    try {
+      const b = await read(chainId, "eth_getBlockByNumber", ["latest", false]);
+      if (!b || !b.baseFeePerGas) return null;
+      const tip = 100000000n;
+      return { maxPriorityFeePerGas: tip, maxFeePerGas: BigInt(b.baseFeePerGas) * 2n + tip };
+    } catch (_) { return null; }
+  }
   /* Ask the wallet to sign and send one transaction. Returns the transaction hash. */
   /* marginPct is the headroom added to the gas estimate. A deployment always uses the same gas, so it
      needs very little; wallets require the balance to cover the whole limit, so a large margin can block a tight balance. */
@@ -93,6 +107,8 @@ window.JISR_WALLET = (function () {
     let gas = null;
     try { gas = BigInt(await read(chainId, "eth_estimateGas", [req])) * BigInt(100 + (marginPct == null ? 20 : marginPct)) / 100n; } catch (_) { gas = gasFallback || null; }
     if (gas) req.gas = ethers.toQuantity(gas);
+    const fees = req.gasPrice == null && req.maxFeePerGas == null ? await testFees(chainId) : null;
+    if (fees) { req.maxFeePerGas = ethers.toQuantity(fees.maxFeePerGas); req.maxPriorityFeePerGas = ethers.toQuantity(fees.maxPriorityFeePerGas); }
     return await ask("eth_sendTransaction", [req]);
   }
   /* Wait until the network includes the transaction. Returns the receipt, or null after the time limit. */
@@ -122,6 +138,11 @@ window.JISR_WALLET = (function () {
           if (!r) throw e;
           tx.gasLimit = (await r.estimateGas(call)) * 12n / 10n;
         }
+      }
+      if (tx.gasPrice == null && tx.maxFeePerGas == null) {
+        let fees = null;
+        try { fees = await testFees(String((await this.provider.getNetwork()).chainId)); } catch (_) { fees = null; }
+        if (fees) { tx.maxFeePerGas = fees.maxFeePerGas; tx.maxPriorityFeePerGas = fees.maxPriorityFeePerGas; }
       }
       return super.sendUncheckedTransaction(tx);
     }
