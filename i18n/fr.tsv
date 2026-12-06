@@ -768,3 +768,75 @@ tdupku Disponible dès maintenant sur le réseau de test Sepolia.
 u3t22y Dans les deux options : associez le jeton à un stablecoin en dollars, à un jeton d'action ou à un autre jeton, et partagez la part des frais du créateur avec d'autres portefeuilles et avec les détenteurs, jusqu'à 100 %. Les détenteurs réclament leurs récompenses dans l'actif associé.
 ju546 Disponible dès maintenant sur le réseau de test Sepolia et sur Solana devnet.
 8e04kt Réinjecter : remettez plus tard l'argent protégé dans le jeton, avec les frais habituels. Disponible dès maintenant sur le réseau de test Sepolia et sur Solana devnet.
+1p7c269 ECRE par POEF Technology
+92ggd9 Aussi de POEF Technology : <1>ECRE</1>, une protection post-quantique pour les fichiers et les clés. C'est un logiciel de sécurité, pas une cryptomonnaie.
+1qibf2j ECRE par POEF Technology : protection post-quantique des fichiers et des clés
+13bja2k LANDING
+oscnmy pad
+1rrd22k Toutes les pages
+m5jbzq Vérifier un jeton
+e0xj33 <1/>Retour à Landing Pad
+cdet6c Une solution technologique de <1/>
+4w2y1z Protégez les données d'aujourd'hui contre les ordinateurs quantiques de demain.
+1thggqj ECRE chiffre et signe les fichiers avec une cryptographie post-quantique normalisée, et donne aux détenteurs de portefeuilles une clé de récupération capable d'arrêter un vol avant qu'il ne soit réglé.
+143hdg1 Visiter le site officiel, ecreqc.com
+1f844a Voir les prix
+tg1kfd Protéger un fichier dans votre navigateur
+1fac2gy ECRE est un logiciel de sécurité, pas une cryptomonnaie ni un jeton. Il n'est ni vendu ni échangé sur Landing Pad. Les offres s'achètent uniquement sur le site officiel.
+bpi8np Le problème : volé aujourd'hui, ouvert plus tard
+mfbxi1 Collecter maintenant, déchiffrer plus tard
+1an1mk4 Un attaquant peut copier aujourd'hui des fichiers chiffrés et les garder jusqu'à ce qu'un ordinateur quantique puisse les ouvrir. Contrats, dossiers médicaux et juridiques, clés et sauvegardes doivent souvent rester confidentiels dix ans ou plus.
+1dwvz28 L'échéance est fixée
+ym5tny Le NIST a publié les premières normes post-quantiques (FIPS 203, 204 et 205) en août 2024. Son plan de transition déclare obsolètes les algorithmes vulnérables au quantique après 2030 et les interdit après 2035.
+14w57y8 Une clé volée déplace la valeur aussitôt
+349dv2 Avec un portefeuille, une seule clé de signature volée suffit pour déplacer des fonds définitivement. Les détenteurs ont besoin d'un moyen d'annuler un vol en cours et de remplacer leurs clés.
+1wctpuu Comment ECRE protège
+1c3066j ECRE ne repose jamais sur une seule hypothèse mathématique : la cryptographie classique et la post-quantique travaillent ensemble, donc un algorithme cassé ne casse pas le système.
+dbn75k Chiffrement hybride
+ic4seo Chaque fichier est chiffré à la fois avec un échange de clés classique (X25519) et avec la norme ML-KEM du NIST (FIPS 203). Le fichier reste confidentiel tant que l'un des deux tient.
+1deeff1 Deux familles de signatures
+2p2jjz Le profil par défaut signe avec ML-DSA (FIPS 204) et SLH-DSA (FIPS 205), et les deux doivent être valides. Un profil plus rapide utilise ML-DSA seul pour les gros volumes.
+29w5pv Une récupération qui devance le vol
+6q4y4d Chaque dépense attend un délai fixe. Pendant ce délai, une clé de récupération distincte peut annuler les dépenses en attente et changer les clés. La règle de priorité est vérifiée par modèle en TLA+.
+1q73g3s Les produits
+1oyu5z5 Un noyau vérifié, cinq produits. Chacun affiche son véritable statut.
+xexuqq Bêta publique
+yfn7s5 Chiffrement, signature et intégrité post-quantiques pour les documents, contrats et archives.
+yzxosr Protéger un fichier
+1pwnqty Bêta privée
+1szmgbt Le moteur cryptographique sous forme de bibliothèque et d'outil en ligne de commande pour les intégrateurs.
+14b3h98 Page développeurs
+17nby57 Trouve les clés, certificats et réglages qui ont besoin d'une mise à niveau post-quantique, et planifie la migration.
+1dq6lqp Vérifier vos fichiers
+96que Règlement différé et récupération des clés après le vol d'une clé de dépense.
+1k1wth4 Arrêter un vol dans une démo
+1y6b7ic Un registre signé en post-quantique des transactions et des événements de récupération, sur un nœud de test sans valeur réelle.
+xm8szh Vérifier le registre
+s8x5ls Quatre étapes, une identité
+19rc65y Créez une identité
+1182hzm Générez les clés dans un coffre protégé par mot de passe ou dans un module de sécurité matériel.
+15jbnkg Vérifiez vos contacts
+1nir86o Comparez les empreintes, puis épinglez-les. Seuls les expéditeurs épinglés sont acceptés.
+1shaibg Chiffrez et signez
+1ovx07x Un fichier est chiffré pour le destinataire et signé en une seule étape.
+1n8qbsd Vérifiez et récupérez
+1uvnwox Le destinataire vérifie les signatures avant de lire. Pour les portefeuilles, la clé de récupération peut annuler et changer les clés.
+1kjuwt4 Ce qui est vérifié, et ce qui ne l'est pas encore
+mocm06 Vérifié
+gndh0u Construit uniquement sur des algorithmes normalisés issus de bibliothèques éprouvées.
+1flg2ns Preuve symbolique du protocole de fichiers avec le prouveur Tamarin.
+1var1qq Vérification par modèle de la règle de priorité de récupération en TLA+.
+x0idh1 Audit de sécurité interne selon les normes NIST, OWASP et CWE, avec rapport publié.
+jar724 Pas encore
+2pkhpe Pas encore d'audit indépendant par un tiers. Il est prévu.
+yvog5f Pas encore de certifications.
+iuvy2z Recovery et Ledger fonctionnent sur un réseau de test sans valeur réelle.
+1eq9851 ECRE est un logiciel commercial à code source fermé. Les clients l'utilisent sous licence.
+1i47bgv Pour qui
+15lq6o1 Les banques, les administrations et les dépositaires d'actifs numériques dont les dossiers doivent rester confidentiels pendant des décennies, les développeurs qui intègrent ECRE à leurs systèmes, et toute personne qui veut protéger un fichier avec la cryptographie post-quantique dès aujourd'hui.
+2o880s En savoir plus sur le site officiel
+1cqrp99 Les prix, l'essai gratuit, le livre blanc, le Centre de confiance et les coordonnées sont sur ecreqc.com.
+yyc4je Aller sur ecreqc.com
+11s0ggy Centre de confiance
+13tfwjv Contact : <1/>
+1osk0z4 ECRE est un produit de <1/> et il est distinct de la plateforme de lancement Landing Pad. C'est un logiciel commercial sous licence via ecreqc.com, où sont publiés ses conditions, ses limites et le statut actuel de chaque produit.

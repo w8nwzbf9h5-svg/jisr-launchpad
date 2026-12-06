@@ -768,3 +768,75 @@ tdupku Ya disponible en la red de pruebas Sepolia.
 u3t22y En las dos opciones: empareja la moneda con una stablecoin en dólares, un token de acciones u otra moneda, y reparte la parte de la comisión del creador con otras billeteras y con los holders, hasta el 100%. Los holders reclaman sus recompensas en el activo emparejado.
 ju546 Ya disponible en la red de pruebas Sepolia y en Solana devnet.
 8e04kt Reinyectar: vuelve a poner el dinero protegido en la moneda más tarde, con la comisión normal. Ya disponible en la red de pruebas Sepolia y en Solana devnet.
+1p7c269 ECRE de POEF Technology
+92ggd9 También de POEF Technology: <1>ECRE</1>, protección poscuántica para archivos y claves. Es software de seguridad, no una moneda.
+1qibf2j ECRE de POEF Technology: protección poscuántica para archivos y claves
+13bja2k LANDING
+oscnmy pad
+1rrd22k Todas las páginas
+m5jbzq Revisar un token
+e0xj33 <1/>Volver a Landing Pad
+cdet6c Una solución tecnológica de <1/>
+4w2y1z Proteja los datos de hoy frente a los ordenadores cuánticos de mañana.
+1thggqj ECRE cifra y firma archivos con criptografía poscuántica estandarizada, y da a los dueños de billeteras una clave de recuperación que puede detener un robo antes de que se liquide.
+143hdg1 Visite el sitio oficial, ecreqc.com
+1f844a Ver precios
+tg1kfd Proteja un archivo en su navegador
+1fac2gy ECRE es software de seguridad, no una moneda ni un token. No se vende ni se negocia en Landing Pad. Los planes se compran solo en el sitio oficial.
+bpi8np El problema: robado hoy, abierto mañana
+mfbxi1 Recolectar ahora, descifrar después
+1an1mk4 Un atacante puede copiar hoy archivos cifrados y guardarlos hasta que un ordenador cuántico pueda abrirlos. Contratos, historiales médicos y legales, claves y copias de seguridad suelen tener que seguir siendo privados diez años o más.
+1dwvz28 La fecha límite está fijada
+ym5tny El NIST publicó los primeros estándares poscuánticos (FIPS 203, 204 y 205) en agosto de 2024. Su plan de transición declara obsoletos los algoritmos vulnerables a la computación cuántica después de 2030 y los prohíbe después de 2035.
+14w57y8 Las claves robadas mueven valor al instante
+349dv2 En una billetera, una sola clave de firma robada basta para mover fondos para siempre. Los dueños necesitan una forma de cancelar un robo en curso y sustituir sus claves.
+1wctpuu Cómo protege ECRE
+1c3066j ECRE nunca depende de una sola hipótesis matemática: la criptografía clásica y la poscuántica trabajan juntas, así que un algoritmo roto no rompe el sistema.
+dbn75k Cifrado híbrido
+ic4seo Cada archivo se cifra a la vez con un intercambio de claves clásico (X25519) y con el estándar ML-KEM del NIST (FIPS 203). El archivo sigue siendo confidencial mientras uno de los dos resista.
+1deeff1 Dos familias de firmas
+2p2jjz El perfil predeterminado firma con ML-DSA (FIPS 204) y SLH-DSA (FIPS 205), y ambas firmas deben verificarse. Un perfil más rápido usa solo ML-DSA para trabajos de gran volumen.
+29w5pv Recuperación que gana al robo
+6q4y4d Cada gasto espera un plazo fijo. Durante ese plazo, una clave de recuperación separada puede cancelar los gastos pendientes y cambiar las claves. La regla de prioridad está verificada con modelos en TLA+.
+1q73g3s Los productos
+1oyu5z5 Un núcleo verificado, cinco productos. Cada uno muestra su estado real.
+xexuqq Beta pública
+yfn7s5 Cifrado, firma e integridad poscuánticos para documentos, contratos y archivos.
+yzxosr Proteger un archivo
+1pwnqty Beta privada
+1szmgbt El motor criptográfico como biblioteca y herramienta de línea de comandos para integradores.
+14b3h98 Página para desarrolladores
+17nby57 Encuentra las claves, certificados y configuraciones que necesitan una actualización poscuántica, y planifica el cambio.
+1dq6lqp Revisar sus archivos
+96que Liquidación diferida y recuperación de claves tras el robo de una clave de gasto.
+1k1wth4 Detener un robo en una demostración
+1y6b7ic Un registro firmado con criptografía poscuántica de transacciones y eventos de recuperación, en un nodo de prueba sin valor real.
+xm8szh Revisar el registro
+s8x5ls Cuatro pasos, una identidad
+19rc65y Cree una identidad
+1182hzm Genere las claves en una bóveda con contraseña o en un módulo de seguridad de hardware.
+15jbnkg Verifique sus contactos
+1nir86o Compare las huellas y luego fíjelas. Solo se aceptan remitentes fijados.
+1shaibg Cifre y firme
+1ovx07x Un archivo se cifra para el destinatario y se firma en un solo paso.
+1n8qbsd Verifique y recupere
+1uvnwox El destinatario comprueba las firmas antes de leer. En billeteras, la clave de recuperación puede cancelar y cambiar las claves.
+1kjuwt4 Qué está comprobado y qué aún no
+mocm06 Comprobado
+gndh0u Basado solo en algoritmos estandarizados de bibliotecas contrastadas.
+1flg2ns Prueba simbólica del protocolo de archivos con el demostrador Tamarin.
+1var1qq Verificación de modelos de la regla de prioridad de recuperación en TLA+.
+x0idh1 Auditoría de seguridad interna según estándares de NIST, OWASP y CWE, con el informe publicado.
+jar724 Aún no
+2pkhpe Todavía no hay auditoría independiente de terceros. Está prevista.
+yvog5f Todavía no hay certificaciones.
+iuvy2z Recovery y Ledger funcionan en una red de prueba sin valor real.
+1eq9851 ECRE es software comercial de código cerrado. Los clientes lo usan bajo licencia.
+1i47bgv Para quién es
+15lq6o1 Bancos, organismos públicos y custodios de activos digitales cuyos registros deben seguir siendo confidenciales durante décadas, desarrolladores que integran ECRE en sus sistemas y cualquiera que quiera proteger hoy un archivo con criptografía poscuántica.
+2o880s Más información en el sitio oficial
+1cqrp99 Los precios, la prueba gratuita, el libro blanco, el Centro de confianza y los datos de contacto están en ecreqc.com.
+yyc4je Ir a ecreqc.com
+11s0ggy Centro de confianza
+13tfwjv Contacto: <1/>
+1osk0z4 ECRE es un producto de <1/> y es independiente de la plataforma de lanzamiento Landing Pad. Es software comercial con licencia a través de ecreqc.com, donde se publican sus condiciones, sus límites y el estado actual de cada producto.

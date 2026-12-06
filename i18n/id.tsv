@@ -768,3 +768,75 @@ tdupku Sudah tersedia di jaringan uji Sepolia.
 u3t22y Di kedua opsi: pasangkan koin dengan stablecoin dolar, token saham, atau koin lain, dan bagikan bagian biaya kreator ke dompet lain dan ke para holder, hingga 100%. Holder mengklaim hadiahnya dalam aset pasangan.
 ju546 Sudah tersedia di jaringan uji Sepolia dan di Solana devnet.
 8e04kt Suntik ulang: masukkan kembali uang yang dilindungi ke koin nanti, dengan biaya normal. Sudah tersedia di jaringan uji Sepolia dan di Solana devnet.
+1p7c269 ECRE dari POEF Technology
+92ggd9 Juga dari POEF Technology: <1>ECRE</1>, perlindungan pasca-kuantum untuk file dan kunci. Ini perangkat lunak keamanan, bukan koin.
+1qibf2j ECRE dari POEF Technology: perlindungan pasca-kuantum untuk file dan kunci
+13bja2k LANDING
+oscnmy pad
+1rrd22k Semua halaman
+m5jbzq Periksa token
+e0xj33 <1/>Kembali ke Landing Pad
+cdet6c Solusi teknologi dari <1/>
+4w2y1z Lindungi data hari ini dari komputer kuantum masa depan.
+1thggqj ECRE mengenkripsi dan menandatangani file dengan kriptografi pasca-kuantum yang terstandar, dan memberi pemilik dompet kunci pemulihan yang dapat menghentikan pencurian sebelum selesai.
+143hdg1 Kunjungi situs resmi, ecreqc.com
+1f844a Lihat harga
+tg1kfd Lindungi file di browser Anda
+1fac2gy ECRE adalah perangkat lunak keamanan, bukan koin atau token. ECRE tidak dijual atau diperdagangkan di Landing Pad. Paket hanya dibeli di situs resmi.
+bpi8np Masalahnya: dicuri sekarang, dibuka nanti
+mfbxi1 Kumpulkan sekarang, dekripsi nanti
+1an1mk4 Penyerang dapat menyalin file terenkripsi hari ini dan menyimpannya sampai komputer kuantum mampu membukanya. Kontrak, catatan medis dan hukum, kunci, dan cadangan sering kali harus tetap rahasia selama sepuluh tahun atau lebih.
+1dwvz28 Tenggatnya sudah ditetapkan
+ym5tny NIST menerbitkan standar pasca-kuantum pertama (FIPS 203, 204, dan 205) pada Agustus 2024. Rencana transisinya menghentikan algoritme yang rentan terhadap kuantum setelah 2030 dan melarangnya setelah 2035.
+14w57y8 Kunci yang dicuri memindahkan nilai seketika
+349dv2 Pada dompet, satu kunci tanda tangan yang dicuri sudah cukup untuk memindahkan dana selamanya. Pemilik membutuhkan cara untuk membatalkan pencurian yang sedang berlangsung dan mengganti kunci mereka.
+1wctpuu Cara ECRE melindungi
+1c3066j ECRE tidak pernah bergantung pada satu asumsi matematika: kriptografi klasik dan pasca-kuantum bekerja bersama, sehingga satu algoritme yang rusak tidak merusak sistem.
+dbn75k Enkripsi hibrida
+ic4seo Setiap file dienkripsi sekaligus dengan pertukaran kunci klasik (X25519) dan standar ML-KEM dari NIST (FIPS 203). File tetap rahasia selama salah satunya bertahan.
+1deeff1 Dua keluarga tanda tangan
+2p2jjz Profil bawaan menandatangani dengan ML-DSA (FIPS 204) dan SLH-DSA (FIPS 205), dan keduanya harus valid. Profil yang lebih cepat hanya memakai ML-DSA untuk pekerjaan bervolume tinggi.
+29w5pv Pemulihan yang mengalahkan pencurian
+6q4y4d Setiap pengeluaran menunggu jeda waktu yang ditetapkan. Selama jeda itu, kunci pemulihan terpisah dapat membatalkan pengeluaran yang tertunda dan mengganti kunci. Aturan prioritasnya diperiksa dengan model di TLA+.
+1q73g3s Produk
+1oyu5z5 Satu inti yang terverifikasi, lima produk. Setiap produk menunjukkan status sebenarnya.
+xexuqq Beta publik
+yfn7s5 Enkripsi, tanda tangan, dan integritas pasca-kuantum untuk dokumen, kontrak, dan arsip.
+yzxosr Lindungi file
+1pwnqty Beta privat
+1szmgbt Mesin kriptografi sebagai pustaka dan alat baris perintah untuk integrator.
+14b3h98 Halaman pengembang
+17nby57 Menemukan kunci, sertifikat, dan pengaturan yang perlu ditingkatkan ke pasca-kuantum, lalu merencanakan perpindahannya.
+1dq6lqp Periksa file Anda
+96que Penyelesaian tertunda dan pemulihan kunci setelah kunci pengeluaran dicuri.
+1k1wth4 Hentikan pencurian dalam demo
+1y6b7ic Catatan transaksi dan peristiwa pemulihan yang ditandatangani secara pasca-kuantum, pada node uji tanpa nilai nyata.
+xm8szh Periksa catatan
+s8x5ls Empat langkah, satu identitas
+19rc65y Buat identitas
+1182hzm Buat kunci di brankas berkata sandi atau di modul keamanan perangkat keras.
+15jbnkg Verifikasi kontak Anda
+1nir86o Bandingkan sidik jari, lalu sematkan. Hanya pengirim yang disematkan yang diterima.
+1shaibg Enkripsi dan tandatangani
+1ovx07x File dienkripsi untuk penerima dan ditandatangani dalam satu langkah.
+1n8qbsd Verifikasi dan pulihkan
+1uvnwox Penerima memeriksa tanda tangan sebelum membaca. Untuk dompet, kunci pemulihan dapat membatalkan dan mengganti kunci.
+1kjuwt4 Apa yang sudah diperiksa, dan apa yang belum
+mocm06 Sudah diperiksa
+gndh0u Hanya dibangun di atas algoritme terstandar dari pustaka yang teruji.
+1flg2ns Bukti simbolis protokol file dengan pembukti Tamarin.
+1var1qq Pemeriksaan model atas aturan prioritas pemulihan di TLA+.
+x0idh1 Audit keamanan internal berdasarkan standar NIST, OWASP, dan CWE, dengan laporan yang diterbitkan.
+jar724 Belum
+2pkhpe Belum ada audit independen dari pihak ketiga. Audit itu sudah direncanakan.
+yvog5f Belum ada sertifikasi.
+iuvy2z Recovery dan Ledger berjalan di jaringan uji tanpa nilai nyata.
+1eq9851 ECRE adalah perangkat lunak komersial bersumber tertutup. Pelanggan menggunakannya dengan lisensi.
+1i47bgv Untuk siapa
+15lq6o1 Bank, lembaga pemerintah, dan kustodian aset digital yang catatannya harus tetap rahasia selama puluhan tahun, pengembang yang memasang ECRE di sistem mereka, dan siapa saja yang ingin melindungi file dengan kriptografi pasca-kuantum hari ini.
+2o880s Pelajari lebih lanjut di situs resmi
+1cqrp99 Harga, uji coba gratis, white paper, Pusat Kepercayaan, dan kontak semuanya ada di ecreqc.com.
+yyc4je Buka ecreqc.com
+11s0ggy Pusat Kepercayaan
+13tfwjv Kontak: <1/>
+1osk0z4 ECRE adalah produk dari <1/> dan terpisah dari platform peluncuran Landing Pad. ECRE adalah perangkat lunak komersial yang dilisensikan melalui ecreqc.com, tempat syarat, batasan, dan status terkini setiap produk diterbitkan.

@@ -42,6 +42,7 @@ yfvqd5	Governance
 17xfl1b	Calendar
 1xpeqv8	White paper
 1ni13dg	Press
+1p7c269	ECRE by POEF Technology
 w3fq2r	Contact
 1ykd7t2	Markets
 1fzl54q	Announcement
@@ -539,6 +540,7 @@ j2r06s	Loading the calendar…
 9pk2ja	© 2026 Landing Pad. All rights reserved. This site and the PoEF study (its text, method descriptions, figures, data and results) are proprietary, protected works. No licence is granted. Copying, republishing, reusing or building on any part of them without prior written permission is prohibited, and whoever does so bears legal responsibility.
 1y23726	The launchpad is a public test and not an offer of any kind. A floor limits how far a price can fall inside the launchpad; it does not make a coin a good purchase. <1>White paper</1>. Follow <2>@landingpadfun on X</2>. <3>Contact us</3>.
 1q43jjs	Verification technology by <1>PoEF</1>, in development. On Ethereum Sepolia each coin page shows its reserve as read by the PoEF service: a reading of the contract on a test network, not a certification.
+92ggd9	Also from POEF Technology: <1>ECRE</1>, post-quantum protection for files and keys. It is security software, not a coin.
 1ksibi	New here? Read the <1>guides</1>, watch the <2>videos</2> or get the <3>press kit</3>.
 jue0h7	Guide
 150qz7v	Hi, I'm your guide. Every coin here is backed by a reserve that holders can always sell back to, at the floor.
@@ -702,3 +704,73 @@ l74lg	No Solana wallet found in this browser. Paste the address instead.
 17md4dm	The wallet did not share its address. Paste it instead.
 7cppn1	Your entry is in. We check it on the test network and reply within a week. Thank you for testing.
 i00pq9	Your entry from this browser is already in. Thank you for testing.
+1qibf2j	ECRE by POEF Technology: post-quantum protection for files and keys
+13bja2k	LANDING
+oscnmy	pad
+1rrd22k	All pages
+m5jbzq	Token check
+e0xj33	<1/>Back to Landing Pad
+cdet6c	A technology solution by <1/>
+4w2y1z	Protect today's data from tomorrow's quantum computers.
+1thggqj	ECRE encrypts and signs files with standardized post-quantum cryptography, and gives wallet owners a recovery key that can stop a theft before it settles.
+143hdg1	Visit the official site, ecreqc.com
+1f844a	See prices
+tg1kfd	Protect a file in your browser
+1fac2gy	ECRE is security software, not a coin or a token. It is not sold or traded on Landing Pad. Plans are bought only on the official site.
+bpi8np	The problem: stolen now, opened later
+mfbxi1	Harvest now, decrypt later
+1an1mk4	An attacker can copy encrypted files today and keep them until a quantum computer can open them. Contracts, medical and legal records, keys and backups often need to stay private for ten years or more.
+1dwvz28	The deadline is set
+ym5tny	NIST published the first post-quantum standards (FIPS 203, 204 and 205) in August 2024. Its transition plan deprecates quantum-vulnerable algorithms after 2030 and disallows them after 2035.
+14w57y8	Stolen keys move value instantly
+349dv2	With a wallet, one stolen signing key is enough to move funds for good. Owners need a way to cancel a theft in progress and replace their keys.
+1wctpuu	How ECRE protects
+1c3066j	ECRE never relies on a single mathematical assumption: classical and post-quantum cryptography work together, so one broken algorithm does not break the system.
+dbn75k	Hybrid encryption
+ic4seo	Each file is encrypted with a classical key exchange (X25519) and the NIST ML-KEM standard (FIPS 203) at the same time. The file stays confidential as long as either one holds.
+1deeff1	Two signature families
+2p2jjz	The default profile signs with ML-DSA (FIPS 204) and SLH-DSA (FIPS 205), and both must verify. A faster profile uses ML-DSA alone for high-volume work.
+29w5pv	Recovery that beats theft
+6q4y4d	Spending waits for a set delay. During that window a separate recovery key can cancel pending spends and rotate keys. The priority rule is model-checked in TLA+.
+1q73g3s	The products
+1oyu5z5	One verified core, five products. Each one shows its real status.
+xexuqq	Public Beta
+yfn7s5	Post-quantum encryption, signing and integrity for documents, contracts and archives.
+yzxosr	Protect a file
+1pwnqty	Private Beta
+1szmgbt	The cryptographic engine as a library and command-line tool for integrators.
+14b3h98	Developer page
+17nby57	Finds the keys, certificates and settings that need a post-quantum upgrade, and plans the move.
+1dq6lqp	Check your files
+96que	Delayed settlement and key recovery after a spending key is stolen.
+1k1wth4	Stop a theft in a demo
+1y6b7ic	A post-quantum signed record of transactions and recovery events, on a test node with no real value.
+xm8szh	Check the ledger
+s8x5ls	Four steps, one identity
+19rc65y	Create an identity
+1182hzm	Generate keys into a password vault or a hardware security module.
+15jbnkg	Verify your contacts
+1nir86o	Compare fingerprints, then pin them. Only pinned senders are accepted.
+1shaibg	Encrypt and sign
+1ovx07x	A file is encrypted to the recipient and signed in one step.
+1n8qbsd	Verify and recover
+1uvnwox	The recipient checks the signatures before reading. For wallets, the recovery key can cancel and rotate.
+1kjuwt4	What is checked, and what is not yet
+mocm06	Checked
+gndh0u	Built only on standardized algorithms from vetted libraries.
+1flg2ns	Symbolic proof of the file protocol with the Tamarin prover.
+1var1qq	Model checking of the recovery priority rule in TLA+.
+x0idh1	Internal security audit against NIST, OWASP and CWE standards, with the report published.
+jar724	Not yet
+2pkhpe	No independent third-party audit yet. It is planned.
+yvog5f	No certifications yet.
+iuvy2z	Recovery and Ledger run on a test network with no real value.
+1eq9851	ECRE is closed-source commercial software. Customers use it under licence.
+1i47bgv	Who it is for
+15lq6o1	Banks, government bodies and digital asset custodians whose records must stay confidential for decades, developers who build ECRE into their own systems, and anyone who wants to protect a file with post-quantum cryptography today.
+2o880s	Learn more on the official site
+1cqrp99	Prices, the free trial, the white paper, the Trust Center and contact details are all on ecreqc.com.
+yyc4je	Go to ecreqc.com
+11s0ggy	Trust Center
+13tfwjv	Contact: <1/>
+1osk0z4	ECRE is a product of <1/> and is separate from the Landing Pad launchpad. It is commercial software licensed through ecreqc.com, where its terms, limits and the current status of each product are published.
