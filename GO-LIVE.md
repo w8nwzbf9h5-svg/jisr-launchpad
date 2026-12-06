@@ -59,12 +59,25 @@ The detailed Arabic walk-through is in [DEPLOY-AR.md](DEPLOY-AR.md).
 The program is deployed by a job in this repository that you start by hand. It needs a wallet key,
 so it uses a **new wallet made only for this**, which is emptied afterwards.
 
-**Cost:** about 5.5 SOL in the deployer wallet. About 3.6 SOL stays with the two programs for good. The rest comes back.
-The job deploys both programs: Landing Pad (option 2) and the classic curve (option 1). Without the secret below it
-makes a one-time wallet, shows its address in the run's summary and waits 40 minutes for the SOL; what is left at the
-end goes to your admin wallet. That is the simplest way, and no private key is pasted anywhere.
+**Cost:** it depends on the network's rent rate on the day, which Solana is lowering in steps (SIMD-0437). The
+programs are final, so their rent can never be taken back. The job reads the rate and works the amount out itself.
 
-1. In Phantom, create a new wallet. Send it 5.2 SOL. Use it for nothing else.
+| Rent rate (lamports a byte) | Kept for good | Needed in the deployer wallet |
+|---|---|---|
+| 5,080 (mainnet on 6 Dec 2026) | 7.20 SOL | 9.49 SOL |
+| 2,575 (step 3, announced as next) | 3.65 SOL | 4.86 SOL |
+| 1,322 (step 4) | 1.87 SOL | 2.54 SOL |
+| 696 (step 5) | 0.99 SOL | 1.39 SOL |
+
+The earlier figure here (5.5 SOL, 3.6 kept) came from devnet, where step 3 is already on.
+
+The job deploys both programs: Landing Pad (option 2) and the classic curve (option 1). Without the secret below it
+makes a one-time wallet, publishes its address while it runs, and waits up to 2 hours for the SOL; what is left at
+the end goes to your admin wallet. No private key is pasted anywhere. **That wallet lives only inside the run: SOL
+that reaches it after the run has ended is lost.** So have the SOL in Phantom first, and send only while the run is
+waiting. Do not withdraw to it from an exchange.
+
+1. In Phantom, create a new wallet. Send it the amount in the table above. Use it for nothing else.
 2. In Phantom: Settings, Manage Accounts, that wallet, **Show Private Key**. Copy it.
 3. On GitHub, in this repository: Settings, Secrets and variables, Actions, **New repository secret**.
    Name: `SOLANA_MAINNET_DEPLOYER`. Value: the private key. Save.

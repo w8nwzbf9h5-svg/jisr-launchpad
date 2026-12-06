@@ -6,11 +6,13 @@
 # Actions tab and type the confirmation sentence. It changes nothing in the repository.
 #
 # Before the first run, add these under Settings > Secrets and variables > Actions:
-#   SOLANA_MAINNET_DEPLOYER   optional. Without it the run makes a one-time wallet, shows its address in the run's
-#                             summary, waits up to 40 minutes for about 5.5 SOL, and at the end sends whatever is left
-#                             in it to the admin wallet. With it:
+#   SOLANA_MAINNET_DEPLOYER   optional. Without it the run makes a one-time wallet, saves its address as a file
+#                             named send-sol-to-<address>, works the amount out after the build (a file named
+#                             needs-<lamports>-lamports-keeps-<lamports>), waits up to 2 hours for it, and at the
+#                             end sends whatever is left in it to the admin wallet. That wallet lives only inside
+#                             the run: SOL sent to it after the run has ended is lost. With the secret:
 #                             the private key of a NEW wallet made only for this deployment, holding
-#                             about 5.5 SOL. Either 64 numbers in square brackets, or the word Phantom
+#                             the amount below. Either 64 numbers in square brackets, or the word Phantom
 #                             shows under "Export private key". Do not use a wallet that holds anything else.
 #   SOLANA_MAINNET_RPC        optional: the address of your own Solana RPC provider. Without it the
 #                             public endpoint is used, which is slow and may refuse a deployment.
@@ -25,7 +27,12 @@
 # If step 3 does not read back exactly our settings, the program is taken down, its SOL returns to the
 # deployer wallet, and nothing is made final.
 #
-# About 3.6 SOL stays with the programs for good (rent). The rest returns to the deployer wallet.
+# Rent stays with the three programs for good (they are final, so it can never be taken back); the rest returns.
+# The network is lowering its rent rate in steps (SIMD-0437). For these builds (791 KB, 193 KB, 432 KB):
+#   rate 5080 lamports a byte (mainnet, 6 Dec 2026): 7.20 SOL kept, 9.49 SOL needed in the deployer wallet
+#   rate 2575 (step 3):                               3.65 SOL kept, 4.86 SOL needed
+#   rate 1322 (step 4):                               1.87 SOL kept, 2.54 SOL needed
+#   rate  696 (step 5):                               0.99 SOL kept, 1.39 SOL needed
 # After the admin wallet has accepted, the deployer key has no power left: empty that wallet and delete the secret.
 name: Deploy Solana program to MAINNET (real money)
 
@@ -60,7 +67,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 200
     environment: solana-mainnet
     env:
       RPC_URL: ${{ secrets.SOLANA_MAINNET_RPC || 'https://api.mainnet-beta.solana.com' }}
@@ -110,9 +117,9 @@ jobs:
             solana-keygen new --no-bip39-passphrase --silent --force -o /tmp/deployer.json
             echo "DEPLOYER=$(solana address -k /tmp/deployer.json)" >> "$GITHUB_ENV"
             echo "ONE_TIME_DEPLOYER=1" >> "$GITHUB_ENV"
-            echo "::notice title=Send SOL here::One-time deployer wallet $(solana address -k /tmp/deployer.json). Send about 5.5 SOL; the run waits up to 40 minutes."
-            echo "### Send about 5.5 SOL to the one-time deployer wallet: \`$(solana address -k /tmp/deployer.json)\`" >> "$GITHUB_STEP_SUMMARY"
-            echo "The run waits up to 40 minutes for it. What is left at the end goes back to the admin wallet." >> "$GITHUB_STEP_SUMMARY"
+            echo "::notice title=Send SOL here::One-time deployer wallet $(solana address -k /tmp/deployer.json). The amount is worked out after the build; the run then waits up to 2 hours. Never send after the run has ended."
+            echo "### One-time deployer wallet: \`$(solana address -k /tmp/deployer.json)\`" >> "$GITHUB_STEP_SUMMARY"
+            echo "It lives only inside this run: SOL sent to it after the run has ended is lost. What is left at the end goes back to the admin wallet." >> "$GITHUB_STEP_SUMMARY"
           fi
           cd solana
           mkdir -p target/deploy
@@ -146,29 +153,32 @@ jobs:
           ls -la target/deploy/jisr.so target/deploy/jisr_hook.so target/deploy/jisr_casino.so
       - name: Work out how much SOL the deployment needs
         run: |
-          # the program's rent twice (once for good, once held during the upload and returned) plus 0.05 SOL for fees
-          need=$(node -e 'const web3=require("@solana/web3.js"),fs=require("fs");new web3.Connection(process.env.RPC_URL).getMinimumBalanceForRentExemption(fs.statSync(process.argv[1]).size+45).then((r)=>console.log(2*r+50000000))' solana/target/deploy/jisr.so)
-          need=$((need + $(node -e 'const web3=require("@solana/web3.js"),fs=require("fs");new web3.Connection(process.env.RPC_URL).getMinimumBalanceForRentExemption(fs.statSync(process.argv[1]).size+45).then((r)=>console.log(2*r))' solana/target/deploy/jisr_hook.so)))
-          # the classic-curve program is uploaded after the first two are in place: by then one rent of each of
-          # those is spent for good, and the upload needs its own rent twice
+          # The three uploads run one after another. Each holds its program's rent twice while it runs (once for
+          # good, once returned when the upload ends), on top of the rent already spent on the programs before it.
+          # The rent rate is read from the network: it is being lowered in steps, so no figure is written here.
           rent() { node -e 'const web3=require("@solana/web3.js"),fs=require("fs");new web3.Connection(process.env.RPC_URL).getMinimumBalanceForRentExemption(fs.statSync(process.argv[1]).size+45).then((r)=>console.log(r))' "$1"; }
-          all=$(( $(rent solana/target/deploy/jisr.so) + $(rent solana/target/deploy/jisr_hook.so) + 2 * $(rent solana/target/deploy/jisr_casino.so) + 100000000 ))
-          if [ "$all" -gt "$need" ]; then need=$all; fi
+          r=$(rent solana/target/deploy/jisr.so); h=$(rent solana/target/deploy/jisr_hook.so); c=$(rent solana/target/deploy/jisr_casino.so)
+          for v in "$r" "$h" "$c"; do case "$v" in ''|*[!0-9]*) echo "::error::Could not read the rent from the network. Nothing was deployed."; exit 1;; esac; done
+          need=$((2 * h)); [ $((h + 2 * r)) -gt "$need" ] && need=$((h + 2 * r)); [ $((h + r + 2 * c)) -gt "$need" ] && need=$((h + r + 2 * c))
+          # 0.1 SOL on top for transaction fees and the small accounts the start steps create
+          need=$((need + 100000000))
+          echo "Rent kept for good: $((r + h + c)) lamports (program $r, transfer check $h, classic curve $c)."
+          echo "KEPT=$((r + h + c))" >> "$GITHUB_ENV"
           echo "NEED=$need" >> "$GITHUB_ENV"
           mkdir -p /tmp/need && echo "$need" > /tmp/need/lamports-needed.txt
           echo "The deployment needs $need lamports at $DEPLOYER."
       - uses: actions/upload-artifact@v4
         if: env.ONE_TIME_DEPLOYER == '1'
         with:
-          name: needs-${{ env.NEED }}-lamports
+          name: needs-${{ env.NEED }}-lamports-keeps-${{ env.KEPT }}
           path: /tmp/need
       - name: Check the deployer wallet holds enough SOL
         run: |
           need="$NEED"
           bal=$(solana balance "$DEPLOYER" -u "$RPC_URL" --lamports | awk '{print $1}')
           if [ -n "${ONE_TIME_DEPLOYER:-}" ]; then
-            echo "Waiting for $need lamports at the one-time deployer wallet $DEPLOYER (up to 40 minutes)."
-            for i in $(seq 1 240); do
+            echo "Waiting for $need lamports at the one-time deployer wallet $DEPLOYER (up to 2 hours)."
+            for i in $(seq 1 720); do
               [ "${bal:-0}" -ge "$need" ] && break
               sleep 10
               bal=$(solana balance "$DEPLOYER" -u "$RPC_URL" --lamports 2>/dev/null | awk '{print $1}')
