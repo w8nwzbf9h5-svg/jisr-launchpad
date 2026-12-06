@@ -18,7 +18,7 @@
 /* Addresses of the launchpad that used to live here (#board, #coin-0x…, #launch) now belong to app.html. */
 if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html" + location.hash);
 </script>
-<script src="i18n.js?v=38d9db90"></script>
+<script src="i18n.js?v=dd6b28b8"></script>
 <script src="runway.js?v=4e161fe8" defer></script>
 <script>try{if(innerWidth<700&&!localStorage.getItem("jisr.bot"))localStorage.setItem("jisr.bot","small")}catch(e){}</script>
 <script src="robot.js?v=39372c41" defer></script>
@@ -29,7 +29,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=0a0ff238">
-<link rel="stylesheet" href="home.css?v=3e8cff18">
+<link rel="stylesheet" href="home.css?v=745c8393">
 <link rel="canonical" href="https://landingpad.fun/">
 <meta property="og:url" content="https://landingpad.fun/">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "Landing Pad", "url": "https://landingpad.fun/", "logo": "https://landingpad.fun/press/landing-pad-icon-512.png", "sameAs": ["https://x.com/landingpadfun", "https://t.me/landingpadfun", "https://www.youtube.com/@landingpadfun", "https://www.tiktok.com/@landingpadfun", "https://github.com/w8nwzbf9h5-svg/jisr-launchpad"]}, {"@context": "https://schema.org", "@type": "WebSite", "name": "Landing Pad", "url": "https://landingpad.fun/", "description": "Landing Pad sells each coin at one fixed price and keeps the money in a reserve nobody can withdraw. Operate the model yourself and read the proof live from the chain. Public test on Solana devnet and Ethereum Sepolia."}]</script>
@@ -82,6 +82,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
         <a href="#airdrop">Airdrop</a>
       </div></div>
       <a href="#vote">Vote</a>
+      <a href="ecre.html" class="nav-ecre" title="ECRE by POEF Technology: post-quantum protection for files and keys"><img src="img/ecre-mark.svg" width="16" height="16" alt=""><span translate="no">ECRE</span></a>
       <div class="mg"><button type="button" class="mg-b" aria-expanded="false" aria-haspopup="true">More</button><div class="mg-m">
         <a href="governance.html">Governance</a>
         <a href="#econ">Calendar</a>
@@ -898,6 +899,10 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
     <b>Then give feedback.</b> A bug, a confusing step, a number that looks wrong: all of it helps.
     <span><a href="#contact" id="wContact">Send us a message</a>, right here on the site.</span>
   </div>
+  <a class="w-ecre" href="ecre.html" id="wEcre">
+    <img src="img/ecre-mark.svg" width="36" height="36" alt="">
+    <span><b>New from POEF Technology: <span translate="no">ECRE</span></b><span>Post-quantum protection for files and keys. Security software, not a coin.</span></span>
+  </a>
   </div>
   <div class="w-c2">
   <form class="w-check" action="check.html" method="get" aria-labelledby="wCheckT">
