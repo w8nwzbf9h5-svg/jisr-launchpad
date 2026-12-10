@@ -29,7 +29,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=0a0ff238">
-<link rel="stylesheet" href="home.css?v=745c8393">
+<link rel="stylesheet" href="home.css?v=0b48cdbc">
 <link rel="canonical" href="https://landingpad.fun/">
 <meta property="og:url" content="https://landingpad.fun/">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "Landing Pad", "url": "https://landingpad.fun/", "logo": "https://landingpad.fun/press/landing-pad-icon-512.png", "sameAs": ["https://x.com/landingpadfun", "https://t.me/landingpadfun", "https://www.youtube.com/@landingpadfun", "https://www.tiktok.com/@landingpadfun", "https://github.com/w8nwzbf9h5-svg/jisr-launchpad"]}, {"@context": "https://schema.org", "@type": "WebSite", "name": "Landing Pad", "url": "https://landingpad.fun/", "description": "Landing Pad sells each coin at one fixed price and keeps the money in a reserve nobody can withdraw. Operate the model yourself and read the proof live from the chain. Public test on Solana devnet and Ethereum Sepolia."}]</script>
@@ -885,7 +885,8 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
   <div class="w-c1">
   <p class="w-tag">Live on Base since 10 December 2026</p>
   <h2 id="wTitle">Landing Pad is live on Base. Its first coin is <span translate="no">PoEF</span>.</h2>
-  <p class="w-say">The launchpad now runs on Base with real money, in both options: the classic curve, and Landing Pad with a floor that is paid for in advance. The contracts were reviewed by us in four rounds. No outside firm has audited them, so use them at your own risk.</p>
+  <video class="w-vid" id="wVid" src="videos/10-live-on-base-poef.mp4" poster="videos/10-live-on-base-poef.jpg" controls playsinline preload="none" aria-label="Video, 34 seconds, with sound: Landing Pad is live on Base and its first coin is PoEF"></video>
+  <p class="w-say">Real money, in both options: the classic curve, and Landing Pad with a floor paid for in advance. Reviewed by us in four rounds. No outside firm has audited the contracts, so use them at your own risk.</p>
   <a class="w-ecre" href="app.html#coin-0xb6A7665ACe26f88623f2E6CCdDAF52301859Ab98" id="wPoefCoin" style="border-color:#4a3a12;background:#1b160a">
     <img src="poef-coin.png" width="36" height="36" alt="">
     <span><b style="color:#f5c451"><span translate="no">PoEF (POEF)</span>, the coin of the protocol behind Landing Pad</b><span>One price for everyone, $0.0001, up to a $100K market cap. Every coin sold fills a reserve nobody can withdraw, and any holder can sell back to it at the floor. It gives no claim on the protocol, the launchpad or their fees.</span></span>
@@ -958,7 +959,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <script>
 /* Load the scripts in order. */
 (function () {
-  var files = ["deployments.js?t=" + Date.now(), "config.js?v=bcc2924a", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=44a9b0c6", "solana/config.js?v=73b52062", "solana/risk.js?v=90d36345", "solana/fairness.js?v=05b48264", "trust.js?v=8a518713", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "feedback.js?v=525c4016", "home.js?v=2fb37ff6"];
+  var files = ["deployments.js?t=" + Date.now(), "config.js?v=bcc2924a", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=44a9b0c6", "solana/config.js?v=73b52062", "solana/risk.js?v=90d36345", "solana/fairness.js?v=05b48264", "trust.js?v=8a518713", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "feedback.js?v=525c4016", "home.js?v=6a21b314"];
   function next(i) {
     if (i >= files.length) return;
     var s = document.createElement("script");

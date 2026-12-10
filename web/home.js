@@ -543,6 +543,7 @@
     const seen = () => { try { return localStorage.getItem(KEY) === "1"; } catch (_) { return false; } };
     const open = () => { if (box.open) return; box.showModal(); box.scrollTop = 0; const f = $("#wCheckCa"); if (f) f.focus({ preventScroll: true }); box.scrollTop = 0; };
     box.addEventListener("close", () => { try { localStorage.setItem(KEY, "1"); } catch (_) {} });
+    box.addEventListener("close", () => { const v = $("#wVid"); if (v) v.pause(); }); // the video stops with the window
     // a click on the dimmed page around the window closes it
     box.addEventListener("click", (e) => { const r = box.getBoundingClientRect(); if (e.target === box && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) box.close(); });
     if (again) again.addEventListener("click", open);

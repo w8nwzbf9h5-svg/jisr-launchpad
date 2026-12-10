@@ -169,6 +169,7 @@
 .welcome .w-x:hover{color:var(--ink);background:var(--raise)}
 .welcome .w-tag{margin:0 0 10px;font:600 13px var(--mono);color:var(--floor)}
 .welcome h2{margin:0 44px 12px 0;font-size:27px;line-height:1.15;font-weight:800;letter-spacing:-.02em}
+.welcome .w-vid{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;border:1px solid var(--line);background:#070d1f;margin:0 0 14px}
 .welcome .w-say{margin:0 0 16px;font-size:15.5px;line-height:1.6;color:var(--ink);opacity:.86}
 .welcome .w-steps{margin:0 0 18px;padding:0 0 0 22px;display:grid;gap:8px;font-size:15px;line-height:1.5;color:var(--muted)}
 .welcome .w-steps b{color:var(--ink);font-weight:700}
