@@ -40,6 +40,13 @@ The technical package for the security review is [AUDIT.md](AUDIT.md).
 
 You do this yourself from the deploy page, with your wallet. No key leaves your wallet.
 
+The page deploys the same build on every network: the contracts of security review round 4, both options
+(the earlier "release 1" file is gone). The Landing Pad factory creates its fair lane (the batch
+market of review rounds 3 and 4) when it is deployed, and every coin priced in the factory's first asset can be
+traded through it. It cannot be switched off afterwards. Deploying this build on a real network therefore puts
+the lane live too. Cost on Base, measured on 6 Dec 2026: about 15 million
+gas for the two factories, under one dollar; keep about 0.001 ETH in the wallet.
+
 1. Open `admin.html` in MetaMask's browser and connect.
 2. Switch MetaMask to the network. The wallet needs that network's coin for fees.
 3. In section 3 enter the reserve currency's address (native USDC for each network is listed in
@@ -47,6 +54,8 @@ You do this yourself from the deploy page, with your wallet. No key leaves your 
    wallet. Leave the swap router empty unless you want people to pay with ETH or BNB. Press the
    check button: the page reads the token and shows what it found before anything is deployed.
 4. Confirm the transactions. The page shows the new launchpad's address and a short text to paste.
+   Then press the classic-curve button on the same page: it deploys option 1's factory with the same reserve
+   currency and platform wallet.
 5. Send that text to be put in `web/deployments.js`, together with the RPC address for that network.
    The site then shows the network.
 6. For the cross-network sale, deploy the bridge helper from section 6 of the same page (USDC launchpads only).

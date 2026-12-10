@@ -6,7 +6,7 @@ const path = require("path");
 const crypto = require("crypto");
 
 const web = path.join(__dirname, "..", "web");
-const assets = ["styles.css", "home.css", "home.js", "app.js", "admin.js", "wallet.js", "config.js", "contracts.js", "contracts-release1.js", "vendor/ethers.umd.min.js",
+const assets = ["styles.css", "home.css", "home.js", "app.js", "admin.js", "wallet.js", "config.js", "contracts.js", "vendor/ethers.umd.min.js",
   "solana/app.js", "solana/casino.js", "solana/casino-app.js", "solana/jisr-solana.js", "solana/config.js", "solana/rpc.js", "vendor/solana-web3.iife.min.js",
   "markets.css", "markets.js", "launch.js", "feedback.js", "visits.js", "vendor/lightweight-charts.standalone.production.js", "i18n.js", "runway.js", "robot.js", "nav.js", "ticker.js", "poef-sim.js", "poef-fair.js", "poef-lab.js", "poef-testnet.js", "site-header.js", "sandbox.js", "menu.js", "poef-engines.js", "solana/risk.js", "solana/fairness.js", "trust.js", "poef-solana-trade.js", "poef-verify.js", "poef-io/sdk/poef.js", "report-page.js", "report-intel.js", "report-atlas.js", "report-atlas.css", "report-export.js", "vendor/qrcode.js"];
 // i18n.js passes its own version on to the language file it loads, so its version covers those files too.

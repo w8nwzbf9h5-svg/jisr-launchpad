@@ -3,8 +3,9 @@
   "use strict";
   const { ethers } = window;
   const CFG = window.JISR_CONFIG, W = window.JISR_WALLET;
-  // Real networks get release 1 (the reviewed code, contracts-release1.js); test networks get the newest build.
-  const ART = () => Object.assign({}, window.JISR_ARTIFACTS, !net().test && S.chainId !== "31337" && window.JISR_ARTIFACTS_RELEASE1 ? window.JISR_ARTIFACTS_RELEASE1 : {});
+  // Every network gets the same build: the contracts of security review round 4 (SECURITY-REVIEW.md), both options.
+  // contracts.js is rebuilt from the contracts by scripts/export-web.js and has not changed since that review.
+  const ART = () => window.JISR_ARTIFACTS;
   const ERC20 = ["function symbol() view returns (string)", "function decimals() view returns (uint8)"];
   const ROUTER = ["function WETH() view returns (address)", "function getAmountsOut(uint256 amountIn, address[] path) view returns (uint256[])"];
   const $ = (id) => document.getElementById(id);

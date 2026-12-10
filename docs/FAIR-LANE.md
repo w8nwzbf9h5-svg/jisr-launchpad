@@ -71,7 +71,7 @@ The same rules, in the main program (`solana/programs/jisr/src/lane.rs`, maths i
   supply, so a large batch buy is taken in parts to several wallets.
 - The coin's creator cannot use the lane (the creator's launch rules apply only to instant trading).
 - Anyone may settle a closed batch; nobody is paid to do it. The trading page settles it after the window.
-- Not yet in the launched contracts. Release 1 (instant trading only) is commit `eaf2325`.
+- Not on any real network yet. The Landing Pad factory creates its lane when it is deployed, so a real-network deployment of the current build includes it.
 
 ## Tests
 

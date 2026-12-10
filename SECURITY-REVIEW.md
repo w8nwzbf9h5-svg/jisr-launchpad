@@ -68,8 +68,8 @@ beyond the transaction builders, fuzzing of the new code, and any run against re
 ## Round 3 (3 December 2026): the fair lane, test build
 
 Scope: `contracts/periphery/BatchLane.sol` (with the `Coin` and `LaunchpadFactory` changes it needs) and
-`solana/programs/jisr/src/lane.rs` with the lane maths in `jisr-math`. Not deployed on any real network;
-release 1 on real networks does not contain it.
+`solana/programs/jisr/src/lane.rs` with the lane maths in `jisr-math`. Not deployed on any real network.
+The Landing Pad factory creates its lane in its constructor, so a real-network deployment of this build includes it.
 
 | Check | Result |
 |---|---|
