@@ -48,8 +48,9 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
       <a href="check.html" class="nav-check" title="Check the fairness of any token for free">Check a token free</a>
       <a href="check.html#certificate" class="nav-cert" title="A PoEF certificate for teams launching a token">Certificate</a>
       <div class="mg"><button type="button" class="mg-b" aria-expanded="false" aria-haspopup="true">Launch and trade</button><div class="mg-m">
+        <a href="app.html">Open on Base</a>
         <a href="solana.html">Open on Solana devnet</a>
-        <a href="app.html">Open on Ethereum Sepolia</a>
+        <a href="app.html">Ethereum Sepolia test network</a>
         <a href="sandbox.html">No-wallet test</a>
         <a href="#try">Try it</a>
         <a href="markets.html">Charts</a>
@@ -76,7 +77,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
         <a href="#promo">LPAD coin</a>
         <a href="#machine">The model</a>
         <a href="#plans">Two options</a>
-        <a href="#road">The road to mainnet</a>
+        <a href="#road">The road</a>
         <a href="#lifecycle">How a coin lives</a>
         <a href="#today">What exists today</a>
         <a href="#airdrop">Airdrop</a>
@@ -139,8 +140,8 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
           <p class="h-title">A new token economy. Built on transparent reserves.</p>
           <p class="h-sum">One fixed price for everyone, and a reserve nobody can withdraw. Any holder can sell back to it at the floor price, at any time.</p>
           <div class="doors">
-            <a class="btn primary" href="solana.html">Open on Solana devnet</a>
-            <a class="btn" href="app.html">Open on Ethereum Sepolia</a>
+            <a class="btn primary" href="app.html">Open on Base</a>
+            <a class="btn" href="solana.html">Try free on Solana devnet</a>
           </div>
         </article>
         <div class="lpo-wrap">
@@ -176,7 +177,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
             <div class="lpo-pane" hidden><div class="lpo-hd"><span class="lpo-num" translate="no">04 / 08</span><strong>Trade</strong><p>Trade with test money.</p></div><div class="lpo-acts"><a class="btn primary" href="app.html">Open on Ethereum Sepolia</a></div></div>
             <div class="lpo-pane" hidden><div class="lpo-hd"><span class="lpo-num" translate="no">05 / 08</span><strong>Markets</strong><p>Charts and prices of every coin launched here.</p></div><div class="lpo-acts"><a class="btn primary" href="markets.html">Charts</a></div></div>
             <div class="lpo-pane" hidden><div class="lpo-hd"><span class="lpo-num" translate="no">06 / 08</span><strong>Learn</strong><p>How it works, videos and the white paper.</p></div><div class="lpo-acts"><a class="btn primary" href="#machine">The model</a><a class="btn" href="videos.html">Videos</a><a class="btn" href="learn/">Learn</a><a class="btn" href="whitepaper.html">White paper</a></div></div>
-            <div class="lpo-pane" hidden><div class="lpo-hd"><span class="lpo-num" translate="no">07 / 08</span><strong>Community</strong><p>Vote, roadmap, LPAD and contact.</p></div><div class="lpo-acts"><a class="btn primary" href="#vote">Vote</a><a class="btn" href="#road">The road to mainnet</a><a class="btn" href="#promo">LPAD coin</a><a class="btn" href="#contact">Contact</a></div></div>
+            <div class="lpo-pane" hidden><div class="lpo-hd"><span class="lpo-num" translate="no">07 / 08</span><strong>Community</strong><p>Vote, roadmap, LPAD and contact.</p></div><div class="lpo-acts"><a class="btn primary" href="#vote">Vote</a><a class="btn" href="#road">The road</a><a class="btn" href="#promo">LPAD coin</a><a class="btn" href="#contact">Contact</a></div></div>
             <div class="lpo-pane" hidden><div class="lpo-hd"><span class="lpo-num" translate="no">08 / 08</span><strong>Break it</strong><p>Launch a test coin and try to break its floor.</p></div><div class="lpo-acts"><a class="btn primary" href="#stress">Stress test</a><a class="btn" href="simulator.html">Simulator</a></div></div>
             </div>
             <button type="button" class="lpo-arrow" id="lpoNext" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -212,7 +213,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
       </div>
       <button type="button" class="sound-btn" id="runwaySound" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="mute" d="M16 9l5 6M21 9l-5 6"/></svg><span>Runway sound</span></button>
       <p class="h-note">Research build. Test network only, nothing audited, no promise of profit. PoEF™ is our vision: in the future it will be the base structure of the launchpad.</p>
-      <div class="truth"><span class="chip ok"><i></i>Testnet only, test money</span><a class="chip ok" href="https://github.com/w8nwzbf9h5-svg/jisr-launchpad/blob/main/SECURITY-REVIEW.md" target="_blank" rel="noopener"><i></i>Internal security review: done</a><span class="chip wait"><i></i>Independent audit: not yet</span><span class="chip wait"><i></i>Mainnet: soon</span></div>
+      <div class="truth"><span class="chip ok"><i></i>Live on Base, real money</span><a class="chip ok" href="https://github.com/w8nwzbf9h5-svg/jisr-launchpad/blob/main/SECURITY-REVIEW.md" target="_blank" rel="noopener"><i></i>Internal security review: done</a><span class="chip wait"><i></i>Independent audit: not yet</span><span class="chip wait"><i></i>Solana mainnet: not yet</span></div>
       <p class="fine">There is no cheap early round and the creator receives no coins. A wallet may hold 2.5% of a coin at most. If the creator buys, their wallet stops at 5%, sells nothing for 30 days, then unlocks 3% of what it bought each day, all of it by day 64. The whole method is in the <a href="whitepaper.html">white paper</a>, in ten languages.</p>
     </div>
 
@@ -372,7 +373,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
       </div>
       <p class="pl-say" id="plSay"></p>
       <details class="pl-terms"><summary>The conditions behind these numbers</summary><ul>
-        <li>Plan 1 is the launchpad as it first ran. The core we are building is plan 3's curve with plan 2's protection. They run on the test networks only. These cards show today's test contracts, where the protected part still pays the trading fee.</li>
+        <li>Plan 1 is the launchpad as it first ran. The core, plan 3's curve with plan 2's protection, is what runs on Base and on the test networks. In these contracts the protected part still pays the trading fee.</li>
         <li>Plans 1 and 2 end near a $40M market cap, where their curve ends; past it only plan 3 has a price. Plan 3 rises faster than plan 1 below $100M and much more slowly above it.</li>
         <li>Up to a $100K market cap every coin sells at the floor price, so the whole buy is backed by the floor and protection changes nothing there.</li>
         <li>A 1.25% fee is taken on the buy and on the sale, the same as on pump.fun. Without protection one wallet may hold 25M coins, 2.5% of a coin; a protected buy has no wallet limit.</li>
@@ -415,9 +416,9 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
   </section>
 
   <section class="sec" id="road">
-    <h2>The road to mainnet</h2>
-    <p class="say">Mainnet will be deployed soon, after we finish our internal security review. Solana comes first, then Base.</p>
-    <p class="say">The review is internal: it is done with AI and the open tools security audit firms use, and its report is public. The contracts have not been audited by an outside firm. Until the deployment, everything here runs on test networks with test money.</p>
+    <h2>The road</h2>
+    <p class="say">Landing Pad went live on Base on 10 December 2026, with both options. Solana mainnet comes next. It has no date yet.</p>
+    <p class="say">The review is internal: it is done with AI and the open tools security audit firms use, and its report is public. The contracts have not been audited by an outside firm, so use them at your own risk. Solana still runs on its test network, with test money.</p>
     <div class="road">
       <div class="r-card">
         <div class="r-top"><span>Tester feedback</span><b class="num" id="rFb">counting…</b></div>
@@ -870,7 +871,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 
   <footer class="end">
     <p>© 2026 Landing Pad. All rights reserved. This site and the PoEF study (its text, method descriptions, figures, data and results) are proprietary, protected works. No licence is granted. Copying, republishing, reusing or building on any part of them without prior written permission is prohibited, and whoever does so bears legal responsibility.</p>
-    <p>The launchpad is a public test and not an offer of any kind. A floor limits how far a price can fall inside the launchpad; it does not make a coin a good purchase. <a href="whitepaper.html">White paper</a>. Follow <a href="https://x.com/landingpadfun" rel="noopener">@landingpadfun on X</a>. <a href="#contact">Contact us</a>.</p>
+    <p>The launchpad is live on Base and is not an offer of any kind. No outside firm has audited its contracts. A floor limits how far a price can fall inside the launchpad; it does not make a coin a good purchase. <a href="whitepaper.html">White paper</a>. Follow <a href="https://x.com/landingpadfun" rel="noopener">@landingpadfun on X</a>. <a href="#contact">Contact us</a>.</p>
     <p>Verification technology by <a href="poef.html">PoEF</a>, in development. On Ethereum Sepolia each coin page shows its reserve as read by the PoEF service: a reading of the contract on a test network, not a certification.</p>
     <p>Also from POEF Technology: <a href="ecre.html">ECRE</a>, post-quantum protection for files and keys. It is security software, not a coin.</p>
     <p>New here? Read the <a href="learn/">guides</a>, watch the <a href="videos.html">videos</a> or get the <a href="press.html">press kit</a>.</p>

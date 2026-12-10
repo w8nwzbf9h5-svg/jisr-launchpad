@@ -1,6 +1,6 @@
 # Landing Pad: Buku Putih
 
-Versi 0.1 · 22 November 2026 · Tahap jaringan uji
+Versi 0.1 · 22 November 2026 · Aktif di Base sejak 10 Desember 2026
 
 Landing Pad adalah platform peluncuran meme coin. Setiap koin di sini memiliki harga dasar yang dijamin oleh dana dalam kontrak yang tidak bisa ditarik oleh siapa pun. Dokumen ini menjelaskan cara kerjanya, apa yang dilindunginya, apa yang tidak dilindunginya, dan apa yang sudah dibangun saat ini.
 
@@ -188,7 +188,7 @@ Di pasar uji Sepolia, batch 8 lolos tujuh mesin; Accountability tidak berlaku, k
 | Aplikasi web dan halaman pemasangan | Sudah dibangun dan diuji (26 pengujian di peramban), sudah daring |
 | Pemasangan uji | Daring di jaringan uji Sepolia, dengan uang uji yang tidak bernilai |
 | Audit keamanan independen | Belum dilakukan |
-| Pemasangan di jaringan sungguhan | Belum dilakukan. Segera, setelah tinjauan keamanan internal |
+| Pemasangan di jaringan sungguhan | Aktif di Base sejak 10 Desember 2026, kedua opsi, harga dalam USDC. Belum diaudit oleh pihak luar. Solana: belum |
 | Solana | Program dan halamannya sudah dibangun dan diuji bersama. Daring di Solana devnet, jaringan uji dengan uang uji, dan dipasang sedemikian rupa sehingga tidak bisa diubah lagi. Belum ada di jaringan sungguhan |
 | Menjual di satu jaringan dan menerima di jaringan lain (jembatan) | Sudah dibangun dan diuji dengan pengganti kontrak Circle. Belum dijalankan di jembatan Circle yang sesungguhnya |
 | Aturan melawan serangan sandwich | Aktif di jaringan uji: aturan blok yang sama di Sepolia, masa simpan 10 slot di Solana devnet |

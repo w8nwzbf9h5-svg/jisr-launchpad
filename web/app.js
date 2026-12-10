@@ -431,7 +431,7 @@
     $("#lNetHint").textContent = "This coin will live on " + S.cfg.name + " only, priced and reserved in " + symbol + "." +
       (S.stable.isUsd ? "" : " " + symbol + " is not a dollar stablecoin: the floor is a number of " + symbol + ", so its dollar value moves with it.");
     if (S.account) await bindSigner();
-    strip(S.cfg.test ? "Test network. Coins and money here have no value." : "");
+    strip(S.cfg.test ? "Test network. Coins and money here have no value." : "Real money. No outside firm has audited these contracts. Use them at your own risk.");
     await refresh();
   }
   /* The launch page shows which of the two options is chosen, and that option's terms. */
@@ -476,7 +476,7 @@
     $("#lNet").value = S.marketKey; $("#netSel").value = S.marketKey;
     $("#lNetHint").textContent = "This coin will live on " + S.cfg.name + " only, priced in " + symbol + ". It has no floor.";
     if (S.account) await bindSigner();
-    strip(S.cfg.test ? "Test network. Coins and money here have no value." : "");
+    strip(S.cfg.test ? "Test network. Coins and money here have no value." : "Real money. No outside firm has audited these contracts. Use them at your own risk.");
     await refresh();
   }
   // a network offers two options: Landing Pad (floor, curve, protection) and the classic curve

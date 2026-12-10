@@ -9,8 +9,9 @@ hgzb8o	Check the fairness of any token for free
 1tqr9t3	A PoEF certificate for teams launching a token
 l17574	Certificate
 fposkd	Launch and trade
+1a3qsxb	Open on Base
 h950dk	Open on Solana devnet
-1ebp8h6	Open on Ethereum Sepolia
+1wnhhml	Ethereum Sepolia test network
 pnvqfk	No-wallet test
 1c7r8bb	Try it
 1wn7420	Charts
@@ -32,7 +33,7 @@ ydykze	Developers
 1c7vye9	LPAD coin
 1lmyixt	The model
 1183s33	Two options
-gqtxov	The road to mainnet
+pv5mv6	The road
 1f7n2kc	How a coin lives
 18tzba0	What exists today
 ndlpf2	Airdrop
@@ -63,6 +64,7 @@ p1nmmb	Buy PoEF here
 u0gyy3	The product
 1hkpii3	A new token economy. Built on transparent reserves.
 696199	One fixed price for everyone, and a reserve nobody can withdraw. Any holder can sell back to it at the floor price, at any time.
+1ytmzdn	Try free on Solana devnet
 1v15wmu	The eight tools. Use the left and right arrow keys to turn the circle.
 oqqg2v	Check
 fhbsli	Launch
@@ -81,6 +83,7 @@ wwt148	Reports
 19g71ko	Launch a coin with test money.
 gqo5v1	Simulator
 1nzh6ml	Trade with test money.
+1ebp8h6	Open on Ethereum Sepolia
 m5bcbk	Charts and prices of every coin launched here.
 1b9tgi9	How it works, videos and the white paper.
 1yszxkv	Vote, roadmap, LPAD and contact.
@@ -111,10 +114,10 @@ asgae1	Tester feedback
 1pkcn7g	LPAD market cap
 1ypc99e	Runway sound
 1b3hucm	Research build. Test network only, nothing audited, no promise of profit. PoEF™ is our vision: in the future it will be the base structure of the launchpad.
-1y4u334	<1/>Testnet only, test money
+145sqrn	<1/>Live on Base, real money
 1jfvule	<1/>Internal security review: done
 xf6nxp	<1/>Independent audit: not yet
-1ov3pn4	<1/>Mainnet: soon
+ljoe4o	<1/>Solana mainnet: not yet
 1umbsyn	There is no cheap early round and the creator receives no coins. A wallet may hold 2.5% of a coin at most. If the creator buys, their wallet stops at 5%, sells nothing for 30 days, then unlocks 3% of what it bought each day, all of it by day 64. The whole method is in the <1>white paper</1>, in ten languages.
 14519d3	Don't trust it. Check it.
 10n4q32	Four checks your browser works out right now from the public test networks. No figure on this panel is typed in by us.
@@ -200,7 +203,7 @@ mxnd0k	<1/>Plan 3: two phases <2/>
 156tma1	<1/>Plan 3
 p89uw6	<1/>What you put in
 13ex42r	The conditions behind these numbers
-cebpbe	Plan 1 is the launchpad as it first ran. The core we are building is plan 3's curve with plan 2's protection. They run on the test networks only. These cards show today's test contracts, where the protected part still pays the trading fee.
+becbnj	Plan 1 is the launchpad as it first ran. The core, plan 3's curve with plan 2's protection, is what runs on Base and on the test networks. In these contracts the protected part still pays the trading fee.
 1rocpa2	Plans 1 and 2 end near a $40M market cap, where their curve ends; past it only plan 3 has a price. Plan 3 rises faster than plan 1 below $100M and much more slowly above it.
 157cvuo	Up to a $100K market cap every coin sells at the floor price, so the whole buy is backed by the floor and protection changes nothing there.
 1ouah99	A 1.25% fee is taken on the buy and on the sale, the same as on pump.fun. Without protection one wallet may hold 25M coins, 2.5% of a coin; a protected buy has no wallet limit.
@@ -217,8 +220,8 @@ k24tvd	Market cap
 vvw9eh	DEXTools <1>DEX paid</1>
 2gue93	Enter the airdrop
 1a0xmgp	A meme coin with no floor and no claim on the launchpad. Check the address before you buy.
-19qofca	Mainnet will be deployed soon, after we finish our internal security review. Solana comes first, then Base.
-1io1ndb	The review is internal: it is done with AI and the open tools security audit firms use, and its report is public. The contracts have not been audited by an outside firm. Until the deployment, everything here runs on test networks with test money.
+10qb7w9	Landing Pad went live on Base on 10 December 2026, with both options. Solana mainnet comes next. It has no date yet.
+1x5lunl	The review is internal: it is done with AI and the open tools security audit firms use, and its report is public. The contracts have not been audited by an outside firm, so use them at your own risk. Solana still runs on its test network, with test money.
 1pu1p7q	counting…
 pifw0v	Counted by hand from the messages testers send us, so the number can be a day behind. <1>Send your feedback</1>
 9kptdi	Read from DEX Screener, and read again every half minute while this page is open.
@@ -545,7 +548,7 @@ hyz21m	Economic calendar
 1xwq8lm	This week's scheduled economic releases, with the forecast, the previous figure and the actual figure once it is out. The calendar and the market prices in the bar above are provided by TradingView, not by Landing Pad.
 j2r06s	Loading the calendar…
 9pk2ja	© 2026 Landing Pad. All rights reserved. This site and the PoEF study (its text, method descriptions, figures, data and results) are proprietary, protected works. No licence is granted. Copying, republishing, reusing or building on any part of them without prior written permission is prohibited, and whoever does so bears legal responsibility.
-1y23726	The launchpad is a public test and not an offer of any kind. A floor limits how far a price can fall inside the launchpad; it does not make a coin a good purchase. <1>White paper</1>. Follow <2>@landingpadfun on X</2>. <3>Contact us</3>.
+xx6q0h	The launchpad is live on Base and is not an offer of any kind. No outside firm has audited its contracts. A floor limits how far a price can fall inside the launchpad; it does not make a coin a good purchase. <1>White paper</1>. Follow <2>@landingpadfun on X</2>. <3>Contact us</3>.
 1q43jjs	Verification technology by <1>PoEF</1>, in development. On Ethereum Sepolia each coin page shows its reserve as read by the PoEF service: a reading of the contract on a test network, not a certification.
 92ggd9	Also from POEF Technology: <1>ECRE</1>, post-quantum protection for files and keys. It is security software, not a coin.
 1ksibi	New here? Read the <1>guides</1>, watch the <2>videos</2> or get the <3>press kit</3>.

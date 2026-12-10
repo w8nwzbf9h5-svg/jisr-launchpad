@@ -1,6 +1,6 @@
 # Landing Pad: White Paper
 
-Version 0.1 · 22 November 2026 · Test network stage
+Version 0.1 · 22 November 2026, updated 10 December 2026 · Live on Base
 
 Landing Pad is a launchpad for meme coins in which every coin has a price floor backed by money held in a contract that nobody can withdraw from. This paper describes how it works, what it protects against, what it does not, and what is built today.
 
@@ -86,13 +86,13 @@ Every coin picks one of two options at launch. The chart is the same for both. A
 
 - No floor: the price can fall to zero.
 - Starts near $4K and ends near $60K, after about $13K paid in.
-- Live on the Sepolia test network and on Solana devnet.
+- Live on Base, and on the Sepolia test network and Solana devnet.
 
 **Option 2: Landing Pad.** One price for everyone up to $100K, with a floor paid for in advance. Then 200 million coins on a curve that can reach about $100B.
 
 - The floor: any holder can sell back at the floor price, at any time.
 - Protection is your choice: set aside 0%, 30%, 50% or 70% of a buy above the floor.
-- Re-inject: put protected money back into the coin later, with the normal fee. Live on the Sepolia test network and on Solana devnet.
+- Re-inject: put protected money back into the coin later, with the normal fee. Live on Base, and on the Sepolia test network and Solana devnet.
 - What is paid above the floor can be lost.
 
 On both options: pair the coin with a dollar stablecoin, a stock token or another coin, and share the creator's part of the fee with other wallets and with holders, up to 100%. Holders claim their rewards in the pair asset.

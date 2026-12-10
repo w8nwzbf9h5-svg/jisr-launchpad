@@ -1,6 +1,6 @@
 # Landing Pad: White Paper
 
-Versão 0.1 · 22 de novembro de 2026 · Fase de rede de testes
+Versão 0.1 · 22 de novembro de 2026 · No ar na Base desde 10 de dezembro de 2026
 
 Landing Pad é uma plataforma de lançamento de meme coins em que cada moeda tem um preço mínimo coberto por dinheiro guardado num contrato do qual ninguém pode sacar. Este documento explica como funciona, do que protege, do que não protege e o que está construído hoje.
 
@@ -188,7 +188,7 @@ No mercado de teste da Sepolia, o lote 8 passou em sete motores; Accountability 
 | Aplicação web e página de implantação | Construídas e testadas (26 testes no navegador), no ar |
 | Implantação de teste | No ar na rede de testes Sepolia, com dinheiro de teste sem valor |
 | Auditoria de segurança independente | Não realizada |
-| Implantação em redes reais | Não realizada. Em breve, depois da revisão de segurança interna |
+| Implantação em redes reais | No ar na Base desde 10 de dezembro de 2026, com as duas opções, com preços em USDC. Sem auditoria de uma empresa externa. Solana: ainda não |
 | Solana | Programa e página construídos e testados juntos. No ar na Solana devnet, uma rede de testes com dinheiro de teste, e implantado de forma que nunca pode ser alterado. Não está na rede real |
 | Vender em uma rede e receber em outra (ponte) | Construído e testado com substitutos dos contratos da Circle. Ainda não executado na ponte real da Circle |
 | Regras contra ataques sanduíche | Ativas nas redes de teste: regra do mesmo bloco na Sepolia, espera de 10 slots na Solana devnet |
