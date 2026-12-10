@@ -109,6 +109,10 @@ nav button[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accen
 .back{background:none;border:0;color:var(--muted);font-weight:600;padding:16px 0 8px}
 .back:hover{color:var(--ink)}
 .chead{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.caddr{display:grid;gap:6px;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--raise)}
+.caddr small{color:var(--muted);font-size:12.5px}
+.caddr .num{font-size:14.5px;overflow-wrap:anywhere;user-select:all}
+.caddr .hint{margin:2px 0 0}
 .chead .ava{width:64px;height:64px;font-size:20px;border-radius:16px}
 .chead h1{font-weight:800;font-size:clamp(26px,6.4vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0;overflow-wrap:anywhere}
 .chead p{margin:4px 0 0;color:var(--muted);font-size:13.5px}

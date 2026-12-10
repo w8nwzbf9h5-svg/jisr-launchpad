@@ -18,7 +18,7 @@
 /* Addresses of the launchpad that used to live here (#board, #coin-0x…, #launch) now belong to app.html. */
 if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html" + location.hash);
 </script>
-<script src="i18n.js?v=c92e1c88"></script>
+<script src="i18n.js?v=37392c9d"></script>
 <script src="runway.js?v=4e161fe8" defer></script>
 <script>try{if(innerWidth<700&&!localStorage.getItem("jisr.bot"))localStorage.setItem("jisr.bot","small")}catch(e){}</script>
 <script src="robot.js?v=39372c41" defer></script>
@@ -28,8 +28,8 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=0a0ff238">
-<link rel="stylesheet" href="home.css?v=0b48cdbc">
+<link rel="stylesheet" href="styles.css?v=6befd990">
+<link rel="stylesheet" href="home.css?v=1af62ceb">
 <link rel="canonical" href="https://landingpad.fun/">
 <meta property="og:url" content="https://landingpad.fun/">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "Landing Pad", "url": "https://landingpad.fun/", "logo": "https://landingpad.fun/press/landing-pad-icon-512.png", "sameAs": ["https://x.com/landingpadfun", "https://t.me/landingpadfun", "https://www.youtube.com/@landingpadfun", "https://www.tiktok.com/@landingpadfun", "https://github.com/w8nwzbf9h5-svg/jisr-launchpad"]}, {"@context": "https://schema.org", "@type": "WebSite", "name": "Landing Pad", "url": "https://landingpad.fun/", "description": "Landing Pad sells each coin at one fixed price and keeps the money in a reserve nobody can withdraw. Operate the model yourself and read the proof live from the chain. Public test on Solana devnet and Ethereum Sepolia."}]</script>
@@ -105,9 +105,27 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
   <div class="bar-body" id="mTape"></div>
 </div></div>
 <div class="abar"><div class="wrap"><svg class="abar-ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h3l9 5V5L7 10H4a1 1 0 0 0-1 1z"/><path d="M7 14l1.6 5h2.6L9.6 14"/><path d="M19.4 9a4 4 0 0 1 0 6"/></svg><b>Announcement</b> <span>LPAD, the project's meme coin, is live on pump.fun and DEX paid on DEXTools. A meme coin with no floor.</span> <a href="https://pump.fun/coin/GaWqCRMjHVZD6JNG9yDt9c9eLN1nZnQRJmR4w2zEpump" target="_blank" rel="noopener">Buy on pump.fun</a> <a href="https://www.dextools.io/app/token/landingpad" target="_blank" rel="noopener">DEXTools</a> <a href="#promo">Details</a></div></div>
-<div class="strip"><div class="wrap"><b>Public test.</b> Test networks only: the coins and the money here have no value. The contracts have not had an independent audit. <button type="button" class="linkbtn" id="wOpen">How to help test</button></div></div>
+<div class="strip"><div class="wrap"><b>Live on Base with real money.</b> The contracts have not had an independent audit, so use them at your own risk. Test networks stay open with free test money. <button type="button" class="linkbtn" id="wOpen">What is new</button></div></div>
 
 <main class="wrap">
+
+  <aside class="poef-bar" aria-labelledby="pbT">
+    <img src="poef-coin.png" width="56" height="56" alt="">
+    <div class="pb-say">
+      <b id="pbT"><span translate="no">PoEF (POEF)</span> is live on Base</b>
+      <span>The first coin on Landing Pad. One price for everyone, $0.0001, up to a $100K market cap.</span>
+    </div>
+    <div class="pb-addr">
+      <small>Coin address on Base</small>
+      <span class="num" translate="no">0xb6A7665ACe26f88623f2E6CCdDAF52301859Ab98</span>
+      <button type="button" class="btn" data-copy="0xb6A7665ACe26f88623f2E6CCdDAF52301859Ab98">Copy address</button>
+    </div>
+    <div class="pb-go">
+      <a class="btn primary" href="app.html#coin-0xb6A7665ACe26f88623f2E6CCdDAF52301859Ab98">Buy PoEF here</a>
+      <a class="btn" href="https://basescan.org/token/0xb6A7665ACe26f88623f2E6CCdDAF52301859Ab98" rel="noopener" target="_blank">See it on Basescan</a>
+    </div>
+    <p class="pb-note">Until it reaches a $100K market cap, PoEF is sold only on this site, through its own market. A swap inside a wallet or on an exchange will not find it yet. A floor limits the loss. It does not make a coin a good buy.</p>
+  </aside>
 
   <section class="open">
     <div class="hero">
@@ -897,6 +915,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
   </div>
   <div class="w-fb">
     <b>Coin address on Base:</b> <span class="num" translate="no" style="word-break:break-all">0xb6A7665ACe26f88623f2E6CCdDAF52301859Ab98</span>
+    <span><button type="button" class="btn" data-copy="0xb6A7665ACe26f88623f2E6CCdDAF52301859Ab98" style="padding:8px 14px">Copy address</button></span>
     <span><a href="https://basescan.org/token/0xb6A7665ACe26f88623f2E6CCdDAF52301859Ab98" rel="noopener" target="_blank">See it on Basescan</a> · <a href="https://poef.io" rel="noopener" target="_blank" translate="no">poef.io</a> · <a href="https://x.com/landingpadfun" rel="noopener" target="_blank">X</a> · <a href="https://t.me/landingpadfun" rel="noopener" target="_blank">Telegram</a></span>
   </div>
   <div class="w-fb">
@@ -959,7 +978,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <script>
 /* Load the scripts in order. */
 (function () {
-  var files = ["deployments.js?t=" + Date.now(), "config.js?v=bcc2924a", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=44a9b0c6", "solana/config.js?v=73b52062", "solana/risk.js?v=90d36345", "solana/fairness.js?v=05b48264", "trust.js?v=8a518713", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "feedback.js?v=525c4016", "home.js?v=6a21b314"];
+  var files = ["deployments.js?t=" + Date.now(), "config.js?v=bcc2924a", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/jisr-solana.js?v=44a9b0c6", "solana/config.js?v=73b52062", "solana/risk.js?v=90d36345", "solana/fairness.js?v=05b48264", "trust.js?v=8a518713", "visits.js?v=04b65a9c", "launch.js?v=42d6bcf1", "feedback.js?v=525c4016", "home.js?v=f5a168c2"];
   function next(i) {
     if (i >= files.length) return;
     var s = document.createElement("script");

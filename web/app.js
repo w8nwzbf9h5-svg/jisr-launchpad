@@ -542,6 +542,19 @@
   }
 
   /* ---------- reading the chain ---------- */
+  /* The coin's own address, in full, with a button that copies it: people paste it into wallets, explorers and chats. */
+  function addrRow(m) {
+    const ex = S.cfg.explorer ? ' <a class="chip sm" href="' + esc(S.cfg.explorer.replace(/\/$/, "")) + "/token/" + esc(m.coinAddr) + '" target="_blank" rel="noopener noreferrer">Explorer ↗</a>' : "";
+    return '<div class="caddr"><small>Coin address on ' + esc(S.cfg.name) + '</small><span class="num" translate="no">' + esc(m.coinAddr) + '</span>' +
+      '<span class="chips"><button class="chip sm" data-copy="' + esc(m.coinAddr) + '">Copy address</button>' + ex + "</span>" +
+      (m.graduated ? "" : '<p class="hint">Until this coin graduates it is sold only on this page, through its own market. A swap inside a wallet or on an exchange will not find it yet.</p>') + "</div>";
+  }
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest && e.target.closest("[data-copy]"); if (!b) return;
+    const was = b.textContent;
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied"; } catch (_) { b.textContent = "Select the address to copy it"; }
+    setTimeout(() => { b.textContent = was; }, 2500);
+  });
   async function readClassic(coinAddr, full) {
     const marketAddr = await S.factory.marketOf(coinAddr);
     const mk = new ethers.Contract(marketAddr, CLASSIC_ABI, S.ro), coin = new ethers.Contract(coinAddr, COIN_ABI, S.ro);
@@ -804,6 +817,7 @@
       '<button class="back" data-act="nav" data-v="board">← All coins</button>' +
       '<div class="chead">' + ava(m) + "<div><h1>" + esc(m.name) + "</h1>" +
       '<p><span class="num">$' + esc(m.symbol) + '</span> · created by <span class="num">' + short(m.creator) + "</span>" + (isCreator ? " (you)" : "") + " · " + esc(S.cfg.name) + "</p></div></div>" +
+      addrRow(m) +
       (m.meta.description || m.meta.links.length ? '<div class="about">' +
         (m.meta.description ? '<p id="cDesc">' + esc(m.meta.description) + "</p>" : "") +
         (m.meta.links.length ? '<div class="chips" id="cLinks">' + m.meta.links.map(l => '<a class="chip sm" href="' + esc(l.href) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(l.label) + " ↗</a>").join("") + "</div>" : "") +
@@ -842,6 +856,7 @@
       '<button class="back" data-act="nav" data-v="board">← All coins</button>' +
       '<div class="chead">' + ava(m) + "<div><h1>" + esc(m.name) + "</h1>" +
       '<p><span class="num">$' + esc(m.symbol) + '</span> · created by <span class="num">' + short(m.creator) + "</span>" + (isCreator ? " (you)" : "") + " · " + esc(S.cfg.name) + " · classic curve</p></div></div>" +
+      addrRow(m) +
       (m.meta.description || m.meta.links.length ? '<div class="about">' +
         (m.meta.description ? '<p id="cDesc">' + esc(m.meta.description) + "</p>" : "") +
         (m.meta.links.length ? '<div class="chips" id="cLinks">' + m.meta.links.map(l => '<a class="chip sm" href="' + esc(l.href) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(l.label) + " ↗</a>").join("") + "</div>" : "") +

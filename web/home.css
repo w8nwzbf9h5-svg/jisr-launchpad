@@ -909,3 +909,17 @@ nav a.nav-ecre img{flex:none}
 .welcome .w-ecre:hover{background:rgba(255,45,61,.13)}
 .welcome .w-ecre img{flex:none}
 .welcome .w-ecre b{display:block;color:#FF9AA2;font-size:14.5px}
+
+/* the bar that names the live coin, its address and where it is sold */
+.poef-bar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 16px;align-items:center;margin:18px 0 0;padding:16px 18px;border:1px solid #D4AF37;border-radius:16px;background:linear-gradient(90deg,#2a2109,#1b160a)}
+.poef-bar img{border-radius:14px;display:block}
+.poef-bar .pb-say{display:grid;gap:3px;min-width:0}
+.poef-bar .pb-say b{font-size:20px;font-weight:800;color:#F1D67A;line-height:1.25}
+.poef-bar .pb-say>span{font-size:14.5px;color:var(--ink);opacity:.86;line-height:1.5}
+.poef-bar .pb-go{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}
+.poef-bar .pb-addr{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;border:1px solid #4a3a12;border-radius:12px;background:#120e05}
+.poef-bar .pb-addr small{flex:1 0 100%;font-size:12.5px;color:var(--muted)}
+.poef-bar .pb-addr .num{flex:1 1 300px;min-width:0;font:600 15.5px var(--mono);color:var(--ink);overflow-wrap:anywhere;user-select:all}
+.poef-bar .pb-addr .btn{padding:9px 16px}
+.poef-bar .pb-note{grid-column:1/-1;margin:0;font-size:13.5px;line-height:1.55;color:var(--muted)}
+@media (max-width:760px){.poef-bar{grid-template-columns:auto minmax(0,1fr)}.poef-bar .pb-go{grid-column:1/-1}.poef-bar .pb-go .btn{flex:1 1 150px;text-align:center}}

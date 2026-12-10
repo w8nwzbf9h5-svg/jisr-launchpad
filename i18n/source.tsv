@@ -51,7 +51,14 @@ cuc5h	LPAD, the project's meme coin, is live on pump.fun and DEX paid on DEXTool
 14lqihl	Buy on pump.fun
 csaj35	DEXTools
 43f6md	Details
-1jrbxl2	<1>Public test.</1> Test networks only: the coins and the money here have no value. The contracts have not had an independent audit. <2>How to help test</2>
+eh07d3	<1>Live on Base with real money.</1> The contracts have not had an independent audit, so use them at your own risk. Test networks stay open with free test money. <2>What is new</2>
+4toutf	<1/> is live on Base
+1md9dcn	The first coin on Landing Pad. One price for everyone, $0.0001, up to a $100K market cap.
+1ah92z6	Coin address on Base
+qj7264	Copy address
+p1nmmb	Buy PoEF here
+7q8coa	See it on Basescan
+7qi5ps	Until it reaches a $100K market cap, PoEF is sold only on this site, through its own market. A swap inside a wallet or on an exchange will not find it yet. A floor limits the loss. It does not make a coin a good buy.
 1bxig3n	The Future of Markets. Verifiable by Design.
 u0gyy3	The product
 1hkpii3	A new token economy. Built on transparent reserves.
@@ -209,7 +216,6 @@ k24tvd	Market cap
 1labv8g	Chart on DEX Screener
 vvw9eh	DEXTools <1>DEX paid</1>
 2gue93	Enter the airdrop
-qj7264	Copy address
 1a0xmgp	A meme coin with no floor and no claim on the launchpad. Check the address before you buy.
 19qofca	Mainnet will be deployed soon, after we finish our internal security review. Solana comes first, then Base.
 1io1ndb	The review is internal: it is done with AI and the open tools security audit firms use, and its report is public. The contracts have not been audited by an outside firm. Until the deployment, everything here runs on test networks with test money.
@@ -559,7 +565,6 @@ wfa2v	One price for everyone, $0.0001, up to a $100K market cap. Every coin sold
 1gh33dt	Open the PoEF coin
 1gwi9v2	Launch your own coin
 7trsu0	Coin address on Base:
-7q8coa	See it on Basescan
 11vuy5y	Telegram
 13s8o1h	A floor limits the loss. It does not make a coin a good buy.
 5uel33	Free test money stays open on <1>Solana devnet</1> and <2>Ethereum Sepolia</2>. <3>Send us a message</3> about anything that looks wrong.
@@ -665,6 +670,8 @@ u4q0xb	The public endpoint did not answer. It limits how often it can be asked.
 m7ypch	{n} got no answer; press Run again in a moment.
 1xqpvjf	This page could not load its scripts. Reload to try again.
 1gb3pxe	Run a whale to $1B
+13bzcw5	Copied
+11lqlvd	Select the address to copy it
 154vynt	not available now
 19oymsf	{n} on {net}
 11eggdl	{n} of {goal}
@@ -682,8 +689,6 @@ ywi3nj	Reading again…
 oi2nno	The figures could not be read. Trying again shortly.
 1828kcl	Live. Read just now.
 1gblqs9	Live. Read {n} s ago.
-13bzcw5	Copied
-11lqlvd	Select the address to copy it
 oi6gl4	Your vote from this browser is already in. Thank you.
 15r3dgd	Sending…
 jf732p	We could not send it from here. Please email it to {to}.

@@ -536,6 +536,12 @@
   }
   /* The welcome window. Every visitor sees it each time the home page loads, shortly after it appears; "How to help test" opens it
      again. Whether it has been seen is kept in this browser only, and the page works the same if that fails. */
+  /* any button that carries an address copies it */
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest && e.target.closest("[data-copy]"); if (!b) return;
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = tr("Copied"); } catch (_) { b.textContent = tr("Select the address to copy it"); }
+    setTimeout(() => { b.textContent = tr("Copy address"); }, 2500);
+  });
   function welcome() {
     const box = $("#welcome"), again = $("#wOpen");
     if (!box || typeof box.showModal !== "function") { if (again) again.hidden = true; return; }
