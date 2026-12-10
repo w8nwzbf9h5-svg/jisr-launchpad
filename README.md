@@ -60,6 +60,8 @@ The [no-wallet simulator](https://landingpad.fun/sandbox.html) runs the Landing 
 
 | Network | Address | State |
 |---|---|---|
+| **Base (real network)**, Landing Pad | factory `0xA23Ae8d66C6C1c87546E1FCce6df5Da68D174F9e` | Live since 10 Dec 2026. Priced in native USDC; buyers can also pay in ETH. Includes the fair lane. Not audited by an outside firm |
+| **Base (real network)**, Classic curve | factory `0xdA7C99637A2DE4E45935D81A7f942a79BfD0B028` | Live since 10 Dec 2026. Priced in native USDC. Not audited by an outside firm |
 | Ethereum Sepolia, Landing Pad | factory `0xA840608c8fb179D674B1698F2F74BA143d38946E` | Pair assets: test dollar (mUSD) and a test stock (mTSLA) |
 | Ethereum Sepolia, Classic curve | factory `0x08e836D39EECca057C6ecc852EE702244C243C15` | Pair assets: test dollar (mUSD) and a test stock (mTSLA) |
 | Solana devnet, Landing Pad | program `7CSD4gugam5yDiRoPmTBh4qj3RCmKYW5QL5zRL7eYu3Z` | Test dollar, protection, re-inject, fair lane. Pair assets, fee sharing and holder rewards are not on Solana yet |

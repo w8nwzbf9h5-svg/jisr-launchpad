@@ -20,6 +20,10 @@ window.JISR_DEPLOYMENTS = {
     ],
     "pairs": [
       "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+    ],
+    "classic": "0xdA7C99637A2DE4E45935D81A7f942a79BfD0B028",
+    "classicPairs": [
+      "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
     ]
   },
   "11155111": {

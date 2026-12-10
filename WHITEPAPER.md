@@ -188,12 +188,14 @@ On the Sepolia test market, batch 8 passed seven engines; Accountability did not
 | Web app and deploy page | Built and tested (26 browser tests), live |
 | Test deployment | Live on the Sepolia test network, with test money that has no value |
 | Independent security audit | Not done |
-| Deployment on real networks | Not done. Soon, after the internal security review |
+| Deployment on real networks | Live on Base since 10 December 2026, both options, priced in USDC. Not audited by an outside firm. Solana: not yet |
 | Solana | Program and page built and tested together. Live on Solana devnet, a test network, with test money, and deployed so that it can never be changed. Not on the real network |
 | Rules against sandwich trades | Live on the test networks: same-block rule on Sepolia, 10-slot hold on Solana devnet |
 | PoEF batch markets | Live on Sepolia and Solana devnet with test tokens. Eight engines, stored records, published hashes. Not audited |
 | PoEF trading for Landing Pad coins | In development |
 | Selling on one network and receiving on another (bridge) | Built and tested against stand-ins for Circle's contracts. Not yet run through Circle's live bridge |
+
+On Base (real network): Landing Pad factory `0xA23Ae8d66C6C1c87546E1FCce6df5Da68D174F9e`, classic-curve factory `0xdA7C99637A2DE4E45935D81A7f942a79BfD0B028`.
 
 Test deployment on Sepolia:
 

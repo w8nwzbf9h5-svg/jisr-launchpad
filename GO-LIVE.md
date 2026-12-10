@@ -11,7 +11,7 @@ The technical package for the security review is [AUDIT.md](AUDIT.md).
 | Solana programs (Landing Pad with re-inject; classic curve) | Built, tested in GitHub Actions on every change, and live on devnet as final programs (deployment 18, the reviewed build). |
 | Internal security review of the new code | Done, two reviewers, every finding fixed: [SECURITY-REVIEW.md](SECURITY-REVIEW.md), round 4. |
 | Cross-network sale (Circle CCTP) | Built and tested against stand-ins. Not yet run on Circle's live test bridge. |
-| Real-network deployment, EVM | Done from the deploy page with your own wallet. Ready. |
+| Real-network deployment, EVM | **Live on Base since 10 Dec 2026.** Landing Pad factory `0xA23Ae8d66C6C1c87546E1FCce6df5Da68D174F9e`, classic-curve factory `0xdA7C99637A2DE4E45935D81A7f942a79BfD0B028`, both priced in native USDC, owner and platform wallet `0xcD416859b9F8A1a0D92CE152cEc40D55E1FB97e8`. The two deployments cost about 0.00014 ETH. Other EVM networks: from the deploy page, same steps. |
 | Real-network deployment, Solana | A job you start by hand, for both programs. The same scripts are rehearsed on a local node on every change. Ready. |
 | Independent security audit | **Not done.** The owner decided to go live without one for now. |
 | Anything on a real network | **Nothing yet.** |
