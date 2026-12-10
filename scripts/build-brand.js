@@ -29,7 +29,7 @@ const og = page(1200, 630, `
 <div class="brand">${mark(56, false)}<b>LANDING</b><span>pad</span></div>
 <h1>Launch a coin whose floor is paid for in advance.</h1>
 <p>One fixed price for everyone. A reserve nobody can withdraw. Sell back at the floor at any time.</p>
-<div class="tag">Public test on Solana devnet and Ethereum Sepolia</div>
+<div class="tag">Live on Base. No outside audit.</div>
 <div class="art">${line(1200, 250)}</div>`, `
 .brand{position:absolute;left:64px;top:52px;display:flex;align-items:center;gap:14px}
 .brand b{font-weight:800;font-size:34px;letter-spacing:.06em}
