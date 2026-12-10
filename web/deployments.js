@@ -1,5 +1,27 @@
 // Maps a chain id to the LaunchpadFactory deployed there.
 window.JISR_DEPLOYMENTS = {
+  "8453": {
+    "factory": "0xA23Ae8d66C6C1c87546E1FCce6df5Da68D174F9e",
+    "protection": [
+      "0xA23Ae8d66C6C1c87546E1FCce6df5Da68D174F9e"
+    ],
+    "noCap": [
+      "0xA23Ae8d66C6C1c87546E1FCce6df5Da68D174F9e"
+    ],
+    "plan3": [
+      "0xA23Ae8d66C6C1c87546E1FCce6df5Da68D174F9e"
+    ],
+    "extraFactories": [],
+    "creatorRules": [
+      "0xA23Ae8d66C6C1c87546E1FCce6df5Da68D174F9e"
+    ],
+    "sameBlock": [
+      "0xA23Ae8d66C6C1c87546E1FCce6df5Da68D174F9e"
+    ],
+    "pairs": [
+      "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+    ]
+  },
   "11155111": {
     "factory": "0xA840608c8fb179D674B1698F2F74BA143d38946E",
     "faucet": true,
