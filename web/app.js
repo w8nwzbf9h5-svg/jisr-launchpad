@@ -546,9 +546,21 @@
   function addrRow(m) {
     const ex = S.cfg.explorer ? ' <a class="chip sm" href="' + esc(S.cfg.explorer.replace(/\/$/, "")) + "/token/" + esc(m.coinAddr) + '" target="_blank" rel="noopener noreferrer">Explorer ↗</a>' : "";
     return '<div class="caddr"><small>Coin address on ' + esc(S.cfg.name) + '</small><span class="num" translate="no">' + esc(m.coinAddr) + '</span>' +
-      '<span class="chips"><button class="chip sm" data-copy="' + esc(m.coinAddr) + '">Copy address</button>' + ex + "</span>" +
+      '<span class="chips"><button class="chip sm" data-copy="' + esc(m.coinAddr) + '">Copy address</button>' +
+      '<button class="chip sm" data-watch="' + esc(m.coinAddr) + '" data-sym="' + esc(m.symbol) + '" data-img="' + esc((m.meta && m.meta.image) || "") + '">Add to wallet</button>' + ex + "</span>" +
       (m.graduated ? "" : '<p class="hint">Until this coin graduates it is sold only on this page, through its own market. A swap inside a wallet or on an exchange will not find it yet.</p>') + "</div>";
   }
+  /* "Add to wallet": asks the connected wallet to list the coin, so its balance shows there. It moves nothing. */
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest && e.target.closest("[data-watch]"); if (!b) return;
+    if (!window.ethereum) { toast("Open this page in a wallet's browser, or install a wallet, to add the coin to it.", 7000); return; }
+    const opt = { address: b.dataset.watch, symbol: (b.dataset.sym || "").slice(0, 11), decimals: 18 };
+    if (/^https:\/\//.test(b.dataset.img || "")) opt.image = b.dataset.img;
+    try {
+      const ok = await window.ethereum.request({ method: "wallet_watchAsset", params: { type: "ERC20", options: opt } });
+      toast(ok ? "Added. Look for it in your wallet's list of coins." : "The wallet did not add it.", 6000);
+    } catch (_) { toast("This wallet cannot add a coin from a page. In the wallet, add a custom token on " + S.cfg.name + " and paste the address.", 9000); }
+  });
   document.addEventListener("click", async (e) => {
     const b = e.target.closest && e.target.closest("[data-copy]"); if (!b) return;
     const was = b.textContent;
