@@ -550,15 +550,18 @@ jue0h7	Guide
 ca8uwz	These checks are read live from Solana and Ethereum, not from our server.
 h72qcb	Smaller
 1l0xxoj	Close
-3l9czs	Public test, open now
-v3t9v2	Launch a coin and try to break its floor.
-9dq5uh	Landing Pad is being tested in public before any real money goes near it. The coins and the dollars here are free test tokens. Use it hard, then tell us what went wrong.
-13jhtnz	<1>Get free test money.</1> One button inside the launchpad gives you test dollars.
-1g7ib7g	<1>Launch a coin, or buy one.</1> Every coin starts at the same fixed price.
-txa49l	<1>Sell it back.</1> Check that the floor paid what the page promised.
-11b385a	Test on Solana
-1cpsun2	Test on Ethereum Sepolia
-1o9mihf	<1>Then give feedback.</1> A bug, a confusing step, a number that looks wrong: all of it helps. <2><3>Send us a message</3>, right here on the site.</2>
+16ds197	Live on Base since 10 December 2026
+1abebk6	Landing Pad is live on Base. Its first coin is <1/>.
+fpqjw	The launchpad now runs on Base with real money, in both options: the classic curve, and Landing Pad with a floor that is paid for in advance. The contracts were reviewed by us in four rounds. No outside firm has audited them, so use them at your own risk.
+1g12ju5	<1/>, the coin of the protocol behind Landing Pad
+wfa2v	One price for everyone, $0.0001, up to a $100K market cap. Every coin sold fills a reserve nobody can withdraw, and any holder can sell back to it at the floor. It gives no claim on the protocol, the launchpad or their fees.
+1gh33dt	Open the PoEF coin
+1gwi9v2	Launch your own coin
+7trsu0	Coin address on Base:
+7q8coa	See it on Basescan
+11vuy5y	Telegram
+13s8o1h	A floor limits the loss. It does not make a coin a good buy.
+5uel33	Free test money stays open on <1>Solana devnet</1> and <2>Ethereum Sepolia</2>. <3>Send us a message</3> about anything that looks wrong.
 1b2qfyb	New from POEF Technology: <1/>
 dzolv9	Post-quantum protection for files and keys. Security software, not a coin.
 1lqmjsv	Holders, top 10, the dev, bundlers, snipers and insiders, read from the chain.

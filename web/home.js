@@ -539,7 +539,7 @@
   function welcome() {
     const box = $("#welcome"), again = $("#wOpen");
     if (!box || typeof box.showModal !== "function") { if (again) again.hidden = true; return; }
-    const KEY = "jisr.welcomed.v3"; // renamed when the window gains news, so every visitor sees it once more
+    const KEY = "jisr.welcomed.v4"; // renamed when the window gains news, so every visitor sees it once more
     const seen = () => { try { return localStorage.getItem(KEY) === "1"; } catch (_) { return false; } };
     const open = () => { if (box.open) return; box.showModal(); box.scrollTop = 0; const f = $("#wCheckCa"); if (f) f.focus({ preventScroll: true }); box.scrollTop = 0; };
     box.addEventListener("close", () => { try { localStorage.setItem(KEY, "1"); } catch (_) {} });
