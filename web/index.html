@@ -18,7 +18,7 @@
 /* Addresses of the launchpad that used to live here (#board, #coin-0x…, #launch) now belong to app.html. */
 if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html" + location.hash);
 </script>
-<script src="i18n.js?v=b7b8070d"></script>
+<script src="i18n.js?v=9c6e1503"></script>
 <script src="runway.js?v=4e161fe8" defer></script>
 <script>try{if(innerWidth<700&&!localStorage.getItem("jisr.bot"))localStorage.setItem("jisr.bot","small")}catch(e){}</script>
 <script src="robot.js?v=39372c41" defer></script>
@@ -125,7 +125,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
       <a class="btn primary" href="app.html#coin-0xb6A7665ACe26f88623f2E6CCdDAF52301859Ab98">Buy PoEF here</a>
       <a class="btn" href="https://basescan.org/token/0xb6A7665ACe26f88623f2E6CCdDAF52301859Ab98" rel="noopener" target="_blank">See it on Basescan</a>
     </div>
-    <p class="pb-note">Until it reaches a $100K market cap, PoEF is sold only on this site, through its own market. A swap inside a wallet or on an exchange will not find it yet. A floor limits the loss. It does not make a coin a good buy.</p>
+    <p class="pb-note">PoEF is bought and sold only on this site, through its own market contract. It has no pool on an exchange, so a swap inside a wallet will not find it. A floor limits the loss. It does not make a coin a good buy.</p>
   </aside>
 
   <section class="open">
@@ -945,7 +945,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
         <p>One price for everyone, $0.0001, up to a $100K market cap. Any holder can sell back to the reserve at the floor.</p>
         <div class="wn-ca"><span class="num" translate="no">0xb6A7665ACe26f88623f2E6CCdDAF52301859Ab98</span><button type="button" class="btn" data-copy="0xb6A7665ACe26f88623f2E6CCdDAF52301859Ab98">Copy address</button></div>
         <div class="wn-b"><a class="btn primary" href="app.html#coin-0xb6A7665ACe26f88623f2E6CCdDAF52301859Ab98" id="wPoefCoin">Open the PoEF coin</a><a class="btn" href="https://basescan.org/token/0xb6A7665ACe26f88623f2E6CCdDAF52301859Ab98" rel="noopener" target="_blank">See it on Basescan</a></div>
-        <p>Sold only on this site until it reaches $100K. It gives no claim on the protocol, the launchpad or their fees. A floor limits the loss. It does not make a coin a good buy.</p>
+        <p>Bought and sold only on this site: it has no pool on an exchange, so a swap inside a wallet will not find it. It gives no claim on the protocol, the launchpad or their fees. A floor limits the loss. It does not make a coin a good buy.</p>
       </div>
       <div class="wn-i">
         <form class="wn-check" action="check.html" method="get" aria-labelledby="wCheckT">

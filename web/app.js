@@ -548,7 +548,7 @@
     return '<div class="caddr"><small>Coin address on ' + esc(S.cfg.name) + '</small><span class="num" translate="no">' + esc(m.coinAddr) + '</span>' +
       '<span class="chips"><button class="chip sm" data-copy="' + esc(m.coinAddr) + '">Copy address</button>' +
       '<button class="chip sm" data-watch="' + esc(m.coinAddr) + '" data-sym="' + esc(m.symbol) + '" data-img="' + esc((m.meta && m.meta.image) || "") + '">Add to wallet</button>' + ex + "</span>" +
-      (m.graduated ? "" : '<p class="hint">Until this coin graduates it is sold only on this page, through its own market. A swap inside a wallet or on an exchange will not find it yet.</p>') + "</div>";
+      '<p class="hint">This coin is bought and sold only on this page, through its own market contract. It has no pool on an exchange, so a swap inside a wallet will not find it.</p></div>';
   }
   /* "Add to wallet": asks the connected wallet to list the coin, so its balance shows there. It moves nothing. */
   document.addEventListener("click", async (e) => {
