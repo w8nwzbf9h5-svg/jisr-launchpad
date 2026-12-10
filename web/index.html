@@ -29,7 +29,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=6befd990">
-<link rel="stylesheet" href="home.css?v=681ac446">
+<link rel="stylesheet" href="home.css?v=23f4926f">
 <link rel="canonical" href="https://landingpad.fun/">
 <meta property="og:url" content="https://landingpad.fun/">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "Landing Pad", "url": "https://landingpad.fun/", "logo": "https://landingpad.fun/press/landing-pad-icon-512.png", "sameAs": ["https://x.com/landingpadfun", "https://t.me/landingpadfun", "https://www.youtube.com/@landingpadfun", "https://www.tiktok.com/@landingpadfun", "https://github.com/w8nwzbf9h5-svg/jisr-launchpad"]}, {"@context": "https://schema.org", "@type": "WebSite", "name": "Landing Pad", "url": "https://landingpad.fun/", "description": "Landing Pad sells each coin at one fixed price and keeps the money in a reserve nobody can withdraw. Operate the model yourself and read the proof live from the chain. Public test on Solana devnet and Ethereum Sepolia."}]</script>
@@ -903,31 +903,29 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
     <p class="w-tag">Live on Base since 10 December 2026</p>
     <h2 id="wTitle">Landing Pad is live on Base. Its first coin is <span translate="no">PoEF</span>.</h2>
   </div>
-  <div class="wn-grid">
+  <div class="wn-rows">
 
   <section class="wn-p wn-lp" aria-labelledby="wnLp">
     <div class="wn-h"><img src="icon-180.png" alt=""><div><h3 id="wnLp" translate="no">Landing Pad</h3><p>The launchpad. It runs on Base with real money.</p></div></div>
-    <video class="w-vid" id="wVid" src="videos/10-live-on-base-poef.mp4" poster="videos/10-live-on-base-poef.jpg" controls playsinline preload="none" aria-label="Video, 34 seconds, with sound: Landing Pad is live on Base and its first coin is PoEF"></video>
-    <div class="wn-i">
-      <b>Two ways to launch a coin</b>
-      <p>The classic curve, or Landing Pad with a floor that is paid for in advance. The fee is 1.25% per trade on both.</p>
-      <div class="wn-b"><a class="btn primary" href="app.html#launch">Launch your own coin</a><a class="btn" href="videos.html">Watch the videos</a></div>
+    <div class="wn-cells">
+      <div class="wn-i wn-vidcell">
+        <video class="w-vid" id="wVid" src="videos/11-how-landing-pad-works.mp4" poster="videos/11-how-landing-pad-works.jpg" controls playsinline preload="none" aria-label="Video with sound: how a coin on Landing Pad works, from the sale to protection and re-inject"></video>
+      </div>
+      <div class="wn-i">
+        <b>Two ways to launch a coin</b>
+        <p>The classic curve, or Landing Pad with a floor that is paid for in advance. The fee is 1.25% per trade on both.</p>
+        <div class="wn-b"><a class="btn primary" href="app.html#launch">Launch your own coin</a><a class="btn" href="videos.html">Watch the videos</a></div>
+        <p><b>No outside audit.</b> We reviewed the contracts in four rounds. No outside firm has audited them, so use them at your own risk.</p>
+      </div>
+      <div class="wn-i wn-lpad">
+        <b><span translate="no">LPAD</span> is live on pump.fun</b>
+        <p>The project's meme coin, on Solana. Market cap <span class="num is-words" id="wCap">reading…</span>.</p>
+        <div class="wn-b"><a class="btn primary" href="https://pump.fun/coin/GaWqCRMjHVZD6JNG9yDt9c9eLN1nZnQRJmR4w2zEpump" target="_blank" rel="noopener">Buy on pump.fun</a><a class="btn" href="#road" id="wRoad">See the progress</a></div>
+        <p>A meme coin with no floor and no claim on the launchpad. Check the address before you buy.</p>
+      </div>
     </div>
-    <div class="wn-i">
-      <b>No outside audit</b>
-      <p>We reviewed the contracts in four rounds. No outside firm has audited them, so use them at your own risk.</p>
-    </div>
-    <div class="wn-i">
-      <b>LPAD, the project's meme coin</b>
-      <p>Live on pump.fun, on Solana. Market cap <span class="num is-words" id="wCap">reading…</span>. It has no floor and no claim on the launchpad. Check the address before you buy.</p>
-      <div class="wn-a"><a href="https://pump.fun/coin/GaWqCRMjHVZD6JNG9yDt9c9eLN1nZnQRJmR4w2zEpump" target="_blank" rel="noopener">Buy on pump.fun</a><a href="#road" id="wRoad">See the progress</a></div>
-    </div>
-    <div class="wn-i">
-      <b>Free test money</b>
-      <p>The test networks stay open. The first 75 testers each get 500,000 LPAD.</p>
-      <div class="wn-a"><a href="solana.html">Solana devnet</a><a href="app.html">Ethereum Sepolia</a><a href="#airdrop" id="wAir">Tester airdrop</a><a href="#contact" id="wContact">Send us a message</a></div>
-    </div>
-    <div class="wn-i">
+    <div class="wn-foot">
+      <span class="wn-a"><b>Free test money:</b><a href="solana.html">Solana devnet</a><a href="app.html">Ethereum Sepolia</a><a href="#airdrop" id="wAir">Tester airdrop</a><a href="#contact" id="wContact">Send us a message</a></span>
       <div class="social w-social" translate="no">
       <a class="s-tg" href="https://t.me/landingpadfun" target="_blank" rel="noopener" aria-label="Landing Pad on Telegram"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg><span>Telegram</span></a>
       <a class="s-x" href="https://x.com/landingpadfun" target="_blank" rel="noopener" aria-label="Landing Pad on X"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg><span>X</span></a>
@@ -940,41 +938,47 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 
   <section class="wn-p wn-pf" aria-labelledby="wnPf">
     <div class="wn-h"><img src="poef-coin.png" alt=""><div><h3 id="wnPf" translate="no">PoEF</h3><p>Proof of Economic Fairness: the coin on Base, and the protocol behind it.</p></div></div>
-    <div class="wn-i">
-      <b>The <span translate="no">PoEF</span> coin (<span translate="no">POEF</span>)</b>
-      <p>One price for everyone, $0.0001, up to a $100K market cap. Every coin sold fills a reserve nobody can withdraw, and any holder can sell back to it at the floor.</p>
-      <div class="wn-ca"><span class="num" translate="no">0xb6A7665ACe26f88623f2E6CCdDAF52301859Ab98</span><button type="button" class="btn" data-copy="0xb6A7665ACe26f88623f2E6CCdDAF52301859Ab98">Copy address</button></div>
-      <div class="wn-b"><a class="btn primary" href="app.html#coin-0xb6A7665ACe26f88623f2E6CCdDAF52301859Ab98" id="wPoefCoin">Open the PoEF coin</a><a class="btn" href="https://basescan.org/token/0xb6A7665ACe26f88623f2E6CCdDAF52301859Ab98" rel="noopener" target="_blank">See it on Basescan</a></div>
-      <p>Until it reaches $100K the coin is sold only on this site. It gives no claim on the protocol, the launchpad or their fees. A floor limits the loss. It does not make a coin a good buy.</p>
-    </div>
-    <div class="wn-i">
-      <form class="wn-check" action="check.html" method="get" aria-labelledby="wCheckT">
-        <label id="wCheckT" for="wCheckCa"><b>Check the fairness of any token for free</b><span>Holders, top 10, the dev, bundlers, snipers and insiders, read from the chain.</span></label>
-        <div class="wn-check-row">
-          <select name="chain" aria-label="Chain"><option value="solana">Solana</option><option value="ethereum">Ethereum</option><option value="base">Base</option><option value="bnb">BNB Chain</option><option value="arbitrum">Arbitrum</option></select>
-          <input id="wCheckCa" name="ca" placeholder="Paste a token address" autocomplete="off" spellcheck="false" required>
-          <button class="btn primary" type="submit">Check token</button>
-        </div>
-      </form>
-    </div>
-    <div class="wn-i">
-      <b>Reports and the certificate</b>
-      <p class="wn-price" id="wOffer">Unlimited PoEF reports: <s>$1,000</s> <strong>$750</strong> for 30 days. <span id="wOfferLeft">Limited to the first 100 passes</span>.</p>
-      <p class="wn-price" id="wCert">Fairness certificate, for developers: <span id="wCertPrice"><s>$499</s> <strong>$374</strong> per review</span>. <span id="wCertLeft">25% off for the first 100 certificates.</span></p>
-      <div class="wn-a"><a href="report.html#tiers">See the passes</a><a href="check.html#certificate">About the certificate</a><a href="poef.html">About PoEF™</a><a href="https://poef.io" rel="noopener" target="_blank" translate="no">poef.io</a></div>
+    <div class="wn-cells">
+      <div class="wn-i">
+        <b>The <span translate="no">PoEF</span> coin (<span translate="no">POEF</span>)</b>
+        <p>One price for everyone, $0.0001, up to a $100K market cap. Any holder can sell back to the reserve at the floor.</p>
+        <div class="wn-ca"><span class="num" translate="no">0xb6A7665ACe26f88623f2E6CCdDAF52301859Ab98</span><button type="button" class="btn" data-copy="0xb6A7665ACe26f88623f2E6CCdDAF52301859Ab98">Copy address</button></div>
+        <div class="wn-b"><a class="btn primary" href="app.html#coin-0xb6A7665ACe26f88623f2E6CCdDAF52301859Ab98" id="wPoefCoin">Open the PoEF coin</a><a class="btn" href="https://basescan.org/token/0xb6A7665ACe26f88623f2E6CCdDAF52301859Ab98" rel="noopener" target="_blank">See it on Basescan</a></div>
+        <p>Sold only on this site until it reaches $100K. It gives no claim on the protocol, the launchpad or their fees. A floor limits the loss. It does not make a coin a good buy.</p>
+      </div>
+      <div class="wn-i">
+        <form class="wn-check" action="check.html" method="get" aria-labelledby="wCheckT">
+          <label id="wCheckT" for="wCheckCa"><b>Check the fairness of any token for free</b><span>Holders, top 10, the dev, bundlers, snipers and insiders, read from the chain.</span></label>
+          <div class="wn-check-row">
+            <select name="chain" aria-label="Chain"><option value="solana">Solana</option><option value="ethereum">Ethereum</option><option value="base">Base</option><option value="bnb">BNB Chain</option><option value="arbitrum">Arbitrum</option></select>
+            <input id="wCheckCa" name="ca" placeholder="Paste a token address" autocomplete="off" spellcheck="false" required>
+            <button class="btn primary" type="submit">Check token</button>
+          </div>
+        </form>
+      </div>
+      <div class="wn-i">
+        <b>Reports and the certificate</b>
+        <p class="wn-price" id="wOffer">Unlimited PoEF reports: <s>$1,000</s> <strong>$750</strong> for 30 days. <span id="wOfferLeft">Limited to the first 100 passes</span>.</p>
+        <p class="wn-price" id="wCert">Fairness certificate, for developers: <span id="wCertPrice"><s>$499</s> <strong>$374</strong> per review</span>. <span id="wCertLeft">25% off for the first 100 certificates.</span></p>
+        <div class="wn-a"><a href="report.html#tiers">See the passes</a><a href="check.html#certificate">About the certificate</a><a href="poef.html">About PoEF™</a><a href="https://poef.io" rel="noopener" target="_blank" translate="no">poef.io</a></div>
+      </div>
     </div>
   </section>
 
   <section class="wn-p wn-ec" aria-labelledby="wnEc">
     <div class="wn-h"><img src="img/ecre-mark.svg" alt=""><div><h3 id="wnEc" translate="no">ECRE</h3><p>Security software from POEF Technology. It is not a coin.</p></div></div>
-    <div class="wn-i">
-      <b>Protect today's data from tomorrow's quantum computers</b>
-      <p>ECRE encrypts and signs files with standardized post-quantum cryptography.</p>
-    </div>
-    <div class="wn-i">
-      <b>Recovery that beats theft</b>
-      <p>Wallet owners get a recovery key that can stop a theft before it settles.</p>
-      <div class="wn-b"><a class="btn primary" href="ecre.html" id="wEcre">Open ECRE</a></div>
+    <div class="wn-cells">
+      <div class="wn-i">
+        <b>Protect today's data from tomorrow's quantum computers</b>
+        <p>ECRE encrypts and signs files with standardized post-quantum cryptography.</p>
+      </div>
+      <div class="wn-i">
+        <b>Recovery that beats theft</b>
+        <p>Wallet owners get a recovery key that can stop a theft before it settles.</p>
+      </div>
+      <div class="wn-i wn-mid">
+        <div class="wn-b"><a class="btn primary" href="ecre.html" id="wEcre">Open ECRE</a></div>
+      </div>
     </div>
   </section>
 

@@ -924,41 +924,56 @@ nav a.nav-ecre img{flex:none}
 .poef-bar .pb-note{grid-column:1/-1;margin:0;font-size:13.5px;line-height:1.55;color:var(--muted)}
 @media (max-width:760px){.poef-bar{grid-template-columns:auto minmax(0,1fr)}.poef-bar .pb-go{grid-column:1/-1}.poef-bar .pb-go .btn{flex:1 1 150px;text-align:center}}
 
-/* the welcome window in three parts, one per product: Landing Pad, PoEF, ECRE. Every part has the same build:
-   a mark and a name, then items divided by a hairline, each with a title, a sentence and its actions. */
-.welcome.wn{width:min(1180px,calc(100vw - 24px));padding:24px 24px 14px}
-.wn-top{margin:0 48px 18px 0}
+/* the welcome window in three rows, one per product: Landing Pad, PoEF, ECRE. Every row has the same build:
+   a mark and a name on top, then cells side by side divided by a hairline, each with a title, a sentence and its actions. */
+.welcome.wn{width:min(1180px,calc(100vw - 24px));padding:22px 22px 10px}
+.wn-top{margin:0 48px 14px 0}
 .wn-top .w-tag{margin:0 0 6px}
-.welcome .wn-top h2{margin:0;font-size:26px}
-.wn-grid{display:grid;grid-template-columns:1.12fr 1.12fr .76fr;gap:16px;align-items:start}
-.wn-p{min-width:0;border:1px solid var(--line);border-top:3px solid var(--wn-c);border-radius:14px;background:var(--raise);padding:16px 16px 4px}
+.welcome .wn-top h2{margin:0;font-size:25px}
+.wn-rows{display:grid;gap:12px}
+.wn-p{min-width:0;border:1px solid var(--line);border-inline-start:4px solid var(--wn-c);border-radius:14px;background:var(--raise);padding:14px 18px}
 .wn-lp{--wn-c:#4F8BFF}.wn-pf{--wn-c:#D4AF37}.wn-ec{--wn-c:#FF2D3D}
-.wn-h{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;margin:0 0 14px}
-.wn-h img{width:44px;height:44px;border-radius:11px;display:block}
+.wn-h{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;margin:0 0 12px}
+.wn-h img{width:40px;height:40px;border-radius:10px;display:block}
+.wn-h>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
 .wn-h h3{margin:0;font-size:20px;font-weight:800;letter-spacing:-.01em;line-height:1.2;color:var(--ink)}
-.wn-h p{margin:2px 0 0;font-size:13.5px;line-height:1.45;color:var(--muted)}
-.wn-i{padding:13px 0;border-top:1px solid var(--line)}
-.wn-i>b{display:block;font-size:15px;font-weight:700;line-height:1.35;color:var(--ink)}
-.wn-i>p{margin:4px 0 0;font-size:13.5px;line-height:1.55;color:var(--muted)}
-.wn-i>p+p,.wn-b+p{margin-top:10px}
+.wn-h p{margin:0;font-size:13.5px;line-height:1.45;color:var(--muted)}
+.wn-cells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+.wn-i{min-width:0;padding:12px 18px 4px;border-inline-start:1px solid var(--line)}
+.wn-i:first-child{padding-inline-start:0;border-inline-start:0}
+.wn-i:last-child{padding-inline-end:0}
+.wn-i>b,.wn-check label b{display:block;font-size:15px;font-weight:700;line-height:1.35;color:var(--ink)}
+.wn-i>p{margin:4px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
+.wn-i>p b{color:var(--ink)}
+.wn-b+p,.wn-i>p+p{margin-top:9px}
 .wn-i p .num{color:var(--ink);font-weight:600}
-.wn-a{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:13.5px;font-weight:700}
+.wn-a{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-top:8px;font-size:13.5px;font-weight:700}
 .wn-a a{color:var(--accent);text-decoration:none;min-height:24px}
 .wn-a a:hover{text-decoration:underline}
-.wn-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.wn-b .btn{flex:1 1 140px;text-align:center;padding:10px 12px}
-.wn-ca{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-.wn-ca .num{flex:1 1 210px;min-width:0;font:600 13.5px var(--mono);color:var(--ink);overflow-wrap:anywhere;user-select:all}
-.wn-ca .btn{padding:7px 12px;font-size:13.5px}
-.wn-p .w-vid{margin:0 0 14px}
+.wn-a>b{color:var(--ink)}
+.wn-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.wn-b .btn{flex:1 1 130px;text-align:center;padding:9px 10px;font-size:14px}
+.wn-ca{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:9px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.wn-ca .num{flex:1 1 200px;min-width:0;font:600 12.5px var(--mono);color:var(--ink);overflow-wrap:anywhere;user-select:all}
+.wn-ca .btn{padding:6px 12px;font-size:13px}
+.wn-vidcell{padding-bottom:10px}
+.wn-p .w-vid{margin:0}
+.wn-lpad>b{color:#F1D67A}
+.wn-mid{display:grid;align-content:center}
+.wn-mid .wn-b{margin:0}
+.wn-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.wn-foot .wn-a{margin:0}
+.wn-foot .w-social{margin:0;display:flex;flex-wrap:wrap}
+.wn-foot .w-social a span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.wn-foot .w-social a{min-width:40px;justify-content:center}
 .wn-check label{display:block;margin:0 0 10px}
-.wn-check label b{display:block;font-size:15px;font-weight:700;line-height:1.35;color:var(--ink)}
-.wn-check label span{display:block;margin-top:4px;font-size:13.5px;line-height:1.55;color:var(--muted)}
+.wn-check label span{display:block;margin-top:4px;font-size:13px;line-height:1.5;color:var(--muted)}
 .wn-check-row{display:flex;flex-wrap:wrap;gap:8px}
 .wn-check select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 8px;min-height:42px;font:inherit;font-size:14px}
 .wn-check input{flex:1 1 150px;min-width:0;min-height:42px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px;font:500 14px var(--mono,monospace)}
 .wn-check .btn{min-height:42px;padding:0 16px}
 .wn-price s{color:var(--muted)}.wn-price strong{color:#35C69A;font-weight:800;font-size:15px}
-.wn-p .w-social{margin:0}
-@media (max-width:1100px){.wn-grid{grid-template-columns:1fr 1fr}.wn-ec{grid-column:1/-1}}
-@media (max-width:700px){.welcome.wn{width:min(560px,calc(100vw - 24px));padding:20px 14px 10px}.wn-grid{grid-template-columns:1fr}.welcome .wn-top h2{font-size:22px}}
+.welcome.wn .w-later{margin-top:6px}
+@media (max-width:860px){.welcome.wn{width:min(560px,calc(100vw - 24px));padding:20px 14px 10px}.welcome .wn-top h2{font-size:22px}
+  .wn-cells{grid-template-columns:1fr}.wn-i,.wn-i:first-child,.wn-i:last-child{padding:12px 0;border-inline-start:0;border-top:1px solid var(--line)}.wn-cells>.wn-i:first-child{border-top:0}
+  .wn-foot{justify-content:flex-start}}
