@@ -558,29 +558,38 @@ h72qcb	Smaller
 1l0xxoj	Close
 16ds197	Live on Base since 10 December 2026
 1abebk6	Landing Pad is live on Base. Its first coin is <1/>.
+16r0jwx	The launchpad. It runs on Base with real money.
 3hhnsd	Video, 34 seconds, with sound: Landing Pad is live on Base and its first coin is PoEF
-1nf70df	Real money, in both options: the classic curve, and Landing Pad with a floor paid for in advance. Reviewed by us in four rounds. No outside firm has audited the contracts, so use them at your own risk.
-1g12ju5	<1/>, the coin of the protocol behind Landing Pad
-wfa2v	One price for everyone, $0.0001, up to a $100K market cap. Every coin sold fills a reserve nobody can withdraw, and any holder can sell back to it at the floor. It gives no claim on the protocol, the launchpad or their fees.
-1gh33dt	Open the PoEF coin
+iqw9dz	The classic curve, or Landing Pad with a floor that is paid for in advance. The fee is 1.25% per trade on both.
 1gwi9v2	Launch your own coin
-7trsu0	Coin address on Base:
-11vuy5y	Telegram
-13s8o1h	A floor limits the loss. It does not make a coin a good buy.
-5uel33	Free test money stays open on <1>Solana devnet</1> and <2>Ethereum Sepolia</2>. <3>Send us a message</3> about anything that looks wrong.
-1b2qfyb	New from POEF Technology: <1/>
-dzolv9	Post-quantum protection for files and keys. Security software, not a coin.
-1lqmjsv	Holders, top 10, the dev, bundlers, snipers and insiders, read from the chain.
-1e92glt	Launch offer · first 100 passes
-1le0ehi	Unlimited PoEF reports, 25% off
-6iic91	<1>$1,000</1> <2>$750</2> for 30 days
-1pldyed	Limited to the first 100 passes
-1cj9reg	Our research protocol that checks a market against the rules it published. It is our vision for the launchpad's future base, and it is not part of the launchpad yet.
+iyt6i9	Watch the videos
+1q9zguy	No outside audit
+1imu97k	We reviewed the contracts in four rounds. No outside firm has audited them, so use them at your own risk.
+g9cqgd	LPAD, the project's meme coin
+2h7sdg	Live on pump.fun, on Solana. Market cap <1>reading…</1>. It has no floor and no claim on the launchpad. Check the address before you buy.
 1dinc8a	See the progress
-lkqrb3	For developers · PoEF certificate
-d15irj	PoEF fairness certificate
-148x7os	<1>$499</1> <2>$374</2> per review
-1khncka	Launch offer: 25% off for the first 100 certificates
+g1mo55	Free test money
+18exdeg	The test networks stay open. The first 75 testers each get 500,000 LPAD.
+le1cud	Solana devnet
+yjsdx5	Ethereum Sepolia
+705o9l	Send us a message
+uc2zfv	Proof of Economic Fairness: the coin on Base, and the protocol behind it.
+1wxoem3	The <1/> coin (<2/>)
+abbwzy	One price for everyone, $0.0001, up to a $100K market cap. Every coin sold fills a reserve nobody can withdraw, and any holder can sell back to it at the floor.
+1gh33dt	Open the PoEF coin
+1amj3pu	Until it reaches $100K the coin is sold only on this site. It gives no claim on the protocol, the launchpad or their fees. A floor limits the loss. It does not make a coin a good buy.
+1lqmjsv	Holders, top 10, the dev, bundlers, snipers and insiders, read from the chain.
+sx34gt	Reports and the certificate
+aqkrqi	Unlimited PoEF reports: <1>$1,000</1> <2>$750</2> for 30 days. <3>Limited to the first 100 passes</3>.
+3hkeks	Fairness certificate, for developers: <1><2>$499</2> <3>$374</3> per review</1>. <4>25% off for the first 100 certificates.</4>
+imum1c	See the passes
+1rjuoru	About the certificate
+dzdhd2	Security software from POEF Technology. It is not a coin.
+18szegj	Protect today's data from tomorrow's quantum computers
+wnt7lh	ECRE encrypts and signs files with standardized post-quantum cryptography.
+29w5pv	Recovery that beats theft
+1n2zdqw	Wallet owners get a recovery key that can stop a theft before it settles.
+1qsvere	Open ECRE
 186hb75	Look around first
 ptpecv	{n}M of 1,000M
 1pkeev9	0.45% of every trade stays in the reserve, and the floor is raised to match.
@@ -742,7 +751,6 @@ dbn75k	Hybrid encryption
 ic4seo	Each file is encrypted with a classical key exchange (X25519) and the NIST ML-KEM standard (FIPS 203) at the same time. The file stays confidential as long as either one holds.
 1deeff1	Two signature families
 2p2jjz	The default profile signs with ML-DSA (FIPS 204) and SLH-DSA (FIPS 205), and both must verify. A faster profile uses ML-DSA alone for high-volume work.
-29w5pv	Recovery that beats theft
 6q4y4d	Spending waits for a set delay. During that window a separate recovery key can cancel pending spends and rotate keys. The priority rule is model-checked in TLA+.
 1q73g3s	The products
 1oyu5z5	One verified core, five products. Each one shows its real status.
