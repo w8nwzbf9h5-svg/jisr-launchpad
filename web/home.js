@@ -399,8 +399,9 @@
   const SOL = window.JISR_SOLANA || {}, EVM_ID = "11155111";
   const evm = ((window.JISR_CONFIG || {}).chains || {})[EVM_ID] || {};
   const solLink = (addr) => (SOL.explorer || "https://explorer.solana.com") + "/address/" + addr + (SOL.clusterParam || "");
-  async function ethCall(method, params) {
-    const r = await fetch(evm.rpcUrl, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+  const base = ((window.JISR_CONFIG || {}).chains || {})["8453"] || {};
+  async function ethCall(method, params, rpc) {
+    const r = await fetch(rpc || evm.rpcUrl, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
     const body = await r.json();
     if (body.error) throw new Error(body.error.message || "RPC error");
     return body.result;
@@ -633,10 +634,20 @@
     } finally { clearTimeout(timer); }
   }
 
-  /* Coins launched on the test networks, read from each launchpad's own count. */
+  /* Coins launched on Base (real money) and on the test networks, read from each launchpad's own count. */
   async function readCoins() {
     if (!$("#rCoins")) return false;
-    let total = 0, known = false, sol = null, eth = null;
+    let total = 0, known = false, sol = null, eth = null, onBase = null;
+    if (base.factory && base.rpcUrl) {
+      const seen = {}, facs = [base.factory].concat(base.extraFactories || []).filter((f) => /^0x[0-9a-fA-F]{40}$/.test(f || "") && !seen[f.toLowerCase()] && (seen[f.toLowerCase()] = true));
+      for (const f of facs) {
+        try {
+          const n = parseInt(await within(12000, ethCall("eth_call", [{ to: f, data: "0x678fd289" }, "latest"], base.rpcUrl)), 16); // coinCount()
+          if (Number.isFinite(n)) { onBase = (onBase || 0) + n; known = true; }
+        } catch (_) { /* this factory is left out of the count */ }
+      }
+      if (onBase != null) total += onBase;
+    }
     // every program and every factory the site lists is counted: the plan 2 and plan 3 tests, and earlier factories
     if (SOL.programId) {
       const conn = new web3.Connection(SOL.rpcUrl, { commitment: "confirmed", disableRetryOnRateLimit: true });
@@ -663,6 +674,7 @@
     LIVE.coins = total;
     figure("#rCoins", total, whole);
     const parts = [];
+    if (onBase != null) parts.push(tr("{n} on {net}", { n: onBase, net: "Base" }));
     if (sol != null) parts.push(tr("{n} on {net}", { n: sol, net: String(SOL.name || "Solana").split(" \u00b7 ")[0] }));
     if (eth != null) parts.push(tr("{n} on {net}", { n: eth, net: evm.name || "Ethereum Sepolia" }));
     say("#rCoinsBy", parts.join(", ") + ".");
@@ -723,8 +735,15 @@
     const L = window.JISR_LAUNCH;
     if (!L) return false;
     try {
-      const pairs = await getJson("https://api.dexscreener.com/tokens/v1/solana/" + L.coin);
-      const best = (Array.isArray(pairs) ? pairs : []).slice().sort((a, b) => (Number(b.marketCap) || 0) - (Number(a.marketCap) || 0))[0];
+      let pairs = [];
+      try { pairs = await getJson("https://api.dexscreener.com/tokens/v1/solana/" + L.coin); } catch (_) { pairs = []; }
+      let best = (Array.isArray(pairs) ? pairs : []).slice().sort((a, b) => (Number(b.marketCap) || 0) - (Number(a.marketCap) || 0))[0];
+      if (!best || !(Number(best.marketCap) > 0)) {
+        // DEX Screener drops a quiet pump.fun coin from its list; GeckoTerminal still reads it from the chain
+        const g = await getJson("https://api.geckoterminal.com/api/v2/networks/solana/tokens/" + L.coin, { headers: { accept: "application/json" } });
+        const a = (g && g.data && g.data.attributes) || {};
+        best = { marketCap: Number(a.market_cap_usd) || Number(a.fdv_usd) || 0, priceUsd: a.price_usd, volume: { h24: a.volume_usd ? a.volume_usd.h24 : null } };
+      }
       const cap = best ? Number(best.marketCap) || 0 : 0;
       if (!(cap > 0)) throw new Error("no figure");
       LIVE.cap = cap;
@@ -737,7 +756,7 @@
       say("#nCapNote", moved + (part >= 100 ? tr("The mark is reached.") : part < 0.1 ? tr("Under 0.1% of the way to $1M.") : tr("{n}% of the way to $1M.", { n: part.toFixed(part < 10 ? 1 : 0) })));
       const usd = (n) => "$" + Number(n).toLocaleString("en-US", { maximumFractionDigits: n >= 100 ? 0 : 2 }), tx = best.txns && best.txns.h24;
       if ($("#lpPrice")) {
-        say("#lpPrice", "$" + String(best.priceUsd));
+        say("#lpPrice", "$" + Number(best.priceUsd).toLocaleString("en-US", { maximumSignificantDigits: 4 }));
         say("#lpCap", usd(cap));
         say("#lpVol", best.volume && best.volume.h24 != null ? usd(best.volume.h24) : tr("not available"));
         say("#lpTx", tx ? tr("{buys} buys, {sells} sells", { buys: tx.buys, sells: tx.sells }) : tr("not available"));

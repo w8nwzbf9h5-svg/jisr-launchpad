@@ -37,7 +37,6 @@ asgae1 Masukan penguji
 pifw0v Dihitung manual dari pesan yang dikirim penguji, jadi angkanya bisa tertinggal sehari. <1>Kirim masukan Anda</1>
 1pkcn7g Kapitalisasi pasar LPAD
 1azh5gn membaca…
-9kptdi Dibaca dari DEX Screener, dan dibaca ulang setiap setengah menit selama halaman ini terbuka.
 e06ynj LPAD, koin meme proyek di pump.fun
 qj7264 Salin alamat
 1labv8g Grafik di DEX Screener
@@ -82,7 +81,6 @@ isudbh Penjualan habis. Cadangan menyimpan sekitar $81,684 untuk 800 juta koin i
 18tzba0 Yang ada hari ini
 btutcn Laporan apa adanya, termasuk yang belum dikerjakan.
 6ugiw2 Jaringan
-1ul1eay Solana devnet dan Ethereum Sepolia. Keduanya jaringan uji.
 1o3quut Program Solana
 1w0q5lb Dipasang dengan wewenang pembaruan dihapus, jadi tidak ada yang bisa mengubahnya. Pemeriksaan di atas membacanya dari jaringan.
 8wk9df Kontrak Ethereum
@@ -113,11 +111,9 @@ bb242w Ambil dolar uji dari bilah di bagian atas.
 1sxge3r Email Anda, jika ingin dibalas
 1ocggf0 Kirim pesan
 1uhazdl Tulis pesan Anda, lalu tekan Kirim pesan.
-19ys3oz Uji coba sejauh ini
 7nb16z Membaca jaringan…
 28r6qc Segarkan
 qnww2x Koin diluncurkan
-96fcag Dihitung di jaringan uji saat Anda melihatnya.
 h9s7tv Lihat setiap koin dan grafiknya
 2c4dqk Kunjungan ke situs
 byulnj <1>0</1> hari ini
@@ -126,7 +122,6 @@ byulnj <1>0</1> hari ini
 wxw1f8 100 masukan membuka launchpad.
 1duq2xv Kirim masukan Anda
 j1v5xy dari $1M
-118qs7l Dibaca dari DEX Screener.
 16igtiw Lihat koinnya
 159ux8z Ini adalah uji publik dan bukan penawaran dalam bentuk apa pun. Harga dasar membatasi seberapa jauh harga bisa turun di dalam launchpad; itu tidak menjadikan sebuah koin pembelian yang bagus. <1>Buku putih</1>. Ikuti <2>@landingpadfun di X</2>. <3>Hubungi kami</3>.
 1l0xxoj Tutup
@@ -462,7 +457,6 @@ zt3enj Delapan mesin, sesuai kondisi hari ini
 696199 Satu harga tetap untuk semua, dan cadangan yang tidak bisa ditarik siapa pun. Pemegang mana pun bisa menjual kembali ke cadangan itu dengan harga dasar kapan saja.
 187j1cz Jangan percaya begitu saja pada pasar. Periksa.
 10gzixq Protokol riset yang memeriksa pasar terhadap aturan yang diterbitkannya dan mencatat setiap hasil, sehingga siapa saja bisa membacanya.
-1b3hucm Versi riset. Hanya jaringan uji, belum diaudit, tanpa janji keuntungan. PoEF™ adalah visi kami: di masa depan ia akan menjadi struktur dasar launchpad.
 thnxru Ringkasan
 100tu60 Mesin
 lrcjli Simulasi
@@ -700,17 +694,12 @@ fvjox5 Mau meluncurkan token?
 323i5b Dapatkan sertifikat PoEF Anda
 1kmfykn Tinjauan atas kontrak Anda, lalu sertifikat dan lencana yang bisa diperiksa pembeli. $499 per tinjauan.
 1ov3pn4 <1/>Mainnet: segera
-zw40ms Meme coin proyek ini. Mainnet akan segera diluncurkan, setelah kami menyelesaikan tinjauan keamanan internal.
 19qofca Mainnet akan segera diluncurkan, setelah kami menyelesaikan tinjauan keamanan internal. Solana lebih dulu, lalu Base.
 1io1ndb Tinjauan ini internal: dilakukan dengan AI dan alat terbuka yang dipakai firma audit keamanan, dan laporannya terbuka untuk umum. Kontrak belum diaudit oleh firma luar. Sampai peluncuran, semua di sini berjalan di jaringan uji dengan uang uji.
 p6xy17 Browser Anda mengajukan pertanyaan-pertanyaan ini ke jaringan saat Anda membaca. Jawabannya datang dari blockchain, bukan dari kami.
-6u9oc2 Belum. Mainnet akan segera diluncurkan, setelah kami menyelesaikan tinjauan keamanan internal. Hari ini belum ada apa pun di jaringan sungguhan.
-1t7c907 Meluncurkan, membeli, dan menjual semuanya berfungsi hari ini. Tidak ada apa pun di launchpad yang memakan atau menghasilkan uang sungguhan.
 11xzmas Setiap masukan masuk ke versi berikutnya.
 75ro8x Dibaca dari blockchain
 1uc1vnu Halaman launchpad membaca blockchain dari browser Anda dan tidak memegang kunci apa pun. Layanan PoEF, yang menjalankan laporan token, menyimpan pesanan dan data masuk dompet.
-ligtlr Audit oleh firma luar, peluncuran mainnet, dan waktu bersama pengguna nyata. Mainnet segera hadir, setelah tinjauan keamanan internal kami.
-1jgndmx Mainnet akan segera diluncurkan, setelah kami menyelesaikan tinjauan keamanan internal. Sampai saat itu, semuanya uang uji.
 lkqrb3 Untuk pengembang · sertifikat PoEF
 d15irj Sertifikat keadilan PoEF
 1x1v0g1 <1>$499</1> per tinjauan
@@ -731,7 +720,6 @@ b7iz86 <1>Konsep saja</1> PoEF.io: lahirnya standar ekonomi baru<2>poef.io membu
 1mwu2qd Yang kami periksa
 1n72qry Komunitas
 1ni13dg Pers
-1nzh6ml Berdagang dengan uang uji.
 1padbm0 Berikutnya
 1t5jxvs Sebelumnya
 1v15wmu Delapan alat. Gunakan tombol panah kiri dan kanan untuk memutar lingkaran.
@@ -843,3 +831,15 @@ yyc4je Buka ecreqc.com
 1b2qfyb Baru dari POEF Technology: <1/>
 dzolv9 Perlindungan pasca-kuantum untuk file dan kunci. Perangkat lunak keamanan, bukan koin.
 1mwggik ECRE
+1lbm9or Berdagang di Base dengan uang sungguhan.
+atsxc0 Aktif di Base dengan uang sungguhan. Tanpa audit eksternal dan tanpa janji keuntungan. PoEF™ adalah visi kami: kelak ia menjadi struktur dasar launchpad.
+17qnajt Meme coin proyek, di Solana. Launchpad-nya sendiri sudah aktif di Base. Mainnet Solana menyusul setelah tinjauan keamanan internal kami.
+kneted Base, dengan uang sungguhan sejak 10 Desember 2026. Solana devnet dan Ethereum Sepolia tetap terbuka sebagai jaringan uji gratis.
+qvket4 Ya, di Base sejak 10 Desember 2026. Solana masih memakai uang uji.
+itwgx7 Meluncurkan, membeli, dan menjual semuanya berjalan di jaringan uji, tempat tidak ada yang memakan atau menghasilkan uang sungguhan. Di Base, uangnya sungguhan.
+14fwj9d Angka sejauh ini
+y9zrww Dihitung di Base dan jaringan uji saat Anda melihat.
+y2n29d Dibaca dari DEX Screener atau GeckoTerminal.
+19ubh06 Dibaca dari DEX Screener atau GeckoTerminal, dan dibaca ulang tiap setengah menit selama halaman terbuka.
+8l97cg Audit oleh firma luar, mainnet Solana, dan waktu bersama pengguna sungguhan. Mainnet Base aktif sejak 10 Desember 2026.
+17fruut Landing Pad aktif di Base dengan uang sungguhan sejak 10 Desember 2026. Solana tetap memakai uang uji sampai tinjauan keamanan internal kami selesai.

@@ -82,7 +82,7 @@ wwt148	Reports
 1mwu2qd	What we check
 19g71ko	Launch a coin with test money.
 gqo5v1	Simulator
-1nzh6ml	Trade with test money.
+1lbm9or	Trade on Base with real money.
 1ebp8h6	Open on Ethereum Sepolia
 m5bcbk	Charts and prices of every coin launched here.
 1b9tgi9	How it works, videos and the white paper.
@@ -113,7 +113,7 @@ qnww2x	Coins launched
 asgae1	Tester feedback
 1pkcn7g	LPAD market cap
 1ypc99e	Runway sound
-1b3hucm	Research build. Test network only, nothing audited, no promise of profit. PoEF™ is our vision: in the future it will be the base structure of the launchpad.
+atsxc0	Live on Base with real money. No outside audit and no promise of profit. PoEF™ is our vision: in the future it will be the base structure of the launchpad.
 145sqrn	<1/>Live on Base, real money
 1jfvule	<1/>Internal security review: done
 xf6nxp	<1/>Independent audit: not yet
@@ -213,7 +213,7 @@ uwpu3o	You sell everything at once. Selling a large position moves the price dow
 1y1trwb	Tester airdrop
 46s5m3	500,000 LPAD for each of the first 75 testers
 1ddtdog	LPAD is live on pump.fun
-zw40ms	The project's meme coin. Mainnet will be deployed soon, after we finish our internal security review.
+17qnajt	The project's meme coin, on Solana. The launchpad itself is live on Base. Solana mainnet comes after our internal security review.
 k24tvd	Market cap
 1azh5gn	reading…
 1labv8g	Chart on DEX Screener
@@ -224,7 +224,7 @@ vvw9eh	DEXTools <1>DEX paid</1>
 1x5lunl	The review is internal: it is done with AI and the open tools security audit firms use, and its report is public. The contracts have not been audited by an outside firm, so use them at your own risk. Solana still runs on its test network, with test money.
 1pu1p7q	counting…
 pifw0v	Counted by hand from the messages testers send us, so the number can be a day behind. <1>Send your feedback</1>
-9kptdi	Read from DEX Screener, and read again every half minute while this page is open.
+19ubh06	Read from DEX Screener or GeckoTerminal, and read again every half minute while this page is open.
 e06ynj	LPAD, the project's meme coin on pump.fun
 e75gez	Open on pump.fun
 1pdyg96	Price
@@ -304,7 +304,7 @@ naq1cm	The sale sells out. The reserve holds about $80,365 for those 800 million
 1ahh36a	The last 200 million sell above the floor, and fees from trading keep raising the floor.
 btutcn	A plain account, including what is not done.
 6ugiw2	Networks
-1ul1eay	Solana devnet and Ethereum Sepolia. Both are test networks.
+kneted	Base, with real money since 10 December 2026. Solana devnet and Ethereum Sepolia stay open as free test networks.
 1o3quut	Solana program
 1w0q5lb	Deployed with its upgrade authority removed, so nobody can change it. The check above reads that from the network.
 8wk9df	Ethereum contracts
@@ -316,9 +316,9 @@ jf0dkt	Security review
 135p1au	Independent audit
 1m7wk5e	Not done yet.
 jfevx	Real money
-6u9oc2	Not yet. Mainnet will be deployed soon, after we finish our internal security review. Nothing is on a real network today.
+qvket4	Yes, on Base since 10 December 2026. Solana still uses test money.
 w0dybb	Try it with test money
-1t7c907	Launching, buying and selling all work today. Nothing on the launchpad costs or earns real money.
+itwgx7	Launching, buying and selling all work on the test networks, where nothing costs or earns real money. On Base, the money is real.
 1swb595	Needs the Phantom wallet.
 r9gn7e	Open the page in Phantom's browser and connect.
 1rqa5qd	Press “Get SOL for fees”, then “Get 10,000 test dollars”.
@@ -386,10 +386,10 @@ ttt16q	A name to show with it, if you want one
 1r60wso	What testers told us
 14gni4m	Messages from people who tried the test, in their own words. A message appears here only when its sender allowed it and we have read it. Criticism is shown like praise.
 406gwy	No messages are shown yet. Send yours above and tick the box to let us show it.
-19ys3oz	The test so far
+14fwj9d	The numbers so far
 7nb16z	Reading the networks…
 28r6qc	Refresh
-96fcag	Counted on the test networks as you watch.
+y9zrww	Counted on Base and the test networks as you watch.
 h9s7tv	See every coin and its chart
 byulnj	<1>0</1> today
 1fhwoc2	Once per browser per day (UTC), since 25 November 2026.
@@ -397,7 +397,7 @@ byulnj	<1>0</1> today
 11xzmas	Every piece of feedback goes into the next version.
 1duq2xv	Send yours
 j1v5xy	of $1M
-118qs7l	Read from DEX Screener.
+y2n29d	Read from DEX Screener or GeckoTerminal.
 16igtiw	See the coin
 46g1gv	How it was built and tested
 1rklruj	The technology in a few lines, then every check run on it so far, in plain words, including what failed and what is not done.
@@ -444,7 +444,7 @@ by5p6w	150 wallets sent 4,678 transactions on Solana devnet. The market was chec
 1c6ing	A launch bundle of 12 wallets from one source was flagged by the first-100-wallets report. A rounding attack lost money. A sandwich attack pays only against very large buys high on the curve: an open item.
 1mdd5lf	1 open item
 1qbpr14	Not done yet
-ligtlr	An audit by an outside firm, the mainnet deployment, and time with real users. Mainnet comes soon, after our internal security review.
+8l97cg	An audit by an outside firm, Solana mainnet, and time with real users. Base mainnet went live on 10 December 2026.
 n6hn1l	Open
 5ctgdg	How PoEF was imagined
 1hm17rg	44 concept designs made while planning PoEF and Landing Pad, redrawn in English and put in order. Each one is marked against what exists today: 7 built (on test networks), 25 partly built, 12 concept only. The scores, badges and figures inside the designs are illustrations, not results.
@@ -554,7 +554,7 @@ xx6q0h	The launchpad is live on Base and is not an offer of any kind. No outside
 1ksibi	New here? Read the <1>guides</1>, watch the <2>videos</2> or get the <3>press kit</3>.
 jue0h7	Guide
 150qz7v	Hi, I'm your guide. Every coin here is backed by a reserve that holders can always sell back to, at the floor.
-1jgndmx	Mainnet will be deployed soon, after we finish our internal security review. Until then, everything is test money.
+17fruut	Landing Pad is live on Base with real money since 10 December 2026. Solana stays on test money until our internal security review is done.
 17v7xmn	The reserve is checked after every simulated trade. Passing is not proof that there are no bugs.
 ca8uwz	These checks are read live from Solana and Ethereum, not from our server.
 h72qcb	Smaller

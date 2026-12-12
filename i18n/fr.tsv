@@ -37,7 +37,6 @@ asgae1 Retours des testeurs
 pifw0v Comptés à la main à partir des messages que les testeurs nous envoient ; le chiffre peut donc avoir un jour de retard. <1>Envoyer votre retour</1>
 1pkcn7g Capitalisation de LPAD
 1azh5gn lecture…
-9kptdi Lue sur DEX Screener, puis relue toutes les trente secondes tant que cette page est ouverte.
 e06ynj LPAD, le jeton mème du projet sur pump.fun
 qj7264 Copier l'adresse
 1labv8g Graphique sur DEX Screener
@@ -82,7 +81,6 @@ isudbh La vente est épuisée. La réserve détient environ $81,684 pour ces 800
 18tzba0 Ce qui existe aujourd'hui
 btutcn Un compte rendu simple, y compris ce qui n'est pas fait.
 6ugiw2 Réseaux
-1ul1eay Solana devnet et Ethereum Sepolia. Les deux sont des réseaux de test.
 1o3quut Programme Solana
 1w0q5lb Déployé sans autorité de mise à jour : personne ne peut donc le modifier. La vérification ci-dessus le lit sur le réseau.
 8wk9df Contrats Ethereum
@@ -113,11 +111,9 @@ bb242w Prenez des dollars de test dans la barre du haut.
 1sxge3r Votre e-mail, si vous voulez une réponse
 1ocggf0 Envoyer le message
 1uhazdl Écrivez votre message, puis appuyez sur Envoyer le message.
-19ys3oz Le test jusqu'ici
 7nb16z Lecture des réseaux…
 28r6qc Actualiser
 qnww2x Jetons lancés
-96fcag Comptés sur les réseaux de test sous vos yeux.
 h9s7tv Voir chaque jeton et son graphique
 2c4dqk Visites du site
 byulnj <1>0</1> aujourd'hui
@@ -126,7 +122,6 @@ byulnj <1>0</1> aujourd'hui
 wxw1f8 100 retours ouvrent la plateforme.
 1duq2xv Envoyer le vôtre
 j1v5xy sur $1M
-118qs7l Lue sur DEX Screener.
 16igtiw Voir le jeton
 159ux8z Ceci est un test public et non une offre de quelque nature que ce soit. Un plancher limite la baisse d'un prix à l'intérieur de la plateforme ; il ne fait pas d'un jeton un bon achat. <1>Livre blanc</1>. Suivez <2>@landingpadfun sur X</2>. <3>Nous contacter</3>.
 1l0xxoj Fermer
@@ -462,7 +457,6 @@ zt3enj Les huit moteurs, tels qu'ils sont aujourd'hui
 696199 Un prix fixe pour tous, et une réserve que personne ne peut retirer. Tout détenteur peut lui revendre au prix plancher, à tout moment.
 187j1cz Ne faites pas confiance au marché. Vérifiez-le.
 10gzixq Un protocole de recherche qui vérifie un marché au regard des règles qu'il a publiées et enregistre chaque résultat, pour que chacun puisse le lire.
-1b3hucm Version de recherche. Réseau de test uniquement, rien n'est audité, aucune promesse de gain. PoEF™ est notre vision : à l'avenir, ce sera la structure de base du launchpad.
 thnxru Vue d’ensemble
 100tu60 Moteurs
 lrcjli Simulation
@@ -700,17 +694,12 @@ fvjox5 Vous lancez un token ?
 323i5b Obtenez votre certificat PoEF
 1kmfykn Une revue de votre contrat, puis un certificat et un badge que les acheteurs peuvent vérifier. $499 par revue.
 1ov3pn4 <1/>Réseau principal : bientôt
-zw40ms Le meme coin du projet. Le réseau principal sera déployé bientôt, une fois notre revue de sécurité interne terminée.
 19qofca Le réseau principal sera déployé bientôt, une fois notre revue de sécurité interne terminée. Solana d'abord, puis Base.
 1io1ndb La revue est interne : elle est faite avec l'IA et les outils ouverts qu'utilisent les sociétés d'audit de sécurité, et son rapport est public. Les contrats n'ont pas été audités par une société externe. Jusqu'au déploiement, tout ici fonctionne sur des réseaux de test avec de l'argent de test.
 p6xy17 Votre navigateur pose ces questions aux réseaux pendant que vous lisez. Les réponses viennent de la chaîne, pas de nous.
-6u9oc2 Pas encore. Le réseau principal sera déployé bientôt, une fois notre revue de sécurité interne terminée. Rien n'est sur un réseau réel aujourd'hui.
-1t7c907 Lancer, acheter et vendre fonctionnent aujourd'hui. Rien sur la plateforme ne coûte ni ne rapporte d'argent réel.
 11xzmas Chaque retour entre dans la version suivante.
 75ro8x Lu depuis la chaîne
 1uc1vnu Les pages de la plateforme lisent les chaînes depuis votre navigateur et ne détiennent aucune clé. Le service PoEF, qui produit les rapports de tokens, conserve les commandes et les connexions par portefeuille.
-ligtlr Un audit par une société externe, le déploiement sur le réseau principal et du temps avec de vrais utilisateurs. Le réseau principal arrive bientôt, après notre revue de sécurité interne.
-1jgndmx Le réseau principal sera déployé bientôt, une fois notre revue de sécurité interne terminée. D'ici là, tout est de l'argent de test.
 lkqrb3 Pour les développeurs · certificat PoEF
 d15irj Certificat d'équité PoEF
 1x1v0g1 <1>$499</1> par revue
@@ -731,7 +720,6 @@ b7iz86 <1>Concept seulement</1> PoEF.io : la genèse d'un nouveau standard écon
 1mwu2qd Ce que nous vérifions
 1n72qry Communauté
 1ni13dg Presse
-1nzh6ml Échangez avec de l'argent de test.
 1padbm0 Suivant
 1t5jxvs Précédent
 1v15wmu Les huit outils. Utilisez les flèches gauche et droite pour faire tourner le cercle.
@@ -843,3 +831,15 @@ yyc4je Aller sur ecreqc.com
 1b2qfyb Nouveau chez POEF Technology : <1/>
 dzolv9 Protection post-quantique des fichiers et des clés. Un logiciel de sécurité, pas une cryptomonnaie.
 1mwggik ECRE
+1lbm9or Échangez sur Base avec de l'argent réel.
+atsxc0 En ligne sur Base avec de l'argent réel. Aucun audit externe et aucune promesse de gain. PoEF™ est notre vision : à l'avenir, ce sera la structure de base du launchpad.
+17qnajt Le meme coin du projet, sur Solana. Le launchpad lui-même est en ligne sur Base. Le mainnet Solana viendra après notre revue de sécurité interne.
+kneted Base, avec de l'argent réel depuis le 10 décembre 2026. Solana devnet et Ethereum Sepolia restent ouverts comme réseaux de test gratuits.
+qvket4 Oui, sur Base depuis le 10 décembre 2026. Solana utilise encore de l'argent de test.
+itwgx7 Lancer, acheter et vendre fonctionnent sur les réseaux de test, où rien ne coûte ni ne rapporte d'argent réel. Sur Base, l'argent est réel.
+14fwj9d Les chiffres à ce jour
+y9zrww Comptés sur Base et les réseaux de test sous vos yeux.
+y2n29d Lu depuis DEX Screener ou GeckoTerminal.
+19ubh06 Lu depuis DEX Screener ou GeckoTerminal, puis relu toutes les trente secondes tant que la page est ouverte.
+8l97cg Un audit par un cabinet externe, le mainnet Solana et du temps avec de vrais utilisateurs. Le mainnet Base est en ligne depuis le 10 décembre 2026.
+17fruut Landing Pad est en ligne sur Base avec de l'argent réel depuis le 10 décembre 2026. Solana reste en argent de test jusqu'à la fin de notre revue de sécurité interne.
