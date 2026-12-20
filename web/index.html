@@ -29,7 +29,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=6befd990">
-<link rel="stylesheet" href="home.css?v=23f4926f">
+<link rel="stylesheet" href="home.css?v=1561f5c8">
 <link rel="canonical" href="https://landingpad.fun/">
 <meta property="og:url" content="https://landingpad.fun/">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "Landing Pad", "url": "https://landingpad.fun/", "logo": "https://landingpad.fun/press/landing-pad-icon-512.png", "sameAs": ["https://x.com/landingpadfun", "https://t.me/landingpadfun", "https://www.youtube.com/@landingpadfun", "https://www.tiktok.com/@landingpadfun", "https://github.com/w8nwzbf9h5-svg/jisr-launchpad"]}, {"@context": "https://schema.org", "@type": "WebSite", "name": "Landing Pad", "url": "https://landingpad.fun/", "description": "Landing Pad sells each coin at one fixed price and keeps the money in a reserve nobody can withdraw. Operate the model yourself and read the proof live from the chain. Public test on Solana devnet and Ethereum Sepolia."}]</script>
@@ -446,7 +446,10 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
         <div><dt>Trades, 24h</dt><dd class="num" id="lpTx">reading…</dd></div>
         <div><dt>Network</dt><dd translate="no">Solana</dd></div>
         <div><dt>Supply</dt><dd class="num">1,000,000,000</dd></div>
+        <div><dt>Locked until 20 January 2027</dt><dd class="num">250,000,000 <small>(25%)</small></dd></div>
+        <div><dt>Held for the tester airdrop</dt><dd class="num">50,000,000 <small>(5%)</small></dd></div>
       </dl>
+      <p class="r-lock"><b>250,000,000 LPAD, 25% of the supply, are locked until 20 January 2027.</b> They sit on Jupiter Lock in two locks that nobody can cancel, us included: <a href="https://lock.jup.ag/escrow/kfrK9dzwfvxtc257xoStrK5zLhuYTAzBVtT4fMvRmdi" target="_blank" rel="noopener">249,000,000</a> and <a href="https://lock.jup.ag/escrow/2hQBF33DnWQTyM6pPeH8BAa6xbybkg3xFy2LRbJMWwAL" target="_blank" rel="noopener">1,000,000</a>. Another 50,000,000 sit in <a href="https://solscan.io/account/HE4V2SPVAQ4BABWs3qBMVmb5dYubg84fKZMVJcYCz2NW" target="_blank" rel="noopener">the creator's wallet on pump.fun</a> and pay the tester airdrop.</p>
     </div>
     <p class="fine r-warn">LPAD is a meme coin. It trades on pump.fun's curve, so it does not have the floor that coins launched on Landing Pad get, and it carries no claim on the launchpad or its fees. Other coins can copy the name: check the address above before you buy.</p>
   </section>
@@ -922,6 +925,7 @@ if (/^#(board|launch|how|coin-)/.test(location.hash)) location.replace("app.html
       <div class="wn-i wn-lpad">
         <b><span translate="no">LPAD</span> is live on pump.fun</b>
         <p>The project's meme coin, on Solana. Market cap <span class="num is-words" id="wCap">reading…</span>.</p>
+        <p><b>250M <span translate="no">LPAD</span>, 25% of the supply, are locked</b> until 20 January 2027. <a href="https://lock.jup.ag/escrow/kfrK9dzwfvxtc257xoStrK5zLhuYTAzBVtT4fMvRmdi" target="_blank" rel="noopener">See the lock</a></p>
         <div class="wn-b"><a class="btn primary" href="https://pump.fun/coin/GaWqCRMjHVZD6JNG9yDt9c9eLN1nZnQRJmR4w2zEpump" target="_blank" rel="noopener">Buy on pump.fun</a><a class="btn" href="#road" id="wRoad">See the progress</a></div>
         <p>A meme coin with no floor and no claim on the launchpad. Check the address before you buy.</p>
       </div>

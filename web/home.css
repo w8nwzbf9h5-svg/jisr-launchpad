@@ -228,6 +228,9 @@
 .r-stats div{background:var(--raise);padding:10px 12px;min-width:0}
 .r-stats dt{font-size:12.5px;color:var(--muted)}
 .r-stats dd{margin:2px 0 0;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.r-stats dd small{font-weight:500;color:var(--muted);font-size:12.5px}
+.r-lock{flex:1 1 100%;margin:6px 0 0;font-size:14px;line-height:1.55}
+.r-lock a,.wn-lpad p a{text-decoration:underline;text-underline-offset:2px}
 @media (min-width:760px){.r-stats{grid-template-columns:repeat(6,minmax(0,1fr))}}
 
 /* the test so far: one board of four live figures. Each figure counts up when it comes on screen and
