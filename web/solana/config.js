@@ -4,12 +4,13 @@
 //   mainnet  the real network. It is switched on by putting the program's address in programId below,
 //            after the deployment job (.github/workflows/solana-mainnet.yml) has run.
 //
-// The page opens the real network once it has a program there, and until then the devnet build
-// (devnet8: both options, with re-inject). solana.html?net=mainnet chooses the real network by hand.
+// The page opens the real network once it has a program there and mainnet.open is true, and until then the
+// devnet build (devnet8: both options, with re-inject). solana.html?net=mainnet chooses the real network by hand.
 // Only these two are listed: the earlier devnet builds and their test coins were taken off the site on 6 Dec 2026.
 //
 // rpcUrl is the endpoint the page reads from and sends through. The public endpoints are rate-limited;
-// for the real network use your own provider's address.
+// for the real network use your own provider's address. The Solana Foundation's own mainnet endpoint
+// (api.mainnet-beta.solana.com) refuses requests from web pages, so it cannot be used here.
 //
 // readCache: true makes the charts page read through the site's cache (rpc-cache/worker.mjs) first. The cache
 // needs a network address of its own (the public endpoints refuse requests from Cloudflare): it is kept as a
@@ -31,18 +32,24 @@
       feeHelperSeed: "064291e20f163c014a27b8e346d730d9d73d4d8c55365839b7b563c6f602c19f"
     },
     mainnet: {
-      name: "Solana", rpcUrl: "https://api.mainnet-beta.solana.com", explorer: "https://explorer.solana.com", clusterParam: "",
-      // Release 1, deployed by .github/workflows/solana-mainnet.yml: fill in programId and hookProgramId from that run.
-      programId: "", hookProgramId: "", test: false, feeBps: 125, stableName: "USDC", protection: true, curveVersion: 3, stamps: true, settableFees: true,
+      // Release 1, deployed on 20 December 2026 by .github/workflows/solana-mainnet.yml (run 50617293641), from the
+      // same program code as devnet8. All three programs are final: none has an upgrade authority.
+      // rpcUrl: a public endpoint that answers web pages and needs no key. It does every request these pages make.
+      name: "Solana", rpcUrl: "https://solana-rpc.publicnode.com", explorer: "https://explorer.solana.com", clusterParam: "",
+      programId: "7JoeQgstPzCtNgZu5KgTa6KDGcnyBpVBDDDm8NMmHE13", hookProgramId: "FeVjDDZNmfe2N3zeE7cJ65SvUx9p9UKDC4qHDt9ypK4F", casinoProgramId: "DKZSHzRMrTViZkuG3u8TJQ82aAYckm6sygYBZFuvn8kn",
+      test: false, feeBps: 125, stableName: "USDC", protection: true, curveVersion: 3, stamps: true, settableFees: true, lane: true, reinject: true,
+      // open: false keeps the pages on devnet for visitors until the real network has been checked from the page
+      // (the admin role accepted, the settings read back). ?net=mainnet reaches it meanwhile. Then set it to true.
+      open: false,
       // Where wallets fetch a coin's picture: the address of the metadata service (metadata-service/README.md),
       // or of the files published with this site. It must be an address that will never move.
-      // Set it BEFORE coins are launched: the link is written into each coin once and can never be changed.
+      // The link is written into each coin once and can never be changed.
       metadataBase: "https://landingpad.fun/meta"
     }
   };
   let asked = "";
   try { asked = new URLSearchParams(location.search).get("net") || ""; } catch (_) { asked = ""; }
-  const key = networks[asked] ? asked : networks.mainnet.programId ? "mainnet" : "devnet8";
+  const key = networks[asked] ? asked : networks.mainnet.programId && networks.mainnet.open ? "mainnet" : "devnet8";
   const other = key === "mainnet" ? "devnet8" : "mainnet";
   const peers = {};
   const peer = peers[key] && networks[peers[key].key].programId ? peers[key] : null;
