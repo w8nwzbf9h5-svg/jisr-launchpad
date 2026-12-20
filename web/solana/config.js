@@ -38,9 +38,10 @@
       name: "Solana", rpcUrl: "https://solana-rpc.publicnode.com", explorer: "https://explorer.solana.com", clusterParam: "",
       programId: "7JoeQgstPzCtNgZu5KgTa6KDGcnyBpVBDDDm8NMmHE13", hookProgramId: "FeVjDDZNmfe2N3zeE7cJ65SvUx9p9UKDC4qHDt9ypK4F", casinoProgramId: "DKZSHzRMrTViZkuG3u8TJQ82aAYckm6sygYBZFuvn8kn",
       test: false, feeBps: 125, stableName: "USDC", protection: true, curveVersion: 3, stamps: true, settableFees: true, lane: true, reinject: true,
-      // open: false keeps the pages on devnet for visitors until the real network has been checked from the page
-      // (the admin role accepted, the settings read back). ?net=mainnet reaches it meanwhile. Then set it to true.
-      open: false,
+      // open: true makes the real network the one the pages open. It was switched on 20 December 2026, after the
+      // admin role of both programs was accepted from the page and the settings were read back. false would keep
+      // the pages on devnet for visitors, with ?net=mainnet reaching the real network by hand.
+      open: true,
       // Where wallets fetch a coin's picture: the address of the metadata service (metadata-service/README.md),
       // or of the files published with this site. It must be an address that will never move.
       // The link is written into each coin once and can never be changed.

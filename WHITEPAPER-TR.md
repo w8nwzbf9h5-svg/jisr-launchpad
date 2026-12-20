@@ -1,6 +1,6 @@
 # Landing Pad: Teknik Doküman (White Paper)
 
-Sürüm 0.1 · 22 Kasım 2026 · 10 Aralık 2026'dan beri Base'de yayında
+Sürüm 0.1 · 22 Kasım 2026 · 10 Aralık 2026'dan beri Base'de, 20 Aralık 2026'dan beri Solana'da yayında
 
 Landing Pad, her coinin bir taban fiyatına sahip olduğu bir meme coin çıkarma platformudur. Bu taban fiyat, kimsenin para çekemediği bir sözleşmede tutulan parayla karşılanır. Bu doküman platformun nasıl çalıştığını, neye karşı koruduğunu, neye karşı korumadığını ve bugün neyin hazır olduğunu anlatır.
 
@@ -188,7 +188,7 @@ Sepolia test piyasasında 8 numaralı toplu işlem yedi motordan geçti; Account
 | Web uygulaması ve kurulum sayfası | Yazıldı ve test edildi (26 tarayıcı testi), yayında |
 | Test kurulumu | Sepolia test ağında yayında, değeri olmayan test parasıyla |
 | Bağımsız güvenlik denetimi | Yapılmadı |
-| Gerçek ağlarda kurulum | 10 Aralık 2026'dan beri Base'de yayında, iki seçenek de, fiyatlar USDC ile. Dış bir firma denetlemedi. Solana: henüz değil |
+| Gerçek ağlarda kurulum | 10 Aralık 2026'dan beri Base'de yayında, iki seçenek de, fiyatlar USDC ile. Dış bir firma denetlemedi. 20 Aralık 2026'dan beri Solana'da yayında, iki seçenek de, kimsenin değiştiremeyeceği kesin programlarla |
 | Solana | Program ve sayfa yazıldı ve birlikte test edildi. Test parasıyla çalışan bir test ağı olan Solana devnet üzerinde yayında ve bir daha değiştirilemeyecek şekilde kuruldu. Gerçek ağda değil |
 | Bir ağda satıp başka bir ağda almak (köprü) | Yazıldı ve Circle sözleşmelerinin yerine geçen test sözleşmeleriyle test edildi. Henüz Circle'ın canlı köprüsünde çalıştırılmadı |
 | Sandviç işlemlerine karşı kurallar | Test ağlarında çalışıyor: Sepolia'da aynı blok kuralı, Solana devnet'te 10 slot bekleme |

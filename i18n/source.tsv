@@ -10,7 +10,8 @@ hgzb8o	Check the fairness of any token for free
 l17574	Certificate
 fposkd	Launch and trade
 1a3qsxb	Open on Base
-h950dk	Open on Solana devnet
+tyk7ay	Open on Solana
+1ytmzdn	Try free on Solana devnet
 1wnhhml	Ethereum Sepolia test network
 pnvqfk	No-wallet test
 1c7r8bb	Try it
@@ -52,7 +53,7 @@ cuc5h	LPAD, the project's meme coin, is live on pump.fun and DEX paid on DEXTool
 14lqihl	Buy on pump.fun
 csaj35	DEXTools
 43f6md	Details
-eh07d3	<1>Live on Base with real money.</1> The contracts have not had an independent audit, so use them at your own risk. Test networks stay open with free test money. <2>What is new</2>
+p0cvks	<1>Live on Solana and Base with real money.</1> The contracts have not had an independent audit, so use them at your own risk. Test networks stay open with free test money. <2>What is new</2>
 4toutf	<1/> is live on Base
 1md9dcn	The first coin on Landing Pad. One price for everyone, $0.0001, up to a $100K market cap.
 1ah92z6	Coin address on Base
@@ -64,7 +65,6 @@ nkgrx0	PoEF is bought and sold only on this site, through its own market contrac
 u0gyy3	The product
 1hkpii3	A new token economy. Built on transparent reserves.
 696199	One fixed price for everyone, and a reserve nobody can withdraw. Any holder can sell back to it at the floor price, at any time.
-1ytmzdn	Try free on Solana devnet
 1v15wmu	The eight tools. Use the left and right arrow keys to turn the circle.
 oqqg2v	Check
 fhbsli	Launch
@@ -81,9 +81,9 @@ wwt148	Reports
 1jssfa8	Apply for a certificate
 1mwu2qd	What we check
 19g71ko	Launch a coin with test money.
+h950dk	Open on Solana devnet
 gqo5v1	Simulator
-1lbm9or	Trade on Base with real money.
-1ebp8h6	Open on Ethereum Sepolia
+gl577e	Trade on Solana and Base with real money.
 m5bcbk	Charts and prices of every coin launched here.
 1b9tgi9	How it works, videos and the white paper.
 1yszxkv	Vote, roadmap, LPAD and contact.
@@ -113,11 +113,10 @@ qnww2x	Coins launched
 asgae1	Tester feedback
 1pkcn7g	LPAD market cap
 1ypc99e	Runway sound
-atsxc0	Live on Base with real money. No outside audit and no promise of profit. PoEF™ is our vision: in the future it will be the base structure of the launchpad.
-145sqrn	<1/>Live on Base, real money
+6541s9	Live on Solana and Base with real money. No outside audit and no promise of profit. PoEF™ is our vision: in the future it will be the base structure of the launchpad.
+6l7wtk	<1/>Live on Solana and Base, real money
 1jfvule	<1/>Internal security review: done
 xf6nxp	<1/>Independent audit: not yet
-ljoe4o	<1/>Solana mainnet: not yet
 1umbsyn	There is no cheap early round and the creator receives no coins. A wallet may hold 2.5% of a coin at most. If the creator buys, their wallet stops at 5%, sells nothing for 30 days, then unlocks 3% of what it bought each day, all of it by day 64. The whole method is in the <1>white paper</1>, in ten languages.
 14519d3	Don't trust it. Check it.
 10n4q32	Four checks your browser works out right now from the public test networks. No figure on this panel is typed in by us.
@@ -163,12 +162,12 @@ z2w3rc	Classic curve
 1e3gary	The pump.fun way: one curve from the first coin and no floor. At the end the coin moves to an open pool.
 oxhjdk	No floor: the price can fall to zero.
 r1wa22	Starts near $4K and ends near $60K, after about $13K paid in.
-ju546	Live on the Sepolia test network and on Solana devnet.
+mgl1bx	Live on Solana and Base. Free to try on Solana devnet and Sepolia.
 nmx7wq	Option 2
 yzu78v	One price for everyone up to $100K, with a floor paid for in advance. Then 200 million coins on a curve that can reach about $100B.
 ryqei0	The floor: any holder can sell back at the floor price, at any time.
 1cwj3aa	Protection is your choice: set aside 0%, 30%, 50% or 70% of a buy above the floor.
-8e04kt	Re-inject: put protected money back into the coin later, with the normal fee. Live on the Sepolia test network and on Solana devnet.
+1yv5y6m	Re-inject: put protected money back into the coin later, with the normal fee. Live on Solana and Base. Free to try on Solana devnet and Sepolia.
 erlm5c	What is paid above the floor can be lost.
 u3t22y	On both options: pair the coin with a dollar stablecoin, a stock token or another coin, and share the creator's part of the fee with other wallets and with holders, up to 100%. Holders claim their rewards in the pair asset.
 13lecv0	The model, running
@@ -213,15 +212,15 @@ uwpu3o	You sell everything at once. Selling a large position moves the price dow
 1y1trwb	Tester airdrop
 46s5m3	500,000 LPAD for each of the first 75 testers
 1ddtdog	LPAD is live on pump.fun
-17qnajt	The project's meme coin, on Solana. The launchpad itself is live on Base. Solana mainnet comes after our internal security review.
+17xl48s	The project's meme coin, on Solana. The launchpad itself is live on Solana and Base.
 k24tvd	Market cap
 1azh5gn	reading…
 1labv8g	Chart on DEX Screener
 vvw9eh	DEXTools <1>DEX paid</1>
 2gue93	Enter the airdrop
 1a0xmgp	A meme coin with no floor and no claim on the launchpad. Check the address before you buy.
-10qb7w9	Landing Pad went live on Base on 10 December 2026, with both options. Solana mainnet comes next. It has no date yet.
-1x5lunl	The review is internal: it is done with AI and the open tools security audit firms use, and its report is public. The contracts have not been audited by an outside firm, so use them at your own risk. Solana still runs on its test network, with test money.
+le52f9	Landing Pad went live on Base on 10 December 2026 and on Solana on 20 December 2026, with both options on each.
+1w75q3r	The review is internal: it is done with AI and the open tools security audit firms use, and its report is public. The contracts have not been audited by an outside firm, so use them at your own risk. The Solana programs are final: nobody can change them, us included.
 1pu1p7q	counting…
 pifw0v	Counted by hand from the messages testers send us, so the number can be a day behind. <1>Send your feedback</1>
 19ubh06	Read from DEX Screener or GeckoTerminal, and read again every half minute while this page is open.
@@ -304,7 +303,7 @@ naq1cm	The sale sells out. The reserve holds about $80,365 for those 800 million
 1ahh36a	The last 200 million sell above the floor, and fees from trading keep raising the floor.
 btutcn	A plain account, including what is not done.
 6ugiw2	Networks
-kneted	Base, with real money since 10 December 2026. Solana devnet and Ethereum Sepolia stay open as free test networks.
+128skl8	Solana and Base, with real money: Base since 10 December 2026, Solana since 20 December 2026. Solana devnet and Ethereum Sepolia stay open as free test networks.
 1o3quut	Solana program
 1w0q5lb	Deployed with its upgrade authority removed, so nobody can change it. The check above reads that from the network.
 8wk9df	Ethereum contracts
@@ -316,7 +315,7 @@ jf0dkt	Security review
 135p1au	Independent audit
 1m7wk5e	Not done yet.
 jfevx	Real money
-qvket4	Yes, on Base since 10 December 2026. Solana still uses test money.
+cwyu0j	Yes, on Base since 10 December 2026 and on Solana since 20 December 2026.
 w0dybb	Try it with test money
 itwgx7	Launching, buying and selling all work on the test networks, where nothing costs or earns real money. On Base, the money is real.
 1swb595	Needs the Phantom wallet.
@@ -326,6 +325,7 @@ r9gn7e	Open the page in Phantom's browser and connect.
 v5ca6e	Needs MetaMask and a little Sepolia ETH for fees, from any Sepolia faucet.
 nodno6	Open the page in MetaMask's browser and connect.
 bb242w	Take test dollars from the bar at the top.
+1ebp8h6	Open on Ethereum Sepolia
 a0xfv	Tester airdrop: real LPAD for real testers
 1td7tug	Test Landing Pad with test money and get LPAD for it. The project has set aside 50,000,000 LPAD (5% of the supply) in a public wallet and pays testers from it.
 1bomvzh	500,000 LPAD
@@ -444,7 +444,7 @@ by5p6w	150 wallets sent 4,678 transactions on Solana devnet. The market was chec
 1c6ing	A launch bundle of 12 wallets from one source was flagged by the first-100-wallets report. A rounding attack lost money. A sandwich attack pays only against very large buys high on the curve: an open item.
 1mdd5lf	1 open item
 1qbpr14	Not done yet
-8l97cg	An audit by an outside firm, Solana mainnet, and time with real users. Base mainnet went live on 10 December 2026.
+1t2tmzj	An audit by an outside firm, and time with real users. Base went live on 10 December 2026 and Solana on 20 December 2026.
 n6hn1l	Open
 5ctgdg	How PoEF was imagined
 1hm17rg	44 concept designs made while planning PoEF and Landing Pad, redrawn in English and put in order. Each one is marked against what exists today: 7 built (on test networks), 25 partly built, 12 concept only. The scores, badges and figures inside the designs are illustrations, not results.
@@ -548,19 +548,19 @@ hyz21m	Economic calendar
 1xwq8lm	This week's scheduled economic releases, with the forecast, the previous figure and the actual figure once it is out. The calendar and the market prices in the bar above are provided by TradingView, not by Landing Pad.
 j2r06s	Loading the calendar…
 9pk2ja	© 2026 Landing Pad. All rights reserved. This site and the PoEF study (its text, method descriptions, figures, data and results) are proprietary, protected works. No licence is granted. Copying, republishing, reusing or building on any part of them without prior written permission is prohibited, and whoever does so bears legal responsibility.
-xx6q0h	The launchpad is live on Base and is not an offer of any kind. No outside firm has audited its contracts. A floor limits how far a price can fall inside the launchpad; it does not make a coin a good purchase. <1>White paper</1>. Follow <2>@landingpadfun on X</2>. <3>Contact us</3>.
+73iy9y	The launchpad is live on Solana and Base and is not an offer of any kind. No outside firm has audited its contracts. A floor limits how far a price can fall inside the launchpad; it does not make a coin a good purchase. <1>White paper</1>. Follow <2>@landingpadfun on X</2>. <3>Contact us</3>.
 1q43jjs	Verification technology by <1>PoEF</1>, in development. On Ethereum Sepolia each coin page shows its reserve as read by the PoEF service: a reading of the contract on a test network, not a certification.
 92ggd9	Also from POEF Technology: <1>ECRE</1>, post-quantum protection for files and keys. It is security software, not a coin.
 1ksibi	New here? Read the <1>guides</1>, watch the <2>videos</2> or get the <3>press kit</3>.
 jue0h7	Guide
 150qz7v	Hi, I'm your guide. Every coin here is backed by a reserve that holders can always sell back to, at the floor.
-17fruut	Landing Pad is live on Base with real money since 10 December 2026. Solana stays on test money until our internal security review is done.
+1nnw7i6	Landing Pad is live with real money on Base since 10 December 2026 and on Solana since 20 December 2026.
 17v7xmn	The reserve is checked after every simulated trade. Passing is not proof that there are no bugs.
 ca8uwz	These checks are read live from Solana and Ethereum, not from our server.
 h72qcb	Smaller
 1l0xxoj	Close
-16ds197	Live on Base since 10 December 2026
-1abebk6	Landing Pad is live on Base. Its first coin is <1/>.
+fkfw42	Live on Solana and Base
+nljied	Landing Pad is live on Solana and Base. Its first coin, on Base, is <1/>.
 16r0jwx	The launchpad. It runs on Base with real money.
 zj9ss2	Video with sound: how a coin on Landing Pad works, from the sale to protection and re-inject
 iqw9dz	The classic curve, or Landing Pad with a floor that is paid for in advance. The fee is 1.25% per trade on both.

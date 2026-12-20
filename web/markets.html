@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Landing Pad">
 <meta property="og:title" content="Landing Pad charts: every coin, its price chart, its trades and its holders">
-<meta property="og:description" content="Price charts, trades and holders for every coin launched on Landing Pad, read straight from the chain. Live on Base, with test networks still open.">
+<meta property="og:description" content="Price charts, trades and holders for every coin launched on Landing Pad, read straight from the chain. Live on Solana and Base, with test networks still open.">
 <meta property="og:image" content="https://landingpad.fun/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@landingpadfun">
@@ -24,9 +24,9 @@
 <link rel="stylesheet" href="skin/lp-skin.css"><script defer src="skin/lp-skin.js"></script>
 </head>
 <body class="mk">
-<script src="site-header.js?v=0267b414"></script>
+<script src="site-header.js?v=1cb77ead"></script>
 
-<div class="strip"><div class="wrap"><b>Live on Base.</b> Coins on Base trade with real money, and no outside firm has audited the contracts. Coins on the test networks have no value. Everything on this page is read from the chain as you open it.</div></div>
+<div class="strip"><div class="wrap"><b>Live on Solana and Base.</b> Coins there trade with real money, and no outside firm has audited the contracts. Coins on the test networks have no value. Everything on this page is read from the chain as you open it.</div></div>
 
 <main class="wrap mk-main" id="mk">
   <section class="mk-list" id="list" aria-label="All coins">
@@ -99,7 +99,7 @@
 <script>
 /* Load the scripts in order. deployments.js is always fetched fresh, so a newly linked contract shows at once. */
 (function () {
-  var files = ["vendor/ethers.umd.min.js?v=53295051", "deployments.js?t=" + Date.now(), "config.js?v=bcc2924a", "wallet.js?v=edc92740", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/config.js?v=02da3da6", "solana/jisr-solana.js?v=44a9b0c6", "solana/casino.js?v=197fee3d", "solana/rpc.js?v=fb61c0b6", "vendor/lightweight-charts.standalone.production.js?v=338a625e", "markets.js?v=432a4409"];
+  var files = ["vendor/ethers.umd.min.js?v=53295051", "deployments.js?t=" + Date.now(), "config.js?v=bcc2924a", "wallet.js?v=edc92740", "vendor/solana-web3.iife.min.js?v=ecfdbe55", "solana/config.js?v=30253f73", "solana/jisr-solana.js?v=44a9b0c6", "solana/casino.js?v=197fee3d", "solana/rpc.js?v=fb61c0b6", "vendor/lightweight-charts.standalone.production.js?v=338a625e", "markets.js?v=432a4409"];
   (function next(i) {
     if (i >= files.length) return;
     var s = document.createElement("script");

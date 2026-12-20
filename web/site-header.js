@@ -11,7 +11,7 @@
     ["Home", ""],
     ["Check a token free", "check.html"],
     ["Certificate", "check.html#certificate"],
-    ["Launch and trade", [["app.html", "Open on Base"], ["solana.html", "Try free on Solana devnet"], ["sandbox.html", "No-wallet test"], ["#try", "Try it"], ["markets.html", "Charts"]]],
+    ["Launch and trade", [["solana.html", "Open on Solana"], ["app.html", "Open on Base"], ["solana.html?net=devnet8", "Try free on Solana devnet"], ["sandbox.html", "No-wallet test"], ["#try", "Try it"], ["markets.html", "Charts"]]],
     ["How it works", [["#stress", "Stress test"], ["#proof", "Live checks"], ["#tested", "How it was tested"], ["videos.html", "Videos"], ["learn/", "Learn"]]],
     ["PoEF", [["poef.html", "Overview"], ["poef.html#manifesto", "Manifesto"], ["poef.html#engines", "Engines"], ["poef.html#sim", "Simulation"], ["poef.html#testnet", "Testnet"], ["poef.html#fairness", "Fairness"], ["poef.html#lab", "Quant Lab"], ["poef.html#build", "Developers"], ["check.html", "Token check"]]],
     ["LPAD coin", [["#promo", "LPAD coin"], ["#machine", "The model"], ["#plans", "Two options"], ["#road", "The road"], ["#lifecycle", "How a coin lives"], ["#today", "What exists today"], ["#airdrop", "Airdrop"]]],

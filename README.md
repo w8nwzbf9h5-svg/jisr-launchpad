@@ -33,7 +33,7 @@ Worked example: $1,000 buys 9,500,000 coins; selling them straight back returns 
 - **[Press kit](https://landingpad.fun/press.html)**: descriptions, press release, facts, logo, screenshots and a [one-page PDF](https://landingpad.fun/press/landing-pad-one-pager.pdf).
 - **[Governance](https://landingpad.fun/governance.html)**: how changes will be decided. No change is forced on anyone's money; shared decisions need both a coin house and a one-person-one-vote house.
 - **[Charts](https://landingpad.fun/markets.html)**: every coin with its price chart, trades and holders, read from the chain.
-- **[Launchpad on Solana devnet](https://landingpad.fun/solana.html)** (Phantom).
+- **[Launchpad on Solana](https://landingpad.fun/solana.html)**, real money (Phantom). The free test network: **[Solana devnet](https://landingpad.fun/solana.html?net=devnet8)**.
 - **[Launchpad on Ethereum Sepolia](https://landingpad.fun/app.html)** (MetaMask).
 - **[White paper](https://landingpad.fun/whitepaper.html)**, with figures, in ten languages:
   [English](WHITEPAPER.md) · [العربية](WHITEPAPER-AR.md) · [中文](WHITEPAPER-ZH.md) · [Español](WHITEPAPER-ES.md) · [हिन्दी](WHITEPAPER-HI.md) · [Français](WHITEPAPER-FR.md) · [Русский](WHITEPAPER-RU.md) · [Português](WHITEPAPER-PT.md) · [Türkçe](WHITEPAPER-TR.md) · [Bahasa Indonesia](WHITEPAPER-ID.md)
@@ -62,6 +62,8 @@ The [no-wallet simulator](https://landingpad.fun/sandbox.html) runs the Landing 
 |---|---|---|
 | **Base (real network)**, Landing Pad | factory `0xA23Ae8d66C6C1c87546E1FCce6df5Da68D174F9e` | Live since 10 Dec 2026. Priced in native USDC; buyers can also pay in ETH. Includes the fair lane. Not audited by an outside firm |
 | **Base (real network)**, Classic curve | factory `0xdA7C99637A2DE4E45935D81A7f942a79BfD0B028` | Live since 10 Dec 2026. Priced in native USDC. Not audited by an outside firm |
+| **Solana (real network)**, Landing Pad | program `7JoeQgstPzCtNgZu5KgTa6KDGcnyBpVBDDDm8NMmHE13` | Live since 20 Dec 2026. Priced in USDC. Protection, re-inject, fair lane. Final: no upgrade authority. Not audited by an outside firm |
+| **Solana (real network)**, Classic curve | program `DKZSHzRMrTViZkuG3u8TJQ82aAYckm6sygYBZFuvn8kn` | Live since 20 Dec 2026. Paid in SOL. Final: no upgrade authority. Not audited by an outside firm |
 | Ethereum Sepolia, Landing Pad | factory `0xA840608c8fb179D674B1698F2F74BA143d38946E` | Pair assets: test dollar (mUSD) and a test stock (mTSLA) |
 | Ethereum Sepolia, Classic curve | factory `0x08e836D39EECca057C6ecc852EE702244C243C15` | Pair assets: test dollar (mUSD) and a test stock (mTSLA) |
 | Solana devnet, Landing Pad | program `7CSD4gugam5yDiRoPmTBh4qj3RCmKYW5QL5zRL7eYu3Z` | Test dollar, protection, re-inject, fair lane. Pair assets, fee sharing and holder rewards are not on Solana yet |
